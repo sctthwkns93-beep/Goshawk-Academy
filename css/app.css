@@ -131,7 +131,9 @@ button, input { font: inherit; }
 /* Home screen */
 .home { padding: calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 16px); align-items: center; }
 .home-hero { display: flex; align-items: flex-end; justify-content: center; gap: 12px; width: 100%; max-width: 760px; margin-top: auto; }
-.home-goshawk { height: 170px; width: auto; flex-shrink: 0; }
+.home-goshawk { flex-shrink: 0; padding: 0; border: none; background: none; cursor: pointer; transition: transform 0.15s; }
+.home-goshawk:active { transform: scale(0.96); }
+.home-goshawk .avatar-stage { height: 200px; }
 .bubble {
   position: relative; background: var(--card); color: var(--text); border-radius: 24px;
   padding: 16px 20px; margin-bottom: 70px; max-width: 360px; min-width: 180px;
@@ -167,13 +169,13 @@ button, input { font: inherit; }
 .pill-btn svg { width: 22px; height: 22px; }
 
 @media (min-width: 700px) and (min-height: 700px) {
-  .home-goshawk { height: 260px; }
+  .home-goshawk .avatar-stage { height: 300px; }
   .bubble { margin-bottom: 120px; }
 }
 
 /* Phones in portrait: stack the subjects as wide bars and shrink the goshawk */
 @media (max-width: 560px) {
-  .home-goshawk { height: 120px; }
+  .home-goshawk .avatar-stage { height: 150px; }
   .bubble { margin-bottom: 44px; padding: 12px 16px; }
   .bubble-name { font-size: 20px; }
   .bubble-msg { font-size: 16px; }
@@ -209,3 +211,32 @@ button, input { font: inherit; }
 .btn .icon svg { width: 22px; height: 22px; margin-right: 8px; }
 
 @media (prefers-reduced-motion: reduce) { .bubble-msg, .subject-tile, .picker-tile { transition: none; } }
+
+/* Goshawk avatar. Layers are 1024 x 1024 squares; the stage shows the part of the square
+   around the bird (x 224 to 1824, y 0 to 2000 on the 2048 master), leaving room for hats. */
+.avatar-stage { position: relative; display: block; aspect-ratio: 1600 / 2000; overflow: hidden; }
+.avatar-layer { position: absolute; top: 0; left: -14%; width: 128%; max-width: none; height: auto; pointer-events: none; user-select: none; -webkit-user-select: none; }
+
+/* Dress up page */
+.avatar-layout { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.avatar-big .avatar-stage { height: min(38vh, 380px); }
+.avatar-panel { max-width: none; }
+.slot-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.slot-tab {
+  flex-shrink: 0; min-height: 48px; padding: 8px 18px; border-radius: 999px; cursor: pointer;
+  border: 2px solid var(--line); background: var(--card); color: var(--text); font-size: 17px; font-weight: 500;
+}
+.slot-tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+.item-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 8px; cursor: pointer;
+  border-radius: 18px; border: 3px solid var(--line); background: var(--card); color: var(--text); font-size: 16px;
+}
+.item-tile .avatar-thumb { height: 120px; border-radius: 12px; background-color: var(--bg); background-image: var(--bg-image); background-size: 40px 40px; }
+.item-on { border-color: var(--accent); }
+.item-locked { cursor: default; }
+.item-locked .avatar-thumb { opacity: 0.4; }
+.item-name { font-weight: 500; text-align: center; }
+.item-price { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--muted); }
+.item-price svg { width: 16px; height: 16px; }
+.item-empty { grid-column: 1 / -1; text-align: center; margin: 12px 0; }

@@ -3,6 +3,7 @@ import { el, show } from '../ui.js';
 import { icon } from '../icons.js';
 import { applyTheme } from '../themes.js';
 import { SUBJECTS } from '../subjects.js';
+import { renderAvatar } from '../avatar.js';
 import { HOME_MESSAGES, HOME_MESSAGE_SECONDS } from '../data/home-messages.js';
 
 let timer = null;
@@ -12,7 +13,7 @@ export function stopHomeMessages() {
   timer = null;
 }
 
-export function showHome(child, { onSubject, onSwitch, onSettings }) {
+export function showHome(child, { onSubject, onSwitch, onSettings, onAvatar }) {
   stopHomeMessages();
   applyTheme(child.theme);
 
@@ -24,8 +25,9 @@ export function showHome(child, { onSubject, onSwitch, onSettings }) {
 
   show(el('div', { class: 'screen home' },
     el('section', { class: 'home-hero' },
-      // Placeholder goshawk until the dressable avatar arrives in Phase 3.
-      el('img', { class: 'home-goshawk', src: 'img/brand/goshawk-full.png', alt: 'Your goshawk' }),
+      // Tap the goshawk to dress it up.
+      el('button', { class: 'home-goshawk', 'aria-label': 'Dress up your goshawk', onclick: leave(onAvatar) },
+        renderAvatar(child.avatar)),
       el('div', { class: 'bubble', 'aria-live': 'polite' },
         el('p', { class: 'bubble-name' }, `Hi, ${child.nickname}!`),
         line),
