@@ -1,0 +1,22 @@
+# Goshawk Academy
+
+Home learning app for children aged 7 to 11 (UK National Curriculum KS2: Maths, English, Science). Built for one family, designed to be extendable.
+
+## Rules
+
+- Never use em dashes anywhere: code comments, UI text, question content, docs.
+- UK spelling, UK currency (£, p), metric units.
+- Owner is not a developer: explain changes plainly, flag decisions, build in phases and stop at the end of each phase.
+
+## Stack
+
+- Plain HTML, CSS and JavaScript (ES modules), no build step. Hosted on GitHub Pages.
+- Supabase for auth (email and password) and data. Schema in `supabase/schema.sql`.
+- PWA, tablet first (iPads), also iPhone and laptop.
+- Font: Lexend. Themes: ocean_reef (default), ancient_forest, space_station, dino_valley, arctic_expedition, castle_quest.
+
+## Structure principles
+
+- Shared question engine, rewards and progress; subject content in separate modules.
+- Every question and instruction has a stable ID so it can map to a pre-generated audio file later (voice module is swappable).
+- Avatar: transparent 2048 x 2048 PNG layers (base goshawk plus items by slot).
