@@ -32,14 +32,3 @@ export async function showPicker({ onPick, onParent }) {
     grid.replaceChildren(message('Could not load profiles. Check the internet connection.'));
   }
 }
-
-// Temporary Home screen. Replaced by the full Home screen in the second half of Phase 2.
-export function showHomePlaceholder(child, { onSwitch }) {
-  applyTheme(child.theme);
-  show(el('div', { class: 'screen' },
-    el('h1', { class: 'picker-title' }, `Hello, ${child.nickname}!`),
-    el('main', { class: 'screen-body' },
-      el('div', { class: 'card picker-empty' },
-        el('p', { class: 'lead' }, 'Your new Home screen is coming next.'),
-        el('button', { class: 'btn', onclick: onSwitch }, 'Switch profile')))));
-}

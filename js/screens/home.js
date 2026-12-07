@@ -1,0 +1,53 @@
+// Home screen: goshawk with a greeting, three subject squares, switch profile and settings.
+import { el, show } from '../ui.js';
+import { icon } from '../icons.js';
+import { applyTheme } from '../themes.js';
+import { SUBJECTS } from '../subjects.js';
+import { HOME_MESSAGES, HOME_MESSAGE_SECONDS } from '../data/home-messages.js';
+
+let timer = null;
+
+export function stopHomeMessages() {
+  if (timer) clearInterval(timer);
+  timer = null;
+}
+
+export function showHome(child, { onSubject, onSwitch, onSettings }) {
+  stopHomeMessages();
+  applyTheme(child.theme);
+
+  // Start on a random message, then move through them in order.
+  let index = Math.floor(Math.random() * HOME_MESSAGES.length);
+  const line = el('p', { class: 'bubble-msg', 'data-audio-id': HOME_MESSAGES[index].id }, HOME_MESSAGES[index].text);
+
+  const leave = (fn) => () => { stopHomeMessages(); fn(); };
+
+  show(el('div', { class: 'screen home' },
+    el('section', { class: 'home-hero' },
+      // Placeholder goshawk until the dressable avatar arrives in Phase 3.
+      el('img', { class: 'home-goshawk', src: 'img/brand/goshawk-full.png', alt: 'Your goshawk' }),
+      el('div', { class: 'bubble', 'aria-live': 'polite' },
+        el('p', { class: 'bubble-name' }, `Hi, ${child.nickname}!`),
+        line),
+    ),
+    el('main', { class: 'subject-grid' },
+      ...SUBJECTS.map((s) => el('button', {
+        class: `subject-tile subject-${s.key}`, onclick: leave(() => onSubject(s)),
+      }, icon(s.icon), el('span', { class: 'subject-name' }, s.name))),
+    ),
+    el('footer', { class: 'home-footer' },
+      el('button', { class: 'pill-btn', onclick: leave(onSwitch) }, icon('users'), 'Switch profile'),
+      el('button', { class: 'icon-btn', 'aria-label': 'Settings', onclick: leave(onSettings) }, icon('settings')),
+    ),
+  ));
+
+  timer = setInterval(() => {
+    index = (index + 1) % HOME_MESSAGES.length;
+    line.classList.add('fade');
+    setTimeout(() => {
+      line.textContent = HOME_MESSAGES[index].text;
+      line.dataset.audioId = HOME_MESSAGES[index].id;
+      line.classList.remove('fade');
+    }, 300);
+  }, HOME_MESSAGE_SECONDS * 1000);
+}

@@ -3,19 +3,43 @@ import { supabase } from './supabase.js';
 import { el, show } from './ui.js';
 import { showLogin, showNewPassword } from './screens/login.js';
 import { showSetPin, showEnterPin } from './screens/pin.js';
-import { showPicker, showHomePlaceholder } from './screens/picker.js';
+import { showPicker } from './screens/picker.js';
+import { showHome } from './screens/home.js';
+import { showSubject } from './screens/subject.js';
+import { showSettings } from './screens/settings.js';
 import { showParentArea } from './screens/parent.js';
 import { hasPin } from './data/family.js';
+import { applyTheme } from './themes.js';
+import { DEFAULT_THEME } from './config.js';
 
 let recovering = false;
 
+// Parent area always needs the PIN. Leaving it returns to the profile picker,
+// because profiles may have been added, changed or removed.
+function goParent(onBack) {
+  applyTheme(DEFAULT_THEME);
+  showEnterPin({
+    onSuccess: () => showParentArea({ onExit: goPicker }),
+    onBack,
+  });
+}
+
 function goPicker() {
-  showPicker({
-    onPick: (child) => showHomePlaceholder(child, { onSwitch: goPicker }),
-    onParent: () => showEnterPin({
-      onSuccess: () => showParentArea({ onExit: goPicker }),
-      onBack: goPicker,
-    }),
+  showPicker({ onPick: goHome, onParent: () => goParent(goPicker) });
+}
+
+function goHome(child) {
+  showHome(child, {
+    onSubject: (subject) => showSubject(subject, { onBack: () => goHome(child) }),
+    onSwitch: goPicker,
+    onSettings: () => goSettings(child),
+  });
+}
+
+function goSettings(child) {
+  showSettings(child, {
+    onBack: () => goHome(child),
+    onParent: () => goParent(() => goSettings(child)),
   });
 }
 
