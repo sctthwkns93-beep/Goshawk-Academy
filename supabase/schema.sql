@@ -343,3 +343,11 @@ revoke execute on function public.has_pin(), public.set_pin(text, text),
   public.verify_pin(text), public.reset_pin(text) from anon, public;
 grant execute on function public.has_pin(), public.set_pin(text, text),
   public.verify_pin(text), public.reset_pin(text) to authenticated;
+
+-- Signed-in parents can use the tables (row-level security above still
+-- limits each family to its own rows). Newer Supabase projects do not
+-- grant this automatically.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant select on public.star_balances to authenticated;
+grant execute on function public.my_family_id(), public.is_my_child(uuid) to authenticated;

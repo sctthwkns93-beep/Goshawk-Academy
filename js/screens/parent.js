@@ -35,7 +35,7 @@ export async function showParentArea({ onExit }) {
       el('button', { class: 'btn btn-small btn-ghost', onclick: () => showChildForm({ child, onDone: reopen }) }, 'Edit'),
     )) : [el('p', { class: 'muted' }, 'No children added yet.')]));
   } catch (err) {
-    list.replaceChildren(message('Could not load profiles. Check the internet connection.'));
+    list.replaceChildren(message(`Could not load profiles. ${err?.message || 'Check the internet connection.'}`));
   }
 }
 
@@ -64,7 +64,7 @@ function showChildForm({ child = null, onDone }) {
         else await addChild({ nickname: name, year_group: year });
         onDone();
       } catch (err) {
-        msgArea.append(message('Could not save. Check the internet connection and try again.'));
+        msgArea.append(message(`Could not save. ${err?.message || 'Check the internet connection and try again.'}`));
       }
     });
   } },
