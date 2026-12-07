@@ -13,7 +13,7 @@ export function stopHomeMessages() {
   timer = null;
 }
 
-export function showHome(child, { onSubject, onSwitch, onSettings, onAvatar }) {
+export function showHome(child, { onSubject, onSwitch, onSettings, onAvatar, onBadges }) {
   stopHomeMessages();
   applyTheme(child.theme);
 
@@ -39,7 +39,9 @@ export function showHome(child, { onSubject, onSwitch, onSettings, onAvatar }) {
     ),
     el('footer', { class: 'home-footer' },
       el('button', { class: 'pill-btn', onclick: leave(onSwitch) }, icon('users'), 'Switch profile'),
-      el('button', { class: 'icon-btn', 'aria-label': 'Settings', onclick: leave(onSettings) }, icon('settings')),
+      el('div', { class: 'footer-right' },
+        el('button', { class: 'pill-btn', onclick: leave(onBadges) }, icon('medal'), 'Badges'),
+        el('button', { class: 'icon-btn', 'aria-label': 'Settings', onclick: leave(onSettings) }, icon('settings'))),
     ),
   ));
 

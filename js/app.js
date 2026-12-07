@@ -8,6 +8,7 @@ import { showHome } from './screens/home.js';
 import { showSubject } from './screens/subject.js';
 import { showSettings } from './screens/settings.js';
 import { showAvatar } from './screens/avatar.js';
+import { showBadges } from './screens/badges.js';
 import { showParentArea } from './screens/parent.js';
 import { hasPin } from './data/family.js';
 import { applyTheme } from './themes.js';
@@ -35,6 +36,7 @@ function goHome(child) {
     onSwitch: goPicker,
     onSettings: () => goSettings(child),
     onAvatar: () => showAvatar(child, { onBack: () => goHome(child) }),
+    onBadges: () => showBadges(child, { onBack: () => goHome(child) }),
   });
 }
 
