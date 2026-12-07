@@ -2,6 +2,14 @@
 import { supabase } from '../supabase.js';
 import { el, show, screen, message, busy } from '../ui.js';
 
+function friendlyError(error) {
+  const text = (error?.message || '').toLowerCase();
+  if (text.includes('not confirmed')) return 'This email has not been confirmed yet. Tap the link in the confirmation email, then sign in.';
+  if (text.includes('rate limit')) return 'Too many emails have been sent recently. Please wait an hour and try again.';
+  if (text.includes('invalid login')) return 'That email and password did not match. Please try again.';
+  return error?.message || 'Something went wrong. Please try again.';
+}
+
 export function showLogin({ mode = 'signin', notice = '' } = {}) {
   const isSignUp = mode === 'signup';
   const msgArea = el('div', {}, notice ? message(notice, 'info') : null);
@@ -18,14 +26,14 @@ export function showLogin({ mode = 'signin', notice = '' } = {}) {
     await busy(submit, async () => {
       if (isSignUp) {
         const { data, error } = await supabase.auth.signUp({ email: email.value.trim(), password: password.value });
-        if (error) return msgArea.append(message(error.message));
+        if (error) return msgArea.append(message(friendlyError(error)));
         if (!data.session) {
           showLogin({ notice: 'Account created. Check your email for a confirmation link, then sign in here.' });
         }
         // If email confirmation is turned off, the app moves on automatically.
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: email.value.trim(), password: password.value });
-        if (error) msgArea.append(message('That email and password did not match. Please try again.'));
+        if (error) msgArea.append(message(friendlyError(error)));
       }
     });
   } },
@@ -55,7 +63,7 @@ function showForgotPassword(prefill = '') {
     await busy(submit, async () => {
       const redirectTo = location.origin + location.pathname;
       const { error } = await supabase.auth.resetPasswordForEmail(email.value.trim(), { redirectTo });
-      msgArea.append(error ? message(error.message) : message('If that email has an account, a reset link is on its way.', 'ok'));
+      msgArea.append(error ? message(friendlyError(error)) : message('If that email has an account, a reset link is on its way.', 'ok'));
     });
   } },
     el('p', { class: 'lead' }, 'We will email you a link to choose a new password.'),
