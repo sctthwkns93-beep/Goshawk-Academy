@@ -49,7 +49,8 @@ export function showLogin({ mode = 'signin', notice = '' } = {}) {
     ),
   );
 
-  show(screen({ title: 'Goshawk Academy' }, el('div', { class: 'centre' }, form)));
+  const logo = el('img', { class: 'login-logo', src: 'img/brand/goshawk-full.png', alt: 'Goshawk Academy goshawk', width: 277, height: 480 });
+  show(screen({ title: 'Goshawk Academy' }, el('div', { class: 'centre' }, logo, form)));
 }
 
 function showForgotPassword(prefill = '') {
