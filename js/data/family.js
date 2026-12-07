@@ -1,0 +1,59 @@
+// Everything the app reads or writes about the family, children and PIN.
+import { supabase } from '../supabase.js';
+
+function check({ data, error }) {
+  if (error) throw error;
+  return data;
+}
+
+// ----- Children -----
+export async function getChildren() {
+  return check(await supabase
+    .from('child_profiles')
+    .select('*')
+    .order('sort_order')
+    .order('created_at'));
+}
+
+export async function addChild({ nickname, year_group }) {
+  const familyId = check(await supabase.rpc('my_family_id'));
+  const existing = await getChildren();
+  return check(await supabase
+    .from('child_profiles')
+    .insert({ family_id: familyId, nickname: nickname.trim(), year_group, sort_order: existing.length })
+    .select()
+    .single());
+}
+
+export async function updateChild(id, changes) {
+  if (changes.nickname) changes.nickname = changes.nickname.trim();
+  return check(await supabase.from('child_profiles').update(changes).eq('id', id).select().single());
+}
+
+export async function deleteChild(id) {
+  check(await supabase.from('child_profiles').delete().eq('id', id));
+}
+
+// ----- PIN -----
+export async function hasPin() {
+  return check(await supabase.rpc('has_pin'));
+}
+
+// Returns true if saved, false if the old PIN was wrong.
+export async function setPin(newPin, oldPin = null) {
+  return check(await supabase.rpc('set_pin', { p_new_pin: newPin, p_old_pin: oldPin }));
+}
+
+// Returns 'ok', 'wrong', 'locked' or 'no_pin'.
+export async function verifyPin(pin) {
+  return check(await supabase.rpc('verify_pin', { p_pin: pin }));
+}
+
+// Forgotten PIN: confirm the account password, then set a new PIN.
+export async function resetPinWithPassword(password, newPin) {
+  const { data: { user } } = await supabase.auth.getUser();
+  const { error } = await supabase.auth.signInWithPassword({ email: user.email, password });
+  if (error) return false;
+  check(await supabase.rpc('reset_pin', { p_new_pin: newPin }));
+  return true;
+}
