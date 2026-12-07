@@ -1,20 +1,6 @@
 /* Goshawk Academy base styles. Tablet first, large touch targets. */
 
-/* Theme colours. Phase 2 adds the other five worlds. */
-body[data-theme="ocean_reef"] {
-  --bg: #0b3d5c;
-  --bg-2: #0f4f75;
-  --card: #ffffff;
-  --text: #102a3a;
-  --text-on-bg: #ffffff;
-  --muted: #557086;
-  --accent: #ff7a59;
-  --accent-text: #ffffff;
-  --accent-2: #2ec4b6;
-  --line: #d6e4ee;
-  --danger: #c0392b;
-  --ok: #1e8a5a;
-}
+/* Colours come from css/themes.css. */
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -23,7 +9,9 @@ body {
   font-size: 18px;
   line-height: 1.5;
   color: var(--text);
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--bg-image);
+  background-size: var(--bg-size);
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
 }
@@ -55,7 +43,7 @@ button, input { font: inherit; }
   width: 100%; min-height: 56px; padding: 12px 16px; font-size: 20px;
   border: 2px solid var(--line); border-radius: 14px; background: #fff; color: var(--text);
 }
-.form input:focus { outline: none; border-color: var(--accent-2); }
+.form input:focus { outline: none; border-color: var(--link); }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center;
@@ -69,10 +57,11 @@ button, input { font: inherit; }
 .btn-ghost { background: transparent; color: var(--text); border: 2px solid var(--line); }
 .btn-danger { background: var(--danger); color: #fff; }
 .btn-danger-ghost { background: transparent; color: var(--danger); border: 2px solid var(--danger); }
-.link { background: none; border: none; color: var(--bg-2); text-decoration: underline; padding: 12px 4px; cursor: pointer; font-size: 16px; }
+.link { background: none; border: none; color: var(--link); text-decoration: underline; padding: 12px 4px; cursor: pointer; font-size: 16px; }
 .icon-btn {
   width: 48px; height: 48px; border-radius: 50%; border: none; cursor: pointer;
-  background: rgba(255, 255, 255, 0.15); color: var(--text-on-bg); font-size: 28px; line-height: 1;
+  background: var(--chip); color: var(--text-on-bg); font-size: 28px;
+  display: inline-flex; align-items: center; justify-content: center; line-height: 1;
 }
 .bar-spacer { width: 48px; }
 
@@ -80,7 +69,7 @@ button, input { font: inherit; }
 .row-links { justify-content: space-between; margin-top: 8px; }
 .msg { margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; font-size: 16px; }
 .msg-error { background: #fdecea; color: var(--danger); }
-.msg-info { background: #e8f4fb; color: var(--bg-2); }
+.msg-info { background: #e8f4fb; color: var(--link); }
 .msg-ok { background: #e6f6ee; color: var(--ok); }
 
 .list-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -93,8 +82,8 @@ button, input { font: inherit; }
 /* PIN pad */
 .pin-wrap { background: var(--card); border-radius: 24px; padding: 24px; width: 100%; max-width: 380px; text-align: center; }
 .pin-dots { display: flex; justify-content: center; gap: 16px; margin: 8px 0 8px; }
-.dot { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--bg-2); }
-.dot-on { background: var(--bg-2); }
+.dot { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--link); }
+.dot-on { background: var(--link); }
 .pin-msg { min-height: 8px; }
 .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
 .pin-key {
@@ -106,16 +95,28 @@ button, input { font: inherit; }
 @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
 
 /* Profile picker */
-.picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; padding-top: 24px; }
+.picker-title { margin: 0; padding: calc(env(safe-area-inset-top) + 32px) 20px 8px; text-align: center; color: var(--text-on-bg); font-size: 30px; font-weight: 600; }
+.picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; padding-top: 16px; }
 .picker-tile {
-  display: flex; flex-direction: column; align-items: center; gap: 12px;
-  padding: 28px 16px; border: none; border-radius: 24px; background: var(--card); color: var(--text); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 28px 16px 24px; border: none; border-radius: 28px; background: var(--card); color: var(--text); cursor: pointer;
+  transition: transform 0.15s;
 }
+.picker-tile:active { transform: scale(0.96); }
 .picker-initial {
-  width: 96px; height: 96px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  background: var(--accent-2); color: #fff; font-size: 44px; font-weight: 600;
+  width: 104px; height: 104px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background-color: var(--bg); background-image: var(--bg-image); background-size: 40px 40px;
+  color: var(--text-on-bg); font-size: 48px; font-weight: 600; border: 5px solid var(--accent);
 }
-.picker-name { font-size: 24px; font-weight: 500; }
+.picker-name { font-size: 26px; font-weight: 600; }
+.picker-year { font-size: 16px; color: var(--muted); margin-top: -6px; }
+.picker-empty { text-align: center; }
+.corner-btn {
+  position: fixed; right: calc(env(safe-area-inset-right) + 16px); bottom: calc(env(safe-area-inset-bottom) + 16px);
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px;
+  border: none; border-radius: 999px; background: var(--chip); color: var(--text-on-bg); font-size: 16px; cursor: pointer;
+}
+.corner-btn svg, .icon-btn svg { width: 24px; height: 24px; }
 
 /* Dialog */
 .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
@@ -123,3 +124,4 @@ button, input { font: inherit; }
 .dialog h2 { margin-top: 0; }
 
 @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
+.icon { display: inline-flex; }

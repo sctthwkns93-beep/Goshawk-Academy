@@ -1,0 +1,129 @@
+/* Goshawk Academy themes.
+   Every colour in the app comes from this file, so editing a world only means changing it here.
+   Each world also has a background image in img/themes/. To use your own artwork later,
+   put the new file in img/themes/ and change that world's --bg-image line.
+
+   What each setting controls:
+   --bg / --bg-2      main background and a slightly lighter shade (bars, chips)
+   --bg-image         repeating background pattern or artwork
+   --bg-size          size of one pattern tile (use "cover" for a single full-screen picture)
+   --text-on-bg       text sitting directly on the background
+   --chip             see-through fill for small buttons on the background
+   --card / --text    white panels and the text inside them
+   --muted / --line   softer text and divider lines inside panels
+   --link             links and highlights inside panels
+   --accent           main buttons; --accent-text is the button text colour
+   --accent-2         second highlight colour (profile circles, focus outlines)
+   --theme-color      browser and status bar colour on phones and tablets
+*/
+
+/* Subject colours stay the same in every world so children can find a subject by colour. */
+:root {
+  --english: #ff7a59;
+  --english-text: #3a1004;
+  --maths: #2ec4b6;
+  --maths-text: #06302c;
+  --science: #ffc94d;
+  --science-text: #4a3200;
+
+  --card: #ffffff;
+  --danger: #c0392b;
+  --ok: #1e8a5a;
+  --bg-size: 80px 80px;
+}
+
+[data-theme="ocean_reef"] {
+  --bg: #0b3d5c;
+  --bg-2: #0f4f75;
+  --bg-image: url("../img/themes/ocean_reef.svg");
+  --text-on-bg: #ffffff;
+  --chip: rgba(255, 255, 255, 0.15);
+  --text: #102a3a;
+  --muted: #557086;
+  --line: #d6e4ee;
+  --link: #0f4f75;
+  --accent: #ff7a59;
+  --accent-text: #ffffff;
+  --accent-2: #2ec4b6;
+  --theme-color: #0b3d5c;
+}
+
+[data-theme="ancient_forest"] {
+  --bg: #1f4a2e;
+  --bg-2: #2a6140;
+  --bg-image: url("../img/themes/ancient_forest.svg");
+  --text-on-bg: #ffffff;
+  --chip: rgba(255, 255, 255, 0.15);
+  --text: #16301f;
+  --muted: #5a7563;
+  --line: #d7e6db;
+  --link: #2a6140;
+  --accent: #f2a541;
+  --accent-text: #3d2600;
+  --accent-2: #8bc34a;
+  --theme-color: #1f4a2e;
+}
+
+[data-theme="space_station"] {
+  --bg: #1b1640;
+  --bg-2: #2a2360;
+  --bg-image: url("../img/themes/space_station.svg");
+  --text-on-bg: #ffffff;
+  --chip: rgba(255, 255, 255, 0.15);
+  --text: #1b1640;
+  --muted: #625c86;
+  --line: #e0ddf0;
+  --link: #3b3290;
+  --accent: #4dd0e1;
+  --accent-text: #05343a;
+  --accent-2: #b388ff;
+  --theme-color: #1b1640;
+}
+
+[data-theme="dino_valley"] {
+  --bg: #7a3b12;
+  --bg-2: #94491a;
+  --bg-image: url("../img/themes/dino_valley.svg");
+  --text-on-bg: #ffffff;
+  --chip: rgba(255, 255, 255, 0.15);
+  --text: #3a1e08;
+  --muted: #7d6150;
+  --line: #efe0d4;
+  --link: #94491a;
+  --accent: #ffd23f;
+  --accent-text: #3d3000;
+  --accent-2: #6cc551;
+  --theme-color: #7a3b12;
+}
+
+[data-theme="arctic_expedition"] {
+  --bg: #dff1fb;
+  --bg-2: #c4e4f5;
+  --bg-image: url("../img/themes/arctic_expedition.svg");
+  --text-on-bg: #0d3550;
+  --chip: rgba(13, 53, 80, 0.1);
+  --text: #0d3550;
+  --muted: #4f6d80;
+  --line: #d3e6f1;
+  --link: #1565c0;
+  --accent: #1565c0;
+  --accent-text: #ffffff;
+  --accent-2: #00796b;
+  --theme-color: #dff1fb;
+}
+
+[data-theme="castle_quest"] {
+  --bg: #4a1d4f;
+  --bg-2: #5e2766;
+  --bg-image: url("../img/themes/castle_quest.svg");
+  --text-on-bg: #ffffff;
+  --chip: rgba(255, 255, 255, 0.15);
+  --text: #2e1231;
+  --muted: #74597a;
+  --line: #eadcec;
+  --link: #5e2766;
+  --accent: #ffc107;
+  --accent-text: #3d2e00;
+  --accent-2: #e53950;
+  --theme-color: #4a1d4f;
+}
