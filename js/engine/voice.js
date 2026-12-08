@@ -56,6 +56,10 @@ export function spokenForm(text) {
     .replace(/(\d)\s*\+\s*(\d)/g, '$1 plus $2')
     .replace(/(\d)\s*[-−]\s*(\d)/g, '$1 minus $2')
     .replace(/\s=\s/g, ' equals ')
+    .replace(/\s\+\s/g, ' plus ')
+    .replace(/\s[-−]\s/g, ' minus ')
+    .replace(/\s[x×]\s/g, ' times ')
+    .replace(/\s÷\s/g, ' divided by ')
     .replace(/£(\d+)\.(\d{2})/g, '$1 pounds $2')
     .replace(/(\d+)p\b/g, '$1 pence');
 }

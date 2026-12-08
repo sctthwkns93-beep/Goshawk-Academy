@@ -45,6 +45,13 @@ function newId() {
     (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
 }
 
+// A picture drawn by the question's content code (trusted SVG markup, never user input).
+function picture(svg) {
+  const box = el('div', { class: 'question-picture', 'aria-hidden': 'true' });
+  box.innerHTML = svg;
+  return box;
+}
+
 // A speaker button that reads the given text aloud.
 function speakerButton(text, hidden = false) {
   if (hidden || !canSpeak()) return null;
@@ -191,9 +198,11 @@ export async function runActivity(config) {
         el('span', { class: 'bar-spacer' })),
       el('main', { class: 'screen-body activity-body' },
         timeBar,
-        el('div', { class: 'question-card', 'data-question-id': q.id },
-          el('p', { class: 'question-prompt' }, q.prompt),
-          speakerButton(q.say || q.prompt, config.silent)),
+        el('div', { class: `question-card${q.picture ? ' has-picture' : ''}`, 'data-question-id': q.id },
+          q.picture ? picture(q.picture) : null,
+          el('div', { class: 'question-line' },
+            el('p', { class: `question-prompt${q.prompt.length > 40 ? ' question-long' : ''}` }, q.prompt),
+            speakerButton(q.say || q.prompt, config.silent))),
         input.node,
         feedback)));
 

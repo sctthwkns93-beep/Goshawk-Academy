@@ -22,15 +22,29 @@ export function band(level, easy, middle, hard) {
 }
 
 // Make up to 4 different choices including the answer. wrong() returns a wrong option.
-export function choices(answer, wrong, count = 4) {
-  const set = new Set([String(answer)]);
+// valueOf (optional) gives each choice a value, so two choices that mean the same thing
+// (like 2/4 and 4/8) are never both shown.
+export function choices(answer, wrong, count = 4, valueOf = (x) => x) {
+  const list = [String(answer)];
+  const values = new Set([String(valueOf(String(answer)))]);
   let tries = 0;
-  while (set.size < count && tries < 200) {
+  while (list.length < count && tries < 300) {
     const w = String(wrong());
-    if (w !== String(answer) && !w.includes('NaN')) set.add(w);
+    const v = String(valueOf(w));
+    if (!w.includes('NaN') && !values.has(v)) { list.push(w); values.add(v); }
     tries += 1;
   }
-  return shuffle([...set]);
+  return shuffle(list);
+}
+
+// Value of a fraction or mixed number written as text ("3/4", "2 1/3", "5"), rounded for comparing.
+export function fracValue(text) {
+  const s = String(text).trim();
+  let m = s.match(/^(\d+) (\d+)\/(\d+)$/);
+  if (m) return (Number(m[1]) + Number(m[2]) / Number(m[3])).toFixed(6);
+  m = s.match(/^(\d+)\/(\d+)$/);
+  if (m) return (Number(m[1]) / Number(m[2])).toFixed(6);
+  return Number(s).toFixed(6);
 }
 
 export function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a); }
@@ -51,3 +65,24 @@ export function roman(x) {
 
 // Value of the digit at a place (1, 10, 100...) in a number.
 export function digitAt(x, place) { return Math.floor(x / place) % 10; }
+
+// Fractions read aloud: 3/4 becomes "3 quarters", 1/2 becomes "1 half".
+const DENOM = { 2: ['half', 'halves'], 3: ['third', 'thirds'], 4: ['quarter', 'quarters'], 5: ['fifth', 'fifths'], 6: ['sixth', 'sixths'], 7: ['seventh', 'sevenths'], 8: ['eighth', 'eighths'], 9: ['ninth', 'ninths'], 10: ['tenth', 'tenths'], 12: ['twelfth', 'twelfths'], 100: ['hundredth', 'hundredths'] };
+export function fracWords(a, b) {
+  if (!DENOM[b]) return `${a} over ${b}`;
+  const names = DENOM[b];
+  return `${a} ${a === 1 ? names[0] : names[1]}`;
+}
+
+// Mixed number text: 7/3 becomes "2 1/3".
+export function mixedText(num, den) {
+  const whole = Math.floor(num / den);
+  const rest = num % den;
+  if (!rest) return String(whole);
+  return whole ? `${whole} ${rest}/${den}` : `${rest}/${den}`;
+}
+
+// Read prompts with fractions aloud: every a/b becomes words.
+export function sayFractions(text) {
+  return text.replace(/(\d+)\/(\d+)/g, (m, a, b) => fracWords(Number(a), Number(b)));
+}

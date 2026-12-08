@@ -1,6 +1,8 @@
 // All Maths topics. Areas set the order and headings on the topic screen.
 // Every topic: key (stable, part of the saved topic ID), year, area, name, make(level).
 import { NUMBER_TOPICS } from './number.js';
+import { FRACTION_TOPICS } from './fractions.js';
+import { MEASURE_TOPICS } from './measure.js';
 
 export const AREAS = [
   { key: 'number', name: 'Number and place value' },
@@ -16,7 +18,7 @@ export const AREAS = [
 export const TOPIC_START_LEVEL = 3;
 export const TOPIC_EXPECTED_LEVEL = 5;
 
-export const TOPICS = [...NUMBER_TOPICS].map((t) => ({ ...t, id: `maths.${t.key}` }));
+export const TOPICS = [...NUMBER_TOPICS, ...FRACTION_TOPICS, ...MEASURE_TOPICS].map((t) => ({ ...t, id: `maths.${t.key}` }));
 
 export const TOPIC_YEARS = [...new Set(TOPICS.map((t) => t.year))].sort();
 

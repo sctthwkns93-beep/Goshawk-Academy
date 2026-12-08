@@ -282,7 +282,11 @@ button, input { font: inherit; }
 .time-bar { height: 12px; border-radius: 999px; background: var(--chip); overflow: hidden; }
 .time-fill { display: block; height: 100%; width: 100%; background: var(--accent-2); transition-property: width; transition-timing-function: linear; }
 .time-fill.time-running { width: 0; }
-.question-card { background: var(--card); color: var(--text); border-radius: 24px; padding: 28px 20px; display: flex; align-items: center; gap: 12px; min-height: 140px; }
+.question-card { background: var(--card); color: var(--text); border-radius: 24px; padding: 28px 20px; display: flex; flex-direction: column; justify-content: center; gap: 16px; min-height: 140px; }
+.question-line { display: flex; align-items: center; gap: 12px; }
+.question-picture { display: flex; justify-content: center; }
+.question-picture svg { width: 100%; max-width: 420px; height: auto; max-height: 34vh; }
+.question-long { font-size: 28px !important; }
 .question-prompt { flex: 1; margin: 0; text-align: center; font-size: 40px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 
 .answer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }

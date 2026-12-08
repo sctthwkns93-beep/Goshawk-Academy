@@ -9,6 +9,7 @@
 //   type:        'choice' (tap one of 2 to 4 buttons), 'number' (on-screen number pad),
 //                or 'truefalse'
 //   prompt:      text shown to the child
+//   picture:     optional SVG markup drawn above the prompt (fraction bars, clocks, shapes, charts)
 //   say:         optional words to read aloud if they differ from the prompt (for example
 //                '7 times 8' instead of '7 x 8')
 //   choices:     for 'choice': array of strings
