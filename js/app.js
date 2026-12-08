@@ -32,7 +32,7 @@ function goPicker() {
 
 function goHome(child) {
   showHome(child, {
-    onSubject: (subject) => showSubject(subject, { onBack: () => goHome(child) }),
+    onSubject: (subject) => showSubject(subject, { child, onBack: () => goHome(child) }),
     onSwitch: goPicker,
     onSettings: () => goSettings(child),
     onAvatar: () => showAvatar(child, { onBack: () => goHome(child) }),

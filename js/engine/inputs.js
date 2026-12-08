@@ -1,0 +1,83 @@
+// Answer controls for each question type. Each returns { node, lock(), unlock(), markWrong(value), destroy() }.
+// onAnswer(value) is called when the child gives an answer.
+import { el } from '../ui.js';
+import { icon } from '../icons.js';
+
+export function makeInput(question, onAnswer) {
+  if (question.type === 'number') return numberPad(question, onAnswer);
+  if (question.type === 'truefalse') return buttons([['True', true], ['False', false]], onAnswer, 'tf');
+  return buttons(question.choices.map((c) => [c, c]), onAnswer, 'choice');
+}
+
+function buttons(options, onAnswer, kind) {
+  let locked = false;
+  const list = options.map(([label, value]) => {
+    const b = el('button', { class: `answer-btn answer-${kind}`, onclick: () => { if (!locked) onAnswer(value); } },
+      kind === 'tf' ? icon(value ? 'check' : 'cross') : null, el('span', {}, label));
+    b.answerValue = value;
+    return b;
+  });
+  return {
+    node: el('div', { class: `answer-grid answer-grid-${kind}` }, ...list),
+    lock() { locked = true; },
+    unlock() { locked = false; },
+    // Grey out a wrong choice so the second try is from what is left.
+    markWrong(value) { list.forEach((b) => { if (b.answerValue === value) { b.disabled = true; b.classList.add('answer-wrong'); } }); },
+    destroy() {},
+  };
+}
+
+const MAX_DIGITS = 8;
+
+function numberPad(question, onAnswer) {
+  let value = '';
+  let locked = false;
+  const display = el('div', { class: 'pad-display', 'aria-live': 'polite' }, '');
+  const check = el('button', { class: 'btn pad-check', onclick: submit }, 'Check');
+
+  function draw() {
+    display.textContent = value || '?';
+    display.classList.toggle('pad-empty', !value);
+  }
+  function press(key) {
+    if (locked) return;
+    if (key === 'del') value = value.slice(0, -1);
+    else if (key === '-') value = value.startsWith('-') ? value.slice(1) : `-${value}`;
+    else if (key === '.') { if (!value.includes('.') && value.replace('-', '').length < MAX_DIGITS) value += value === '' || value === '-' ? '0.' : '.'; }
+    else if (value.replace(/[-.]/g, '').length < MAX_DIGITS) value = value === '0' ? key : value === '-0' ? `-${key}` : value + key;
+    draw();
+  }
+  function submit() {
+    if (locked || value === '' || value === '-' || value.endsWith('.')) return;
+    onAnswer(value);
+  }
+
+  // Laptop keyboards can type too.
+  function onKey(e) {
+    if (/^[0-9]$/.test(e.key)) press(e.key);
+    else if (e.key === 'Backspace') press('del');
+    else if (e.key === '.' && question.decimals) press('.');
+    else if (e.key === '-' && question.negative) press('-');
+    else if (e.key === 'Enter') submit();
+    else return;
+    e.preventDefault();
+  }
+  document.addEventListener('keydown', onKey);
+
+  const key = (label, k, extra = '') => el('button', { class: `pad-key ${extra}`, 'aria-label': k === 'del' ? 'Delete' : label, onclick: () => press(k) }, label);
+  const bottomLeft = question.decimals ? key('.', '.') : question.negative ? key('-', '-') : el('span');
+  const keys = el('div', { class: 'pad-keys' },
+    ...['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((n) => key(n, n)),
+    bottomLeft, key('0', '0'), el('button', { class: 'pad-key pad-del', 'aria-label': 'Delete', onclick: () => press('del') }, icon('backspace')));
+  // If both decimals and negative are needed, add the minus key above the pad.
+  const extraRow = question.decimals && question.negative ? el('div', { class: 'pad-extra' }, key('- (minus)', '-', 'pad-minus')) : null;
+
+  draw();
+  return {
+    node: el('div', { class: 'pad' }, display, extraRow, keys, check),
+    lock() { locked = true; check.disabled = true; },
+    unlock() { locked = false; check.disabled = false; value = ''; draw(); },
+    markWrong() {},
+    destroy() { document.removeEventListener('keydown', onKey); },
+  };
+}
