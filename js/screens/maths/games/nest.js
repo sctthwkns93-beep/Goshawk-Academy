@@ -16,7 +16,7 @@ import { TOPICS, TOPIC_YEARS, TOPIC_START_LEVEL, topicQuestion } from '../../../
 import { getAllTopicProgress, getNestBest } from '../../../data/progress.js';
 import { starsFor } from '../../../data/rewards.js';
 import { PRAISE, ANSWER_IS, pick } from '../../../data/feedback-messages.js';
-import { showLoading, gameSession, confirmStop, showGameEnd, bestLine } from './kit.js';
+import { showLoading, gameSession, confirmStop, showGameEnd, bestLine, guarded } from './kit.js';
 
 export const SPACES = 15;
 const NUDGE_MID = 5; // the game's own level tracker starts here; its distance from 5 nudges every topic
@@ -101,7 +101,7 @@ export function showNestStart(child, { onBack }) {
   });
 }
 
-export async function playNest(child, { best, onExit }) {
+async function playNestNow(child, { best, onExit }) {
   applyTheme(child.theme);
   const loading = showLoading(onExit);
   let progress = new Map();
@@ -193,6 +193,7 @@ export async function playNest(child, { best, onExit }) {
           canSpeak() ? el('button', { class: 'speak-btn', 'aria-label': 'Read aloud', onclick: () => speak(spokenForm(q.say || q.prompt)) }, icon('speaker')) : null)),
       input.node,
       feedback);
+    if (child.auto_read_aloud && canSpeak()) speak(spokenForm(q.say || q.prompt));
 
     function record(correct, given) {
       const result = {
@@ -278,3 +279,5 @@ export async function playNest(child, { best, onExit }) {
   askNext();
 }
 
+// Checks the daily time limit and quiet hours first.
+export const playNest = guarded(playNestNow);

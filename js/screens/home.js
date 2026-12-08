@@ -8,6 +8,7 @@ import { HOME_MESSAGES, HOME_MESSAGE_SECONDS } from '../data/home-messages.js';
 import { cachedStars, getStarBalance } from '../data/rewards.js';
 import { daysThisWeek, weekStart } from '../data/badge-check.js';
 import { localDay } from '../data/progress.js';
+import { playStatus } from '../data/usage.js';
 
 let timer = null;
 
@@ -49,6 +50,14 @@ export function showHome(child, { onSubject, onSwitch, onSettings, onAvatar, onB
     flame.setAttribute('aria-label', `Learnt on ${count} of 7 days this week`);
   });
 
+  // With a daily time limit, a small note of the minutes left today.
+  const timeLeft = el('p', { class: 'time-left' });
+  if (child.daily_limit_minutes) {
+    playStatus(child).then((s) => {
+      if (s.limited && !s.timeUp) timeLeft.replaceChildren(icon('clock'), `${s.minutesLeft} ${s.minutesLeft === 1 ? 'minute' : 'minutes'} left today`);
+    }).catch(() => {});
+  }
+
   show(backTo(el('div', { class: 'screen home' },
     el('div', { class: 'home-top' },
       flame,
@@ -59,7 +68,8 @@ export function showHome(child, { onSubject, onSwitch, onSettings, onAvatar, onB
         renderAvatar(child.avatar)),
       el('div', { class: 'bubble', 'aria-live': 'polite' },
         el('p', { class: 'bubble-name' }, `Hi, ${child.nickname}!`),
-        line),
+        line,
+        timeLeft),
     ),
     el('main', { class: 'subject-grid' },
       ...SUBJECTS.map((s) => el('button', {

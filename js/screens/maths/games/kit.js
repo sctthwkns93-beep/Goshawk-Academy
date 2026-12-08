@@ -11,6 +11,12 @@ import { saveOrKeep } from '../../../data/outbox.js';
 import { addStarsLocally } from '../../../data/rewards.js';
 import { checkBadges } from '../../../data/badge-check.js';
 import { showNewBadges } from '../../badge-popup.js';
+import { guardPlay, checkAfterPlay } from '../../limits.js';
+
+// Wraps a game's play function so the daily time limit and quiet hours are checked first.
+export function guarded(play) {
+  return (child, options) => guardPlay(child, () => play(child, options), { onBack: options.onExit });
+}
 
 export function newId() {
   if (crypto.randomUUID) return crypto.randomUUID();
@@ -97,7 +103,7 @@ export function showGameEnd({ child, title, lines = [], stars = 0, saving, onAga
         el('h2', { class: 'end-title' }, title),
         ...lines.filter(Boolean),
         stars > 0 ? starLine : null,
-        el('div', { class: 'row' },
+        el('div', { class: 'row end-actions' },
           el('button', { class: 'btn btn-ghost', onclick: onExit }, 'Finish'),
           el('button', { class: 'btn', onclick: onAgain }, 'Play again'))))), onExit);
   show(screenNode);
@@ -110,6 +116,8 @@ export function showGameEnd({ child, title, lines = [], stars = 0, saving, onAga
     countEl.textContent = `+${shown}`;
     if (shown >= stars) clearInterval(counter);
   }, 40);
+
+  checkAfterPlay(child, { saving, row: screenNode.querySelector('.end-actions'), endNode: screenNode, onExit });
 
   Promise.resolve(saving).then((ok) => (ok ? checkBadges(child) : [])).then((fresh) => {
     if (fresh.length && document.body.contains(screenNode)) showNewBadges(fresh);

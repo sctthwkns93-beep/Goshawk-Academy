@@ -13,7 +13,7 @@ import { swoopDistractors, shuffle } from '../../../content/maths/games.js';
 import { getBestScore } from '../../../data/progress.js';
 import { starsFor } from '../../../data/rewards.js';
 import { END_MESSAGES } from '../../../data/feedback-messages.js';
-import { showLoading, savedLevel, gameSession, confirmStop, showGameEnd, bestLine } from './kit.js';
+import { showLoading, savedLevel, gameSession, confirmStop, showGameEnd, bestLine, guarded } from './kit.js';
 
 export const SWOOP_SECONDS = 60;
 const TOPIC = 'maths.games.swoop';
@@ -65,7 +65,7 @@ export function showSwoopStart(child, { onBack }) {
   });
 }
 
-export async function playSwoop(child, { best, onExit }) {
+async function playSwoopNow(child, { best, onExit }) {
   applyTheme(child.theme);
   const loading = showLoading(onExit);
   const startLevel = await savedLevel(child, [TOPIC, 'maths.quickfire.mixed']);
@@ -131,6 +131,7 @@ export async function playSwoop(child, { best, onExit }) {
     locked = false;
     shownAt = performance.now();
     promptEl.textContent = q.prompt;
+    if (child.auto_read_aloud && canSpeak()) speak(spokenForm(q.say || q.prompt));
     promptEl.closest('.question-card').dataset.questionId = q.id;
 
     // Clear the last answers, then float in the new ones: one per lane, spread across the sky.
@@ -248,3 +249,6 @@ export async function playSwoop(child, { best, onExit }) {
   nextSum();
   requestAnimationFrame((t) => { last = t; frame(t); });
 }
+
+// Checks the daily time limit and quiet hours first.
+export const playSwoop = guarded(playSwoopNow);

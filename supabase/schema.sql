@@ -73,6 +73,7 @@ create table public.child_profiles (
   daily_limit_minutes  smallint check (daily_limit_minutes between 5 and 600),  -- null = no limit
   quiet_start          time,                                  -- null = no quiet hours
   quiet_end            time,
+  auto_read_aloud      boolean not null default false,       -- read questions aloud automatically (patch 002)
   sort_order           smallint not null default 0,
   created_at           timestamptz not null default now(),
   updated_at           timestamptz not null default now()

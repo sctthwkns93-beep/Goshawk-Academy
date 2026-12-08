@@ -15,6 +15,7 @@ import { setSoundEnabled } from './engine/sounds.js';
 import { flush } from './data/outbox.js';
 import { applyTheme } from './themes.js';
 import { DEFAULT_THEME } from './config.js';
+import { guardPlay, setLimitActions } from './screens/limits.js';
 
 let recovering = false;
 
@@ -33,6 +34,10 @@ function goPicker() {
 }
 
 function goHome(child) {
+  guardPlay(child, () => openHome(child), { onBack: goPicker });
+}
+
+function openHome(child) {
   showHome(child, {
     onSubject: (subject) => showSubject(subject, { child, onBack: () => goHome(child) }),
     onSwitch: goPicker,
@@ -48,6 +53,8 @@ function goSettings(child) {
     onParent: () => goParent(() => goSettings(child)),
   });
 }
+
+setLimitActions({ onSwitch: goPicker });
 
 async function route(session) {
   if (recovering) return;

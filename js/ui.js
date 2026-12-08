@@ -64,6 +64,12 @@ export function backTo(node, fn) {
   return node;
 }
 
+// Change the current screen's device back action after it is shown.
+export function setBackAction(fn) {
+  backHandler = fn;
+  if (fn) guard();
+}
+
 // Pop-ups register a close function so Back closes them first. Returns a function to unregister.
 export function openPopup(close) {
   closers.push(close);

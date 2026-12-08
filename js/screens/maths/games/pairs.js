@@ -11,7 +11,7 @@ import { sayFractions } from '../../../content/maths/topics/helpers.js';
 import { PAIRS_PACKS, PAIRS_END, pairsDeck, pairsSay, shuffle } from '../../../content/maths/games.js';
 import { getFewestTurns } from '../../../data/progress.js';
 import { STARS, pairsBonus } from '../../../data/rewards.js';
-import { gameSession, confirmStop, showGameEnd, bestLine } from './kit.js';
+import { gameSession, confirmStop, showGameEnd, bestLine, guarded } from './kit.js';
 
 const TOPIC = 'maths.games.pairs';
 const PAIRS = 6;
@@ -76,7 +76,7 @@ export function showPairsStart(child, { onBack }) {
   loadBest();
 }
 
-export function playPairs(child, { pack, best, onExit }) {
+function playPairsNow(child, { pack, best, onExit }) {
   applyTheme(child.theme);
   const session = gameSession({ child, activity: 'game_pairs', topicId: TOPIC });
   const level = expectedLevel(child.year_group);
@@ -205,3 +205,6 @@ export function playPairs(child, { pack, best, onExit }) {
     });
   }
 }
+
+// Checks the daily time limit and quiet hours first.
+export const playPairs = guarded(playPairsNow);

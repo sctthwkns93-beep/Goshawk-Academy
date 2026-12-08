@@ -1,5 +1,5 @@
-// Parent area (Phase 1 version): manage child profiles, change PIN, sign out.
-// Progress, session history, time limits and quiet hours arrive in Phase 9.
+// Parent area: manage child profiles (including time limits, quiet hours and read aloud), sound,
+// change PIN, sign out. Progress and session history are added in Phase 9 part B.
 import { supabase } from '../supabase.js';
 import { el, show, screen, message, confirmBox, busy } from '../ui.js';
 import { getChildren, addChild, updateChild, deleteChild, getSoundOn, setSoundOn } from '../data/family.js';
@@ -71,19 +71,70 @@ function showChildForm({ child = null, onDone }) {
   }, `Year ${y}`)));
   drawYears();
 
+  // Time and reading settings (when editing).
+  const LIMITS = [0, 15, 20, 30, 45, 60, 90, 120];
+  let limit = Number(child?.daily_limit_minutes) || 0;
+  if (!LIMITS.includes(limit)) LIMITS.push(limit);
+  const limitButtons = el('div', { class: 'choice-row', role: 'radiogroup', 'aria-label': 'Daily time limit' });
+  const drawLimits = () => limitButtons.replaceChildren(...LIMITS.sort((a, b) => a - b).map((m) => el('button', {
+    type: 'button', role: 'radio', 'aria-checked': String(m === limit),
+    class: m === limit ? 'choice choice-on' : 'choice', onclick: () => { limit = m; drawLimits(); },
+  }, m ? `${m} min` : 'No limit')));
+  drawLimits();
+
+  const hhmm = (t, fallback) => (t ? String(t).slice(0, 5) : fallback);
+  const quietOn = el('input', { type: 'checkbox', class: 'switch', id: 'quiet-switch' });
+  quietOn.checked = Boolean(child?.quiet_start && child?.quiet_end);
+  const quietStart = el('input', { type: 'time', id: 'quiet-start', value: hhmm(child?.quiet_start, '19:30') });
+  const quietEnd = el('input', { type: 'time', id: 'quiet-end', value: hhmm(child?.quiet_end, '07:00') });
+  const quietTimes = el('div', { class: 'time-row' },
+    el('label', { for: 'quiet-start' }, 'From', quietStart),
+    el('label', { for: 'quiet-end' }, 'Until', quietEnd));
+  const showQuiet = () => { quietTimes.hidden = !quietOn.checked; };
+  quietOn.addEventListener('change', showQuiet);
+  showQuiet();
+
+  const readAloud = el('input', { type: 'checkbox', class: 'switch', id: 'read-switch' });
+  readAloud.checked = Boolean(child?.auto_read_aloud);
+
+  const timeSection = editing ? el('div', { class: 'form-section' },
+    el('h2', {}, 'Time and reading'),
+    el('label', {}, 'Daily time limit'),
+    el('p', { class: 'hint' }, 'A round or game already started is always finished first.'),
+    limitButtons,
+    el('label', { class: 'switch-row', for: 'quiet-switch' }, el('span', {}, 'Quiet hours'), quietOn),
+    el('p', { class: 'hint' }, 'The app rests at these times, for example after bedtime.'),
+    quietTimes,
+    el('label', { class: 'switch-row', for: 'read-switch' }, el('span', {}, 'Read questions aloud automatically'), readAloud),
+  ) : null;
+
   const save = el('button', { class: 'btn btn-wide', type: 'submit' }, editing ? 'Save changes' : 'Add child');
   const form = el('form', { class: 'card form', onsubmit: async (e) => {
     e.preventDefault();
     msgArea.replaceChildren();
     const name = nickname.value.trim();
     if (!name) return msgArea.append(message('Enter a nickname.'));
+    const settings = { nickname: name, year_group: year };
+    if (editing) {
+      if (quietOn.checked && (!quietStart.value || !quietEnd.value || quietStart.value === quietEnd.value)) {
+        return msgArea.append(message('Choose different start and end times for quiet hours.'));
+      }
+      settings.daily_limit_minutes = limit || null;
+      settings.quiet_start = quietOn.checked ? quietStart.value : null;
+      settings.quiet_end = quietOn.checked ? quietEnd.value : null;
+      // Only sent when changed, so the form still works before database step 002 has been run.
+      if (readAloud.checked !== Boolean(child.auto_read_aloud)) settings.auto_read_aloud = readAloud.checked;
+    }
     await busy(save, async () => {
       try {
-        if (editing) await updateChild(child.id, { nickname: name, year_group: year });
+        if (editing) await updateChild(child.id, settings);
         else await addChild({ nickname: name, year_group: year });
         onDone();
       } catch (err) {
-        msgArea.append(message(`Could not save. ${err?.message || 'Check the internet connection and try again.'}`));
+        const missing = String(err?.message || '').includes('auto_read_aloud');
+        msgArea.append(message(missing
+          ? 'Could not save read aloud. The database step for Phase 9 (patch 002) needs running in Supabase first.'
+          : `Could not save. ${err?.message || 'Check the internet connection and try again.'}`));
       }
     });
   } },
@@ -92,6 +143,7 @@ function showChildForm({ child = null, onDone }) {
     nickname,
     el('label', {}, 'Year group'),
     yearButtons,
+    timeSection,
     msgArea,
     save,
     editing ? el('button', { type: 'button', class: 'btn btn-danger-ghost btn-wide', onclick: async () => {

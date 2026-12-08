@@ -1,6 +1,7 @@
 // Keeps results on the device if they cannot be sent (for example the Wi-Fi drops),
 // and sends them when the connection is back. Full offline use comes in Phase 12.
 import { saveActivity } from './progress.js';
+import { recordLocalUsage } from './usage.js';
 
 const KEY = 'goshawk.outbox';
 let flushing = false;
@@ -19,6 +20,7 @@ export function pendingCount() {
 
 // Save now, or keep for later if that fails. Returns true if it was saved now.
 export async function saveOrKeep(payload) {
+  recordLocalUsage(payload); // daily time limit count on this device
   let saved = true;
   try {
     await saveActivity(payload);

@@ -632,3 +632,28 @@ button.star-chip { cursor: pointer; }
   .nest-board { grid-column: 1; grid-row: 2; }
   .nest-question { grid-column: 2; grid-row: 1 / span 2; }
 }
+
+/* Time limits and quiet hours */
+.time-left { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 15px; color: var(--muted); }
+.time-left:empty { display: none; }
+.time-left svg { width: 18px; height: 18px; }
+.limit-buttons { flex-wrap: wrap; }
+.limit-buttons .btn { display: inline-flex; align-items: center; gap: 8px; }
+.limit-buttons svg { width: 22px; height: 22px; }
+.limit-note { margin: 0 0 10px; font-size: 18px; font-weight: 600; color: var(--ok); }
+.form-section { margin-top: 20px; padding-top: 8px; border-top: 2px solid var(--line); }
+.form-section h2 { margin: 8px 0 0; }
+.time-row { display: flex; gap: 16px; margin-bottom: 8px; }
+.time-row[hidden] { display: none; }
+.time-row label { flex: 1; min-width: 0; margin: 0 !important; font-weight: 500; }
+.time-row input { margin-top: 6px; width: 100%; min-width: 0; }
+@media (max-width: 560px) {
+  .time-row { gap: 10px; }
+  .time-row input { font-size: 16px; padding: 8px 6px; }
+  .form .choice-row { gap: 6px; }
+  .form .choice { font-size: 14px; white-space: nowrap; padding: 0 2px; }
+}
+.form input.switch { width: 60px; height: 34px; min-height: 0; padding: 0; border: none; border-radius: 999px; background: var(--line); flex-shrink: 0; }
+.form label.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.form input.switch:checked { background: var(--ok); }
+.form .switch-row { margin: 16px 0 6px; }

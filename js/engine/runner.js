@@ -35,6 +35,7 @@ import { saveOrKeep } from '../data/outbox.js';
 import { starsFor, addStarsLocally } from '../data/rewards.js';
 import { checkBadges } from '../data/badge-check.js';
 import { showNewBadges } from '../screens/badge-popup.js';
+import { guardPlay, checkAfterPlay } from '../screens/limits.js';
 import { PRAISE, TRY_AGAIN, ANSWER_IS, TIME_UP, END_MESSAGES, pick } from '../data/feedback-messages.js';
 
 const PAUSE_CORRECT = { practice: 1200, quickfire: 600 };
@@ -90,7 +91,12 @@ function reviewCard(results) {
       el('span', { class: 'review-a' }, r.correct ? `= ${r.answer}` : `${r.given === null ? 'no answer' : `you said ${r.given}`}, answer ${r.answer}`)))));
 }
 
-export async function runActivity(config) {
+// Checks the daily time limit and quiet hours first (see js/screens/limits.js).
+export function runActivity(config) {
+  return guardPlay(config.child, () => startActivity(config), { onBack: config.onExit });
+}
+
+async function startActivity(config) {
   const { child, mode = 'practice' } = config;
   const round = Boolean(config.roundSeconds);
   const count = round ? ROUND_MAX : (config.count || 10);
@@ -228,6 +234,9 @@ export async function runActivity(config) {
             speakerButton(q.say || q.prompt, config.silent))),
         input.node,
         feedback)), exit));
+
+    // Read the question out straight away if the parent has turned this on for the child.
+    if (child.auto_read_aloud && !config.silent && canSpeak()) speak(spokenForm(q.say || q.prompt));
 
     if (round) {
       // The bar and clock show the time left in the whole round.
@@ -385,7 +394,7 @@ export async function runActivity(config) {
           el('p', { class: 'end-score' }, score),
           bestLine,
           stars > 0 ? starLine : null,
-          el('div', { class: 'row' },
+          el('div', { class: 'row end-actions' },
             el('button', { class: 'btn btn-ghost', onclick: config.onExit }, 'Finish'),
             el('button', { class: 'btn', onclick: () => runActivity({ ...config, best: typeof config.best === 'number' ? Math.max(config.best, right) : config.best }) }, 'Play again'))),
         review)), config.onExit));
@@ -402,6 +411,7 @@ export async function runActivity(config) {
 
     // Once saved, award any new badges and show them while the end screen is still up.
     const endScreen = document.querySelector('.activity-end');
+    checkAfterPlay(child, { saving, row: endScreen.querySelector('.end-actions'), endNode: endScreen, onExit: config.onExit });
     saving.then((ok) => (ok ? checkBadges(child) : [])).then((fresh) => {
       if (fresh.length && document.body.contains(endScreen)) showNewBadges(fresh);
     });
