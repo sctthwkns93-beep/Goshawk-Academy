@@ -2,13 +2,28 @@
 // Progress, session history, time limits and quiet hours arrive in Phase 9.
 import { supabase } from '../supabase.js';
 import { el, show, screen, message, confirmBox, busy } from '../ui.js';
-import { getChildren, addChild, updateChild, deleteChild } from '../data/family.js';
+import { getChildren, addChild, updateChild, deleteChild, getSoundOn, setSoundOn } from '../data/family.js';
+import { setSoundEnabled } from '../engine/sounds.js';
 import { showChangePin } from './pin.js';
 import { YEAR_GROUPS } from '../config.js';
 
 export async function showParentArea({ onExit }) {
   const list = el('div', { class: 'list' }, el('p', { class: 'muted' }, 'Loading'));
   const reopen = () => showParentArea({ onExit });
+  const soundNote = el('div');
+  const sound = el('input', { type: 'checkbox', class: 'switch', id: 'sound-switch', disabled: 'true' });
+  sound.addEventListener('change', async () => {
+    const on = sound.checked;
+    setSoundEnabled(on);
+    soundNote.replaceChildren();
+    try {
+      await setSoundOn(on);
+    } catch {
+      sound.checked = !on;
+      setSoundEnabled(!on);
+      soundNote.replaceChildren(message('Could not save. Check the internet connection.'));
+    }
+  });
 
   show(screen({ title: 'Parent area', onBack: onExit },
     el('section', { class: 'card' },
@@ -18,6 +33,8 @@ export async function showParentArea({ onExit }) {
     ),
     el('section', { class: 'card' },
       el('h2', {}, 'Settings'),
+      el('label', { class: 'switch-row', for: 'sound-switch' }, el('span', {}, 'Sound effects'), sound),
+      soundNote,
       el('button', { class: 'btn btn-ghost btn-wide', onclick: () => showChangePin({ onDone: reopen, onBack: reopen }) }, 'Change PIN'),
       el('button', { class: 'btn btn-ghost btn-wide', onclick: async () => {
         const ok = await confirmBox({ title: 'Sign out?', text: 'You will need the parent email and password to sign back in on this device.', confirmLabel: 'Sign out' });
@@ -25,6 +42,8 @@ export async function showParentArea({ onExit }) {
       } }, 'Sign out of this device'),
     ),
   ));
+
+  getSoundOn().then((on) => { sound.checked = on; sound.disabled = false; setSoundEnabled(on); }).catch(() => {});
 
   try {
     const children = await getChildren();

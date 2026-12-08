@@ -10,7 +10,9 @@ import { showSettings } from './screens/settings.js';
 import { showAvatar } from './screens/avatar.js';
 import { showBadges } from './screens/badges.js';
 import { showParentArea } from './screens/parent.js';
-import { hasPin } from './data/family.js';
+import { hasPin, getSoundOn } from './data/family.js';
+import { setSoundEnabled } from './engine/sounds.js';
+import { flush } from './data/outbox.js';
 import { applyTheme } from './themes.js';
 import { DEFAULT_THEME } from './config.js';
 
@@ -54,6 +56,8 @@ async function route(session) {
     if (!(await hasPin())) {
       return showSetPin({ onDone: () => showParentArea({ onExit: goPicker }) });
     }
+    getSoundOn().then(setSoundEnabled).catch(() => {});
+    flush();
     goPicker();
   } catch {
     show(el('div', { class: 'centre card' },

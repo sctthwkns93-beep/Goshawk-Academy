@@ -6,6 +6,18 @@ function check({ data, error }) {
   return data;
 }
 
+// ----- Family settings -----
+export async function getSoundOn() {
+  const rows = check(await supabase.from('families').select('sound_on').limit(1));
+  return rows[0] ? rows[0].sound_on !== false : true;
+}
+
+export async function setSoundOn(on) {
+  const rows = check(await supabase.from('families').select('id').limit(1));
+  if (!rows[0]) throw new Error('No family found');
+  check(await supabase.from('families').update({ sound_on: on, updated_at: new Date().toISOString() }).eq('id', rows[0].id));
+}
+
 // ----- Children -----
 export async function getChildren() {
   return check(await supabase

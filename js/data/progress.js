@@ -1,0 +1,95 @@
+// Saving activity results: topic progress, session history, daily time used and learning days.
+// Every step can safely run twice (for example after a dropped connection) without counting twice.
+import { supabase } from '../supabase.js';
+
+const RECENT_KEEP = 20;
+
+function check({ data, error }) {
+  if (error) throw error;
+  return data;
+}
+
+// Local date as YYYY-MM-DD (the device's own time zone).
+export function localDay(date = new Date()) {
+  const d = new Date(date);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export async function getTopicProgress(childId, subject, topicId) {
+  const rows = check(await supabase.from('topic_progress').select('*')
+    .eq('child_id', childId).eq('subject', subject).eq('topic_id', topicId).limit(1));
+  return rows[0] || null;
+}
+
+// payload comes from the engine: see buildPayload in js/engine/runner.js
+export async function saveActivity(p) {
+  await saveTopics(p);
+  await saveSession(p);
+  if (p.finished && p.results.length) {
+    check(await supabase.from('activity_days')
+      .upsert({ child_id: p.childId, day: p.day }, { onConflict: 'child_id,day', ignoreDuplicates: true }));
+  }
+  await recountDay(p.childId, p.day);
+}
+
+async function saveTopics(p) {
+  const byTopic = new Map();
+  p.results.forEach((r) => {
+    if (!byTopic.has(r.topicId)) byTopic.set(r.topicId, []);
+    byTopic.get(r.topicId).push(r);
+  });
+
+  for (const [topicId, results] of byTopic) {
+    const row = await getTopicProgress(p.childId, p.subject, topicId);
+    const recent = row ? row.recent || [] : [];
+    // Already saved from this session (a retry): skip.
+    if (recent.some((r) => r.s === p.sessionId)) continue;
+
+    const attempts = (row ? row.attempts : 0) + results.length;
+    const correct = (row ? row.correct : 0) + results.filter((r) => r.correct).length;
+    const newTime = results.reduce((n, r) => n + r.timeMs, 0);
+    const oldTime = row && row.avg_time_ms ? row.avg_time_ms * row.attempts : 0;
+    const newest = results.slice().reverse().map((r) => ({ c: r.correct ? 1 : 0, l: r.level, t: r.timeMs, s: p.sessionId }));
+
+    check(await supabase.from('topic_progress').upsert({
+      child_id: p.childId,
+      subject: p.subject,
+      topic_id: topicId,
+      level: p.levels[topicId] ?? (row ? row.level : 1),
+      attempts,
+      correct,
+      avg_time_ms: Math.round((oldTime + newTime) / attempts),
+      recent: [...newest, ...recent].slice(0, RECENT_KEEP),
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'child_id,subject,topic_id' }));
+  }
+}
+
+async function saveSession(p) {
+  check(await supabase.from('sessions').upsert({
+    id: p.sessionId,
+    child_id: p.childId,
+    subject: p.subject,
+    activity: p.activity,
+    topic_id: p.topicId,
+    started_at: p.startedAt,
+    ended_at: p.endedAt,
+    duration_seconds: p.durationSeconds,
+    questions: p.results.length,
+    correct: p.results.filter((r) => r.correct).length,
+    details: { mode: p.mode, finished: p.finished, answers: p.results },
+  }, { onConflict: 'id', ignoreDuplicates: true }));
+}
+
+// Daily time used = total of that day's sessions, so it can never be counted twice.
+async function recountDay(childId, day) {
+  const [y, m, d] = day.split('-').map(Number);
+  const from = new Date(y, m - 1, d);
+  const to = new Date(y, m - 1, d + 1);
+  const rows = check(await supabase.from('sessions').select('duration_seconds')
+    .eq('child_id', childId).gte('started_at', from.toISOString()).lt('started_at', to.toISOString()));
+  const seconds = rows.reduce((n, r) => n + r.duration_seconds, 0);
+  check(await supabase.from('daily_usage').upsert(
+    { child_id: childId, day, seconds, updated_at: new Date().toISOString() },
+    { onConflict: 'child_id,day' }));
+}

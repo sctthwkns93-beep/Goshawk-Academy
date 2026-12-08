@@ -14,11 +14,11 @@ export function showSubject(subject, { child, onBack }) {
     el('div', { class: 'row' },
       el('button', { class: 'btn', onclick: () => runActivity({
         child, subject: 'maths', activity: 'test_practice', topicId: 'maths.test.addition',
-        mode: 'practice', count: 6, startLevel: 2, nextQuestion: engineTestQuestion, onExit: reopen,
+        mode: 'practice', count: 6, nextQuestion: engineTestQuestion, onExit: reopen,
       }) }, 'Practice'),
       el('button', { class: 'btn', onclick: () => runActivity({
         child, subject: 'maths', activity: 'test_quickfire', topicId: 'maths.test.addition',
-        mode: 'quickfire', count: 6, secondsPerQuestion: 6, startLevel: 2, nextQuestion: engineTestQuestion, onExit: reopen,
+        mode: 'quickfire', count: 6, secondsPerQuestion: 6, nextQuestion: engineTestQuestion, onExit: reopen,
       }) }, 'Quick-fire'))) : null;
 
   show(screen({ title: subject.name, onBack },
