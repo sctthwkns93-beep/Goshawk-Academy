@@ -120,3 +120,16 @@ export async function getBestScore({ childId, activity, topicId, setting }) {
     return null;
   }
 }
+
+// Memory Pairs: fewest turns in a finished game with this pack.
+// Returns 0 when there is none yet, or null if it cannot be loaded (for example offline).
+export async function getFewestTurns({ childId, pack }) {
+  try {
+    const rows = check(await supabase.from('sessions').select('turns:details->>turns')
+      .eq('child_id', childId).eq('activity', 'game_pairs').eq('details->>finished', 'true').eq('details->>pack', pack));
+    const turns = rows.map((r) => Number(r.turns)).filter((t) => t > 0);
+    return turns.length ? Math.min(...turns) : 0;
+  } catch {
+    return null;
+  }
+}

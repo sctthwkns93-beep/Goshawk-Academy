@@ -533,3 +533,55 @@ button.star-chip { cursor: pointer; }
   .swoop-len-6 .swoop-num { font-size: 23px; }
   .swoop-card .question-prompt { font-size: 44px; }
 }
+
+/* Memory Pairs */
+.chip-row-centre { justify-content: center; }
+.screen.pairs { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.pairs-body { display: flex; flex-direction: column; gap: 12px; min-height: 0; max-width: 900px; }
+.pairs-help { display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--text-on-bg); flex-shrink: 0; }
+.pairs-help p { margin: 0; font-size: 18px; text-align: center; }
+.pairs-help .speak-btn { width: 44px; height: 44px; }
+.pairs-help .speak-btn svg { width: 24px; height: 24px; }
+.pairs-board {
+  flex: 1; min-height: 0; display: grid; gap: 12px; perspective: 1200px;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr));
+}
+@media (orientation: landscape) {
+  .pairs-board { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+}
+.pairs-card { position: relative; padding: 0; border: none; background: none; cursor: pointer; min-height: 0; font: inherit; }
+.pairs-flip {
+  position: absolute; inset: 0; transition: transform 0.35s ease; transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+}
+.pairs-card.is-up .pairs-flip { transform: rotateY(180deg); }
+.pairs-back, .pairs-front {
+  position: absolute; inset: 0; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; padding: 6px;
+}
+.pairs-back {
+  background-color: var(--bg-2); background-image: var(--bg-image); background-size: 48px 48px;
+  border: 4px solid var(--accent); color: var(--accent);
+}
+.pairs-back svg { width: 40%; height: 40%; max-width: 64px; max-height: 64px; }
+.pairs-front { transform: rotateY(180deg); border: 4px solid var(--maths); font-weight: 700; line-height: 1.15; text-align: center; }
+.pairs-q { background: var(--maths); color: var(--maths-text); }
+.pairs-a { background: var(--card); color: var(--text); }
+.pairs-text { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 4px; font-size: 34px; }
+.pairs-len-6 .pairs-text { font-size: 28px; }
+.pairs-len-7 .pairs-text { font-size: 25px; }
+.pairs-len-8 .pairs-text { font-size: 22px; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; font-size: 0.85em; }
+.frac-n { padding: 0 3px 2px; border-bottom: 3px solid currentColor; }
+.frac-d { padding: 2px 3px 0; }
+.pairs-card.is-matched .pairs-front { border-color: var(--ok); box-shadow: 0 0 0 4px var(--ok); }
+.pairs-card.is-matched { cursor: default; }
+.pairs-card.is-wrong .pairs-front { border-color: var(--english); animation: pairs-shake 0.4s; }
+@keyframes pairs-shake { 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
+@media (max-width: 560px) {
+  .pairs-board { gap: 8px; }
+  .pairs-text { font-size: 24px; }
+  .pairs-len-6 .pairs-text { font-size: 20px; }
+  .pairs-len-7 .pairs-text { font-size: 18px; }
+  .pairs-len-8 .pairs-text { font-size: 16px; }
+  .pairs-help p { font-size: 15px; }
+}

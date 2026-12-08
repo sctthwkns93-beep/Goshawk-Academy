@@ -3,6 +3,7 @@ import { el, show, screen } from '../../../ui.js';
 import { icon } from '../../../icons.js';
 import { applyTheme } from '../../../themes.js';
 import { showSwoopStart } from './swoop.js';
+import { showPairsStart } from './pairs.js';
 
 export function showGames(child, { onBack }) {
   applyTheme(child.theme);
@@ -10,7 +11,7 @@ export function showGames(child, { onBack }) {
 
   const games = [
     { key: 'swoop', name: 'Goshawk Swoop', about: 'Tap the right answer', icon: 'bolt', open: () => showSwoopStart(child, { onBack: reopen }) },
-    { key: 'pairs', name: 'Memory Pairs', about: 'Coming soon', icon: 'star', open: null },
+    { key: 'pairs', name: 'Memory Pairs', about: 'Match the cards', icon: 'star', open: () => showPairsStart(child, { onBack: reopen }) },
     { key: 'nest', name: 'Flight to the Nest', about: 'Coming soon', icon: 'compass', open: null },
   ];
 
