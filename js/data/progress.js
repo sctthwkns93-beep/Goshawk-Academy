@@ -21,6 +21,13 @@ export async function getTopicProgress(childId, subject, topicId) {
   return rows[0] || null;
 }
 
+// Every topic row for a child in a subject, as a Map of topic ID to row.
+export async function getAllTopicProgress(childId, subject) {
+  const rows = check(await supabase.from('topic_progress').select('topic_id, level, attempts, correct, recent')
+    .eq('child_id', childId).eq('subject', subject));
+  return new Map(rows.map((r) => [r.topic_id, r]));
+}
+
 // payload comes from the engine: see buildPayload in js/engine/runner.js
 export async function saveActivity(p) {
   await saveTopics(p);

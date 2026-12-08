@@ -4,6 +4,7 @@ import { icon } from '../../icons.js';
 import { applyTheme } from '../../themes.js';
 import { showQuickfireSetup } from './quickfire.js';
 import { showTimesTables } from './mtc.js';
+import { showTopics } from './topics.js';
 
 export function showMathsHome(child, { onBack }) {
   applyTheme(child.theme);
@@ -12,7 +13,7 @@ export function showMathsHome(child, { onBack }) {
   const activities = [
     { key: 'quickfire', name: 'Quick-fire', about: 'Beat the clock', icon: 'bolt', open: () => showQuickfireSetup(child, { onBack: reopen }) },
     { key: 'mtc', name: 'Times tables', about: 'Check and practise', icon: 'target', open: () => showTimesTables(child, { onBack: reopen }) },
-    { key: 'practice', name: 'Topic practice', about: 'Coming soon', icon: 'book', open: null },
+    { key: 'practice', name: 'Topic practice', about: 'Learn step by step', icon: 'book', open: () => showTopics(child, { onBack: reopen }) },
     { key: 'word', name: 'Word problems', about: 'Coming soon', icon: 'compass', open: null },
     { key: 'games', name: 'Mini games', about: 'Coming soon', icon: 'rocket', open: null },
   ];

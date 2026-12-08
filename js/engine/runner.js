@@ -4,7 +4,8 @@
 // runActivity({
 //   child, subject: 'maths', activity: 'practice', title: 'Adding',
 //   topicId: 'maths.y4.addition',  topic the activity practises (used for saved level)
-//   topic: { expectedLevels },     optional topic settings (see js/engine/adaptive.js)
+//   topic: { expectedLevels, startLevel },  optional topic settings (see js/engine/adaptive.js)
+//   saveLevels: { topicId: level }, optional levels to save when not adaptive (mixed practice)
 //   mode: 'practice' (untimed, hint then explanation) or 'quickfire' (one try, moves on),
 //   count: 10,                     number of questions
 //   secondsPerQuestion: 6,         optional time limit per question (quick-fire only)
@@ -59,7 +60,7 @@ async function startingLevel(config) {
   } catch {
     // Offline: start at the expected level for the year group.
   }
-  return clampLevel(expectedLevel(child.year_group, config.topic));
+  return clampLevel(config.topic?.startLevel ?? expectedLevel(child.year_group, config.topic));
 }
 
 // Every question with a tick or cross, plus the facts that were wrong.
@@ -126,7 +127,7 @@ export async function runActivity(config) {
       durationSeconds: Math.max(0, Math.round((endedAt - state.startedAt) / 1000)),
       day: localDay(state.startedAt),
       results: state.results,
-      levels: config.adaptive === false || !config.topicId ? {} : { [config.topicId]: tracker.level },
+      levels: config.adaptive === false || !config.topicId ? (config.saveLevels || {}) : { [config.topicId]: tracker.level },
       details: config.details || {},
     });
   }
@@ -236,7 +237,7 @@ export async function runActivity(config) {
 
     function say(cls, ...content) {
       feedback.className = `feedback ${cls}`;
-      feedback.replaceChildren(...content);
+      feedback.replaceChildren(...content.filter(Boolean));
       feedback.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
 

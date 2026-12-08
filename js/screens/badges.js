@@ -29,7 +29,7 @@ export async function showBadges(child, { onBack }) {
       return el('div', { class: 'card' },
         el('h2', {}, section.name),
         el('div', { class: 'badge-grid' }, ...badges.map((b) => badgeTile(b, earned.get(b.id)))));
-    }),
+    }).filter(Boolean),
   );
 }
 

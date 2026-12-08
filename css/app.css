@@ -416,3 +416,25 @@ button, input { font: inherit; }
   background: var(--maths); color: var(--maths-text); font-size: 28px; font-weight: 600;
 }
 .table-btn:active { transform: scale(0.96); }
+
+/* Topic practice */
+.topics-body .card { max-width: none; }
+.topics-years { justify-content: center; }
+.topics-mixed { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.topics-mixed h2 { margin-bottom: 4px; }
+.topics-mixed .btn-big { flex-shrink: 0; padding: 0 28px; }
+.topic-list { display: flex; flex-direction: column; gap: 8px; }
+.topic-row {
+  display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px; cursor: pointer; text-align: left;
+  border: 2px solid var(--line); border-radius: 16px; background: var(--card); color: var(--text); font-size: 19px; font-weight: 500;
+}
+.topic-row:active { transform: scale(0.99); }
+.topic-mark {
+  width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; border: 3px solid var(--line);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.topic-done .topic-mark { background: var(--ok); border-color: var(--ok); color: #fff; }
+.topic-mark svg { width: 18px; height: 18px; }
+.topic-name { flex: 1; }
+.topic-next { padding: 4px 12px; border-radius: 999px; background: var(--accent); color: var(--accent-text); font-size: 15px; font-weight: 600; white-space: nowrap; }
+@media (max-width: 560px) { .topics-mixed { flex-direction: column; align-items: stretch; } }
