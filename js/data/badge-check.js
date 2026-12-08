@@ -21,7 +21,7 @@ export function weekStart(day) {
 
 export async function childStats(child) {
   const [sessions, days, stars, items, topics] = await Promise.all([
-    supabase.from('sessions').select('activity, subject, correct, questions, finished:details->>finished, table:details->>table').eq('child_id', child.id),
+    supabase.from('sessions').select('activity, subject, correct, questions, finished:details->>finished, table:details->>table, turns:details->>turns').eq('child_id', child.id),
     supabase.from('activity_days').select('day').eq('child_id', child.id),
     supabase.from('star_transactions').select('amount').eq('child_id', child.id).gt('amount', 0),
     supabase.from('owned_items').select('item_id').eq('child_id', child.id),
@@ -46,6 +46,10 @@ export async function childStats(child) {
     bestMtc: best('mtc'),
     tablesPractised: new Set(done.filter((s) => s.activity === 'tables_practice' && s.table).map((s) => String(s.table))).size,
     perfectWord: done.some((s) => s.activity === 'word_problems' && s.questions > 0 && s.correct === s.questions),
+    bestSwoop: best('game_swoop'),
+    bestPairsTurns: Math.min(Infinity, ...done.filter((s) => s.activity === 'game_pairs' && Number(s.turns) > 0).map((s) => Number(s.turns))),
+    nestFinished: done.filter((s) => s.activity === 'game_nest').length,
+    gamesFinished: new Set(done.filter((s) => s.activity.startsWith('game_')).map((s) => s.activity)),
   };
 }
 

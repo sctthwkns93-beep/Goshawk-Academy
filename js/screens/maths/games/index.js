@@ -1,0 +1,26 @@
+// Maths mini games page: one tile per game. Games still to come are shown greyed out.
+import { el, show, screen } from '../../../ui.js';
+import { icon } from '../../../icons.js';
+import { applyTheme } from '../../../themes.js';
+import { showSwoopStart } from './swoop.js';
+
+export function showGames(child, { onBack }) {
+  applyTheme(child.theme);
+  const reopen = () => showGames(child, { onBack });
+
+  const games = [
+    { key: 'swoop', name: 'Goshawk Swoop', about: 'Tap the right answer', icon: 'bolt', open: () => showSwoopStart(child, { onBack: reopen }) },
+    { key: 'pairs', name: 'Memory Pairs', about: 'Coming soon', icon: 'star', open: null },
+    { key: 'nest', name: 'Flight to the Nest', about: 'Coming soon', icon: 'compass', open: null },
+  ];
+
+  show(screen({ title: 'Mini games', onBack },
+    el('div', { class: 'activity-grid' }, ...games.map((g) => el('button', {
+      class: `activity-tile${g.open ? '' : ' activity-soon'}`,
+      onclick: g.open || undefined,
+      'aria-disabled': g.open ? null : 'true',
+    },
+      el('span', { class: 'activity-icon subject-maths' }, icon(g.icon)),
+      el('span', { class: 'activity-name' }, g.name),
+      el('span', { class: 'activity-about' }, g.about))))));
+}

@@ -8,7 +8,19 @@ export const STARS = {
   finishRound: 5,
   newBest: 5,
   perfectCheck: 10, // 25 out of 25 in the times tables check
+  // Memory Pairs: 1 star per pair found (perRightAnswer), finishing (finishRound), plus a bonus for few turns.
+  pairsQuick: 10, // board finished in pairsQuickTurns turns or fewer
+  pairsQuickTurns: 9,
+  pairsGood: 5, // board finished in pairsGoodTurns turns or fewer
+  pairsGoodTurns: 13,
 };
+
+// Memory Pairs bonus for finishing in few turns (one turn = turning over two cards).
+export function pairsBonus(turns) {
+  if (turns <= STARS.pairsQuickTurns) return STARS.pairsQuick;
+  if (turns <= STARS.pairsGoodTurns) return STARS.pairsGood;
+  return 0;
+}
 
 // Stars for an activity: right answers, plus bonuses when it was finished.
 export function starsFor({ right, finished, newBest = false, perfect = false }) {

@@ -6,6 +6,7 @@ import { showQuickfireSetup } from './quickfire.js';
 import { showTimesTables } from './mtc.js';
 import { showTopics } from './topics.js';
 import { showWordProblems } from './word.js';
+import { showGames } from './games/index.js';
 
 export function showMathsHome(child, { onBack }) {
   applyTheme(child.theme);
@@ -16,7 +17,7 @@ export function showMathsHome(child, { onBack }) {
     { key: 'mtc', name: 'Times tables', about: 'Check and practise', icon: 'target', open: () => showTimesTables(child, { onBack: reopen }) },
     { key: 'practice', name: 'Topic practice', about: 'Learn step by step', icon: 'book', open: () => showTopics(child, { onBack: reopen }) },
     { key: 'word', name: 'Word problems', about: 'Maths in real life', icon: 'compass', open: () => showWordProblems(child, { onBack: reopen }) },
-    { key: 'games', name: 'Mini games', about: 'Coming soon', icon: 'rocket', open: null },
+    { key: 'games', name: 'Mini games', about: 'Play and learn', icon: 'rocket', open: () => showGames(child, { onBack: reopen }) },
   ];
 
   show(screen({ title: 'Maths', onBack },

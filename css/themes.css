@@ -15,6 +15,9 @@
    --accent           main buttons; --accent-text is the button text colour
    --accent-2         second highlight colour (profile circles, focus outlines)
    --theme-color      browser and status bar colour on phones and tablets
+   --swoop-...        Goshawk Swoop answer shapes (fish, leaves, stars, eggs, ice, shields):
+                      -fill shape colour, -edge outline, -text the number, -detail eyes and spots,
+                      -sky the play area tint
 */
 
 /* Subject colours stay the same in every world so children can find a subject by colour. */
@@ -46,6 +49,11 @@
   --accent-text: #ffffff;
   --accent-2: #2ec4b6;
   --theme-color: #0b3d5c;
+  --swoop-fill: #ffb547;
+  --swoop-edge: #e07b00;
+  --swoop-text: #3a1e00;
+  --swoop-detail: #3a1e00;
+  --swoop-sky: rgba(255, 255, 255, 0.08);
 }
 
 [data-theme="ancient_forest"] {
@@ -62,6 +70,11 @@
   --accent-text: #3d2600;
   --accent-2: #8bc34a;
   --theme-color: #1f4a2e;
+  --swoop-fill: #9ccc65;
+  --swoop-edge: #558b2f;
+  --swoop-text: #16301f;
+  --swoop-detail: #33691e;
+  --swoop-sky: rgba(255, 255, 255, 0.08);
 }
 
 [data-theme="space_station"] {
@@ -78,6 +91,11 @@
   --accent-text: #05343a;
   --accent-2: #b388ff;
   --theme-color: #1b1640;
+  --swoop-fill: #ffe082;
+  --swoop-edge: #ffb300;
+  --swoop-text: #3d2e00;
+  --swoop-detail: #ffb300;
+  --swoop-sky: rgba(255, 255, 255, 0.08);
 }
 
 [data-theme="dino_valley"] {
@@ -94,6 +112,11 @@
   --accent-text: #3d3000;
   --accent-2: #6cc551;
   --theme-color: #7a3b12;
+  --swoop-fill: #fff3e0;
+  --swoop-edge: #c8a27a;
+  --swoop-text: #3a1e08;
+  --swoop-detail: #6cc551;
+  --swoop-sky: rgba(255, 255, 255, 0.08);
 }
 
 [data-theme="arctic_expedition"] {
@@ -110,6 +133,11 @@
   --accent-text: #ffffff;
   --accent-2: #00796b;
   --theme-color: #dff1fb;
+  --swoop-fill: #ffffff;
+  --swoop-edge: #64b5f6;
+  --swoop-text: #0d3550;
+  --swoop-detail: #90caf9;
+  --swoop-sky: rgba(13, 53, 80, 0.07);
 }
 
 [data-theme="castle_quest"] {
@@ -126,4 +154,9 @@
   --accent-text: #3d2e00;
   --accent-2: #e53950;
   --theme-color: #4a1d4f;
+  --swoop-fill: #c62840;
+  --swoop-edge: #ffc107;
+  --swoop-text: #ffffff;
+  --swoop-detail: #ffc107;
+  --swoop-sky: rgba(255, 255, 255, 0.08);
 }

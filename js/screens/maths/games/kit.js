@@ -1,0 +1,123 @@
+// Shared pieces for the Maths mini games: starting level, saving, the "Stop now?" box and the end screen.
+// Games save the same way as other activities (js/engine/runner.js), so stars, learning days,
+// session history and badges all keep working.
+import { el, show, confirmBox, backTo } from '../../../ui.js';
+import { icon } from '../../../icons.js';
+import { renderAvatar } from '../../../avatar.js';
+import { playFinish } from '../../../engine/sounds.js';
+import { clampLevel, expectedLevel } from '../../../engine/adaptive.js';
+import { getTopicProgress, localDay } from '../../../data/progress.js';
+import { saveOrKeep } from '../../../data/outbox.js';
+import { addStarsLocally } from '../../../data/rewards.js';
+import { checkBadges } from '../../../data/badge-check.js';
+import { showNewBadges } from '../../badge-popup.js';
+
+export function newId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) =>
+    (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
+}
+
+// "Getting ready" while a game loads (has a back action so the device back button works).
+// Returns the screen, so a game can tell if the child went back while it was loading.
+export function showLoading(onBack) {
+  const node = backTo(el('div', { class: 'screen' }, el('main', { class: 'screen-body centre-text' }, el('p', { class: 'bar-note' }, 'Getting ready'))), onBack);
+  show(node);
+  return node;
+}
+
+// The first saved level found among the topic IDs (in order), else the year group's expected level.
+export async function savedLevel(child, topicIds, topic) {
+  for (const id of topicIds) {
+    try {
+      const row = await getTopicProgress(child.id, 'maths', id);
+      if (row) return clampLevel(Number(row.level));
+    } catch {
+      break; // Offline: use the expected level.
+    }
+  }
+  return clampLevel(expectedLevel(child.year_group, topic));
+}
+
+// One game played. Collects results and saves them once.
+// result: { questionId, prompt, answer, given, topicId, level, correct, attempts, timeMs }
+export function gameSession({ child, activity, topicId = null }) {
+  const session = {
+    id: newId(),
+    startedAt: new Date(),
+    results: [],
+    saved: false,
+    record(result) { session.results.push(result); },
+    // stars: amount to award. levels: { topicId: level } to save. details: extra session details.
+    save({ finished, stars = 0, levels = {}, details = {} }) {
+      if (session.saved || !session.results.length) return Promise.resolve(false);
+      session.saved = true;
+      const endedAt = new Date();
+      if (stars > 0) addStarsLocally(child.id, stars);
+      return saveOrKeep({
+        stars: { id: newId(), amount: stars },
+        sessionId: session.id,
+        childId: child.id,
+        subject: 'maths',
+        activity,
+        topicId,
+        mode: 'game',
+        finished,
+        startedAt: session.startedAt.toISOString(),
+        endedAt: endedAt.toISOString(),
+        durationSeconds: Math.max(0, Math.round((endedAt - session.startedAt) / 1000)),
+        day: localDay(session.startedAt),
+        results: session.results,
+        levels,
+        details,
+      });
+    },
+  };
+  return session;
+}
+
+export function confirmStop() {
+  return confirmBox({
+    title: 'Stop now?',
+    text: 'Your answers so far will still count.',
+    confirmLabel: 'Stop',
+    cancelLabel: 'Keep going',
+  });
+}
+
+// End screen: goshawk, message, score lines, stars counting up, Finish and Play again.
+// Badges are checked once saving is done and shown while the end screen is still up.
+export function showGameEnd({ child, title, lines = [], stars = 0, saving, onAgain, onExit }) {
+  playFinish();
+  const starLine = el('p', { class: 'end-stars' }, icon('star'), el('span', { class: 'end-stars-count' }, '+0'), ' stars');
+  const screenNode = backTo(el('div', { class: 'screen activity-end' },
+    el('main', { class: 'screen-body end-body' },
+      renderAvatar(child.avatar, { className: 'end-goshawk' }),
+      el('div', { class: 'card centre-text end-card' },
+        el('h2', { class: 'end-title' }, title),
+        ...lines.filter(Boolean),
+        stars > 0 ? starLine : null,
+        el('div', { class: 'row' },
+          el('button', { class: 'btn btn-ghost', onclick: onExit }, 'Finish'),
+          el('button', { class: 'btn', onclick: onAgain }, 'Play again'))))), onExit);
+  show(screenNode);
+
+  const countEl = starLine.querySelector('.end-stars-count');
+  let shown = 0;
+  const step = Math.max(1, Math.ceil(stars / 25));
+  const counter = setInterval(() => {
+    shown = Math.min(stars, shown + step);
+    countEl.textContent = `+${shown}`;
+    if (shown >= stars) clearInterval(counter);
+  }, 40);
+
+  Promise.resolve(saving).then((ok) => (ok ? checkBadges(child) : [])).then((fresh) => {
+    if (fresh.length && document.body.contains(screenNode)) showNewBadges(fresh);
+  });
+}
+
+// A line on the end screen about the best score.
+export function bestLine({ isNew, first, text }) {
+  if (isNew) return el('p', { class: 'end-best end-best-new' }, icon('star'), first ? 'Your first score!' : 'New best!');
+  return text ? el('p', { class: 'end-best' }, text) : null;
+}

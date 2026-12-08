@@ -38,6 +38,10 @@ export const BADGES = [
   { id: 'maths.mtc.full_marks', section: 'maths', name: 'Times tables champion', how: 'Get 25 out of 25 in the times tables check', icon: 'trophy', when: (s) => s.bestMtc >= 25 },
   { id: 'maths.tables_all', section: 'maths', name: 'Table traveller', how: 'Practise every times table from 2 to 12', icon: 'target', when: (s) => s.tablesPractised >= 11 },
   { id: 'maths.word_perfect', section: 'maths', name: 'Problem solver', how: 'Get every word problem right in a round', icon: 'star', when: (s) => s.perfectWord },
+  { id: 'maths.game_swoop_20', section: 'maths', name: 'Sharp eyes', how: 'Tap 20 or more right answers in one Goshawk Swoop', icon: 'target', when: (s) => s.bestSwoop >= 20 },
+  { id: 'maths.game_pairs_quick', section: 'maths', name: 'Elephant memory', how: 'Finish Memory Pairs in 9 turns or fewer', icon: 'medal', when: (s) => s.bestPairsTurns > 0 && s.bestPairsTurns <= 9 },
+  { id: 'maths.game_nest', section: 'maths', name: 'Home to roost', how: 'Reach the nest in Flight to the Nest', icon: 'rocket', when: (s) => s.nestFinished >= 1 },
+  { id: 'maths.games_all', section: 'maths', name: 'Game explorer', how: 'Finish all three maths mini games', icon: 'star', when: (s) => ['game_swoop', 'game_pairs', 'game_nest'].every((k) => s.gamesFinished.has(k)) },
   // English (rules arrive in Phase 10)
   { id: 'english.first_activity', section: 'english', name: 'Word explorer', how: 'Finish your first English activity', icon: 'book', when: (s) => s.subjects.has('english') },
   { id: 'english.spelling_10', section: 'english', name: 'Super speller', how: 'Spell 10 words right in a row', icon: 'target', when: () => false },
