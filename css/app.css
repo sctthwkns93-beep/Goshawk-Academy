@@ -357,3 +357,37 @@ button, input { font: inherit; }
 .switch:disabled { opacity: 0.5; }
 .feedback-words { flex: 1; }
 .feedback-line { text-align: center; }
+
+.activity-round { flex-direction: row; justify-content: center; gap: 24px; font-size: 20px; }
+.round-score { font-size: 20px; font-weight: 600; }
+.end-best { display: inline-flex; align-items: center; gap: 6px; font-size: 18px; color: var(--muted); margin: 0 0 8px; }
+.end-best-new { color: var(--ok); font-weight: 600; }
+.end-best svg { width: 22px; height: 22px; }
+
+/* Subject activity tiles */
+.activity-body-wide .card, .screen-body > .activity-grid { max-width: none; }
+.activity-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.activity-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 16px; cursor: pointer;
+  border: none; border-radius: 24px; background: var(--card); color: var(--text); transition: transform 0.15s;
+}
+.activity-tile:active { transform: scale(0.97); }
+.activity-icon { width: 84px; height: 84px; border-radius: 22px; display: flex; align-items: center; justify-content: center; }
+.activity-icon svg { width: 48px; height: 48px; }
+.activity-name { font-size: 22px; font-weight: 600; }
+.activity-about { font-size: 16px; color: var(--muted); }
+.activity-soon { cursor: default; opacity: 0.55; }
+.activity-soon:active { transform: none; }
+
+/* Choice chips (quick-fire setup) */
+.chip-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.chip {
+  min-height: 52px; padding: 8px 18px; border-radius: 999px; cursor: pointer;
+  border: 3px solid var(--line); background: var(--card); color: var(--text); font-size: 18px; font-weight: 500;
+}
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+.qf-card { max-width: 640px; }
+.qf-best { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 28px; font-size: 18px; color: var(--muted); margin: 0 0 12px; }
+.qf-best svg { width: 22px; height: 22px; color: var(--accent); }
+.btn-big { min-height: 64px; font-size: 24px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.btn-big svg { width: 28px; height: 28px; }

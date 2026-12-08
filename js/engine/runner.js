@@ -8,6 +8,9 @@
 //   mode: 'practice' (untimed, hint then explanation) or 'quickfire' (one try, moves on),
 //   count: 10,                     number of questions
 //   secondsPerQuestion: 6,         optional time limit per question (quick-fire only)
+//   roundSeconds: 60,              optional beat-the-clock round: as many as possible in the time (count is ignored)
+//   best: 12,                      optional previous best score, shown on the end screen
+//   details: { setting: 'auto' },  optional extra details saved with the session
 //   adaptive: true,                false = fixed difficulty (for example quick-fire by year group)
 //   level: 4,                      fixed level when adaptive is false
 //   nextQuestion: ({ index, level }) => question   (see js/engine/questions.js)
@@ -28,6 +31,9 @@ import { PRAISE, TRY_AGAIN, ANSWER_IS, TIME_UP, END_MESSAGES, pick } from '../da
 
 const PAUSE_CORRECT = { practice: 1200, quickfire: 600 };
 const PAUSE_WRONG_QUICKFIRE = 1800;
+const ROUND_PAUSE_CORRECT = 400;
+const ROUND_PAUSE_WRONG = 1200;
+const ROUND_MAX = 200;
 
 function newId() {
   if (crypto.randomUUID) return crypto.randomUUID();
@@ -54,7 +60,9 @@ async function startingLevel(config) {
 }
 
 export async function runActivity(config) {
-  const { child, mode = 'practice', count = 10 } = config;
+  const { child, mode = 'practice' } = config;
+  const round = Boolean(config.roundSeconds);
+  const count = round ? ROUND_MAX : (config.count || 10);
   applyTheme(child.theme);
   show(el('div', { class: 'screen' }, el('main', { class: 'screen-body centre-text' }, el('p', { class: 'bar-note' }, 'Getting ready'))));
 
@@ -67,13 +75,21 @@ export async function runActivity(config) {
     results: [],
     startedAt: new Date(),
     saved: false,
+    roundEndsAt: null,
+    over: false,
   };
   let cleanup = () => {};
+  let roundTimer = null;
 
   function stop() {
     cleanup();
     cleanup = () => {};
     stopSpeaking();
+  }
+
+  function stopRound() {
+    clearTimeout(roundTimer);
+    roundTimer = null;
   }
 
   function save(finished) {
@@ -94,6 +110,7 @@ export async function runActivity(config) {
       day: localDay(state.startedAt),
       results: state.results,
       levels: config.adaptive === false || !config.topicId ? {} : { [config.topicId]: tracker.level },
+      details: config.details || {},
     });
   }
 
@@ -104,7 +121,9 @@ export async function runActivity(config) {
       confirmLabel: 'Stop',
       cancelLabel: 'Keep going',
     });
-    if (!sure) return;
+    if (!sure || state.over) return;
+    state.over = true;
+    stopRound();
     stop();
     save(false);
     config.onExit();
@@ -112,7 +131,12 @@ export async function runActivity(config) {
 
   function askNext() {
     stop();
+    if (state.over) return;
     if (state.index >= count) { finish(); return; }
+    if (round && !state.roundEndsAt) {
+      state.roundEndsAt = Date.now() + config.roundSeconds * 1000;
+      roundTimer = setTimeout(finish, config.roundSeconds * 1000);
+    }
     showQuestion(config.nextQuestion({ index: state.index, level: tracker.level }));
   }
 
@@ -125,20 +149,27 @@ export async function runActivity(config) {
 
     const feedback = el('div', { class: 'feedback', 'aria-live': 'assertive' });
     const input = makeInput(q, answer);
-    const timeBar = config.secondsPerQuestion ? el('div', { class: 'time-bar' }, el('span', { class: 'time-fill' })) : null;
+    const timeBar = config.secondsPerQuestion || round ? el('div', { class: 'time-bar' }, el('span', { class: 'time-fill' })) : null;
+    const rightSoFar = state.results.filter((r) => r.correct).length;
+    const clock = round ? el('span', { class: 'activity-count' }) : null;
+    let ticker = null;
 
     cleanup = () => {
       clearTimeout(timer);
       clearTimeout(countdown);
+      clearInterval(ticker);
       input.destroy();
     };
 
     show(el('div', { class: 'screen activity' },
       el('header', { class: 'bar' },
         el('button', { class: 'icon-btn', 'aria-label': 'Stop', onclick: exit }, icon('close')),
-        el('div', { class: 'activity-progress' },
-          el('span', { class: 'activity-count' }, `${state.index + 1} of ${count}`),
-          el('span', { class: 'progress-track' }, el('span', { class: 'progress-fill', style: `width:${(state.index / count) * 100}%` }))),
+        round
+          ? el('div', { class: 'activity-progress activity-round' },
+            el('span', { class: 'round-score' }, `${rightSoFar} right`), clock)
+          : el('div', { class: 'activity-progress' },
+            el('span', { class: 'activity-count' }, `${state.index + 1} of ${count}`),
+            el('span', { class: 'progress-track' }, el('span', { class: 'progress-fill', style: `width:${(state.index / count) * 100}%` }))),
         el('span', { class: 'bar-spacer' })),
       el('main', { class: 'screen-body activity-body' },
         timeBar,
@@ -148,7 +179,17 @@ export async function runActivity(config) {
         input.node,
         feedback)));
 
-    if (timeBar) {
+    if (round) {
+      // The bar and clock show the time left in the whole round.
+      const fill = timeBar.firstChild;
+      const left = () => Math.max(0, state.roundEndsAt - Date.now());
+      const tick = () => { clock.textContent = `${Math.ceil(left() / 1000)}s`; };
+      fill.style.width = `${(left() / (config.roundSeconds * 1000)) * 100}%`;
+      fill.style.transitionDuration = `${left() / 1000}s`;
+      requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = '0'; }));
+      tick();
+      ticker = setInterval(tick, 250);
+    } else if (timeBar) {
       // Start the shrinking bar on the next frame so the animation runs.
       const fill = timeBar.firstChild;
       fill.style.transitionDuration = `${config.secondsPerQuestion}s`;
@@ -200,7 +241,7 @@ export async function runActivity(config) {
         const p = pick(PRAISE);
         say('feedback-ok', el('p', { class: 'feedback-title', 'data-audio-id': p.id }, p.text));
         record(true);
-        next(PAUSE_CORRECT[mode] || 1200);
+        next(round ? ROUND_PAUSE_CORRECT : PAUSE_CORRECT[mode] || 1200);
         return;
       }
 
@@ -214,7 +255,7 @@ export async function runActivity(config) {
           timedOut ? el('p', { class: 'feedback-title', 'data-audio-id': TIME_UP.id }, TIME_UP.text) : null,
           el('p', { class: 'feedback-answer' }, `${ANSWER_IS.text} ${answerText(q)}`));
         record(false);
-        next(PAUSE_WRONG_QUICKFIRE);
+        next(round ? ROUND_PAUSE_WRONG : PAUSE_WRONG_QUICKFIRE);
         return;
       }
 
@@ -240,22 +281,33 @@ export async function runActivity(config) {
   }
 
   function finish() {
+    if (state.over) return;
+    state.over = true;
+    stopRound();
     stop();
     save(true);
     const right = state.results.filter((r) => r.correct).length;
     const total = state.results.length;
     const message = END_MESSAGES.find((m) => total && right / total >= m.min) || END_MESSAGES[END_MESSAGES.length - 1];
     playFinish();
+    const score = round ? `You got ${right} right in ${config.roundSeconds} seconds` : `You got ${right} out of ${total}`;
+    let bestLine = null;
+    if (typeof config.best === 'number') {
+      bestLine = right > config.best
+        ? el('p', { class: 'end-best end-best-new' }, icon('star'), config.best > 0 ? 'New best score!' : 'Your first score!')
+        : el('p', { class: 'end-best' }, `Your best is ${config.best}`);
+    }
 
     show(el('div', { class: 'screen activity-end' },
       el('main', { class: 'screen-body end-body' },
         renderAvatar(child.avatar, { className: 'end-goshawk' }),
         el('div', { class: 'card centre-text end-card' },
           el('h2', { class: 'end-title', 'data-audio-id': message.id }, message.text),
-          el('p', { class: 'end-score' }, `You got ${right} out of ${total}`),
+          el('p', { class: 'end-score' }, score),
+          bestLine,
           el('div', { class: 'row' },
             el('button', { class: 'btn btn-ghost', onclick: config.onExit }, 'Finish'),
-            el('button', { class: 'btn', onclick: () => runActivity(config) }, 'Play again'))))));
+            el('button', { class: 'btn', onclick: () => runActivity({ ...config, best: typeof config.best === 'number' ? Math.max(config.best, right) : config.best }) }, 'Play again'))))));
 
     if (config.onFinish) config.onFinish({ ...state, right, total, level: tracker.level });
   }

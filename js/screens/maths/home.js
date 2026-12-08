@@ -1,0 +1,28 @@
+// Maths home page: one big tile per activity. Activities still to come are shown greyed out.
+import { el, show, screen } from '../../ui.js';
+import { icon } from '../../icons.js';
+import { applyTheme } from '../../themes.js';
+import { showQuickfireSetup } from './quickfire.js';
+
+export function showMathsHome(child, { onBack }) {
+  applyTheme(child.theme);
+  const reopen = () => showMathsHome(child, { onBack });
+
+  const activities = [
+    { key: 'quickfire', name: 'Quick-fire', about: 'Beat the clock', icon: 'bolt', open: () => showQuickfireSetup(child, { onBack: reopen }) },
+    { key: 'mtc', name: 'Times tables check', about: 'Coming next', icon: 'target', open: null },
+    { key: 'practice', name: 'Topic practice', about: 'Coming soon', icon: 'book', open: null },
+    { key: 'word', name: 'Word problems', about: 'Coming soon', icon: 'compass', open: null },
+    { key: 'games', name: 'Mini games', about: 'Coming soon', icon: 'rocket', open: null },
+  ];
+
+  show(screen({ title: 'Maths', onBack },
+    el('div', { class: 'activity-grid' }, ...activities.map((a) => el('button', {
+      class: `activity-tile${a.open ? '' : ' activity-soon'}`,
+      onclick: a.open || undefined,
+      'aria-disabled': a.open ? null : 'true',
+    },
+      el('span', { class: 'activity-icon subject-maths' }, icon(a.icon)),
+      el('span', { class: 'activity-name' }, a.name),
+      el('span', { class: 'activity-about' }, a.about))))));
+}

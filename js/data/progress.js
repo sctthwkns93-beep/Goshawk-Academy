@@ -77,7 +77,7 @@ async function saveSession(p) {
     duration_seconds: p.durationSeconds,
     questions: p.results.length,
     correct: p.results.filter((r) => r.correct).length,
-    details: { mode: p.mode, finished: p.finished, answers: p.results },
+    details: { ...(p.details || {}), mode: p.mode, finished: p.finished, answers: p.results },
   }, { onConflict: 'id', ignoreDuplicates: true }));
 }
 
@@ -92,4 +92,19 @@ async function recountDay(childId, day) {
   check(await supabase.from('daily_usage').upsert(
     { child_id: childId, day, seconds, updated_at: new Date().toISOString() },
     { onConflict: 'child_id,day' }));
+}
+
+// Best number right in finished sessions of an activity, optionally for one setting.
+// Returns 0 when there is none yet, or null if it cannot be loaded (for example offline).
+export async function getBestScore({ childId, activity, topicId, setting }) {
+  try {
+    let query = supabase.from('sessions').select('correct')
+      .eq('child_id', childId).eq('activity', activity).eq('details->>finished', 'true');
+    if (topicId) query = query.eq('topic_id', topicId);
+    if (setting) query = query.eq('details->>setting', setting);
+    const rows = check(await query.order('correct', { ascending: false }).limit(1));
+    return rows[0] ? rows[0].correct : 0;
+  } catch {
+    return null;
+  }
 }
