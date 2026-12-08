@@ -6,6 +6,8 @@ import { renderAvatar } from '../avatar.js';
 import { SLOTS, ITEMS } from '../data/items.js';
 import { getOwnedItemIds, saveAvatar } from '../data/avatar.js';
 import { cachedStars, getStarBalance, buyItem } from '../data/rewards.js';
+import { checkBadges } from '../data/badge-check.js';
+import { showNewBadges } from './badge-popup.js';
 
 export async function showAvatar(child, { onBack }) {
   applyTheme(child.theme);
@@ -88,6 +90,8 @@ export async function showAvatar(child, { onBack }) {
       try {
         await saveAvatar(child.id, { ...avatar });
         child.avatar = { ...avatar };
+        // Buying or completing an outfit can earn a badge.
+        checkBadges(child).then(showNewBadges);
       } catch {
         Object.keys(avatar).forEach((k) => delete avatar[k]);
         Object.assign(avatar, child.avatar || before);

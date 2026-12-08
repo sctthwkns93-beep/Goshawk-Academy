@@ -33,6 +33,8 @@ import { canSpeak, speak, stopSpeaking, spokenForm } from './voice.js';
 import { getTopicProgress, localDay } from '../data/progress.js';
 import { saveOrKeep } from '../data/outbox.js';
 import { starsFor, addStarsLocally } from '../data/rewards.js';
+import { checkBadges } from '../data/badge-check.js';
+import { showNewBadges } from '../screens/badge-popup.js';
 import { PRAISE, TRY_AGAIN, ANSWER_IS, TIME_UP, END_MESSAGES, pick } from '../data/feedback-messages.js';
 
 const PAUSE_CORRECT = { practice: 1200, quickfire: 600 };
@@ -131,12 +133,12 @@ export async function runActivity(config) {
   }
 
   function save(finished) {
-    if (state.saved || !state.results.length) return;
+    if (state.saved || !state.results.length) return Promise.resolve(false);
     state.saved = true;
     const endedAt = new Date();
     const stars = earned(finished);
     if (stars > 0) addStarsLocally(child.id, stars);
-    saveOrKeep({
+    return saveOrKeep({
       stars: { id: newId(), amount: stars },
       sessionId: state.sessionId,
       childId: child.id,
@@ -358,7 +360,7 @@ export async function runActivity(config) {
     state.over = true;
     stopRound();
     stop();
-    save(true);
+    const saving = save(true);
     const right = state.results.filter((r) => r.correct).length;
     const total = state.results.length;
     const message = END_MESSAGES.find((m) => total && right / total >= m.min) || END_MESSAGES[END_MESSAGES.length - 1];
@@ -397,6 +399,12 @@ export async function runActivity(config) {
       countEl.textContent = `+${shown}`;
       if (shown >= stars) clearInterval(counter);
     }, 40);
+
+    // Once saved, award any new badges and show them while the end screen is still up.
+    const endScreen = document.querySelector('.activity-end');
+    saving.then((ok) => (ok ? checkBadges(child) : [])).then((fresh) => {
+      if (fresh.length && document.body.contains(endScreen)) showNewBadges(fresh);
+    });
 
     if (config.onFinish) config.onFinish({ ...state, right, total, level: tracker.level, stars });
   }

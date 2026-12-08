@@ -17,16 +17,19 @@ export function pendingCount() {
   return read().length;
 }
 
-// Save now, or keep for later if that fails.
+// Save now, or keep for later if that fails. Returns true if it was saved now.
 export async function saveOrKeep(payload) {
+  let saved = true;
   try {
     await saveActivity(payload);
   } catch {
+    saved = false;
     const list = read();
     if (!list.some((p) => p.sessionId === payload.sessionId)) list.push(payload);
     write(list);
   }
   flush();
+  return saved;
 }
 
 // Try to send anything kept from earlier.

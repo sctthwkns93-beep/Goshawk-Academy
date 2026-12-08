@@ -4,6 +4,7 @@ import { icon } from '../icons.js';
 import { applyTheme } from '../themes.js';
 import { BADGES, BADGE_SECTIONS } from '../data/badges.js';
 import { getEarnedBadges } from '../data/rewards.js';
+import { badgeMedal } from './badge-popup.js';
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -35,11 +36,10 @@ export async function showBadges(child, { onBack }) {
 
 function badgeTile(badge, earnedAt) {
   const got = Boolean(earnedAt);
-  const picture = badge.art
-    ? el('img', { src: `img/badges/${badge.art}`, alt: '' })
-    : icon(badge.icon);
+  const medal = badgeMedal(badge);
+  if (!got) medal.append(el('span', { class: 'badge-lock' }, icon('lock')));
   return el('div', { class: `badge-tile badge-${badge.section}${got ? '' : ' badge-locked'}` },
-    el('span', { class: 'badge-medal' }, picture, got ? null : el('span', { class: 'badge-lock' }, icon('lock'))),
+    medal,
     el('span', { class: 'badge-name' }, badge.name),
     el('span', { class: 'badge-how' }, got ? `Earned ${dateFormat.format(new Date(earnedAt))}` : badge.how));
 }

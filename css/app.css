@@ -458,3 +458,22 @@ button.star-chip { cursor: pointer; }
 .end-stars { display: inline-flex; align-items: center; gap: 6px; font-size: 24px; font-weight: 600; margin: 0 0 10px; }
 .end-stars svg { width: 30px; height: 30px; color: #f5a623; fill: #ffd23f; }
 .end-card .end-best, .end-card .end-stars { display: flex; justify-content: center; }
+
+/* Weekly flame */
+.home-top { justify-content: space-between; align-items: center; gap: 12px; }
+.week-chip { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 16px 6px 12px; border-radius: 999px; background: var(--card); color: var(--text); font-size: 17px; font-weight: 600; }
+.week-chip > .icon svg { width: 24px; height: 24px; color: var(--muted); }
+.week-lit > .icon svg { color: #f2711c; fill: #ffb547; }
+.week-dots { display: inline-flex; gap: 5px; }
+.week-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); }
+.week-dot.week-today { border-color: var(--muted); }
+.week-dot.week-on { background: #f2711c; border-color: #f2711c; }
+@media (max-width: 560px) { .week-text { display: none; } .week-dot { width: 10px; height: 10px; } }
+
+/* New badge pop-up */
+.badge-pop { text-align: center; }
+.badge-pop-title { margin: 0 0 12px; font-size: 28px; font-weight: 700; color: var(--ok); }
+.badge-pop-medal { display: flex; justify-content: center; margin-bottom: 8px; }
+.badge-pop-medal .badge-medal { width: 120px; height: 120px; }
+.badge-pop-medal .badge-medal svg { width: 60px; height: 60px; }
+.badge-pop h2 { margin: 4px 0; }

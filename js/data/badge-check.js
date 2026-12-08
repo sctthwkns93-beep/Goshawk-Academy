@@ -1,0 +1,87 @@
+// Works out a child's numbers (activities, learning days, stars, items, mastery) and awards any
+// badges they have newly earned. Runs after an activity or a purchase, when online.
+// Badges missed while offline are caught up the next time it runs.
+import { supabase } from '../supabase.js';
+import { BADGES } from './badges.js';
+import { isMastered } from '../engine/adaptive.js';
+import { TOPIC_EXPECTED_LEVEL } from '../content/maths/topics/index.js';
+
+function check({ data, error }) {
+  if (error) throw error;
+  return data;
+}
+
+// Monday of the week a YYYY-MM-DD day falls in, as YYYY-MM-DD.
+export function weekStart(day) {
+  const [y, m, d] = day.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+export async function childStats(child) {
+  const [sessions, days, stars, items, topics] = await Promise.all([
+    supabase.from('sessions').select('activity, subject, correct, questions, finished:details->>finished, table:details->>table').eq('child_id', child.id),
+    supabase.from('activity_days').select('day').eq('child_id', child.id),
+    supabase.from('star_transactions').select('amount').eq('child_id', child.id).gt('amount', 0),
+    supabase.from('owned_items').select('item_id').eq('child_id', child.id),
+    supabase.from('topic_progress').select('topic_id, level, recent').eq('child_id', child.id).eq('subject', 'maths'),
+  ].map((q) => q.then(check)));
+
+  const done = sessions.filter((s) => String(s.finished) === 'true');
+  const perWeek = new Map();
+  days.forEach(({ day }) => { const w = weekStart(day); perWeek.set(w, (perWeek.get(w) || 0) + 1); });
+  const best = (activity) => Math.max(0, ...done.filter((s) => s.activity === activity).map((s) => s.correct));
+
+  return {
+    finished: done.length,
+    subjects: new Set(done.map((s) => s.subject)),
+    bestWeek: Math.max(0, ...perWeek.values()),
+    goodWeeks: [...perWeek.values()].filter((n) => n >= 3).length,
+    starsEarned: stars.reduce((n, r) => n + r.amount, 0),
+    itemsOwned: items.length,
+    slotsWorn: Object.values(child.avatar || {}).filter(Boolean).length,
+    mathsMastered: topics.filter((t) => t.topic_id.match(/^maths\.y\d\./) && isMastered(t.recent, Number(t.level), TOPIC_EXPECTED_LEVEL)).length,
+    bestQuickfire: best('quickfire'),
+    bestMtc: best('mtc'),
+    tablesPractised: new Set(done.filter((s) => s.activity === 'tables_practice' && s.table).map((s) => String(s.table))).size,
+    perfectWord: done.some((s) => s.activity === 'word_problems' && s.questions > 0 && s.correct === s.questions),
+  };
+}
+
+// Award new badges. Returns the badges earned just now (empty if none, or if offline).
+export async function checkBadges(child) {
+  try {
+    const [stats, earnedRows] = await Promise.all([
+      childStats(child),
+      supabase.from('badges_earned').select('badge_id').eq('child_id', child.id).then(check),
+    ]);
+    const have = new Set(earnedRows.map((r) => r.badge_id));
+    const fresh = BADGES.filter((b) => !have.has(b.id) && b.when && b.when(stats));
+    if (fresh.length) {
+      check(await supabase.from('badges_earned').upsert(
+        fresh.map((b) => ({ child_id: child.id, badge_id: b.id })),
+        { onConflict: 'child_id,badge_id', ignoreDuplicates: true }));
+    }
+    return fresh;
+  } catch {
+    return [];
+  }
+}
+
+// Days learnt this week (Monday to Sunday), as YYYY-MM-DD strings. Cached on the device for offline.
+export async function daysThisWeek(child, today) {
+  const key = `goshawk.week.${child.id}`;
+  const monday = weekStart(today);
+  try {
+    const rows = check(await supabase.from('activity_days').select('day').eq('child_id', child.id).gte('day', monday));
+    const list = rows.map((r) => r.day);
+    try { localStorage.setItem(key, JSON.stringify({ monday, list })); } catch { /* not important */ }
+    return list;
+  } catch {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      return saved && saved.monday === monday ? saved.list : [];
+    } catch { return []; }
+  }
+}

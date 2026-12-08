@@ -1,12 +1,13 @@
-// Milestone badges shown on the Badges page. Example list for now; the full list is agreed in Phase 7.
-// Badges are awarded from Phase 7 onwards.
+// Milestone badges shown on the Badges page and awarded automatically.
 //
 // id       unique and never changed once in use (saved in the database), section.name style
 // section  overall, english, maths or science (sets the badge colour and heading)
 // name     shown to the child
 // how      how to earn it, shown on locked badges
-// icon     star, trophy, flame, medal, target, crown, bolt, compass or rocket
+// icon     star, trophy, flame, medal, target, crown, bolt, compass, rocket, check or book
 // art      optional picture file in img/badges/ to replace the drawn icon later
+// when     rule for earning it, using the child's numbers (see js/data/badge-check.js).
+//          English and Science rules are added in Phases 10 and 11.
 
 export const BADGE_SECTIONS = [
   { key: 'overall', name: 'Goshawk Academy' },
@@ -16,16 +17,31 @@ export const BADGE_SECTIONS = [
 ];
 
 export const BADGES = [
-  { id: 'overall.first_activity', section: 'overall', name: 'First flight', how: 'Finish your first activity', icon: 'rocket' },
-  { id: 'overall.streak_3', section: 'overall', name: 'On a roll', how: 'Learn 3 days in a row', icon: 'flame' },
-  { id: 'overall.streak_7', section: 'overall', name: 'Week of wings', how: 'Learn 7 days in a row', icon: 'flame' },
-  { id: 'overall.stars_100', section: 'overall', name: 'Star collector', how: 'Earn 100 stars', icon: 'star' },
-  { id: 'overall.all_subjects', section: 'overall', name: 'All-rounder', how: 'Try English, Maths and Science', icon: 'compass' },
-  { id: 'maths.first_quiz', section: 'maths', name: 'Number cruncher', how: 'Finish your first maths quiz', icon: 'bolt' },
-  { id: 'maths.mtc.full_marks', section: 'maths', name: 'Times tables champion', how: 'Get 25 out of 25 in the times tables check', icon: 'trophy' },
-  { id: 'maths.topic_master', section: 'maths', name: 'Maths master', how: 'Master a maths topic', icon: 'crown' },
-  { id: 'english.first_activity', section: 'english', name: 'Word explorer', how: 'Finish your first English activity', icon: 'medal' },
-  { id: 'english.spelling_10', section: 'english', name: 'Super speller', how: 'Spell 10 words right in a row', icon: 'target' },
-  { id: 'science.first_activity', section: 'science', name: 'Curious mind', how: 'Finish your first science activity', icon: 'medal' },
-  { id: 'science.topic_master', section: 'science', name: 'Science star', how: 'Master a science topic', icon: 'star' },
+  // Overall
+  { id: 'overall.first_activity', section: 'overall', name: 'First flight', how: 'Finish your first activity', icon: 'rocket', when: (s) => s.finished >= 1 },
+  { id: 'overall.week_3', section: 'overall', name: 'Busy bird', how: 'Learn on 3 days in one week', icon: 'flame', when: (s) => s.bestWeek >= 3 },
+  { id: 'overall.week_5', section: 'overall', name: 'Super week', how: 'Learn on 5 days in one week', icon: 'flame', when: (s) => s.bestWeek >= 5 },
+  { id: 'overall.week_7', section: 'overall', name: 'Every single day', how: 'Learn on all 7 days of a week', icon: 'flame', when: (s) => s.bestWeek >= 7 },
+  { id: 'overall.good_weeks_4', section: 'overall', name: 'Steady flyer', how: 'Have 4 weeks with 3 or more learning days', icon: 'compass', when: (s) => s.goodWeeks >= 4 },
+  { id: 'overall.stars_100', section: 'overall', name: 'Star collector', how: 'Earn 100 stars', icon: 'star', when: (s) => s.starsEarned >= 100 },
+  { id: 'overall.stars_500', section: 'overall', name: 'Star gatherer', how: 'Earn 500 stars', icon: 'star', when: (s) => s.starsEarned >= 500 },
+  { id: 'overall.stars_1000', section: 'overall', name: 'Superstar', how: 'Earn 1,000 stars', icon: 'crown', when: (s) => s.starsEarned >= 1000 },
+  { id: 'overall.first_item', section: 'overall', name: 'New look', how: 'Buy your first item for your goshawk', icon: 'check', when: (s) => s.itemsOwned >= 1 },
+  { id: 'overall.full_outfit', section: 'overall', name: 'Fully dressed', how: 'Dress your goshawk in all 6 places at once', icon: 'trophy', when: (s) => s.slotsWorn >= 6 },
+  { id: 'overall.all_subjects', section: 'overall', name: 'All-rounder', how: 'Finish an activity in English, Maths and Science', icon: 'compass', when: (s) => ['english', 'maths', 'science'].every((k) => s.subjects.has(k)) },
+  // Maths
+  { id: 'maths.first_quiz', section: 'maths', name: 'Number cruncher', how: 'Finish your first maths activity', icon: 'bolt', when: (s) => s.subjects.has('maths') },
+  { id: 'maths.first_mastered', section: 'maths', name: 'Topic tamer', how: 'Master your first maths topic', icon: 'check', when: (s) => s.mathsMastered >= 1 },
+  { id: 'maths.mastered_5', section: 'maths', name: 'Maths explorer', how: 'Master 5 maths topics', icon: 'medal', when: (s) => s.mathsMastered >= 5 },
+  { id: 'maths.mastered_10', section: 'maths', name: 'Maths master', how: 'Master 10 maths topics', icon: 'crown', when: (s) => s.mathsMastered >= 10 },
+  { id: 'maths.quickfire_20', section: 'maths', name: 'Lightning fast', how: 'Get 20 or more right in one quick-fire round', icon: 'bolt', when: (s) => s.bestQuickfire >= 20 },
+  { id: 'maths.mtc.full_marks', section: 'maths', name: 'Times tables champion', how: 'Get 25 out of 25 in the times tables check', icon: 'trophy', when: (s) => s.bestMtc >= 25 },
+  { id: 'maths.tables_all', section: 'maths', name: 'Table traveller', how: 'Practise every times table from 2 to 12', icon: 'target', when: (s) => s.tablesPractised >= 11 },
+  { id: 'maths.word_perfect', section: 'maths', name: 'Problem solver', how: 'Get every word problem right in a round', icon: 'star', when: (s) => s.perfectWord },
+  // English (rules arrive in Phase 10)
+  { id: 'english.first_activity', section: 'english', name: 'Word explorer', how: 'Finish your first English activity', icon: 'book', when: (s) => s.subjects.has('english') },
+  { id: 'english.spelling_10', section: 'english', name: 'Super speller', how: 'Spell 10 words right in a row', icon: 'target', when: () => false },
+  // Science (rules arrive in Phase 11)
+  { id: 'science.first_activity', section: 'science', name: 'Curious mind', how: 'Finish your first science activity', icon: 'medal', when: (s) => s.subjects.has('science') },
+  { id: 'science.topic_master', section: 'science', name: 'Science star', how: 'Master a science topic', icon: 'star', when: () => false },
 ];

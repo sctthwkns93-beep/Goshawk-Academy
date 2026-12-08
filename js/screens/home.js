@@ -6,6 +6,8 @@ import { SUBJECTS } from '../subjects.js';
 import { renderAvatar } from '../avatar.js';
 import { HOME_MESSAGES, HOME_MESSAGE_SECONDS } from '../data/home-messages.js';
 import { cachedStars, getStarBalance } from '../data/rewards.js';
+import { daysThisWeek, weekStart } from '../data/badge-check.js';
+import { localDay } from '../data/progress.js';
 
 let timer = null;
 
@@ -27,8 +29,29 @@ export function showHome(child, { onSubject, onSwitch, onSettings, onAvatar, onB
   const starCount = el('span', {}, String(cachedStars(child.id)));
   getStarBalance(child.id).then((b) => { starCount.textContent = String(b); }).catch(() => {});
 
+  // Gentle weekly flame: one dot per day this week (Monday to Sunday), lit on days with learning.
+  const today = localDay();
+  const monday = weekStart(today);
+  const weekDays = Array.from({ length: 7 }, (_, i) => {
+    const [y, m, d] = monday.split('-').map(Number);
+    return localDay(new Date(y, m - 1, d + i));
+  });
+  const dots = weekDays.map((d) => el('span', { class: `week-dot${d === today ? ' week-today' : ''}` }));
+  const weekText = el('span', { class: 'week-text' }, 'This week');
+  const flame = el('div', { class: 'week-chip', role: 'img', 'aria-label': 'Days learnt this week' },
+    icon('flame'), el('span', { class: 'week-dots' }, ...dots), weekText);
+  daysThisWeek(child, today).then((list) => {
+    const set = new Set(list);
+    weekDays.forEach((d, i) => dots[i].classList.toggle('week-on', set.has(d)));
+    const count = weekDays.filter((d) => set.has(d)).length;
+    weekText.textContent = count ? `${count} of 7 days` : 'This week';
+    flame.classList.toggle('week-lit', count > 0);
+    flame.setAttribute('aria-label', `Learnt on ${count} of 7 days this week`);
+  });
+
   show(el('div', { class: 'screen home' },
     el('div', { class: 'home-top' },
+      flame,
       el('button', { class: 'star-chip', 'aria-label': 'Your stars. Spend them in Dress up', onclick: leave(onAvatar) }, icon('star'), starCount)),
     el('section', { class: 'home-hero' },
       // Tap the goshawk to dress it up.
