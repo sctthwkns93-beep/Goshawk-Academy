@@ -25,6 +25,7 @@ export function showTimesTables(child, { onBack }) {
       silent: true,
       pauseSeconds: MTC_PAUSE,
       review: true,
+      perfectBonus: true,
       adaptive: false,
       best: typeof best === 'number' ? best : undefined,
       nextQuestion: ({ index }) => questions[index],

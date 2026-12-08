@@ -5,7 +5,7 @@
 // id        unique, lowercase with underscores, starts with the slot (saved in the database)
 // slot      one of the SLOTS keys below
 // name      shown to the child
-// price     stars needed in the shop (shop arrives in Phase 7)
+// price     stars needed in the shop. Bands: 50 everyday, 100 special, 200 rare
 // file      image in img/avatar/items/
 // backFile  only for items that wrap behind the bird (capes, wings, backpacks): the part drawn behind
 // free      true = every child has it without buying (used for test items)
@@ -23,8 +23,8 @@ export const SLOTS = [
 export const LAYER_ORDER = ['back:behind', 'bird', 'ankle', 'body', 'neck', 'eyes', 'head', 'back:front'];
 
 export const ITEMS = [
-  { id: 'head_woolly_hat', slot: 'head', name: 'Woolly hat', price: 0, file: 'head_woolly_hat.webp', free: true },
-  { id: 'neck_striped_scarf', slot: 'neck', name: 'Striped scarf', price: 0, file: 'neck_striped_scarf.webp', free: true },
+  { id: 'head_woolly_hat', slot: 'head', name: 'Woolly hat', price: 20, file: 'head_woolly_hat.webp' },
+  { id: 'neck_striped_scarf', slot: 'neck', name: 'Striped scarf', price: 30, file: 'neck_striped_scarf.webp' },
 ];
 
 export function findItem(id) {

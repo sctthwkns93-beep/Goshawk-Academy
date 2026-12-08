@@ -15,6 +15,7 @@
 //   silent: true,                  times tables check style: no feedback or sounds during, no speaker
 //   pauseSeconds: 3,               with silent: pause between questions
 //   review: true,                  end screen lists every question, right or wrong, and facts to practise
+//   perfectBonus: true,            extra stars for getting every question right (times tables check)
 //   adaptive: true,                false = fixed difficulty (for example quick-fire by year group)
 //   level: 4,                      fixed level when adaptive is false
 //   nextQuestion: ({ index, level }) => question   (see js/engine/questions.js)
@@ -31,6 +32,7 @@ import { createLevelTracker, expectedLevel, clampLevel } from './adaptive.js';
 import { canSpeak, speak, stopSpeaking, spokenForm } from './voice.js';
 import { getTopicProgress, localDay } from '../data/progress.js';
 import { saveOrKeep } from '../data/outbox.js';
+import { starsFor, addStarsLocally } from '../data/rewards.js';
 import { PRAISE, TRY_AGAIN, ANSWER_IS, TIME_UP, END_MESSAGES, pick } from '../data/feedback-messages.js';
 
 const PAUSE_CORRECT = { practice: 1200, quickfire: 600 };
@@ -120,11 +122,22 @@ export async function runActivity(config) {
     roundTimer = null;
   }
 
+  // Stars for this activity (also used on the end screen).
+  function earned(finished) {
+    const right = state.results.filter((r) => r.correct).length;
+    const newBest = typeof config.best === 'number' && right > config.best && right > 0;
+    const perfect = Boolean(config.perfectBonus) && right === state.results.length && right > 0;
+    return starsFor({ right, finished, newBest, perfect });
+  }
+
   function save(finished) {
     if (state.saved || !state.results.length) return;
     state.saved = true;
     const endedAt = new Date();
+    const stars = earned(finished);
+    if (stars > 0) addStarsLocally(child.id, stars);
     saveOrKeep({
+      stars: { id: newId(), amount: stars },
       sessionId: state.sessionId,
       childId: child.id,
       subject: config.subject,
@@ -359,6 +372,9 @@ export async function runActivity(config) {
         : el('p', { class: 'end-best' }, `Your best is ${config.best}`);
     }
 
+    const stars = earned(true);
+    const starLine = el('p', { class: 'end-stars' }, icon('star'), el('span', { class: 'end-stars-count' }, '+0'), ' stars');
+
     show(el('div', { class: 'screen activity-end' },
       el('main', { class: `screen-body end-body${review ? ' end-review' : ''}` },
         renderAvatar(child.avatar, { className: 'end-goshawk' }),
@@ -366,12 +382,23 @@ export async function runActivity(config) {
           el('h2', { class: 'end-title', 'data-audio-id': message.id }, message.text),
           el('p', { class: 'end-score' }, score),
           bestLine,
+          stars > 0 ? starLine : null,
           el('div', { class: 'row' },
             el('button', { class: 'btn btn-ghost', onclick: config.onExit }, 'Finish'),
             el('button', { class: 'btn', onclick: () => runActivity({ ...config, best: typeof config.best === 'number' ? Math.max(config.best, right) : config.best }) }, 'Play again'))),
         review)));
 
-    if (config.onFinish) config.onFinish({ ...state, right, total, level: tracker.level });
+    // Count the stars up for a little celebration.
+    const countEl = starLine.querySelector('.end-stars-count');
+    let shown = 0;
+    const step = Math.max(1, Math.ceil(stars / 25));
+    const counter = setInterval(() => {
+      shown = Math.min(stars, shown + step);
+      countEl.textContent = `+${shown}`;
+      if (shown >= stars) clearInterval(counter);
+    }, 40);
+
+    if (config.onFinish) config.onFinish({ ...state, right, total, level: tracker.level, stars });
   }
 
   askNext();

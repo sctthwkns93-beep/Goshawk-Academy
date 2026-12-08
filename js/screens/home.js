@@ -5,6 +5,7 @@ import { applyTheme } from '../themes.js';
 import { SUBJECTS } from '../subjects.js';
 import { renderAvatar } from '../avatar.js';
 import { HOME_MESSAGES, HOME_MESSAGE_SECONDS } from '../data/home-messages.js';
+import { cachedStars, getStarBalance } from '../data/rewards.js';
 
 let timer = null;
 
@@ -23,7 +24,12 @@ export function showHome(child, { onSubject, onSwitch, onSettings, onAvatar, onB
 
   const leave = (fn) => () => { stopHomeMessages(); fn(); };
 
+  const starCount = el('span', {}, String(cachedStars(child.id)));
+  getStarBalance(child.id).then((b) => { starCount.textContent = String(b); }).catch(() => {});
+
   show(el('div', { class: 'screen home' },
+    el('div', { class: 'home-top' },
+      el('button', { class: 'star-chip', 'aria-label': 'Your stars. Spend them in Dress up', onclick: leave(onAvatar) }, icon('star'), starCount)),
     el('section', { class: 'home-hero' },
       // Tap the goshawk to dress it up.
       el('button', { class: 'home-goshawk', 'aria-label': 'Dress up your goshawk', onclick: leave(onAvatar) },

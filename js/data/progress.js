@@ -36,6 +36,11 @@ export async function saveActivity(p) {
     check(await supabase.from('activity_days')
       .upsert({ child_id: p.childId, day: p.day }, { onConflict: 'child_id,day', ignoreDuplicates: true }));
   }
+  if (p.stars && p.stars.amount > 0) {
+    check(await supabase.from('star_transactions').upsert(
+      { id: p.stars.id, child_id: p.childId, amount: p.stars.amount, reason: 'activity', ref: p.sessionId },
+      { onConflict: 'id', ignoreDuplicates: true }));
+  }
   await recountDay(p.childId, p.day);
 }
 
