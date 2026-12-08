@@ -50,7 +50,8 @@ export async function childStats(child) {
 }
 
 // Award new badges. Returns the badges earned just now (empty if none, or if offline).
-export async function checkBadges(child) {
+// With { report: true } a failure is thrown instead of hidden, so the Badges page can show it.
+export async function checkBadges(child, { report = false } = {}) {
   try {
     const [stats, earnedRows] = await Promise.all([
       childStats(child),
@@ -64,7 +65,8 @@ export async function checkBadges(child) {
         { onConflict: 'child_id,badge_id', ignoreDuplicates: true }));
     }
     return fresh;
-  } catch {
+  } catch (e) {
+    if (report) throw e;
     return [];
   }
 }

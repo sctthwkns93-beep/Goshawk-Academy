@@ -4,14 +4,30 @@ import { icon } from '../icons.js';
 import { applyTheme } from '../themes.js';
 import { BADGES, BADGE_SECTIONS } from '../data/badges.js';
 import { getEarnedBadges } from '../data/rewards.js';
-import { badgeMedal } from './badge-popup.js';
+import { badgeMedal, showNewBadges } from './badge-popup.js';
+import { checkBadges } from '../data/badge-check.js';
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
-export async function showBadges(child, { onBack }) {
+export async function showBadges(child, { onBack, checked = false }) {
   applyTheme(child.theme);
   const body = el('div', { class: 'badges-body' }, el('p', { class: 'centre-text bar-note' }, 'Loading'));
   show(screen({ title: 'Badges', onBack }, body));
+
+  // Catch up: award anything already earned (for example from activities done before an update).
+  let problem = null;
+  if (!checked) {
+    try {
+      const fresh = await checkBadges(child, { report: true });
+      if (fresh.length) {
+        await showNewBadges(fresh);
+        showBadges(child, { onBack, checked: true });
+        return;
+      }
+    } catch (e) {
+      problem = `Could not check for new badges (${e.code || e.message || 'unknown error'}).`;
+    }
+  }
 
   let earned;
   try {
@@ -24,6 +40,7 @@ export async function showBadges(child, { onBack }) {
   const count = BADGES.filter((b) => earned.has(b.id)).length;
   body.replaceChildren(
     el('p', { class: 'centre-text bar-note' }, `${count} of ${BADGES.length} badges earned`),
+    ...(problem ? [message(problem)] : []),
     ...BADGE_SECTIONS.map((section) => {
       const badges = BADGES.filter((b) => b.section === section.key);
       if (!badges.length) return null;
