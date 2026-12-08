@@ -15,6 +15,7 @@
    --accent           main buttons; --accent-text is the button text colour
    --accent-2         second highlight colour (profile circles, focus outlines)
    --theme-color      browser and status bar colour on phones and tablets
+   --nest...          Flight to the Nest nest colours (top of the file, same in every world)
    --swoop-...        Goshawk Swoop answer shapes (fish, leaves, stars, eggs, ice, shields):
                       -fill shape colour, -edge outline, -text the number, -detail eyes and spots,
                       -sky the play area tint
@@ -30,6 +31,10 @@
   --science-text: #4a3200;
 
   --card: #ffffff;
+  /* Flight to the Nest: the nest, its twigs and the eggs (same in every world) */
+  --nest: #8d5a2b;
+  --nest-twig: #5d3a1a;
+  --nest-egg: #f3efe2;
   --danger: #c0392b;
   --ok: #1e8a5a;
   --bg-size: 80px 80px;

@@ -133,3 +133,18 @@ export async function getFewestTurns({ childId, pack }) {
     return null;
   }
 }
+
+// Flight to the Nest: best finished game (fewest questions, then quickest).
+// Returns { questions, seconds }, 0 when there is none yet, or null if it cannot be loaded.
+export async function getNestBest({ childId }) {
+  try {
+    const rows = check(await supabase.from('sessions').select('questions, seconds:details->>seconds')
+      .eq('child_id', childId).eq('activity', 'game_nest').eq('details->>finished', 'true'));
+    const games = rows.map((r) => ({ questions: Number(r.questions), seconds: Number(r.seconds) }))
+      .filter((g) => g.questions > 0 && g.seconds >= 0)
+      .sort((a, b) => a.questions - b.questions || a.seconds - b.seconds);
+    return games[0] || 0;
+  } catch {
+    return null;
+  }
+}

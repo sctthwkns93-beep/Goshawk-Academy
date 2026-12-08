@@ -585,3 +585,50 @@ button.star-chip { cursor: pointer; }
   .pairs-len-8 .pairs-text { font-size: 16px; }
   .pairs-help p { font-size: 15px; }
 }
+
+/* Flight to the Nest */
+.nest-body { max-width: 760px; gap: 12px; }
+.nest-help { margin: 0; text-align: center; font-size: 17px; color: var(--text-on-bg); }
+.nest-board {
+  position: relative; width: 100%; max-width: 560px; margin: 0 auto; aspect-ratio: 400 / 250; flex-shrink: 0;
+  background: var(--card); border-radius: 24px; padding: 0;
+}
+.nest-board svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.nest-path { fill: none; stroke: var(--line); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 2 16; }
+.nest-space circle { fill: var(--card); stroke: var(--maths); stroke-width: 4; transition: fill 0.4s; }
+.nest-space text { font-family: 'Lexend', system-ui, sans-serif; font-size: 16px; font-weight: 600; text-anchor: middle; fill: var(--text); }
+.nest-space.nest-done circle { fill: var(--maths); }
+.nest-space.nest-done text { fill: var(--maths-text); }
+.nest-start rect { fill: var(--nest-twig); }
+.nest-bowl { fill: var(--nest); stroke: var(--nest-twig); stroke-width: 3; }
+.nest-twigs { stroke: var(--nest-twig); stroke-width: 3; stroke-linecap: round; fill: none; }
+.nest-egg { fill: var(--nest-egg); stroke: var(--nest-twig); stroke-width: 2; }
+.nest-bird {
+  position: absolute; width: 12%; transform: translate(-50%, -97%); pointer-events: none;
+  transition: left 0.8s ease-in-out, top 0.8s ease-in-out; z-index: 1;
+}
+.nest-bird .avatar-stage { width: 100%; height: auto; }
+.nest-bird-fly { animation: nest-hop 0.8s ease-in-out; }
+@keyframes nest-hop { 50% { margin-top: -6%; } }
+.nest-question { display: flex; flex-direction: column; gap: 14px; }
+.nest .question-card { min-height: 100px; padding: 18px 16px; }
+.nest .question-prompt { font-size: 32px; }
+.nest .question-picture svg { max-height: 26vh; }
+@media (max-width: 560px) {
+  .nest-help { display: none; }
+  .nest-board { max-width: 320px; }
+  .nest .question-card { min-height: 72px; padding: 12px; }
+  .nest .question-prompt { font-size: 26px; }
+  .nest .answer-btn { min-height: 60px; }
+  .nest .pad-key { min-height: 54px; }
+}
+/* Tablet on its side: board on the left, question on the right. */
+@media (orientation: landscape) and (min-width: 900px) {
+  .nest-body {
+    max-width: 1100px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr; align-items: start; column-gap: 24px;
+  }
+  .nest-help { grid-column: 1; grid-row: 1; }
+  .nest-board { grid-column: 1; grid-row: 2; }
+  .nest-question { grid-column: 2; grid-row: 1 / span 2; }
+}
