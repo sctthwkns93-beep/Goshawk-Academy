@@ -391,3 +391,28 @@ button, input { font: inherit; }
 .qf-best svg { width: 22px; height: 22px; color: var(--accent); }
 .btn-big { min-height: 64px; font-size: 24px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 .btn-big svg { width: 28px; height: 28px; }
+
+.feedback-neutral { padding: 14px 20px; background: var(--chip); color: var(--text-on-bg); }
+.feedback-neutral .feedback-text { color: var(--text-on-bg); }
+
+/* Times tables check review */
+.end-body.end-review { justify-content: flex-start; }
+.review-card { max-width: 640px; width: 100%; }
+.review-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.review-fact { padding: 6px 14px; border-radius: 999px; background: var(--science); color: var(--science-text); font-weight: 600; font-size: 18px; }
+.review-heading { margin-top: 8px; }
+.review-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.review-list li { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 12px; font-size: 18px; }
+.review-list svg { width: 22px; height: 22px; flex-shrink: 0; }
+.review-ok svg { color: var(--ok); }
+.review-wrong { background: #fdeee9; }
+.review-wrong svg { color: var(--danger); }
+.review-q { font-weight: 600; min-width: 80px; }
+.review-a { color: var(--muted); }
+
+.table-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px; }
+.table-btn {
+  min-height: 72px; border-radius: 18px; border: none; cursor: pointer;
+  background: var(--maths); color: var(--maths-text); font-size: 28px; font-weight: 600;
+}
+.table-btn:active { transform: scale(0.96); }

@@ -11,6 +11,9 @@
 //   roundSeconds: 60,              optional beat-the-clock round: as many as possible in the time (count is ignored)
 //   best: 12,                      optional previous best score, shown on the end screen
 //   details: { setting: 'auto' },  optional extra details saved with the session
+//   silent: true,                  times tables check style: no feedback or sounds during, no speaker
+//   pauseSeconds: 3,               with silent: pause between questions
+//   review: true,                  end screen lists every question, right or wrong, and facts to practise
 //   adaptive: true,                false = fixed difficulty (for example quick-fire by year group)
 //   level: 4,                      fixed level when adaptive is false
 //   nextQuestion: ({ index, level }) => question   (see js/engine/questions.js)
@@ -42,8 +45,8 @@ function newId() {
 }
 
 // A speaker button that reads the given text aloud.
-function speakerButton(text) {
-  if (!canSpeak()) return null;
+function speakerButton(text, hidden = false) {
+  if (hidden || !canSpeak()) return null;
   return el('button', { class: 'speak-btn', 'aria-label': 'Read aloud', onclick: () => speak(spokenForm(text)) }, icon('speaker'));
 }
 
@@ -57,6 +60,20 @@ async function startingLevel(config) {
     // Offline: start at the expected level for the year group.
   }
   return clampLevel(expectedLevel(child.year_group, config.topic));
+}
+
+// Every question with a tick or cross, plus the facts that were wrong.
+function reviewCard(results) {
+  const wrong = [...new Set(results.filter((r) => !r.correct).map((r) => `${r.prompt.replace(/\s*=\s*\?$/, '')} = ${r.answer}`))];
+  return el('div', { class: 'card review-card' },
+    wrong.length
+      ? el('div', {}, el('h2', {}, 'Facts to practise'), el('div', { class: 'review-facts' }, ...wrong.map((f) => el('span', { class: 'review-fact' }, f))))
+      : el('h2', {}, 'Every answer right. Brilliant!'),
+    el('h2', { class: 'review-heading' }, 'Your answers'),
+    el('ol', { class: 'review-list' }, ...results.map((r) => el('li', { class: r.correct ? 'review-ok' : 'review-wrong' },
+      icon(r.correct ? 'check' : 'cross'),
+      el('span', { class: 'review-q' }, r.prompt.replace(/\s*=\s*\?$/, '')),
+      el('span', { class: 'review-a' }, r.correct ? `= ${r.answer}` : `${r.given === null ? 'no answer' : `you said ${r.given}`}, answer ${r.answer}`)))));
 }
 
 export async function runActivity(config) {
@@ -175,7 +192,7 @@ export async function runActivity(config) {
         timeBar,
         el('div', { class: 'question-card', 'data-question-id': q.id },
           el('p', { class: 'question-prompt' }, q.prompt),
-          speakerButton(q.say || q.prompt)),
+          speakerButton(q.say || q.prompt, config.silent)),
         input.node,
         feedback)));
 
@@ -197,9 +214,12 @@ export async function runActivity(config) {
       countdown = setTimeout(() => answer(null, true), config.secondsPerQuestion * 1000);
     }
 
-    function record(correct) {
+    function record(correct, given = null) {
       const result = {
         questionId: q.id,
+        prompt: q.prompt,
+        answer: answerText(q),
+        given,
         topicId: q.topicId || config.topicId,
         level: q.level ?? tracker.level,
         correct,
@@ -228,9 +248,31 @@ export async function runActivity(config) {
         speakerButton(text)), ...after];
     }
 
+    // Stop the per-question time bar where it is once an answer is given.
+    function freezeBar() {
+      if (!timeBar || round) return;
+      const fill = timeBar.firstChild;
+      fill.style.width = getComputedStyle(fill).width;
+      fill.style.transition = 'none';
+    }
+
     function answer(value, timedOut = false) {
       if (done) return;
       attempts += 1;
+      freezeBar();
+
+      // Times tables check: no feedback, submit whatever is typed when time runs out, short pause, next.
+      if (config.silent) {
+        done = true;
+        clearTimeout(countdown);
+        const given = timedOut && input.current ? input.current() : value;
+        input.lock();
+        record(given !== null && isCorrect(q, given), given);
+        say('feedback-neutral', el('p', { class: 'feedback-text' }, 'Get ready for the next one'));
+        next((config.pauseSeconds ?? 3) * 1000);
+        return;
+      }
+
       const right = !timedOut && isCorrect(q, value);
 
       if (right) {
@@ -240,7 +282,7 @@ export async function runActivity(config) {
         playCorrect();
         const p = pick(PRAISE);
         say('feedback-ok', el('p', { class: 'feedback-title', 'data-audio-id': p.id }, p.text));
-        record(true);
+        record(true, value);
         next(round ? ROUND_PAUSE_CORRECT : PAUSE_CORRECT[mode] || 1200);
         return;
       }
@@ -254,7 +296,7 @@ export async function runActivity(config) {
         say('feedback-wrong',
           timedOut ? el('p', { class: 'feedback-title', 'data-audio-id': TIME_UP.id }, TIME_UP.text) : null,
           el('p', { class: 'feedback-answer' }, `${ANSWER_IS.text} ${answerText(q)}`));
-        record(false);
+        record(false, timedOut ? null : value);
         next(round ? ROUND_PAUSE_WRONG : PAUSE_WRONG_QUICKFIRE);
         return;
       }
@@ -272,7 +314,7 @@ export async function runActivity(config) {
 
       done = true;
       input.lock();
-      record(false);
+      record(false, value);
       say('feedback-wrong', ...panel([
         ['feedback-answer', `${ANSWER_IS.text} ${answerText(q)}`, ANSWER_IS.id],
         ...(q.explanation ? [['feedback-text', q.explanation, `${q.id}.explanation`]] : []),
@@ -291,6 +333,7 @@ export async function runActivity(config) {
     const message = END_MESSAGES.find((m) => total && right / total >= m.min) || END_MESSAGES[END_MESSAGES.length - 1];
     playFinish();
     const score = round ? `You got ${right} right in ${config.roundSeconds} seconds` : `You got ${right} out of ${total}`;
+    const review = config.review ? reviewCard(state.results) : null;
     let bestLine = null;
     if (typeof config.best === 'number') {
       bestLine = right > config.best
@@ -299,7 +342,7 @@ export async function runActivity(config) {
     }
 
     show(el('div', { class: 'screen activity-end' },
-      el('main', { class: 'screen-body end-body' },
+      el('main', { class: `screen-body end-body${review ? ' end-review' : ''}` },
         renderAvatar(child.avatar, { className: 'end-goshawk' }),
         el('div', { class: 'card centre-text end-card' },
           el('h2', { class: 'end-title', 'data-audio-id': message.id }, message.text),
@@ -307,7 +350,8 @@ export async function runActivity(config) {
           bestLine,
           el('div', { class: 'row' },
             el('button', { class: 'btn btn-ghost', onclick: config.onExit }, 'Finish'),
-            el('button', { class: 'btn', onclick: () => runActivity({ ...config, best: typeof config.best === 'number' ? Math.max(config.best, right) : config.best }) }, 'Play again'))))));
+            el('button', { class: 'btn', onclick: () => runActivity({ ...config, best: typeof config.best === 'number' ? Math.max(config.best, right) : config.best }) }, 'Play again'))),
+        review)));
 
     if (config.onFinish) config.onFinish({ ...state, right, total, level: tracker.level });
   }

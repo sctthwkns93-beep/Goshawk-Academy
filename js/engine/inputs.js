@@ -77,6 +77,8 @@ function numberPad(question, onAnswer) {
     node: el('div', { class: 'pad' }, display, extraRow, keys, check),
     lock() { locked = true; check.disabled = true; },
     unlock() { locked = false; check.disabled = false; value = ''; draw(); },
+    // What is typed so far (used when time runs out in the times tables check).
+    current() { return value === '' || value === '-' || value.endsWith('.') ? null : value; },
     markWrong() {},
     destroy() { document.removeEventListener('keydown', onKey); },
   };
