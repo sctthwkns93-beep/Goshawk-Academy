@@ -1,5 +1,5 @@
 // Home screen: goshawk with a greeting, three subject squares, switch profile and settings.
-import { el, show } from '../ui.js';
+import { el, show, backTo } from '../ui.js';
 import { icon } from '../icons.js';
 import { applyTheme } from '../themes.js';
 import { SUBJECTS } from '../subjects.js';
@@ -49,7 +49,7 @@ export function showHome(child, { onSubject, onSwitch, onSettings, onAvatar, onB
     flame.setAttribute('aria-label', `Learnt on ${count} of 7 days this week`);
   });
 
-  show(el('div', { class: 'screen home' },
+  show(backTo(el('div', { class: 'screen home' },
     el('div', { class: 'home-top' },
       flame,
       el('button', { class: 'star-chip', 'aria-label': 'Your stars. Spend them in Dress up', onclick: leave(onAvatar) }, icon('star'), starCount)),
@@ -72,7 +72,7 @@ export function showHome(child, { onSubject, onSwitch, onSettings, onAvatar, onB
         el('button', { class: 'pill-btn', onclick: leave(onBadges) }, icon('medal'), 'Badges'),
         el('button', { class: 'icon-btn', 'aria-label': 'Settings', onclick: leave(onSettings) }, icon('settings'))),
     ),
-  ));
+  ), leave(onSwitch)));
 
   timer = setInterval(() => {
     index = (index + 1) % HOME_MESSAGES.length;

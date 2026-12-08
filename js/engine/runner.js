@@ -21,7 +21,7 @@
 //   nextQuestion: ({ index, level }) => question   (see js/engine/questions.js)
 //   onExit: () => {}               back to the subject page
 // })
-import { el, show, confirmBox } from '../ui.js';
+import { el, show, confirmBox, backTo } from '../ui.js';
 import { icon } from '../icons.js';
 import { applyTheme } from '../themes.js';
 import { renderAvatar } from '../avatar.js';
@@ -95,7 +95,7 @@ export async function runActivity(config) {
   const round = Boolean(config.roundSeconds);
   const count = round ? ROUND_MAX : (config.count || 10);
   applyTheme(child.theme);
-  show(el('div', { class: 'screen' }, el('main', { class: 'screen-body centre-text' }, el('p', { class: 'bar-note' }, 'Getting ready'))));
+  show(backTo(el('div', { class: 'screen' }, el('main', { class: 'screen-body centre-text' }, el('p', { class: 'bar-note' }, 'Getting ready'))), config.onExit));
 
   const level = await startingLevel(config);
   const tracker = createLevelTracker(level, { quickfire: mode === 'quickfire', secondsPerQuestion: config.secondsPerQuestion });
@@ -209,7 +209,7 @@ export async function runActivity(config) {
       input.destroy();
     };
 
-    show(el('div', { class: 'screen activity' },
+    show(backTo(el('div', { class: 'screen activity' },
       el('header', { class: 'bar' },
         el('button', { class: 'icon-btn', 'aria-label': 'Stop', onclick: exit }, icon('close')),
         round
@@ -227,7 +227,7 @@ export async function runActivity(config) {
             el('p', { class: `question-prompt${q.prompt.length > 40 ? ' question-long' : ''}` }, q.prompt),
             speakerButton(q.say || q.prompt, config.silent))),
         input.node,
-        feedback)));
+        feedback)), exit));
 
     if (round) {
       // The bar and clock show the time left in the whole round.
@@ -377,7 +377,7 @@ export async function runActivity(config) {
     const stars = earned(true);
     const starLine = el('p', { class: 'end-stars' }, icon('star'), el('span', { class: 'end-stars-count' }, '+0'), ' stars');
 
-    show(el('div', { class: 'screen activity-end' },
+    show(backTo(el('div', { class: 'screen activity-end' },
       el('main', { class: `screen-body end-body${review ? ' end-review' : ''}` },
         renderAvatar(child.avatar, { className: 'end-goshawk' }),
         el('div', { class: 'card centre-text end-card' },
@@ -388,7 +388,7 @@ export async function runActivity(config) {
           el('div', { class: 'row' },
             el('button', { class: 'btn btn-ghost', onclick: config.onExit }, 'Finish'),
             el('button', { class: 'btn', onclick: () => runActivity({ ...config, best: typeof config.best === 'number' ? Math.max(config.best, right) : config.best }) }, 'Play again'))),
-        review)));
+        review)), config.onExit));
 
     // Count the stars up for a little celebration.
     const countEl = starLine.querySelector('.end-stars-count');
