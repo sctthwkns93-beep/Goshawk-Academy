@@ -1,0 +1,103 @@
+// Data for the parent area: session history and best scores for one child.
+// Only small fields are read (never the full list of answers), so it stays quick.
+import { supabase } from '../supabase.js';
+import { findTopic } from '../content/maths/topics/index.js';
+import { QUICKFIRE_TYPES } from '../content/maths/quickfire.js';
+import { PAIRS_PACKS } from '../content/maths/games.js';
+
+const FIELDS = 'id, subject, activity, topic_id, started_at, duration_seconds, questions, correct, '
+  + 'finished:details->>finished, table:details->>table, qtype:details->>qtype, pack:details->>pack, '
+  + 'turns:details->>turns, seconds:details->>seconds, score:details->>score';
+
+function check({ data, error }) {
+  if (error) throw error;
+  return data;
+}
+
+// Sessions that started between from (inclusive) and to (exclusive), newest first.
+export async function getSessions(childId, { from, to }) {
+  const rows = check(await supabase.from('sessions').select(FIELDS)
+    .eq('child_id', childId).gte('started_at', from.toISOString()).lt('started_at', to.toISOString())
+    .order('started_at', { ascending: false }));
+  return rows.map((r) => ({ ...r, finished: String(r.finished) === 'true' }));
+}
+
+// Is there anything older than this date? (for the "Show older" button)
+export async function hasOlderSessions(childId, before) {
+  const rows = check(await supabase.from('sessions').select('id')
+    .eq('child_id', childId).lt('started_at', before.toISOString()).limit(1));
+  return rows.length > 0;
+}
+
+// Best scores across every finished session (for the progress highlights).
+export async function getHighlights(childId) {
+  const rows = check(await supabase.from('sessions')
+    .select('activity, questions, correct, finished:details->>finished, turns:details->>turns, seconds:details->>seconds, table:details->>table')
+    .eq('child_id', childId).eq('details->>finished', 'true'));
+  const of = (activity) => rows.filter((r) => r.activity === activity);
+  const most = (list) => (list.length ? Math.max(...list.map((r) => r.correct)) : null);
+  const nest = of('game_nest').map((r) => ({ q: Number(r.questions), s: Number(r.seconds) || 0 })).sort((a, b) => a.q - b.q || a.s - b.s)[0] || null;
+  const turns = of('game_pairs').map((r) => Number(r.turns)).filter((t) => t > 0);
+  return {
+    activities: rows.length,
+    quickfire: most(of('quickfire')),
+    mtc: most(of('mtc')),
+    tables: new Set(of('tables_practice').map((r) => String(r.table)).filter((t) => t && t !== 'null')).size,
+    swoop: most(of('game_swoop')),
+    pairs: turns.length ? Math.min(...turns) : null,
+    nest,
+  };
+}
+
+// ---------- Wording for the history list ----------
+
+const NAMES = {
+  quickfire: 'Quick-fire',
+  mtc: 'Times tables check',
+  tables_practice: 'Practise a table',
+  practice: 'Topic practice',
+  mixed_practice: 'Mixed practice',
+  word_problems: 'Word problems',
+  game_swoop: 'Goshawk Swoop',
+  game_pairs: 'Memory Pairs',
+  game_nest: 'Flight to the Nest',
+};
+
+export function activityName(s) {
+  const base = NAMES[s.activity] || s.activity;
+  if (s.activity === 'practice' && s.topic_id) {
+    const topic = findTopic(s.topic_id);
+    return topic ? topic.name : base;
+  }
+  if (s.activity === 'tables_practice' && s.table && s.table !== 'null') return `${s.table} times table`;
+  if (s.activity === 'quickfire' && s.qtype) {
+    const type = QUICKFIRE_TYPES.find((t) => t.key === s.qtype);
+    return type && type.key !== 'mixed' ? `${base}: ${type.name.toLowerCase()}` : base;
+  }
+  if (s.activity === 'game_pairs' && s.pack) {
+    const pack = PAIRS_PACKS.find((p) => p.key === s.pack);
+    return pack ? `${base}: ${pack.name.toLowerCase()}` : base;
+  }
+  return base;
+}
+
+export function minutesText(seconds) {
+  const s = Number(seconds) || 0;
+  if (s < 60) return 'under 1 min';
+  const m = Math.round(s / 60);
+  if (m < 60) return `${m} min`;
+  return `${Math.floor(m / 60)} hr ${m % 60} min`;
+}
+
+function clock(seconds) {
+  const s = Math.max(0, Math.floor(Number(seconds) || 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+// The result for one session, in the way that suits that activity.
+export function scoreText(s) {
+  if (s.activity === 'game_swoop' || s.activity === 'quickfire') return `${s.correct} right`;
+  if (s.activity === 'game_pairs') return s.finished ? `${s.turns} turns` : `${s.correct} of 6 pairs`;
+  if (s.activity === 'game_nest') return s.finished ? `${s.questions} questions in ${clock(s.seconds)}` : `${s.correct} of 15 spaces`;
+  return `${s.correct} of ${s.questions}`;
+}

@@ -1,10 +1,11 @@
 // Parent area: manage child profiles (including time limits, quiet hours and read aloud), sound,
-// change PIN, sign out. Progress and session history are added in Phase 9 part B.
+// change PIN, sign out. Each child's progress and session history: js/screens/parent-child.js.
 import { supabase } from '../supabase.js';
 import { el, show, screen, message, confirmBox, busy } from '../ui.js';
 import { getChildren, addChild, updateChild, deleteChild, getSoundOn, setSoundOn } from '../data/family.js';
 import { setSoundEnabled } from '../engine/sounds.js';
 import { showChangePin } from './pin.js';
+import { showChildReport } from './parent-child.js';
 import { YEAR_GROUPS } from '../config.js';
 
 export async function showParentArea({ onExit }) {
@@ -51,7 +52,9 @@ export async function showParentArea({ onExit }) {
       el('div', {},
         el('strong', {}, child.nickname),
         el('span', { class: 'muted' }, ` Year ${child.year_group}`)),
-      el('button', { class: 'btn btn-small btn-ghost', onclick: () => showChildForm({ child, onDone: reopen }) }, 'Edit'),
+      el('div', { class: 'row-buttons' },
+        el('button', { class: 'btn btn-small', onclick: () => showChildReport(child, { onBack: reopen }) }, 'Progress'),
+        el('button', { class: 'btn btn-small btn-ghost', onclick: () => showChildForm({ child, onDone: reopen }) }, 'Edit')),
     )) : [el('p', { class: 'muted' }, 'No children added yet.')]));
   } catch (err) {
     list.replaceChildren(message(`Could not load profiles. ${err?.message || 'Check the internet connection.'}`));
