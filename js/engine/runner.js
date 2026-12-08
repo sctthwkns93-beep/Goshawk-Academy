@@ -38,6 +38,8 @@ const PAUSE_WRONG_QUICKFIRE = 1800;
 const ROUND_PAUSE_CORRECT = 400;
 const ROUND_PAUSE_WRONG = 1200;
 const ROUND_MAX = 200;
+// No repeats in a round: if a question has already been asked, make a new one (up to this many tries).
+const REPEAT_TRIES = 20;
 
 function newId() {
   if (crypto.randomUUID) return crypto.randomUUID();
@@ -100,6 +102,7 @@ export async function runActivity(config) {
     results: [],
     startedAt: new Date(),
     saved: false,
+    asked: new Set(),
     roundEndsAt: null,
     over: false,
   };
@@ -162,7 +165,12 @@ export async function runActivity(config) {
       state.roundEndsAt = Date.now() + config.roundSeconds * 1000;
       roundTimer = setTimeout(finish, config.roundSeconds * 1000);
     }
-    showQuestion(config.nextQuestion({ index: state.index, level: tracker.level }));
+    let q = config.nextQuestion({ index: state.index, level: tracker.level });
+    for (let tries = 1; state.asked.has(q.id) && tries < REPEAT_TRIES; tries += 1) {
+      q = config.nextQuestion({ index: state.index, level: tracker.level });
+    }
+    state.asked.add(q.id);
+    showQuestion(q);
   }
 
   function showQuestion(q) {
