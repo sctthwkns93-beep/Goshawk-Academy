@@ -61,6 +61,9 @@ const NAMES = {
   game_swoop: 'Goshawk Swoop',
   game_pairs: 'Memory Pairs',
   game_nest: 'Flight to the Nest',
+  english_spelling_practice: 'Spelling practice',
+  english_spelling_test: 'Spelling test',
+  english_spelling_tricky: 'Tricky words',
 };
 
 export function activityName(s) {

@@ -707,3 +707,16 @@ button.star-chip { cursor: pointer; }
   .history-mins { grid-column: 2 / span 2; text-align: left; margin-top: -6px; }
   .row-buttons .btn-small { padding: 8px 12px; }
 }
+
+/* ---------- Spelling (English) ---------- */
+.spell-pad { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 640px; margin: 0 auto; }
+.spell-pad .spell-display { letter-spacing: 0.08em; overflow-wrap: anywhere; }
+.spell-keys { display: flex; flex-direction: column; gap: 6px; }
+.spell-row { display: flex; justify-content: center; gap: 4px; }
+.spell-row .spell-key { flex: 1 1 0; max-width: 58px; min-width: 0; min-height: 52px; padding: 0; font-size: 1.35rem; }
+.spell-row .spell-del { flex: 1.5 1 0; max-width: 84px; }
+.spell-pad .pad-check { width: 100%; }
+.look-card { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.look-word { font-size: 2.6rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+.look-sentence { margin: 0; }
+.spell-pad .spell-display, .spell-pad .pad-check { width: 100%; max-width: 640px; align-self: center; }

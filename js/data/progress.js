@@ -61,7 +61,10 @@ async function saveTopics(p) {
     const correct = (row ? row.correct : 0) + results.filter((r) => r.correct).length;
     const newTime = results.reduce((n, r) => n + r.timeMs, 0);
     const oldTime = row && row.avg_time_ms ? row.avg_time_ms * row.attempts : 0;
-    const newest = results.slice().reverse().map((r) => ({ c: r.correct ? 1 : 0, l: r.level, t: r.timeMs, s: p.sessionId }));
+    const newest = results.slice().reverse().map((r) => ({
+      c: r.correct ? 1 : 0, l: r.level, t: r.timeMs, s: p.sessionId,
+      ...(r.kind ? { k: r.kind, a: r.attempts } : {}),
+    }));
 
     check(await supabase.from('topic_progress').upsert({
       child_id: p.childId,

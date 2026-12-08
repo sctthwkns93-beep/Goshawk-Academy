@@ -5,6 +5,7 @@ import { icon } from '../icons.js';
 
 export function makeInput(question, onAnswer) {
   if (question.type === 'number') return numberPad(question, onAnswer);
+  if (question.type === 'spell') return spellingKeyboard(onAnswer);
   if (question.type === 'truefalse') return buttons([['True', true], ['False', false]], onAnswer, 'tf');
   return buttons(question.choices.map((c) => [c, c]), onAnswer, 'choice');
 }
@@ -79,6 +80,57 @@ function numberPad(question, onAnswer) {
     unlock() { locked = false; check.disabled = false; value = ''; draw(); },
     // What is typed so far (used when time runs out in the times tables check).
     current() { return value === '' || value === '-' || value.endsWith('.') ? null : value; },
+    markWrong() {},
+    destroy() { document.removeEventListener('keydown', onKey); },
+  };
+}
+
+// On-screen QWERTY keyboard for spelling. The device keyboard is not used, so there is no autocorrect.
+const KEY_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+const MAX_LETTERS = 20;
+
+function spellingKeyboard(onAnswer) {
+  let value = '';
+  let locked = false;
+  const display = el('div', { class: 'pad-display spell-display', 'aria-live': 'polite' }, '');
+  const check = el('button', { class: 'btn pad-check', onclick: submit }, 'Check');
+
+  function draw() {
+    display.textContent = value || '?';
+    display.classList.toggle('pad-empty', !value);
+  }
+  function press(key) {
+    if (locked) return;
+    if (key === 'del') value = value.slice(0, -1);
+    else if (value.length < MAX_LETTERS) value += key;
+    draw();
+  }
+  function submit() {
+    if (locked || !value) return;
+    onAnswer(value);
+  }
+  // Laptop keyboards can type too.
+  function onKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[a-z]$/i.test(e.key)) press(e.key.toLowerCase());
+    else if (e.key === 'Backspace') press('del');
+    else if (e.key === 'Enter') submit();
+    else return;
+    e.preventDefault();
+  }
+  document.addEventListener('keydown', onKey);
+
+  const key = (letter) => el('button', { class: 'pad-key spell-key', onclick: () => press(letter) }, letter);
+  const rows = KEY_ROWS.map((letters, i) => el('div', { class: 'spell-row' },
+    ...[...letters].map(key),
+    i === 2 ? el('button', { class: 'pad-key spell-key spell-del', 'aria-label': 'Delete', onclick: () => press('del') }, icon('backspace')) : null));
+
+  draw();
+  return {
+    node: el('div', { class: 'spell-pad' }, display, el('div', { class: 'spell-keys' }, ...rows), check),
+    lock() { locked = true; check.disabled = true; },
+    unlock() { locked = false; check.disabled = false; value = ''; draw(); },
+    current() { return value || null; },
     markWrong() {},
     destroy() { document.removeEventListener('keydown', onKey); },
   };

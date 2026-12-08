@@ -1,10 +1,12 @@
-// Subject home page. Maths has its own page; English and Science are placeholders until Phases 10 and 11.
+// Subject home page. Maths and English have their own pages; Science is a placeholder until Phase 11.
 import { el, show, screen } from '../ui.js';
 import { icon } from '../icons.js';
 import { showMathsHome } from './maths/home.js';
+import { showEnglishHome } from './english/home.js';
 
 export function showSubject(subject, { child, onBack }) {
   if (subject.key === 'maths' && child) { showMathsHome(child, { onBack }); return; }
+  if (subject.key === 'english' && child) { showEnglishHome(child, { onBack }); return; }
 
   show(screen({ title: subject.name, onBack },
     el('div', { class: `subject-banner subject-${subject.key}` }, icon(subject.icon)),

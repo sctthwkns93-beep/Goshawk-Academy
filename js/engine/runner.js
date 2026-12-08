@@ -16,6 +16,9 @@
 //   pauseSeconds: 3,               with silent: pause between questions
 //   review: true,                  end screen lists every question, right or wrong, and facts to practise
 //   perfectBonus: true,            extra stars for getting every question right (times tables check)
+//   speaker: true,                 with silent: still show the speaker (spelling test)
+//   reviewCard: (results) => node, with review: draw the list a different way
+//   playAgain: () => {},           used by "Play again" instead of repeating this config
 //   adaptive: true,                false = fixed difficulty (for example quick-fire by year group)
 //   level: 4,                      fixed level when adaptive is false
 //   nextQuestion: ({ index, level }) => question   (see js/engine/questions.js)
@@ -207,6 +210,12 @@ async function startActivity(config) {
     const rightSoFar = state.results.filter((r) => r.correct).length;
     const clock = round ? el('span', { class: 'activity-count' }) : null;
     let ticker = null;
+    const lookBox = q.look ? el('div', { class: 'card centre-text look-card', hidden: true }) : null;
+    const questionCard = el('div', { class: `question-card${q.picture ? ' has-picture' : ''}`, 'data-question-id': q.id },
+      q.picture ? picture(q.picture) : null,
+      el('div', { class: 'question-line' },
+        el('p', { class: `question-prompt${q.prompt.length > 40 ? ' question-long' : ''}` }, q.prompt),
+        speakerButton(q.say || q.prompt, config.silent && !config.speaker)));
 
     cleanup = () => {
       clearTimeout(timer);
@@ -227,16 +236,38 @@ async function startActivity(config) {
         el('span', { class: 'bar-spacer' })),
       el('main', { class: 'screen-body activity-body' },
         timeBar,
-        el('div', { class: `question-card${q.picture ? ' has-picture' : ''}`, 'data-question-id': q.id },
-          q.picture ? picture(q.picture) : null,
-          el('div', { class: 'question-line' },
-            el('p', { class: `question-prompt${q.prompt.length > 40 ? ' question-long' : ''}` }, q.prompt),
-            speakerButton(q.say || q.prompt, config.silent))),
+        questionCard,
+        lookBox,
         input.node,
         feedback)), exit));
 
     // Read the question out straight away if the parent has turned this on for the child.
-    if (child.auto_read_aloud && !config.silent && canSpeak()) speak(spokenForm(q.say || q.prompt));
+    // Spelling dictation is always read out, because the words are the question.
+    if ((q.alwaysSay || (child.auto_read_aloud && !config.silent)) && canSpeak()) speak(spokenForm(q.say || q.prompt));
+
+    // Look, cover, write: show the word until the child taps Cover, then let them type it.
+    function showLook() {
+      input.lock();
+      input.node.hidden = true;
+      questionCard.hidden = true;
+      lookBox.replaceChildren(
+        el('div', { class: 'question-line' },
+          el('p', { class: 'look-word' }, q.look),
+          speakerButton(q.say)),
+        el('p', { class: 'look-sentence' }, q.lookSentence),
+        el('button', { class: 'btn btn-wide cover-btn', onclick: hideLook }, 'Cover it'));
+      lookBox.hidden = false;
+    }
+    function hideLook() {
+      lookBox.hidden = true;
+      lookBox.replaceChildren();
+      feedback.className = 'feedback';
+      feedback.replaceChildren();
+      questionCard.hidden = false;
+      input.node.hidden = false;
+      input.unlock();
+    }
+    if (q.look) showLook();
 
     if (round) {
       // The bar and clock show the time left in the whole round.
@@ -267,6 +298,7 @@ async function startActivity(config) {
         correct,
         attempts,
         timeMs: Math.round(performance.now() - shownAt),
+        ...(q.kind ? { kind: q.kind } : {}),
       };
       state.results.push(result);
       if (config.adaptive !== false) tracker.add(result);
@@ -343,6 +375,13 @@ async function startActivity(config) {
         return;
       }
 
+      // Look, cover, write: one more look at the word, then try again.
+      if (q.look && attempts === 1) {
+        showLook();
+        say('feedback-hint', el('p', { class: 'feedback-title' }, 'Nearly. Have another look.'));
+        return;
+      }
+
       // Practice: one more try with a hint, then the worked explanation.
       if (attempts === 1) {
         input.markWrong(value);
@@ -375,7 +414,7 @@ async function startActivity(config) {
     const message = END_MESSAGES.find((m) => total && right / total >= m.min) || END_MESSAGES[END_MESSAGES.length - 1];
     playFinish();
     const score = round ? `You got ${right} right in ${config.roundSeconds} seconds` : `You got ${right} out of ${total}`;
-    const review = config.review ? reviewCard(state.results) : null;
+    const review = config.review ? (config.reviewCard || reviewCard)(state.results) : null;
     let bestLine = null;
     if (typeof config.best === 'number') {
       bestLine = right > config.best
@@ -396,7 +435,7 @@ async function startActivity(config) {
           stars > 0 ? starLine : null,
           el('div', { class: 'row end-actions' },
             el('button', { class: 'btn btn-ghost', onclick: config.onExit }, 'Finish'),
-            el('button', { class: 'btn', onclick: () => runActivity({ ...config, best: typeof config.best === 'number' ? Math.max(config.best, right) : config.best }) }, 'Play again'))),
+            el('button', { class: 'btn', onclick: config.playAgain || (() => runActivity({ ...config, best: typeof config.best === 'number' ? Math.max(config.best, right) : config.best })) }, 'Play again'))),
         review)), config.onExit));
 
     // Count the stars up for a little celebration.
