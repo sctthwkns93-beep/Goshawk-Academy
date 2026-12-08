@@ -2,7 +2,7 @@
 // change PIN, sign out. Each child's progress and session history: js/screens/parent-child.js.
 import { supabase } from '../supabase.js';
 import { el, show, screen, message, confirmBox, busy } from '../ui.js';
-import { getChildren, addChild, updateChild, deleteChild, getSoundOn, setSoundOn } from '../data/family.js';
+import { getChildren, addChild, updateChild, deleteChild, getSoundOn, setSoundOn, resetChildProgress, changePassword } from '../data/family.js';
 import { setSoundEnabled } from '../engine/sounds.js';
 import { showChangePin } from './pin.js';
 import { showChildReport } from './parent-child.js';
@@ -37,6 +37,7 @@ export async function showParentArea({ onExit }) {
       el('label', { class: 'switch-row', for: 'sound-switch' }, el('span', {}, 'Sound effects'), sound),
       soundNote,
       el('button', { class: 'btn btn-ghost btn-wide', onclick: () => showChangePin({ onDone: reopen, onBack: reopen }) }, 'Change PIN'),
+      el('button', { class: 'btn btn-ghost btn-wide', onclick: () => showChangePassword({ onDone: reopen }) }, 'Change password'),
       el('button', { class: 'btn btn-ghost btn-wide', onclick: async () => {
         const ok = await confirmBox({ title: 'Sign out?', text: 'You will need the parent email and password to sign back in on this device.', confirmLabel: 'Sign out' });
         if (ok) await supabase.auth.signOut();
@@ -150,6 +151,23 @@ function showChildForm({ child = null, onDone }) {
     msgArea,
     save,
     editing ? el('button', { type: 'button', class: 'btn btn-danger-ghost btn-wide', onclick: async () => {
+      const first = await confirmBox({
+        title: `Reset ${child.nickname}'s progress?`,
+        text: 'This clears topic levels, history, learning days and badges. Stars, goshawk items and settings are kept.',
+        confirmLabel: 'Reset', danger: true,
+      });
+      if (!first) return;
+      const sure = await confirmBox({
+        title: 'Are you sure?',
+        text: `${child.nickname}'s progress cannot be brought back after this.`,
+        confirmLabel: 'Yes, reset', cancelLabel: 'Keep progress', danger: true,
+      });
+      if (!sure) return;
+      msgArea.replaceChildren();
+      try { await resetChildProgress(child.id); msgArea.append(message(`${child.nickname}'s progress has been reset.`, 'ok')); }
+      catch (err) { msgArea.append(message(`Could not reset. ${err?.message || 'Check the internet connection.'}`)); }
+    } }, 'Reset progress') : null,
+    editing ? el('button', { type: 'button', class: 'btn btn-danger-ghost btn-wide', onclick: async () => {
       const ok = await confirmBox({
         title: `Delete ${child.nickname}?`,
         text: 'This removes their profile, progress, stars and goshawk items. It cannot be undone.',
@@ -162,4 +180,35 @@ function showChildForm({ child = null, onDone }) {
   );
 
   show(screen({ title: editing ? 'Edit child' : 'Add a child', onBack: onDone }, el('div', { class: 'centre' }, form)));
+}
+
+// Change the parent account password (needs the current one).
+function showChangePassword({ onDone }) {
+  const msgArea = el('div');
+  const field = (id, label, auto) => [el('label', { for: id }, label),
+    el('input', { id, type: 'password', autocomplete: auto, minlength: auto === 'new-password' ? 8 : null, required: true })];
+  const [l1, current] = field('pw-current', 'Current password', 'current-password');
+  const [l2, next] = field('pw-new', 'New password', 'new-password');
+  const [l3, again] = field('pw-again', 'New password again', 'new-password');
+  const save = el('button', { class: 'btn btn-wide', type: 'submit' }, 'Change password');
+  const form = el('form', { class: 'card form', onsubmit: async (e) => {
+    e.preventDefault();
+    msgArea.replaceChildren();
+    if (next.value.length < 8) return msgArea.append(message('Use at least 8 characters for the new password.'));
+    if (next.value !== again.value) return msgArea.append(message('The new passwords do not match.'));
+    if (next.value === current.value) return msgArea.append(message('The new password must be different from the current one.'));
+    await busy(save, async () => {
+      try {
+        const result = await changePassword(current.value, next.value);
+        if (result === 'wrong') { msgArea.append(message('The current password is not right.')); return; }
+        form.replaceChildren(message('Password changed. Use the new password next time you sign in, on every device.', 'ok'),
+          el('button', { type: 'button', class: 'btn btn-wide', onclick: onDone }, 'Done'));
+      } catch (err) {
+        msgArea.append(message(`Could not change the password. ${err?.message || 'Check the internet connection.'}`));
+      }
+    });
+  } },
+    el('p', { class: 'hint' }, 'This is the password for the parent account (the email sign in used on every device). The PIN is separate.'),
+    l1, current, l2, next, el('p', { class: 'hint' }, 'At least 8 characters.'), l3, again, msgArea, save);
+  show(screen({ title: 'Change password', onBack: onDone }, el('div', { class: 'centre' }, form)));
 }

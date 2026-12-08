@@ -69,3 +69,30 @@ export async function resetPinWithPassword(password, newPin) {
   check(await supabase.rpc('reset_pin', { p_new_pin: newPin }));
   return true;
 }
+
+// ----- Reset a child's progress -----
+// Clears topic levels, session history, learning days and badges. Keeps stars, bought items,
+// the goshawk's outfit, settings and today's time-limit count. Cannot be undone.
+export async function resetChildProgress(childId) {
+  for (const table of ['badges_earned', 'activity_days', 'sessions', 'topic_progress']) {
+    check(await supabase.from(table).delete().eq('child_id', childId));
+  }
+  // Results still waiting on this device to be sent would bring old progress back: drop them.
+  try {
+    const box = JSON.parse(localStorage.getItem('goshawk.outbox') || '[]');
+    localStorage.setItem('goshawk.outbox', JSON.stringify(box.filter((p) => p.childId !== childId)));
+    localStorage.removeItem(`goshawk.week.${childId}`);
+  } catch { /* nothing stored */ }
+}
+
+// ----- Parent password -----
+// Checks the current password first. Returns 'ok', 'wrong' (current password not right),
+// or throws with Supabase's message (for example a password that is too short).
+export async function changePassword(current, next) {
+  const { data: { user } } = await supabase.auth.getUser();
+  const { error: signInError } = await supabase.auth.signInWithPassword({ email: user.email, password: current });
+  if (signInError) return 'wrong';
+  const { error } = await supabase.auth.updateUser({ password: next });
+  if (error) throw error;
+  return 'ok';
+}
