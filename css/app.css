@@ -737,3 +737,24 @@ button.star-chip { cursor: pointer; }
 .answer-grid.answer-grid-long { grid-template-columns: 1fr; gap: 10px; }
 .answer-grid-long .answer-btn { min-height: 64px; padding: 10px 18px; font-size: 22px; justify-content: flex-start; text-align: left; line-height: 1.3; }
 @media (min-width: 700px) { .answer-grid-long .answer-btn { font-size: 26px; min-height: 72px; } }
+
+/* ---------- Reading (English) ---------- */
+.passage { background: var(--card); color: var(--text); border-radius: 24px; padding: 0 20px 16px; max-height: 40vh; max-height: 40dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.passage-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0 8px; background: var(--card); }
+.passage-head h2 { margin: 0; font-size: 22px; }
+.passage p { margin: 0 0 12px; font-size: 19px; line-height: 1.6; }
+.passage-poem p { white-space: pre-line; }
+.reading-q { display: flex; flex-direction: column; gap: 14px; }
+.has-passage .question-card { min-height: 0; padding: 18px 16px; }
+.has-passage .question-prompt, .has-passage .question-long { font-size: 22px !important; }
+.reading-type { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
+.reading-best { background: var(--chip); color: var(--text); }
+@media (min-width: 700px) { .passage p { font-size: 21px; } .has-passage .question-prompt, .has-passage .question-long { font-size: 26px !important; } }
+/* Tablet on its side: the text on the left, the question on the right. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .activity-body.has-passage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: 20px; max-width: 1200px; }
+  .has-passage .passage { max-height: calc(100vh - 110px); max-height: calc(100dvh - 110px); }
+}
+/* Passage height: smaller on phones so the choices fit, taller on an upright tablet. */
+@media (max-width: 699px) { .passage { max-height: 34vh; max-height: 34dvh; } }
+@media (min-width: 700px) and (orientation: portrait) { .passage { max-height: 52vh; max-height: 52dvh; } }

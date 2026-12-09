@@ -5,6 +5,7 @@ import { supabase } from '../supabase.js';
 // How many stars things earn. Edit freely.
 export const STARS = {
   perRightAnswer: 1,
+  readingPerRight: 2, // reading comprehension: each right answer
   finishRound: 5,
   newBest: 5,
   perfectCheck: 10, // 25 out of 25 in the times tables check
@@ -23,8 +24,8 @@ export function pairsBonus(turns) {
 }
 
 // Stars for an activity: right answers, plus bonuses when it was finished.
-export function starsFor({ right, finished, newBest = false, perfect = false }) {
-  let stars = right * STARS.perRightAnswer;
+export function starsFor({ right, finished, newBest = false, perfect = false, perRight = STARS.perRightAnswer }) {
+  let stars = right * perRight;
   if (finished) {
     stars += STARS.finishRound;
     if (newBest) stars += STARS.newBest;

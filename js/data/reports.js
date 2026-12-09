@@ -3,12 +3,13 @@
 import { supabase } from '../supabase.js';
 import { findTopic } from '../content/maths/topics/index.js';
 import { findTopic as findEnglishTopic } from '../content/english/topics.js';
+import { findPassage } from '../content/english/reading.js';
 import { QUICKFIRE_TYPES } from '../content/maths/quickfire.js';
 import { PAIRS_PACKS } from '../content/maths/games.js';
 
 const FIELDS = 'id, subject, activity, topic_id, started_at, duration_seconds, questions, correct, '
   + 'finished:details->>finished, table:details->>table, qtype:details->>qtype, pack:details->>pack, '
-  + 'turns:details->>turns, seconds:details->>seconds, score:details->>score';
+  + 'turns:details->>turns, seconds:details->>seconds, score:details->>score, passage:details->>passage';
 
 function check({ data, error }) {
   if (error) throw error;
@@ -65,6 +66,7 @@ const NAMES = {
   english_quickfire: 'English quick-fire',
   english_practice: 'English topic practice',
   english_mixed_practice: 'English mixed practice',
+  english_reading: 'Reading',
   english_spelling_practice: 'Spelling practice',
   english_spelling_test: 'Spelling test',
   english_spelling_tricky: 'Tricky words',
@@ -79,6 +81,10 @@ export function activityName(s) {
   if (s.activity === 'english_practice' && s.topic_id) {
     const topic = findEnglishTopic(s.topic_id);
     return topic ? topic.name : base;
+  }
+  if (s.activity === 'english_reading' && s.passage) {
+    const passage = findPassage(s.passage);
+    return passage ? `${base}: ${passage.title}` : base;
   }
   if (s.activity === 'tables_practice' && s.table && s.table !== 'null') return `${s.table} times table`;
   if (s.activity === 'quickfire' && s.qtype) {

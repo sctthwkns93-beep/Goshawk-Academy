@@ -19,6 +19,9 @@
 //   speaker: true,                 with silent: still show the speaker (spelling test)
 //   reviewCard: (results) => node, with review: draw the list a different way
 //   playAgain: () => {},           used by "Play again" instead of repeating this config
+//   perRight: 2,                   stars per right answer if not the usual 1 (reading)
+// A question with passage: { id, title, text, poem } shows the text beside or above it (reading).
+// The passage is only read aloud when its speaker is tapped.
 //   adaptive: true,                false = fixed difficulty (for example quick-fire by year group)
 //   level: 4,                      fixed level when adaptive is false
 //   nextQuestion: ({ index, level }) => question   (see js/engine/questions.js)
@@ -138,7 +141,7 @@ async function startActivity(config) {
     const right = state.results.filter((r) => r.correct).length;
     const newBest = typeof config.best === 'number' && right > config.best && right > 0;
     const perfect = Boolean(config.perfectBonus) && right === state.results.length && right > 0;
-    return starsFor({ right, finished, newBest, perfect });
+    return starsFor({ right, finished, newBest, perfect, perRight: config.perRight });
   }
 
   function save(finished) {
@@ -179,6 +182,19 @@ async function startActivity(config) {
     stop();
     save(false);
     config.onExit();
+  }
+
+  // Reading: the passage stays on screen, and keeps its scroll position between questions.
+  function passageBox(p) {
+    const box = el('section', { class: `passage${p.poem ? ' passage-poem' : ''}`, 'aria-label': p.title },
+      el('div', { class: 'passage-head' }, el('h2', {}, p.title), speakerButton(`${p.title}. ${p.text}`)),
+      ...p.text.split('\n\n').map((part) => el('p', {}, part)));
+    box.addEventListener('scroll', () => { state.passageScroll = box.scrollTop; }, { passive: true });
+    return box;
+  }
+  function restorePassageScroll() {
+    const box = document.querySelector('.passage');
+    if (box && state.passageScroll) box.scrollTop = state.passageScroll;
   }
 
   function askNext() {
@@ -234,12 +250,17 @@ async function startActivity(config) {
             el('span', { class: 'activity-count' }, `${state.index + 1} of ${count}`),
             el('span', { class: 'progress-track' }, el('span', { class: 'progress-fill', style: `width:${(state.index / count) * 100}%` }))),
         el('span', { class: 'bar-spacer' })),
-      el('main', { class: 'screen-body activity-body' },
-        timeBar,
-        questionCard,
-        lookBox,
-        input.node,
-        feedback)), exit));
+      q.passage
+        ? el('main', { class: 'screen-body activity-body has-passage' },
+          passageBox(q.passage),
+          el('div', { class: 'reading-q' }, questionCard, input.node, feedback))
+        : el('main', { class: 'screen-body activity-body' },
+          timeBar,
+          questionCard,
+          lookBox,
+          input.node,
+          feedback)), exit));
+    if (q.passage) restorePassageScroll();
 
     // Read the question out straight away if the parent has turned this on for the child.
     // Spelling dictation is always read out, because the words are the question.
