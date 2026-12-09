@@ -3,6 +3,8 @@
 // Level 1 to 3.5 asks easy ones, up to 6.5 middle, above that hard. Choices are shuffled each time.
 import { Y4_GRAMMAR } from './bank-y4-grammar.js';
 import { Y4_PUNCTUATION, Y4_VOCABULARY } from './bank-y4-punct.js';
+import { Y5_GRAMMAR } from './bank-y5-grammar.js';
+import { Y5_PUNCTUATION, Y5_VOCABULARY } from './bank-y5-punct.js';
 import { shuffle } from '../maths/games.js';
 
 export const AREAS = [
@@ -43,6 +45,9 @@ export const TOPICS = [
   ...build('grammar', 4, Y4_GRAMMAR),
   ...build('punctuation', 4, Y4_PUNCTUATION),
   ...build('vocabulary', 4, Y4_VOCABULARY),
+  ...build('grammar', 5, Y5_GRAMMAR),
+  ...build('punctuation', 5, Y5_PUNCTUATION),
+  ...build('vocabulary', 5, Y5_VOCABULARY),
 ];
 export const TOPIC_YEARS = [...new Set(TOPICS.map((t) => t.year))].sort();
 export const findTopic = (id) => TOPICS.find((t) => t.id === id);
