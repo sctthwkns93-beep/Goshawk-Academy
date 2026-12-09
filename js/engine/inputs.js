@@ -20,7 +20,8 @@ function buttons(options, onAnswer, kind) {
     return b;
   });
   return {
-    node: el('div', { class: `answer-grid answer-grid-${kind}` }, ...list),
+    // Long choices (whole sentences) go in one column so punctuation is easy to read.
+    node: el('div', { class: `answer-grid answer-grid-${kind}${options.some(([l]) => String(l).length > 18) ? ' answer-grid-long' : ''}` }, ...list),
     lock() { locked = true; },
     unlock() { locked = false; },
     // Grey out a wrong choice so the second try is from what is left.

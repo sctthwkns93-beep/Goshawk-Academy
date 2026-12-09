@@ -94,7 +94,7 @@ W|Tap the word that shows place.|*Nearby*, a river flowed.|Nearby tells us where
 C|Which fits? I like pizza. ___, I do not like olives.|However|Therefore#Firstly#Meanwhile|However shows a contrast.
 C|Which fits? It was late. ___, everyone went home.|Eventually|However#Nearby#Whose|Eventually shows time.
 C|Which opener shows the first point? ___, we need food.|Firstly|However#Meanwhile#Nearby|Firstly begins a list.
-C|Mum cooked. ___, Dad laid the table.|Meanwhile|Afterwards#Therefore#However|Meanwhile shows two things at the same time.
+C|Mum cooked and, at the same time, Dad laid the table. Which word means "at the same time"?|Meanwhile|Afterwards#Therefore#However|Meanwhile shows two things happening at the same time.
 C|Which word shows the end? ___, we all went home.|Finally|Firstly#Meanwhile#Nearby|Finally shows the end.
 F|"However" shows a contrast.|true|However means but.
 F|"Therefore" shows a place.|false|It shows a result.
@@ -120,7 +120,7 @@ C|Which could NOT be a sentence on its own?|when the bell rang|the bell rang#we 
 C|Choose the conjunction: I wanted to go ___ I was too tired.|but|because#if#when|But shows a contrast.
 C|Choose the conjunction: ___ it was sunny, we wore hats.|Because|But#Or#So|Because gives the reason.
 C|Choose the conjunction: You can have tea ___ coffee.|or|because#although#when|Or gives a choice.
-C|Choose the conjunction: I ran, ___ I missed the bus.|but|because#although#if|But shows a contrast.
+C|Choose the conjunction: I ran fast, ___ I still missed the bus.|but|because#if#or|But shows a contrast.
 F|A main clause can make sense on its own.|true|It is a complete idea.
 F|A subordinate clause can stand alone as a sentence.|false|It needs a main clause.
 C|Which sentence starts with the subordinate clause?|Although it was late, we kept playing.|We kept playing although it was late.#We kept playing.#It was late.|Although it was late comes first.

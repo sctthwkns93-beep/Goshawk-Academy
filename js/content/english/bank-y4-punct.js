@@ -17,7 +17,7 @@ C|Which is correct?|"Where are you going?" asked Sam.|"Where are you going" aske
 C|Which has the capital letter in the right place?|Mia said, "Let's play."|mia said, "Let's play."#Mia said, "let's play."#Mia Said, "Let's play."|Names and the first spoken word begin with capitals.
 C|Which is reported speech, with no speech marks needed?|Ali said that he was cold.|Ali said, "I am cold."#"I am cold," said Ali.#"Cold," said Ali.|Reported speech tells what was said without the exact words.
 C|Which end mark goes inside the speech marks? "Where is my hat__" asked Dad.|?|.#,#!|Dad asked a question.
-C|Which end mark goes inside the speech marks? "Watch out__" cried Mia.|!|.#,#?|Cried shows an exclamation.
+C|Which end mark goes inside the speech marks? "Watch out__" cried Mia.|!|.#?#;|Cried shows an exclamation, so an exclamation mark fits best.
 C|Where do the speech marks go? Can I have a biscuit? asked Tom.|"Can I have a biscuit?" asked Tom.|"Can I have a biscuit? asked Tom."#Can "I have a biscuit?" asked Tom.#Can I have a biscuit? "asked Tom."|Only the spoken words are inside.
 C|Which is correct?|"We won," cheered Sam, "and we got a trophy!"|"We won, cheered Sam, and we got a trophy!"#"We won," cheered Sam, "And we got a trophy!"#"We won" cheered Sam "and we got a trophy!"|And carries on the sentence so it has no capital letter.
 F|A new line is usually used when a new person starts speaking.|true|It helps the reader follow who is talking.
@@ -43,7 +43,7 @@ C|The toys belong to the children. Which is correct?|the children's toys|the chi
 C|The hats belong to the men. Which is correct?|the men's hats|the mens' hats#the mens hats#the men hats'|Men is already plural, so add apostrophe s.
 C|Which sentence is correct?|The bird's nest was high up.|The birds nest was high up.#The bird nest's was high up.#The birds's nest was high up.|One bird, so apostrophe s.
 C|Two birds own one nest. Which is correct?|the birds' nest|the bird's nest#the birds's nest#the birds nest|Two owners, so apostrophe after the s.
-W|Tap the word that needs an apostrophe.|The *cats* tail was fluffy. (one cat)|One cat owns the tail: cat's.
+W|There is one cat. Tap the word that needs an apostrophe.|The *cats* tail was fluffy.|One cat owns the tail: cat's.
 C|Which is correct?|Jack's bike|Jacks bike#Jacks' bike#Jack bike's|A name adds apostrophe s.
 C|Many pupils use the playground. Which is correct?|the pupils' playground|the pupil's playground#the pupils playground#the pupils's playground|Many owners, so apostrophe after the s.
 C|The cat licked ___ paw.|its|it's#its'#it is|Its with no apostrophe shows belonging.

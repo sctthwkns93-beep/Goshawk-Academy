@@ -62,7 +62,7 @@ C|When a new person speaks, you should...|start a new line|stay on the same line
 F|Speech marks go around the whole sentence, including who said it.|false|They go around the spoken words only.
 C|Which is punctuated correctly?|"We can go now," said Dad, "if you are ready."|"We can go now," said Dad, "If you are ready."#"We can go now, said Dad," if you are ready.#"We can go now" said Dad, "if you are ready."|If continues the same sentence.
 C|Which is reported speech?|She told me that she was late.|She said, "I am late."#"I am late," she said.#"Late," she said.|It does not use the exact words.
-C|Which mark ends the spoken words? "I am hungry__" said Tom.|,|.#!#?|A comma goes before said.
+C|Which mark ends the spoken words? "I am hungry__" said Tom.|,|.#;#:|A comma goes before said, inside the speech marks.
 C|Which is correct?|"Can we go?" asked Mia.|"Can we go?", asked Mia.#"Can we go," asked Mia?#"Can we go" asked Mia.|The question mark stays inside.
 C|What goes inside speech marks?|only the spoken words and their punctuation|the whole sentence#only the name#nothing|Speech marks hold what is said.
 C|Which is correct?|Gran said, "Come in out of the rain."|Gran said "Come in out of the rain".#Gran said, Come in out of the rain.#Gran said, "come in out of the rain."|A comma, then a capital letter.
@@ -141,7 +141,7 @@ C|Which prefix means "self"?|auto|anti#pre#sub|Auto means self.
 C|What does the prefix dis mean in "disappear"?|not or the opposite|again#before#self|Dis reverses the meaning.
 C|Which suffix makes "short" into a verb?|en|ful#less#ly|Shorten is a verb.
 C|Add -ify to "pure".|purify|pureify#purefy#puriffy|Drop the e and add ify.
-C|Add -en to "wide".|widen|wideen#widden#wideon|Drop no letters, just add n.
+C|Add -en to "wide".|widen|wideen#widden#wideon|Wide ends in e, so drop the e and add en.
 C|Add -ate to "active".|activate|activeate#activat#activete|Drop the e and add ate.
 C|Which word begins with a prefix meaning "between"?|international|interesting#intend#intact|Inter means between.
 C|A submarine travels...|under the water|over the water#between the water#against the water|Sub means under.
