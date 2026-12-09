@@ -7,7 +7,7 @@
 // icon     star, trophy, flame, medal, target, crown, bolt, compass, rocket, check or book
 // art      optional picture file in img/badges/ to replace the drawn icon later
 // when     rule for earning it, using the child's numbers (see js/data/badge-check.js).
-//          English and Science rules are added in Phases 10 and 11.
+//          Science rules are added in Phase 11.
 
 export const BADGE_SECTIONS = [
   { key: 'overall', name: 'Goshawk Academy' },
@@ -42,9 +42,18 @@ export const BADGES = [
   { id: 'maths.game_pairs_quick', section: 'maths', name: 'Elephant memory', how: 'Finish Memory Pairs in 9 turns or fewer', icon: 'medal', when: (s) => s.bestPairsTurns > 0 && s.bestPairsTurns <= 9 },
   { id: 'maths.game_nest', section: 'maths', name: 'Home to roost', how: 'Reach the nest in Flight to the Nest', icon: 'rocket', when: (s) => s.nestFinished >= 1 },
   { id: 'maths.games_all', section: 'maths', name: 'Game explorer', how: 'Finish all three maths mini games', icon: 'star', when: (s) => ['game_swoop', 'game_pairs', 'game_nest'].every((k) => s.gamesFinished.has(k)) },
-  // English (rules arrive in Phase 10)
+  // English
   { id: 'english.first_activity', section: 'english', name: 'Word explorer', how: 'Finish your first English activity', icon: 'book', when: (s) => s.subjects.has('english') },
-  { id: 'english.spelling_10', section: 'english', name: 'Super speller', how: 'Spell 10 words right in a row', icon: 'target', when: () => false },
+  { id: 'english.spelling_10', section: 'english', name: 'Super speller', how: 'Get 10 out of 10 in a spelling test', icon: 'target', when: (s) => s.perfectSpelling >= 1 },
+  { id: 'english.spelling_perfect_3', section: 'english', name: 'Full marks speller', how: 'Get 10 out of 10 in three spelling tests', icon: 'trophy', when: (s) => s.perfectSpelling >= 3 },
+  { id: 'english.words_50', section: 'english', name: 'Word collector', how: 'Learn 50 words from the spelling lists', icon: 'star', when: (s) => s.wordsLearnt >= 50 },
+  { id: 'english.first_mastered', section: 'english', name: 'Word tamer', how: 'Master your first English topic', icon: 'check', when: (s) => s.englishMastered >= 1 },
+  { id: 'english.mastered_5', section: 'english', name: 'Language explorer', how: 'Master 5 English topics', icon: 'medal', when: (s) => s.englishMastered >= 5 },
+  { id: 'english.mastered_10', section: 'english', name: 'English expert', how: 'Master 10 English topics', icon: 'crown', when: (s) => s.englishMastered >= 10 },
+  { id: 'english.reading_perfect', section: 'english', name: 'Super reader', how: 'Get every question right on a reading text', icon: 'book', when: (s) => s.perfectReading },
+  { id: 'english.reading_5', section: 'english', name: 'Bookworm', how: 'Finish 5 different reading texts', icon: 'compass', when: (s) => s.passagesRead >= 5 },
+  { id: 'english.quickfire_15', section: 'english', name: 'Quick wit', how: 'Get 15 or more right in one English quick-fire round', icon: 'bolt', when: (s) => s.bestEnglishQuickfire >= 15 },
+  { id: 'english.games_all', section: 'english', name: 'Wordplay winner', how: 'Finish all three English mini games', icon: 'rocket', when: (s) => ['english_game_swoop', 'english_game_pairs', 'english_game_nest'].every((k) => s.gamesFinished.has(k)) },
   // Science (rules arrive in Phase 11)
   { id: 'science.first_activity', section: 'science', name: 'Curious mind', how: 'Finish your first science activity', icon: 'medal', when: (s) => s.subjects.has('science') },
   { id: 'science.topic_master', section: 'science', name: 'Science star', how: 'Master a science topic', icon: 'star', when: () => false },

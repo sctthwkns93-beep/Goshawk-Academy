@@ -5,6 +5,10 @@ import { supabase } from '../supabase.js';
 import { BADGES } from './badges.js';
 import { isMastered } from '../engine/adaptive.js';
 import { TOPIC_EXPECTED_LEVEL } from '../content/maths/topics/index.js';
+import { wordStatus } from './spelling.js';
+
+// English topics that count towards the mastery badges: topic practice topics and reading.
+export const ENGLISH_MASTERY_TOPIC = /^english\.(y\d\.[a-z0-9]+|reading\.y\d)$/;
 
 function check({ data, error }) {
   if (error) throw error;
@@ -21,11 +25,11 @@ export function weekStart(day) {
 
 export async function childStats(child) {
   const [sessions, days, stars, items, topics] = await Promise.all([
-    supabase.from('sessions').select('activity, subject, correct, questions, finished:details->>finished, table:details->>table, turns:details->>turns').eq('child_id', child.id),
+    supabase.from('sessions').select('activity, subject, correct, questions, finished:details->>finished, table:details->>table, turns:details->>turns, passage:details->>passage').eq('child_id', child.id),
     supabase.from('activity_days').select('day').eq('child_id', child.id),
     supabase.from('star_transactions').select('amount').eq('child_id', child.id).gt('amount', 0),
     supabase.from('owned_items').select('item_id').eq('child_id', child.id),
-    supabase.from('topic_progress').select('topic_id, level, recent').eq('child_id', child.id).eq('subject', 'maths'),
+    supabase.from('topic_progress').select('topic_id, level, recent').eq('child_id', child.id).in('subject', ['maths', 'english']),
   ].map((q) => q.then(check)));
 
   const done = sessions.filter((s) => String(s.finished) === 'true');
@@ -49,7 +53,14 @@ export async function childStats(child) {
     bestSwoop: best('game_swoop'),
     bestPairsTurns: Math.min(Infinity, ...done.filter((s) => s.activity === 'game_pairs' && Number(s.turns) > 0).map((s) => Number(s.turns))),
     nestFinished: done.filter((s) => s.activity === 'game_nest').length,
-    gamesFinished: new Set(done.filter((s) => s.activity.startsWith('game_')).map((s) => s.activity)),
+    // Maths games are game_*, English games english_game_*. Each badge checks its own names.
+    gamesFinished: new Set(done.filter((s) => s.activity.startsWith('game_') || s.activity.startsWith('english_game_')).map((s) => s.activity)),
+    englishMastered: topics.filter((t) => ENGLISH_MASTERY_TOPIC.test(t.topic_id) && isMastered(t.recent, Number(t.level), TOPIC_EXPECTED_LEVEL)).length,
+    perfectSpelling: done.filter((s) => s.activity === 'english_spelling_test' && s.questions >= 10 && s.correct === s.questions).length,
+    wordsLearnt: topics.filter((t) => t.topic_id.startsWith('english.spelling.word.') && wordStatus(t).learnt).length,
+    perfectReading: done.some((s) => s.activity === 'english_reading' && s.questions > 0 && s.correct === s.questions),
+    passagesRead: new Set(done.filter((s) => s.activity === 'english_reading' && s.passage).map((s) => s.passage)).size,
+    bestEnglishQuickfire: best('english_quickfire'),
   };
 }
 

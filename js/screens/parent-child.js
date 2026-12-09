@@ -3,6 +3,10 @@ import { el, show, screen, message } from '../ui.js';
 import { icon } from '../icons.js';
 import { isMastered } from '../engine/adaptive.js';
 import { AREAS, TOPICS, TOPIC_YEARS, TOPIC_EXPECTED_LEVEL } from '../content/maths/topics/index.js';
+import * as EN from '../content/english/topics.js';
+import { PASSAGES, readingTopicId } from '../content/english/reading.js';
+import { SPELLING_LISTS } from '../content/english/spelling-words.js';
+import { groupWords } from '../data/spelling.js';
 import { getAllTopicProgress, localDay } from '../data/progress.js';
 import { getSessions, hasOlderSessions, getHighlights, activityName, minutesText, scoreText } from '../data/reports.js';
 
@@ -15,10 +19,48 @@ const STATUS = {
   new: { text: 'Not started', cls: 'status-new' },
 };
 
-function topicYearFor(child) {
-  if (TOPIC_YEARS.includes(child.year_group)) return child.year_group;
-  return TOPIC_YEARS.reduce((b, y) => (Math.abs(y - child.year_group) < Math.abs(b - child.year_group) ? y : b), TOPIC_YEARS[0]);
+function topicYearFor(child, years = TOPIC_YEARS) {
+  if (years.includes(child.year_group)) return child.year_group;
+  return years.reduce((b, y) => (Math.abs(y - child.year_group) < Math.abs(b - child.year_group) ? y : b), years[0]);
 }
+
+function clockText(nest) {
+  return nest ? `${nest.q} qs, ${Math.floor(nest.s / 60)}:${String(nest.s % 60).padStart(2, '0')}` : null;
+}
+
+// What the Progress tab shows for each subject: its topics by year and areas, and best-score tiles.
+// English adds a "Reading comprehension" topic for each year (saved under english.reading.y4 and so on).
+const REPORTS = {
+  maths: {
+    name: 'Maths',
+    years: TOPIC_YEARS,
+    areas: AREAS,
+    topics: TOPICS,
+    tiles: (best) => [
+      ['Quick-fire best', best.quickfire],
+      ['Times tables check best', best.mtc === null ? null : `${best.mtc} of 25`],
+      ['Tables practised', `${best.tables} of 11`],
+      ['Goshawk Swoop best', best.swoop],
+      ['Memory Pairs fewest turns', best.pairs],
+      ['Flight to the Nest best', clockText(best.nest)],
+    ],
+  },
+  english: {
+    name: 'English',
+    years: EN.TOPIC_YEARS,
+    areas: [...EN.AREAS, { key: 'reading', name: 'Reading' }],
+    topics: [...EN.TOPICS, ...EN.TOPIC_YEARS.map((y) => ({ id: readingTopicId(y), year: y, area: 'reading', name: 'Reading comprehension' }))],
+    tiles: (best) => [
+      ['Quick-fire best', best.english.quickfire],
+      ['Spelling test best', best.english.spellingTest === null ? null : `${best.english.spellingTest} of 10`],
+      ['Reading texts finished', `${best.english.passages} of ${PASSAGES.length}`],
+      ['Word Swoop best', best.english.swoop],
+      ['Word Pairs fewest turns', best.english.pairs],
+      ['Flight to the Nest best', clockText(best.english.nest)],
+    ],
+  },
+};
+const MAX_TRICKY = 30;
 
 // Status of one topic from its saved progress row.
 export function topicReport(row) {
@@ -65,8 +107,8 @@ function startOfDay(daysAgo) {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo);
 }
 
-export function showChildReport(child, { onBack, tab = 'progress', year = null }) {
-  const reopen = (changes) => showChildReport(child, { onBack, tab, year, ...changes });
+export function showChildReport(child, { onBack, tab = 'progress', year = null, subject = 'maths' }) {
+  const reopen = (changes) => showChildReport(child, { onBack, tab, year, subject, ...changes });
   const body = el('div', { class: 'report-body' }, el('p', { class: 'muted centre-text bar-note' }, 'Loading'));
   const tabs = el('div', { class: 'chip-row report-tabs', role: 'tablist' },
     ...[['progress', 'Progress'], ['history', 'History']].map(([key, name]) => el('button', {
@@ -76,51 +118,52 @@ export function showChildReport(child, { onBack, tab = 'progress', year = null }
 
   show(screen({ title: child.nickname, onBack }, tabs, body));
   if (tab === 'history') loadHistory(child, body);
-  else loadProgress(child, body, year || topicYearFor(child), (y) => reopen({ year: y }));
+  else {
+    const report = REPORTS[subject] || REPORTS.maths;
+    const shownYear = report.years.includes(year) ? year : topicYearFor(child, report.years);
+    loadProgress(child, body, { subject, report, year: shownYear, changeYear: (y) => reopen({ year: y }), changeSubject: (s) => reopen({ subject: s }) });
+  }
 }
 
 // ---------- Progress ----------
 
-async function loadProgress(child, body, year, changeYear) {
+async function loadProgress(child, body, { subject, report, year, changeYear, changeSubject }) {
   let progress;
   let best;
   try {
-    [progress, best] = await Promise.all([getAllTopicProgress(child.id, 'maths'), getHighlights(child.id)]);
+    [progress, best] = await Promise.all([getAllTopicProgress(child.id, subject), getHighlights(child.id)]);
   } catch (err) {
     body.replaceChildren(message(`Could not load progress. ${err?.message || 'Check the internet connection.'}`));
     return;
   }
-  const topics = TOPICS.filter((t) => t.year === year);
+  const topics = report.topics.filter((t) => t.year === year);
   const { rows, strengths, next } = strengthsAndNext(topics, progress);
   const mastered = rows.filter((r) => r.status === 'mastered').length;
   const started = rows.filter((r) => r.status !== 'new').length;
+  const subjectWord = report.name;
 
   const stat = (label, value) => el('div', { class: 'stat' },
     el('span', { class: 'stat-value' }, value === null || value === undefined ? 'Not tried' : String(value)),
     el('span', { class: 'stat-label' }, label));
-  const nestText = best.nest ? `${best.nest.q} qs, ${Math.floor(best.nest.s / 60)}:${String(best.nest.s % 60).padStart(2, '0')}` : null;
 
   const topicLine = (r, extra) => el('li', { class: 'report-topic' },
     el('span', { class: 'report-topic-name' }, r.topic.name),
     el('span', { class: 'muted' }, extra));
 
-  body.replaceChildren(
+  body.replaceChildren(...[
+    el('div', { class: 'chip-row report-subjects' }, ...Object.entries(REPORTS).map(([key, r]) => el('button', {
+      class: 'chip', 'aria-pressed': String(key === subject), onclick: () => { if (key !== subject) changeSubject(key); },
+    }, r.name))),
     el('section', { class: 'card' },
-      el('h2', {}, 'Maths'),
-      el('div', { class: 'chip-row' }, ...TOPIC_YEARS.map((y) => el('button', {
+      el('h2', {}, report.name),
+      el('div', { class: 'chip-row' }, ...report.years.map((y) => el('button', {
         class: 'chip', 'aria-pressed': String(y === year), onclick: () => { if (y !== year) changeYear(y); },
       }, `Year ${y} topics`))),
       el('p', { class: 'report-lead' },
-        el('strong', {}, `${mastered} of ${topics.length}`), ` Year ${year} topics mastered, ${started} started.`),
+        el('strong', {}, `${mastered} of ${topics.length}`), ` Year ${year} ${subjectWord} topics mastered, ${started} started.`),
       el('p', { class: 'hint' }, `Mastered means 80% of the last 20 answers right, at the level expected by the end of Year ${year}.`
         + (child.year_group !== year ? ` ${child.nickname} is in Year ${child.year_group}.` : '')),
-      el('div', { class: 'stat-grid' },
-        stat('Quick-fire best', best.quickfire),
-        stat('Times tables check best', best.mtc === null ? null : `${best.mtc} of 25`),
-        stat('Tables practised', `${best.tables} of 11`),
-        stat('Goshawk Swoop best', best.swoop),
-        stat('Memory Pairs fewest turns', best.pairs),
-        stat('Flight to the Nest best', nestText))),
+      el('div', { class: 'stat-grid' }, ...report.tiles(best).map(([label, value]) => stat(label, value)))),
     el('div', { class: 'report-pair' },
       el('section', { class: 'card' },
         el('h2', {}, icon('star'), 'Strengths'),
@@ -132,9 +175,10 @@ async function loadProgress(child, body, year, changeYear) {
         next.length
           ? el('ul', { class: 'report-list' }, ...next.map((r) => topicLine(r, r.status === 'new' ? 'Not started yet' : `${pct(r.share)} (${STATUS[r.status].text.toLowerCase()})`)))
           : el('p', { class: 'muted' }, 'Every topic is mastered. Brilliant!'))),
+    subject === 'english' ? spellingCard(progress) : null,
     el('section', { class: 'card' },
-      el('h2', {}, `All Year ${year} topics`),
-      ...AREAS.map((area) => {
+      el('h2', {}, `All Year ${year} ${subjectWord} topics`),
+      ...report.areas.map((area) => {
         const list = rows.filter((r) => r.topic.area === area.key);
         if (!list.length) return null;
         return el('div', { class: 'report-area' },
@@ -146,9 +190,27 @@ async function loadProgress(child, body, year, changeYear) {
               el('span', { class: `status ${STATUS[r.status].cls}` }, STATUS[r.status].text))))));
       }).filter(Boolean)),
     el('section', { class: 'card' },
-      el('h2', {}, 'English and Science'),
-      el('p', { class: 'muted' }, 'Progress for English and Science will show here once those subjects are built.')),
-  );
+      el('h2', {}, 'Science'),
+      el('p', { class: 'muted' }, 'Progress for Science will show here once it is built.')),
+  ].filter(Boolean));
+}
+
+// Spelling: words learnt from each statutory list, and the words to practise again.
+// A word is learnt when it was last spelled right first time in a test (not in Practise).
+function spellingCard(progress) {
+  const lists = SPELLING_LISTS.map((l) => ({ list: l, groups: groupWords(l.words, progress) }));
+  const tricky = lists.flatMap(({ groups }) => groups.tricky.map((w) => w.word));
+  return el('section', { class: 'card' },
+    el('h2', {}, icon('target'), 'Spelling'),
+    el('ul', { class: 'report-list' }, ...lists.map(({ list, groups }) => el('li', { class: 'report-topic' },
+      el('span', { class: 'report-topic-name' }, list.name),
+      el('span', { class: 'muted' }, `${groups.learnt.length} of ${list.words.length} learnt`)))),
+    el('p', { class: 'hint' }, 'A word counts as learnt when it was last spelled right first time in a spelling test or tricky words round.'),
+    el('h3', {}, 'Tricky words'),
+    tricky.length
+      ? el('div', { class: 'tricky-words' }, ...tricky.slice(0, MAX_TRICKY).map((w) => el('span', { class: 'tricky-word' }, w)),
+        tricky.length > MAX_TRICKY ? el('span', { class: 'muted' }, `and ${tricky.length - MAX_TRICKY} more`) : null)
+      : el('p', { class: 'muted' }, 'No tricky words right now.'));
 }
 
 // ---------- History ----------

@@ -35,20 +35,29 @@ export async function hasOlderSessions(childId, before) {
 // Best scores across every finished session (for the progress highlights).
 export async function getHighlights(childId) {
   const rows = check(await supabase.from('sessions')
-    .select('activity, questions, correct, finished:details->>finished, turns:details->>turns, seconds:details->>seconds, table:details->>table')
+    .select('activity, questions, correct, finished:details->>finished, turns:details->>turns, seconds:details->>seconds, table:details->>table, passage:details->>passage')
     .eq('child_id', childId).eq('details->>finished', 'true'));
   const of = (activity) => rows.filter((r) => r.activity === activity);
   const most = (list) => (list.length ? Math.max(...list.map((r) => r.correct)) : null);
-  const nest = of('game_nest').map((r) => ({ q: Number(r.questions), s: Number(r.seconds) || 0 })).sort((a, b) => a.q - b.q || a.s - b.s)[0] || null;
-  const turns = of('game_pairs').map((r) => Number(r.turns)).filter((t) => t > 0);
+  const nestOf = (activity) => of(activity).map((r) => ({ q: Number(r.questions), s: Number(r.seconds) || 0 })).sort((a, b) => a.q - b.q || a.s - b.s)[0] || null;
+  const turnsOf = (activity) => { const t = of(activity).map((r) => Number(r.turns)).filter((n) => n > 0); return t.length ? Math.min(...t) : null; };
+  const nest = nestOf('game_nest');
   return {
     activities: rows.length,
     quickfire: most(of('quickfire')),
     mtc: most(of('mtc')),
     tables: new Set(of('tables_practice').map((r) => String(r.table)).filter((t) => t && t !== 'null')).size,
     swoop: most(of('game_swoop')),
-    pairs: turns.length ? Math.min(...turns) : null,
+    pairs: turnsOf('game_pairs'),
     nest,
+    english: {
+      quickfire: most(of('english_quickfire')),
+      spellingTest: most(of('english_spelling_test')),
+      passages: new Set(of('english_reading').map((r) => r.passage).filter(Boolean)).size,
+      swoop: most(of('english_game_swoop')),
+      pairs: turnsOf('english_game_pairs'),
+      nest: nestOf('english_game_nest'),
+    },
   };
 }
 

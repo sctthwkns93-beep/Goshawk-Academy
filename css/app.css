@@ -748,7 +748,7 @@ button.star-chip { cursor: pointer; }
 .has-passage .question-card { min-height: 0; padding: 18px 16px; }
 .has-passage .question-prompt, .has-passage .question-long { font-size: 22px !important; }
 .reading-type { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
-.reading-best { background: var(--chip); color: var(--text); }
+.reading-best { background: rgba(255, 122, 89, 0.18); color: var(--text); }
 @media (min-width: 700px) { .passage p { font-size: 21px; } .has-passage .question-prompt, .has-passage .question-long { font-size: 26px !important; } }
 /* Tablet on its side: the text on the left, the question on the right. */
 @media (min-width: 900px) and (orientation: landscape) {
@@ -762,3 +762,8 @@ button.star-chip { cursor: pointer; }
 .swoop-words .swoop-num { font-size: 17px !important; letter-spacing: 0; max-width: 100%; padding: 0 6px; text-align: center; line-height: 1.1; overflow-wrap: anywhere; }
 .swoop-words .swoop-len-6 .swoop-num { font-size: 13.5px !important; }
 @media (min-width: 700px) { .swoop-words .swoop-num { font-size: 24px !important; } .swoop-words .swoop-len-6 .swoop-num { font-size: 20px !important; } }
+
+/* Parent Progress: subject switch and tricky spelling words */
+.report-subjects { justify-content: center; margin-bottom: 12px; }
+.tricky-words { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tricky-word { padding: 4px 12px; border-radius: 999px; background: rgba(255, 122, 89, 0.18); color: var(--text); font-size: 16px; }
