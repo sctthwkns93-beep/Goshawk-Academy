@@ -758,3 +758,7 @@ button.star-chip { cursor: pointer; }
 /* Passage height: smaller on phones so the choices fit, taller on an upright tablet. */
 @media (max-width: 699px) { .passage { max-height: 34vh; max-height: 34dvh; } }
 @media (min-width: 700px) and (orientation: portrait) { .passage { max-height: 52vh; max-height: 52dvh; } }
+/* Word Swoop: words are longer than numbers, so they use smaller text on the shapes. */
+.swoop-words .swoop-num { font-size: 17px !important; letter-spacing: 0; max-width: 100%; padding: 0 6px; text-align: center; line-height: 1.1; overflow-wrap: anywhere; }
+.swoop-words .swoop-len-6 .swoop-num { font-size: 13.5px !important; }
+@media (min-width: 700px) { .swoop-words .swoop-num { font-size: 24px !important; } .swoop-words .swoop-len-6 .swoop-num { font-size: 20px !important; } }

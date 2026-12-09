@@ -16,7 +16,23 @@ import { END_MESSAGES } from '../../../data/feedback-messages.js';
 import { showLoading, savedLevel, gameSession, confirmStop, showGameEnd, bestLine, guarded } from './kit.js';
 
 export const SWOOP_SECONDS = 60;
-const TOPIC = 'maths.games.swoop';
+
+// The Maths version. English passes its own settings (js/screens/english/games.js).
+// question(level, child) returns a question with options: the right answer plus 3 wrong ones.
+export const MATHS_SWOOP = {
+  title: 'Goshawk Swoop',
+  lead: 'Answers float across the sky. Tap the right one before it floats away!',
+  activity: 'game_swoop',
+  subject: 'maths',
+  topic: 'maths.games.swoop',
+  levelTopics: ['maths.games.swoop', 'maths.quickfire.mixed'],
+  question: (level) => {
+    const q = quickfireQuestion('mixed', level);
+    return { ...q, options: [q.answer, ...swoopDistractors(q.answer)] };
+  },
+  same: (a, b) => Math.abs(Number(a) - Number(b)) < 1e-9,
+  skyClass: '',
+};
 const CROSS_SECONDS = 7.5; // how long an answer takes to float across the sky
 const LANES = 4;
 const REPEAT_TRIES = 20;
@@ -41,38 +57,36 @@ const SHAPES = {
   castle_quest: { name: 'shield', shift: 0, svg: '<path class="swoop-shape" d="M12 6 H108 V44 C108 70 86 86 60 92 C34 86 12 70 12 44 Z"/>' },
 };
 
-function same(a, b) { return Math.abs(Number(a) - Number(b)) < 1e-9; }
-
 // Start screen: what to do, best score, Start.
-export function showSwoopStart(child, { onBack }) {
+export function showSwoopStart(child, { onBack, game = MATHS_SWOOP }) {
   applyTheme(child.theme);
-  const reopen = () => showSwoopStart(child, { onBack });
+  const reopen = () => showSwoopStart(child, { onBack, game });
   const bestNote = el('p', { class: 'qf-best' });
   let best = null;
 
-  show(screen({ title: 'Goshawk Swoop', onBack },
+  show(screen({ title: game.title, onBack },
     el('div', { class: 'card qf-card centre-text game-start' },
-      el('p', { class: 'lead' }, 'Answers float across the sky. Tap the right one before it floats away!'),
+      el('p', { class: 'lead' }, game.lead),
       el('p', { class: 'muted' }, `How many can you get in ${SWOOP_SECONDS} seconds?`),
       bestNote,
-      el('button', { class: 'btn btn-wide btn-big', onclick: () => playSwoop(child, { best, onExit: reopen }) },
+      el('button', { class: 'btn btn-wide btn-big', onclick: () => playSwoop(child, { best, onExit: reopen, game }) },
         icon('bolt'), el('span', {}, 'Start')))));
 
-  getBestScore({ childId: child.id, activity: 'game_swoop' }).then((score) => {
+  getBestScore({ childId: child.id, activity: game.activity }).then((score) => {
     best = score;
     if (score) bestNote.replaceChildren(icon('star'), `Your best: ${score}`);
     else if (score === 0) bestNote.replaceChildren('No score yet. Set your first one!');
   });
 }
 
-async function playSwoopNow(child, { best, onExit }) {
+async function playSwoopNow(child, { best, onExit, game = MATHS_SWOOP }) {
   applyTheme(child.theme);
   const loading = showLoading(onExit);
-  const startLevel = await savedLevel(child, [TOPIC, 'maths.quickfire.mixed']);
+  const startLevel = await savedLevel(child, game.levelTopics, undefined, game.subject);
   if (loading && !document.body.contains(loading)) return; // Went back while loading.
 
   const tracker = createLevelTracker(startLevel);
-  const session = gameSession({ child, activity: 'game_swoop', topicId: TOPIC });
+  const session = gameSession({ child, activity: game.activity, topicId: game.topic, subject: game.subject });
   const shape = SHAPES[themeKey(child.theme)];
   const asked = new Set();
   let timeLeft = SWOOP_SECONDS * 1000;
@@ -90,7 +104,7 @@ async function playSwoopNow(child, { best, onExit }) {
   const clock = el('span', { class: 'activity-count' }, `${SWOOP_SECONDS}s`);
   const fill = el('span', { class: 'time-fill' });
   const promptEl = el('p', { class: 'question-prompt' });
-  const sky = el('div', { class: `swoop-sky swoop-${shape.name}`, role: 'group', 'aria-label': 'Answers' });
+  const sky = el('div', { class: `swoop-sky swoop-${shape.name}${game.skyClass ? ` ${game.skyClass}` : ''}`, role: 'group', 'aria-label': 'Answers' });
 
   const node = backTo(el('div', { class: 'screen activity swoop' },
     el('header', { class: 'bar' },
@@ -124,8 +138,8 @@ async function playSwoopNow(child, { best, onExit }) {
   function nextSum() {
     if (over) return;
     stopSpeaking();
-    q = quickfireQuestion('mixed', tracker.level);
-    for (let tries = 1; asked.has(q.id) && tries < REPEAT_TRIES; tries += 1) q = quickfireQuestion('mixed', tracker.level);
+    q = game.question(tracker.level, child);
+    for (let tries = 1; asked.has(q.id) && tries < REPEAT_TRIES; tries += 1) q = game.question(tracker.level, child);
     asked.add(q.id);
     attempts = 0;
     locked = false;
@@ -136,7 +150,7 @@ async function playSwoopNow(child, { best, onExit }) {
 
     // Clear the last answers, then float in the new ones: one per lane, spread across the sky.
     bubbles.forEach((b) => { if (!b.btn.classList.contains('swoop-pop')) b.btn.classList.add('swoop-fade'); setTimeout(() => b.btn.remove(), 300); });
-    const values = shuffle([q.answer, ...swoopDistractors(q.answer)]);
+    const values = shuffle(q.options);
     const width = sky.clientWidth || 360;
     const flip = Math.random() < 0.5 ? 1 : -1;
     const offsets = shuffle([0.05, 0.3, 0.55, 0.8]);
@@ -158,7 +172,7 @@ async function playSwoopNow(child, { best, onExit }) {
 
   function tap(b) {
     if (over || paused || locked || b.gone) return;
-    if (same(b.value, q.answer)) {
+    if (game.same(b.value, q.answer)) {
       locked = true;
       b.gone = true;
       b.btn.classList.add('swoop-pop');
@@ -169,7 +183,7 @@ async function playSwoopNow(child, { best, onExit }) {
       const timeMs = Math.round(performance.now() - shownAt);
       session.record({
         questionId: q.id, prompt: q.prompt, answer: String(q.answer), given: String(q.answer),
-        topicId: TOPIC, level: q.level, correct: true, attempts: attempts + 1, timeMs,
+        topicId: game.topic, level: q.level, correct: true, attempts: attempts + 1, timeMs,
       });
       tracker.add({ correct: attempts === 0, timeMs });
       setTimeout(nextSum, 350);
@@ -209,7 +223,7 @@ async function playSwoopNow(child, { best, onExit }) {
     requestAnimationFrame(frame);
   }
 
-  function levels() { return { [TOPIC]: tracker.level }; }
+  function levels() { return { [game.topic]: tracker.level }; }
 
   async function exit() {
     if (over) return;
@@ -241,7 +255,7 @@ async function playSwoopNow(child, { best, onExit }) {
       ],
       stars,
       saving,
-      onAgain: () => playSwoop(child, { best: known ? Math.max(best, score) : best, onExit }),
+      onAgain: () => playSwoop(child, { best: known ? Math.max(best, score) : best, onExit, game }),
       onExit,
     });
   }

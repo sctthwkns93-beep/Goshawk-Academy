@@ -1,4 +1,4 @@
-// Shared pieces for the Maths mini games: starting level, saving, the "Stop now?" box and the end screen.
+// Shared pieces for the mini games (Maths and English): starting level, saving, the "Stop now?" box and the end screen.
 // Games save the same way as other activities (js/engine/runner.js), so stars, learning days,
 // session history and badges all keep working.
 import { el, show, confirmBox, backTo } from '../../../ui.js';
@@ -33,10 +33,10 @@ export function showLoading(onBack) {
 }
 
 // The first saved level found among the topic IDs (in order), else the year group's expected level.
-export async function savedLevel(child, topicIds, topic) {
+export async function savedLevel(child, topicIds, topic, subject = 'maths') {
   for (const id of topicIds) {
     try {
-      const row = await getTopicProgress(child.id, 'maths', id);
+      const row = await getTopicProgress(child.id, subject, id);
       if (row) return clampLevel(Number(row.level));
     } catch {
       break; // Offline: use the expected level.
@@ -47,7 +47,7 @@ export async function savedLevel(child, topicIds, topic) {
 
 // One game played. Collects results and saves them once.
 // result: { questionId, prompt, answer, given, topicId, level, correct, attempts, timeMs }
-export function gameSession({ child, activity, topicId = null }) {
+export function gameSession({ child, activity, topicId = null, subject = 'maths' }) {
   const session = {
     id: newId(),
     startedAt: new Date(),
@@ -64,7 +64,7 @@ export function gameSession({ child, activity, topicId = null }) {
         stars: { id: newId(), amount: stars },
         sessionId: session.id,
         childId: child.id,
-        subject: 'maths',
+        subject,
         activity,
         topicId,
         mode: 'game',

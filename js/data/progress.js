@@ -126,10 +126,10 @@ export async function getBestScore({ childId, activity, topicId, setting }) {
 
 // Memory Pairs: fewest turns in a finished game with this pack.
 // Returns 0 when there is none yet, or null if it cannot be loaded (for example offline).
-export async function getFewestTurns({ childId, pack }) {
+export async function getFewestTurns({ childId, pack, activity = 'game_pairs' }) {
   try {
     const rows = check(await supabase.from('sessions').select('turns:details->>turns')
-      .eq('child_id', childId).eq('activity', 'game_pairs').eq('details->>finished', 'true').eq('details->>pack', pack));
+      .eq('child_id', childId).eq('activity', activity).eq('details->>finished', 'true').eq('details->>pack', pack));
     const turns = rows.map((r) => Number(r.turns)).filter((t) => t > 0);
     return turns.length ? Math.min(...turns) : 0;
   } catch {
@@ -139,10 +139,10 @@ export async function getFewestTurns({ childId, pack }) {
 
 // Flight to the Nest: best finished game (fewest questions, then quickest).
 // Returns { questions, seconds }, 0 when there is none yet, or null if it cannot be loaded.
-export async function getNestBest({ childId }) {
+export async function getNestBest({ childId, activity = 'game_nest' }) {
   try {
     const rows = check(await supabase.from('sessions').select('questions, seconds:details->>seconds')
-      .eq('child_id', childId).eq('activity', 'game_nest').eq('details->>finished', 'true'));
+      .eq('child_id', childId).eq('activity', activity).eq('details->>finished', 'true'));
     const games = rows.map((r) => ({ questions: Number(r.questions), seconds: Number(r.seconds) }))
       .filter((g) => g.questions > 0 && g.seconds >= 0)
       .sort((a, b) => a.questions - b.questions || a.seconds - b.seconds);

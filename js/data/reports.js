@@ -4,6 +4,7 @@ import { supabase } from '../supabase.js';
 import { findTopic } from '../content/maths/topics/index.js';
 import { findTopic as findEnglishTopic } from '../content/english/topics.js';
 import { findPassage } from '../content/english/reading.js';
+import { WORD_PAIRS_PACKS } from '../content/english/games.js';
 import { QUICKFIRE_TYPES } from '../content/maths/quickfire.js';
 import { PAIRS_PACKS } from '../content/maths/games.js';
 
@@ -67,6 +68,9 @@ const NAMES = {
   english_practice: 'English topic practice',
   english_mixed_practice: 'English mixed practice',
   english_reading: 'Reading',
+  english_game_swoop: 'Word Swoop',
+  english_game_pairs: 'Word Pairs',
+  english_game_nest: 'Flight to the Nest (English)',
   english_spelling_practice: 'Spelling practice',
   english_spelling_test: 'Spelling test',
   english_spelling_tricky: 'Tricky words',
@@ -91,6 +95,10 @@ export function activityName(s) {
     const type = QUICKFIRE_TYPES.find((t) => t.key === s.qtype);
     return type && type.key !== 'mixed' ? `${base}: ${type.name.toLowerCase()}` : base;
   }
+  if (s.activity === 'english_game_pairs' && s.pack) {
+    const pack = WORD_PAIRS_PACKS.find((p) => p.key === s.pack);
+    return pack ? `${base}: ${pack.name.toLowerCase()}` : base;
+  }
   if (s.activity === 'game_pairs' && s.pack) {
     const pack = PAIRS_PACKS.find((p) => p.key === s.pack);
     return pack ? `${base}: ${pack.name.toLowerCase()}` : base;
@@ -113,8 +121,10 @@ function clock(seconds) {
 
 // The result for one session, in the way that suits that activity.
 export function scoreText(s) {
-  if (s.activity === 'game_swoop' || s.activity === 'quickfire' || s.activity === 'english_quickfire') return `${s.correct} right`;
-  if (s.activity === 'game_pairs') return s.finished ? `${s.turns} turns` : `${s.correct} of 6 pairs`;
-  if (s.activity === 'game_nest') return s.finished ? `${s.questions} questions in ${clock(s.seconds)}` : `${s.correct} of 15 spaces`;
+  // English games use the same wording as the Maths ones.
+  const a = String(s.activity).replace(/^english_/, '');
+  if (a === 'game_swoop' || a === 'quickfire' || a === 'english_quickfire') return `${s.correct} right`;
+  if (a === 'game_pairs') return s.finished ? `${s.turns} turns` : `${s.correct} of 6 pairs`;
+  if (a === 'game_nest') return s.finished ? `${s.questions} questions in ${clock(s.seconds)}` : `${s.correct} of 15 spaces`;
   return `${s.correct} of ${s.questions}`;
 }

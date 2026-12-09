@@ -13,16 +13,15 @@ import { getFewestTurns } from '../../../data/progress.js';
 import { STARS, pairsBonus } from '../../../data/rewards.js';
 import { gameSession, confirmStop, showGameEnd, bestLine, guarded } from './kit.js';
 
-const TOPIC = 'maths.games.pairs';
 const PAIRS = 6;
 const SHOW_MISMATCH_MS = 1200;
 const INSTRUCTION = { id: 'maths.pairs.instruction', text: 'Turn over two cards. Find each question and its answer.' };
 
-function remembered(childId) {
-  try { return localStorage.getItem(`goshawk.pairs.${childId}`) || 'tables'; } catch { return 'tables'; }
+function remembered(game, childId) {
+  try { return localStorage.getItem(`goshawk.${game.rememberKey}.${childId}`) || game.packs[0].key; } catch { return game.packs[0].key; }
 }
-function remember(childId, pack) {
-  try { localStorage.setItem(`goshawk.pairs.${childId}`, pack); } catch { /* not important */ }
+function remember(game, childId, pack) {
+  try { localStorage.setItem(`goshawk.${game.rememberKey}.${childId}`, pack); } catch { /* not important */ }
 }
 
 // Card text with fractions drawn one number above the other ("3/4", "1 1/2").
@@ -35,11 +34,27 @@ function faceText(text) {
 
 function sayCard(text) { return sayFractions(spokenForm(pairsSay(text))); }
 
+// The Maths version. English passes its own settings (js/screens/english/games.js).
+// deck(pack, yearGroup, n) returns n pairs: { id, pack, q, a }.
+export const MATHS_PAIRS = {
+  title: 'Memory Pairs',
+  lead: 'Turn over two cards. Find each question and its answer. The fewer turns, the more stars!',
+  activity: 'game_pairs',
+  subject: 'maths',
+  topic: 'maths.games.pairs',
+  rememberKey: 'pairs',
+  packs: PAIRS_PACKS,
+  instruction: () => INSTRUCTION,
+  deck: pairsDeck,
+  say: sayCard,
+};
+
 // Start screen: choose a pack, see the best (fewest turns), Start.
-export function showPairsStart(child, { onBack }) {
+export function showPairsStart(child, { onBack, game = MATHS_PAIRS }) {
   applyTheme(child.theme);
-  let pack = PAIRS_PACKS.some((p) => p.key === remembered(child.id)) ? remembered(child.id) : 'tables';
-  const reopen = () => showPairsStart(child, { onBack });
+  const saved = remembered(game, child.id);
+  let pack = game.packs.some((p) => p.key === saved) ? saved : game.packs[0].key;
+  const reopen = () => showPairsStart(child, { onBack, game });
   const bestNote = el('p', { class: 'qf-best' });
   let best = null;
 
@@ -47,18 +62,18 @@ export function showPairsStart(child, { onBack }) {
     const want = pack;
     best = null;
     bestNote.replaceChildren();
-    const turns = await getFewestTurns({ childId: child.id, pack });
+    const turns = await getFewestTurns({ childId: child.id, pack, activity: game.activity });
     if (want !== pack) return; // Changed pack while loading.
     best = turns;
     if (turns) bestNote.replaceChildren(icon('star'), `Your best: ${turns} turns`);
     else if (turns === 0) bestNote.replaceChildren('No score yet. Set your first one!');
   }
 
-  show(screen({ title: 'Memory Pairs', onBack },
+  show(screen({ title: game.title, onBack },
     el('div', { class: 'card qf-card centre-text game-start' },
-      el('p', { class: 'lead' }, 'Turn over two cards. Find each question and its answer. The fewer turns, the more stars!'),
+      el('p', { class: 'lead' }, game.lead),
       el('h2', {}, 'Cards'),
-      el('div', { class: 'chip-row chip-row-centre' }, ...PAIRS_PACKS.map((p) => el('button', {
+      el('div', { class: 'chip-row chip-row-centre' }, ...game.packs.map((p) => el('button', {
         class: 'chip', 'aria-pressed': String(p.key === pack),
         onclick: (e) => {
           pack = p.key;
@@ -70,17 +85,19 @@ export function showPairsStart(child, { onBack }) {
       bestNote,
       el('button', {
         class: 'btn btn-wide btn-big',
-        onclick: () => { remember(child.id, pack); playPairs(child, { pack, best, onExit: reopen }); },
+        onclick: () => { remember(game, child.id, pack); playPairs(child, { pack, best, onExit: reopen, game }); },
       }, icon('star'), el('span', {}, 'Start')))));
 
   loadBest();
 }
 
-function playPairsNow(child, { pack, best, onExit }) {
+function playPairsNow(child, { pack, best, onExit, game = MATHS_PAIRS }) {
   applyTheme(child.theme);
-  const session = gameSession({ child, activity: 'game_pairs', topicId: TOPIC });
+  const session = gameSession({ child, activity: game.activity, topicId: game.topic, subject: game.subject });
+  const TOPIC = game.topic;
+  const INSTRUCTION = game.instruction(pack);
   const level = expectedLevel(child.year_group);
-  const deck = pairsDeck(pack, child.year_group, PAIRS);
+  const deck = game.deck(pack, child.year_group, PAIRS);
   let over = false;
   let turns = 0;
   let found = 0;
@@ -106,7 +123,7 @@ function playPairsNow(child, { pack, best, onExit }) {
 
   // Reads the cards turned over this turn, or the instructions when none are.
   function readAloud() {
-    speak(up.length ? up.map((c) => sayCard(c.text)).join('. ') : INSTRUCTION.text);
+    speak(up.length ? up.map((c) => game.say(c.text)).join('. ') : INSTRUCTION.text);
   }
 
   show(backTo(el('div', { class: 'screen activity pairs' },
@@ -200,7 +217,7 @@ function playPairsNow(child, { pack, best, onExit }) {
       ],
       stars,
       saving,
-      onAgain: () => playPairs(child, { pack, best: known ? (best === 0 ? turns : Math.min(best, turns)) : best, onExit }),
+      onAgain: () => playPairs(child, { pack, best: known ? (best === 0 ? turns : Math.min(best, turns)) : best, onExit, game }),
       onExit,
     });
   }

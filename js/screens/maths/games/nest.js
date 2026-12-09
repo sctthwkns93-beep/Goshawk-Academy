@@ -12,7 +12,7 @@ import { makeInput } from '../../../engine/inputs.js';
 import { playCorrect, playWrong } from '../../../engine/sounds.js';
 import { createLevelTracker, clampLevel } from '../../../engine/adaptive.js';
 import { canSpeak, speak, stopSpeaking, spokenForm } from '../../../engine/voice.js';
-import { TOPICS, TOPIC_YEARS, TOPIC_START_LEVEL, topicQuestion } from '../../../content/maths/topics/index.js';
+import * as MATHS_TOPICS from '../../../content/maths/topics/index.js';
 import { getAllTopicProgress, getNestBest } from '../../../data/progress.js';
 import { starsFor } from '../../../data/rewards.js';
 import { PRAISE, ANSWER_IS, pick } from '../../../data/feedback-messages.js';
@@ -26,6 +26,16 @@ const FLY_MS = 900;
 
 const INSTRUCTION = { id: 'maths.nest.instruction', text: 'Answer right to fly one space. Reach the nest in as few questions as you can!' };
 const NEST_END = { id: 'fb.nest.home', text: 'Home to the nest!' };
+
+// The Maths version. English passes its own settings (js/screens/english/games.js).
+// content: TOPICS, TOPIC_YEARS, TOPIC_START_LEVEL and topicQuestion(topic, level) for the subject.
+export const MATHS_NEST = {
+  title: 'Flight to the Nest',
+  activity: 'game_nest',
+  subject: 'maths',
+  content: MATHS_TOPICS,
+  instruction: INSTRUCTION,
+};
 
 // Board: 16 points (start perch plus 15 spaces) in 4 rows, winding up to the nest at the top.
 const VIEW_W = 400;
@@ -67,7 +77,7 @@ function bestText(best) {
 }
 
 // Year group whose topics to use: the child's own, or the nearest that has topics so far.
-function topicYear(child) {
+function topicYear(child, TOPIC_YEARS) {
   if (TOPIC_YEARS.includes(child.year_group)) return child.year_group;
   return TOPIC_YEARS.reduce((b, y) => (Math.abs(y - child.year_group) < Math.abs(b - child.year_group) ? y : b), TOPIC_YEARS[0]);
 }
@@ -80,40 +90,42 @@ function picture(svg) {
 }
 
 // Start screen: what to do, best, Start.
-export function showNestStart(child, { onBack }) {
+export function showNestStart(child, { onBack, game = MATHS_NEST }) {
   applyTheme(child.theme);
-  const reopen = () => showNestStart(child, { onBack });
+  const reopen = () => showNestStart(child, { onBack, game });
   const bestNote = el('p', { class: 'qf-best' });
   let best = null;
 
-  show(screen({ title: 'Flight to the Nest', onBack },
+  show(screen({ title: game.title, onBack },
     el('div', { class: 'card qf-card centre-text game-start' },
       el('p', { class: 'lead' }, 'Help your goshawk fly home! Every right answer flies one space.'),
       el('p', { class: 'muted' }, `Reach the nest in ${SPACES} spaces, with as few questions as you can.`),
       bestNote,
-      el('button', { class: 'btn btn-wide btn-big', onclick: () => playNest(child, { best, onExit: reopen }) },
+      el('button', { class: 'btn btn-wide btn-big', onclick: () => playNest(child, { best, onExit: reopen, game }) },
         icon('compass'), el('span', {}, 'Start')))));
 
-  getNestBest({ childId: child.id }).then((b) => {
+  getNestBest({ childId: child.id, activity: game.activity }).then((b) => {
     best = b;
     if (b) bestNote.replaceChildren(icon('star'), `Your best: ${bestText(b)}`);
     else if (b === 0) bestNote.replaceChildren('No score yet. Set your first one!');
   });
 }
 
-async function playNestNow(child, { best, onExit }) {
+async function playNestNow(child, { best, onExit, game = MATHS_NEST }) {
   applyTheme(child.theme);
+  const { TOPICS, TOPIC_YEARS, TOPIC_START_LEVEL, topicQuestion } = game.content;
+  const INSTRUCTION = game.instruction;
   const loading = showLoading(onExit);
   let progress = new Map();
-  try { progress = await getAllTopicProgress(child.id, 'maths'); } catch { /* Offline: start levels */ }
+  try { progress = await getAllTopicProgress(child.id, game.subject); } catch { /* Offline: start levels */ }
   if (!document.body.contains(loading)) return; // Went back while loading.
 
-  const year = topicYear(child);
+  const year = topicYear(child, TOPIC_YEARS);
   const topics = TOPICS.filter((t) => t.year === year);
   const savedLevels = new Map(topics.map((t) => [t.id, clampLevel(Number(progress.get(t.id)?.level ?? TOPIC_START_LEVEL))]));
   // Children outside the years with topics start a little easier (Year 3) or harder (Year 6).
   const tracker = createLevelTracker(NUDGE_MID + Math.max(-1, Math.min(1, child.year_group - year)));
-  const session = gameSession({ child, activity: 'game_nest', topicId: null });
+  const session = gameSession({ child, activity: game.activity, topicId: null, subject: game.subject });
   const used = new Set();
   const asked = new Set();
   let lastTopic = null;
@@ -271,7 +283,7 @@ async function playNestNow(child, { best, onExit }) {
       ],
       stars,
       saving,
-      onAgain: () => playNest(child, { best: after, onExit }),
+      onAgain: () => playNest(child, { best: after, onExit, game }),
       onExit,
     });
   }
