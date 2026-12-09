@@ -29,6 +29,8 @@ export function isCorrect(question, value) {
     return Math.abs(Number(value) - Number(question.answer)) < 1e-9;
   }
   if (question.type === 'truefalse') return value === question.answer;
+  // Choices must match exactly, because some choices differ only by a capital letter.
+  if (question.type === 'choice') return String(value).trim() === String(question.answer).trim();
   return String(value).trim().toLowerCase() === String(question.answer).trim().toLowerCase();
 }
 

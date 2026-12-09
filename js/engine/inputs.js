@@ -6,6 +6,7 @@ import { icon } from '../icons.js';
 export function makeInput(question, onAnswer) {
   if (question.type === 'number') return numberPad(question, onAnswer);
   if (question.type === 'spell') return spellingKeyboard(onAnswer);
+  if (question.type === 'tapword' || question.type === 'tapgap') return tapSentence(question, onAnswer);
   if (question.type === 'truefalse') return buttons([['True', true], ['False', false]], onAnswer, 'tf');
   return buttons(question.choices.map((c) => [c, c]), onAnswer, 'choice');
 }
@@ -133,5 +134,37 @@ function spellingKeyboard(onAnswer) {
     current() { return value || null; },
     markWrong() {},
     destroy() { document.removeEventListener('keydown', onKey); },
+  };
+}
+
+// Tap a word in a sentence ('tapword'), or tap the gap after a word where a mark belongs ('tapgap').
+// The answer given is the number of the word, counting from 0.
+function tapSentence(question, onAnswer) {
+  let locked = false;
+  const gaps = question.type === 'tapgap';
+  const buttons = [];
+  const make = (i, cls, label) => {
+    const b = el('button', { class: cls, 'aria-label': label, onclick: () => { if (!locked) onAnswer(i); } },
+      gaps ? null : el('span', {}, label));
+    b.answerValue = i;
+    buttons.push(b);
+    return b;
+  };
+  const parts = [];
+  question.words.forEach((w, i) => {
+    if (gaps) {
+      parts.push(el('span', { class: 'tap-text' }, w));
+      parts.push(make(i, 'tap-gap', `After ${w}`));
+    } else {
+      parts.push(make(i, 'tap-word', w));
+    }
+  });
+  return {
+    node: el('div', { class: `tap-sentence${gaps ? ' tap-sentence-gaps' : ''}` }, ...parts),
+    lock() { locked = true; },
+    unlock() { locked = false; },
+    // Grey out a wrong tap so the second try is from what is left.
+    markWrong(value) { buttons.forEach((b) => { if (b.answerValue === value) { b.disabled = true; b.classList.add('tap-wrong'); } }); },
+    destroy() {},
   };
 }

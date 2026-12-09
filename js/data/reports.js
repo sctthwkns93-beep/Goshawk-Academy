@@ -2,6 +2,7 @@
 // Only small fields are read (never the full list of answers), so it stays quick.
 import { supabase } from '../supabase.js';
 import { findTopic } from '../content/maths/topics/index.js';
+import { findTopic as findEnglishTopic } from '../content/english/topics.js';
 import { QUICKFIRE_TYPES } from '../content/maths/quickfire.js';
 import { PAIRS_PACKS } from '../content/maths/games.js';
 
@@ -61,6 +62,9 @@ const NAMES = {
   game_swoop: 'Goshawk Swoop',
   game_pairs: 'Memory Pairs',
   game_nest: 'Flight to the Nest',
+  english_quickfire: 'English quick-fire',
+  english_practice: 'English topic practice',
+  english_mixed_practice: 'English mixed practice',
   english_spelling_practice: 'Spelling practice',
   english_spelling_test: 'Spelling test',
   english_spelling_tricky: 'Tricky words',
@@ -70,6 +74,10 @@ export function activityName(s) {
   const base = NAMES[s.activity] || s.activity;
   if (s.activity === 'practice' && s.topic_id) {
     const topic = findTopic(s.topic_id);
+    return topic ? topic.name : base;
+  }
+  if (s.activity === 'english_practice' && s.topic_id) {
+    const topic = findEnglishTopic(s.topic_id);
     return topic ? topic.name : base;
   }
   if (s.activity === 'tables_practice' && s.table && s.table !== 'null') return `${s.table} times table`;
@@ -99,7 +107,7 @@ function clock(seconds) {
 
 // The result for one session, in the way that suits that activity.
 export function scoreText(s) {
-  if (s.activity === 'game_swoop' || s.activity === 'quickfire') return `${s.correct} right`;
+  if (s.activity === 'game_swoop' || s.activity === 'quickfire' || s.activity === 'english_quickfire') return `${s.correct} right`;
   if (s.activity === 'game_pairs') return s.finished ? `${s.turns} turns` : `${s.correct} of 6 pairs`;
   if (s.activity === 'game_nest') return s.finished ? `${s.questions} questions in ${clock(s.seconds)}` : `${s.correct} of 15 spaces`;
   return `${s.correct} of ${s.questions}`;

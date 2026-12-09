@@ -720,3 +720,15 @@ button.star-chip { cursor: pointer; }
 .look-word { font-size: 2.6rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
 .look-sentence { margin: 0; }
 .spell-pad .spell-display, .spell-pad .pad-check { width: 100%; max-width: 640px; align-self: center; }
+
+/* ---------- Tap the word or gap (English) ---------- */
+.tap-sentence { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 8px; background: var(--card); color: var(--text); border-radius: 24px; padding: 20px 14px; }
+.tap-word { min-height: 56px; padding: 6px 14px; border: 3px solid var(--line, rgba(0, 0, 0, 0.15)); border-radius: 16px; background: transparent; color: inherit; font: inherit; font-size: 26px; font-weight: 600; cursor: pointer; }
+.tap-word:active { transform: scale(0.96); }
+.tap-sentence-gaps { gap: 8px 0; }
+.tap-text { font-size: 26px; font-weight: 600; padding: 0 2px; }
+.tap-gap { width: 22px; min-height: 56px; border: 2px dashed var(--accent); border-radius: 10px; background: transparent; cursor: pointer; margin: 0 2px; padding: 0; }
+.tap-gap:active { background: var(--accent); }
+.tap-wrong { opacity: 0.3; text-decoration: line-through; }
+.tap-gap.tap-wrong { background: rgba(0, 0, 0, 0.15); }
+@media (min-width: 700px) { .tap-word, .tap-text { font-size: 32px; } .tap-gap { width: 28px; min-height: 64px; } }
