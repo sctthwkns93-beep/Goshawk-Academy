@@ -3,6 +3,7 @@
 import { supabase } from '../supabase.js';
 import { findTopic } from '../content/maths/topics/index.js';
 import { findTopic as findEnglishTopic } from '../content/english/topics.js';
+import { findTopic as findScienceTopic, UNITS as SCIENCE_UNITS } from '../content/science/topics.js';
 import { findPassage } from '../content/english/reading.js';
 import { WORD_PAIRS_PACKS } from '../content/english/games.js';
 import { QUICKFIRE_TYPES } from '../content/maths/quickfire.js';
@@ -74,6 +75,9 @@ const NAMES = {
   game_pairs: 'Memory Pairs',
   game_nest: 'Flight to the Nest',
   english_quickfire: 'English quick-fire',
+  science_quickfire: 'Science quick-fire',
+  science_practice: 'Science topic practice',
+  science_mixed_practice: 'Science mixed practice',
   english_practice: 'English topic practice',
   english_mixed_practice: 'English mixed practice',
   english_reading: 'Reading',
@@ -94,6 +98,14 @@ export function activityName(s) {
   if (s.activity === 'english_practice' && s.topic_id) {
     const topic = findEnglishTopic(s.topic_id);
     return topic ? topic.name : base;
+  }
+  if (s.activity === 'science_practice' && s.topic_id) {
+    const topic = findScienceTopic(s.topic_id);
+    return topic ? topic.name : base;
+  }
+  if (s.activity === 'science_quickfire' && s.qtype) {
+    const unit = SCIENCE_UNITS.find((u) => u.key === s.qtype);
+    return unit ? `${base}: ${unit.short.toLowerCase()}` : base;
   }
   if (s.activity === 'english_reading' && s.passage) {
     const passage = findPassage(s.passage);
@@ -132,7 +144,7 @@ function clock(seconds) {
 export function scoreText(s) {
   // English games use the same wording as the Maths ones.
   const a = String(s.activity).replace(/^english_/, '');
-  if (a === 'game_swoop' || a === 'quickfire' || a === 'english_quickfire') return `${s.correct} right`;
+  if (a === 'game_swoop' || a === 'quickfire' || a === 'english_quickfire' || a === 'science_quickfire') return `${s.correct} right`;
   if (a === 'game_pairs') return s.finished ? `${s.turns} turns` : `${s.correct} of 6 pairs`;
   if (a === 'game_nest') return s.finished ? `${s.questions} questions in ${clock(s.seconds)}` : `${s.correct} of 15 spaces`;
   return `${s.correct} of ${s.questions}`;
