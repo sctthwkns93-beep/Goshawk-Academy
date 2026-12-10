@@ -62,8 +62,9 @@ export function showScienceQuickfire(child, { onBack }) {
       best: typeof best === 'number' ? best : undefined,
       details: { setting: `y${choice.year}`, qtype: choice.type },
       nextQuestion: () => {
-        // A different topic each time where possible, middle difficulty, choices only.
-        const options = topics.filter((t) => t !== last);
+        // A different topic each time where possible (a unit may have only one topic), middle difficulty, choices only.
+        const others = topics.filter((t) => t !== last);
+        const options = others.length ? others : topics;
         const t = options[Math.floor(Math.random() * options.length)];
         last = t;
         const s = seen.get(t.id);

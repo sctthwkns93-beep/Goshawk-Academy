@@ -4,12 +4,14 @@
 // A line may end with |@name to show a picture from the topic's pics (js/content/science/pictures.js).
 import { Y4_LIFE } from './bank-y4-life.js';
 import { Y4_PHYSICAL } from './bank-y4-physical.js';
+import { Y5_LIFE } from './bank-y5-life.js';
+import { Y5_PHYSICAL } from './bank-y5-physical.js';
 import { shuffle } from '../maths/games.js';
 
 // Units of the Science curriculum. A unit can have a different name in a different year.
 export const UNITS = [
   { key: 'living', name: 'Living things and their habitats', short: 'Living things' },
-  { key: 'animals', name: 'Animals, including humans', short: 'Animals and humans' },
+  { key: 'animals', name: 'Animals, including humans', short: 'Animals and humans', y5: { short: 'Human growth' } },
   { key: 'states', name: 'States of matter', short: 'States of matter' },
   { key: 'sound', name: 'Sound', short: 'Sound' },
   { key: 'electricity', name: 'Electricity', short: 'Electricity' },
@@ -42,13 +44,16 @@ function build(year, list) {
 export const TOPICS = [
   ...build(4, Y4_LIFE),
   ...build(4, Y4_PHYSICAL),
+  ...build(5, Y5_LIFE),
+  ...build(5, Y5_PHYSICAL),
 ];
 export const TOPIC_YEARS = [...new Set(TOPICS.map((t) => t.year))].sort();
 export const findTopic = (id) => TOPICS.find((t) => t.id === id);
 
 // The units that have topics in a year, in curriculum order.
 export function unitsFor(year) {
-  return UNITS.filter((u) => TOPICS.some((t) => t.year === year && t.unit === u.key));
+  return UNITS.filter((u) => TOPICS.some((t) => t.year === year && t.unit === u.key))
+    .map((u) => ({ ...u, ...(u[`y${year}`] || {}) }));
 }
 
 // Turn one bank line into a question for the engine (js/engine/questions.js).

@@ -257,3 +257,139 @@ export function bottles(levels) {
   });
   return svg(w, h, body);
 }
+
+// ---------- Life cycles ----------
+// lifeCycle(['egg', 'larva', 'pupa', 'adult']) draws the stages round a loop with arrows.
+// Use '?' for a stage the child must work out.
+export function lifeCycle(stages) {
+  const w = 440; const h = 300;
+  const cx = w / 2; const cy = h / 2; const rx = 150; const ry = 100;
+  const n = stages.length;
+  const at = (i) => {
+    const a = -Math.PI / 2 + (i / n) * 2 * Math.PI;
+    return [cx + rx * Math.cos(a), cy + ry * Math.sin(a), a];
+  };
+  let body = '';
+  for (let i = 0; i < n; i += 1) {
+    const a1 = -Math.PI / 2 + ((i + 0.3) / n) * 2 * Math.PI;
+    const a2 = -Math.PI / 2 + ((i + 0.7) / n) * 2 * Math.PI;
+    const x1 = cx + rx * Math.cos(a1); const y1 = cy + ry * Math.sin(a1);
+    const x2 = cx + rx * Math.cos(a2); const y2 = cy + ry * Math.sin(a2);
+    body += `<path d="M${x1.toFixed(1)},${y1.toFixed(1)} A${rx},${ry} 0 0 1 ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke="${LINE}" stroke-width="3"/>`;
+    const angle = (Math.atan2(ry * Math.cos(a2), -rx * Math.sin(a2)) * 180) / Math.PI;
+    body += arrowHead(Number(x2.toFixed(1)), Number(y2.toFixed(1)), angle);
+  }
+  stages.forEach((name, i) => {
+    const [x, y] = at(i);
+    body += box(x, y, 112, 46, name, { size: name === '?' ? 24 : 15, max: 12, fill: name === '?' ? FILL : 'var(--card, #fff)' });
+  });
+  return svg(w, h, body);
+}
+
+// ---------- The solar system ----------
+// solarSystem({ mark: 3 }) draws the Sun and the 8 planets in order (sizes not to scale for
+// distance). mark puts '?' on that planet (1 to 8) instead of its name. names: false hides all names
+// and numbers the planets instead.
+export const PLANETS = ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'];
+export function solarSystem({ mark = 0, names = true } = {}) {
+  const w = 460; const h = 170;
+  const sizes = [7, 10, 10, 8, 24, 20, 14, 14];
+  let body = `<circle cx="-40" cy="80" r="80" fill="${FILL}" stroke="${LINE}" stroke-width="3"/>`;
+  body += label(14, 162, 'Sun', { size: 15, weight: 600 });
+  let x = 62;
+  PLANETS.forEach((name, i) => {
+    const r = sizes[i];
+    x += r + 10;
+    body += `<circle cx="${x}" cy="80" r="${r}" fill="${i + 1 === mark ? FILL : 'none'}" stroke="${LINE}" stroke-width="3"/>`;
+    if (i === 5) body += `<ellipse cx="${x}" cy="80" rx="${r + 9}" ry="5" fill="none" stroke="${LINE}" stroke-width="2"/>`;
+    const text = !names ? String(i + 1) : i + 1 === mark ? '?' : name;
+    const y = i % 2 === 0 ? 80 + r + 24 : 80 - r - 12;
+    body += label(x, y, text, { size: i + 1 === mark || !names ? 20 : 14, weight: i + 1 === mark ? 600 : 400 });
+    x += r + 10;
+  });
+  return svg(w, h, body);
+}
+
+// ---------- Day and night ----------
+// The Sun on the left and the Earth with its far side in shadow. Points A (lit) and B (dark).
+export function dayNight() {
+  const w = 440; const h = 220;
+  let body = `<circle cx="40" cy="110" r="40" fill="${FILL}" stroke="${LINE}" stroke-width="3"/>`;
+  for (let i = 0; i < 3; i += 1) body += arrow(100, 70 + i * 40, 190, 70 + i * 40);
+  body += `<circle cx="300" cy="110" r="80" fill="none" stroke="${LINE}" stroke-width="3"/>`;
+  body += `<path d="M300,30 A80,80 0 0 1 300,190 Z" fill="${LINE}" opacity="0.55"/>`;
+  body += `<circle cx="235" cy="110" r="6" fill="${TEXT}"/>` + label(250, 95, 'A', { size: 18, weight: 600 });
+  body += `<circle cx="365" cy="110" r="6" fill="${TEXT}"/>` + label(350, 95, 'B', { size: 18, weight: 600 });
+  body += label(40, 180, 'Sun', { size: 15, weight: 600 }) + label(300, 214, 'Earth', { size: 15, weight: 600 });
+  return svg(w, h, body);
+}
+
+// ---------- The Moon's orbit ----------
+// The Earth in the middle and the Moon on its path round the Earth, with an arrow.
+export function moonOrbit() {
+  const w = 300; const h = 240;
+  let body = `<ellipse cx="150" cy="120" rx="120" ry="90" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>`;
+  body += `<circle cx="150" cy="120" r="34" fill="${FILL}" stroke="${LINE}" stroke-width="3"/>` + label(150, 126, 'Earth', { size: 14, weight: 600 });
+  body += `<circle cx="270" cy="120" r="14" fill="none" stroke="${LINE}" stroke-width="3"/>` + label(270, 152, 'Moon', { size: 14, weight: 600 });
+  body += `<path d="M240,52 A120,90 0 0 0 150,30" fill="none" stroke="${LINE}" stroke-width="3"/>` + arrowHead(150, 30, 180);
+  return svg(w, h, body);
+}
+
+// ---------- Levers, pulleys and gears ----------
+// lever({ pivot: 0.5 }) draws a plank on a pivot with a load on the left and a push on the right.
+// pivot is how far along the plank the pivot sits (0 is the load end, 1 the push end).
+export function lever({ pivot = 0.5 } = {}) {
+  const w = 440; const h = 190;
+  const left = 30; const right = 410;
+  const px = left + (right - left) * pivot;
+  let body = `<polygon points="${px},120 ${px - 26},170 ${px + 26},170" fill="${FILL}" stroke="${LINE}" stroke-width="3"/>`;
+  body += `<rect x="${left}" y="108" width="${right - left}" height="12" rx="4" fill="none" stroke="${LINE}" stroke-width="3"/>`;
+  body += `<rect x="${left + 4}" y="62" width="54" height="46" rx="4" fill="${FILL}" stroke="${LINE}" stroke-width="3"/>` + label(left + 31, 92, 'load', { size: 14 });
+  body += arrow(right - 20, 30, right - 20, 100) + label(right - 52, 40, 'push', { size: 14 });
+  body += label(px, 188, 'pivot', { size: 14 });
+  return svg(w, h + 6, body);
+}
+
+// pulley({ wheels: 1 }) draws a wheel hanging from a beam with a rope over it lifting a load.
+export function pulley() {
+  const w = 260; const h = 260;
+  let body = `<line x1="20" y1="14" x2="240" y2="14" stroke="${LINE}" stroke-width="6"/>`;
+  body += `<line x1="130" y1="14" x2="130" y2="50" stroke="${LINE}" stroke-width="3"/>`;
+  body += `<circle cx="130" cy="80" r="30" fill="none" stroke="${LINE}" stroke-width="3"/><circle cx="130" cy="80" r="5" fill="${LINE}"/>`;
+  body += `<line x1="100" y1="80" x2="100" y2="190" stroke="${LINE}" stroke-width="3"/>`;
+  body += `<line x1="160" y1="80" x2="160" y2="220" stroke="${LINE}" stroke-width="3"/>`;
+  body += `<rect x="72" y="190" width="56" height="46" rx="4" fill="${FILL}" stroke="${LINE}" stroke-width="3"/>` + label(100, 219, 'load', { size: 14 });
+  body += arrow(190, 170, 190, 235) + label(216, 205, 'pull', { size: 14 });
+  return svg(w, h, body);
+}
+
+// gears() draws a small gear (A) turning a big gear (B), with A's direction shown.
+function gear(cx, cy, r, teeth) {
+  let d = '';
+  for (let i = 0; i < teeth * 2; i += 1) {
+    const a = (i / (teeth * 2)) * 2 * Math.PI;
+    const rr = i % 2 === 0 ? r + 8 : r;
+    d += `${i ? 'L' : 'M'}${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)} `;
+  }
+  return `<path d="${d}Z" fill="none" stroke="${LINE}" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="6" fill="${LINE}"/>`;
+}
+export function gears() {
+  const w = 400; const h = 220;
+  let body = gear(110, 110, 50, 10) + gear(250, 110, 82, 16);
+  body += label(110, 190, 'A', { size: 18, weight: 600 }) + label(250, 214, 'B', { size: 18, weight: 600 });
+  body += `<path d="M70,40 A70,70 0 0 1 150,40" fill="none" stroke="${LINE}" stroke-width="3"/>` + arrowHead(150, 40, 35);
+  return svg(w, h, body);
+}
+
+// ---------- Forces on a parachute ----------
+// A parachutist with arrows: up labelled A, down labelled B.
+export function parachute() {
+  const w = 260; const h = 280;
+  let body = `<path d="M40,90 Q130,-10 220,90 Z" fill="${FILL}" stroke="${LINE}" stroke-width="3"/>`;
+  body += `<line x1="40" y1="90" x2="122" y2="170" stroke="${LINE}" stroke-width="2"/><line x1="220" y1="90" x2="138" y2="170" stroke="${LINE}" stroke-width="2"/>`;
+  body += `<circle cx="130" cy="160" r="10" fill="none" stroke="${LINE}" stroke-width="3"/><line x1="130" y1="170" x2="130" y2="205" stroke="${LINE}" stroke-width="3"/>`;
+  body += `<line x1="130" y1="205" x2="118" y2="230" stroke="${LINE}" stroke-width="3"/><line x1="130" y1="205" x2="142" y2="230" stroke="${LINE}" stroke-width="3"/>`;
+  body += arrow(30, 110, 30, 40) + label(14, 80, 'A', { size: 18, weight: 600 });
+  body += arrow(180, 210, 180, 272) + label(200, 248, 'B', { size: 18, weight: 600 });
+  return svg(w, h, body);
+}
