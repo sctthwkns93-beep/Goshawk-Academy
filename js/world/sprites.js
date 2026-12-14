@@ -56,7 +56,50 @@ export const PROPS = {
   chart: { sx: 208, sy: 616, w: 31, h: 21, block: [0, 0], layer: 'wall' },
   door: { sx: 113, sy: 139, w: 14, h: 21, block: [0, 0], layer: 'wall' },
   double_door: { sx: 176, sy: 387, w: 32, h: 28, block: [0, 0], layer: 'wall' },
+  desk_row: { sx: 16, sy: 577, w: 64, h: 23, block: [4, 1] },
+  // Drawn in code (see CUSTOM below), not from the pack.
+  cone: { sheet: 'custom', sx: 0, sy: 0, w: 12, h: 14, block: [1, 1] },
 };
+
+// Small pictures drawn in code, one character per pixel. Key in PALETTE.
+const PALETTE = { k: '#2b2230', o: '#ff7a1a', d: '#d4570c', w: '#f6f3ea', g: '#5b5560' };
+const CUSTOM = {
+  cone: {
+    x: 0, y: 0,
+    rows: [
+      '.....kk.....',
+      '....kook....',
+      '....kodk....',
+      '...kwwwwk...',
+      '...kwwwwk...',
+      '...koodok...',
+      '..koooodok..',
+      '..kwwwwwwk..',
+      '..kwwwwwwk..',
+      '.koooooodok.',
+      '.koooooodok.',
+      'kggggggggggk',
+      'kggggggggggk',
+      '.kkkkkkkkkk.',
+    ],
+  },
+};
+
+// Builds one small picture sheet from CUSTOM, so drawn props work like pack props.
+function buildCustomSheet() {
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 64;
+  const g = c.getContext('2d');
+  for (const pic of Object.values(CUSTOM)) {
+    pic.rows.forEach((row, y) => [...row].forEach((ch, x) => {
+      if (!PALETTE[ch]) return;
+      g.fillStyle = PALETTE[ch];
+      g.fillRect(pic.x + x, pic.y + y, 1, 1);
+    }));
+  }
+  return c;
+}
 
 // The walking character: 6 frames per direction, 16 x 32 each, in the order
 // right, up, left, down. Stand-in until the goshawk sprite is drawn.
@@ -75,5 +118,5 @@ export function loadImages() {
     });
     cache.set(key, p);
     return p;
-  })).then((pairs) => Object.fromEntries(pairs));
+  })).then((pairs) => ({ ...Object.fromEntries(pairs), custom: buildCustomSheet() }));
 }

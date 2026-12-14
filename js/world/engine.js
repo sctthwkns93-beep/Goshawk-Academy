@@ -13,15 +13,25 @@ const OUTSIDE = '#26232f';
 const MIN_TILES_W = 14;
 const MIN_TILES_H = 12;
 
-function tilesOf(px) { return Math.ceil(px / TILE); }
+// Name tag colours over doors: background, text.
+const TAG_COLOURS = {
+  maths: ['#2ec4b6', '#06302c'],
+  english: ['#ff7a59', '#3a1004'],
+  science: ['#ffc94d', '#4a3200'],
+  soon: ['#8f8a9c', '#ffffff'],
+  hall: ['#ffffff', '#1d1b2a'],
+};
 
-export function createWorld(canvas, images, room, { onTap } = {}) {
+function tilesOf(px) { return Math.ceil(px / TILE); }
+const isFloor = (c) => c === '.' || c === 'D';
+
+export function createWorld(canvas, images, room, { onTap, onNear, entry } = {}) {
   const W = room.grid[0].length;
   const H = room.grid.length;
   const ctx = canvas.getContext('2d');
 
   // Which tiles can be walked on.
-  const solid = room.grid.map((row) => [...row].map((c) => c !== '.'));
+  const solid = room.grid.map((row) => [...row].map((c) => !isFloor(c)));
   const placed = room.props.map((p) => {
     const def = PROPS[p.name];
     const tw = tilesOf(def.w);
@@ -60,7 +70,7 @@ export function createWorld(canvas, images, room, { onTap } = {}) {
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
         const c = room.grid[y][x];
-        if (c === '.') {
+        if (isFloor(c)) {
           const sx = (floor.col + (x % floor.w)) * TILE;
           const sy = (floor.row + (y % floor.h)) * TILE;
           g.drawImage(images.room, sx, sy, TILE, TILE, x * TILE, y * TILE, TILE, TILE);
@@ -96,7 +106,7 @@ export function createWorld(canvas, images, room, { onTap } = {}) {
     // Rugs and pictures on walls never overlap the character in front.
     for (const p of placed) {
       if (p.def.layer === 'floor' || p.def.layer === 'wall') {
-        g.drawImage(images.props, p.def.sx, p.def.sy, p.def.w, p.def.h, p.px, p.py, p.def.w, p.def.h);
+        g.drawImage(images[p.def.sheet || 'props'], p.def.sx, p.def.sy, p.def.w, p.def.h, p.px, p.py, p.def.w, p.def.h);
       }
     }
   }
@@ -104,15 +114,25 @@ export function createWorld(canvas, images, room, { onTap } = {}) {
   const standing = placed.filter((p) => !p.def.layer);
 
   // The walker stands with its feet on the middle of a tile.
+  const begin = entry || room.start;
   const walker = {
-    x: room.start.x * TILE + TILE / 2,
-    y: room.start.y * TILE + TILE / 2,
-    dir: 'down',
+    x: begin.x * TILE + TILE / 2,
+    y: begin.y * TILE + TILE / 2,
+    dir: begin.dir || 'down',
     path: [],
     moving: false,
     clock: 0,
   };
   let marker = null; // where the child last tapped
+  const spots = room.spots || [];
+  let near = null; // the spot the walker is next to, if any
+
+  // A spot counts as near when the walker stands on it or on a tile touching it.
+  function findNear() {
+    const tx = Math.floor(walker.x / TILE);
+    const ty = Math.floor(walker.y / TILE);
+    return spots.find((s) => tx >= s.x - 1 && tx <= s.x + s.w && ty >= s.y - 1 && ty <= s.y + s.h) || null;
+  }
   let scale = 3;
   let pixel = 3; // device pixels per world pixel
   let cam = { x: 0, y: 0 };
@@ -278,10 +298,46 @@ export function createWorld(canvas, images, room, { onTap } = {}) {
 
     // Things further down the screen are drawn last, so they sit in front.
     const items = standing.map((p) => ({ y: p.sortY, draw: () =>
-      ctx.drawImage(images.props, p.def.sx, p.def.sy, p.def.w, p.def.h, p.px, p.py, p.def.w, p.def.h) }));
+      ctx.drawImage(images[p.def.sheet || 'props'], p.def.sx, p.def.sy, p.def.w, p.def.h, p.px, p.py, p.def.w, p.def.h) }));
     items.push({ y: walker.y + TILE / 2, draw: drawWalker });
     items.sort((a, b) => a.y - b.y);
     for (const it of items) it.draw();
+    drawTags();
+  }
+
+  // Door names, drawn at screen size so the words stay sharp and readable.
+  function drawTags() {
+    const dpr = canvas.width / canvas.getBoundingClientRect().width || 1;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const size = Math.round(15 * dpr);
+    ctx.font = `700 ${size}px Lexend, system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const s of spots) {
+      if (!s.tag) continue;
+      const [bg, fg] = TAG_COLOURS[s.colour] || TAG_COLOURS.hall;
+      const wx = (s.x + s.w / 2) * TILE;
+      // Side doorways: name above the opening. Doors in a wall: name on the wall above.
+      const wy = s.y * TILE - (room.grid[s.y][s.x] === 'D' ? 6 : -2);
+      const padX = 8 * dpr;
+      const h = size + 8 * dpr;
+      const w = ctx.measureText(s.tag).width + padX * 2;
+      let x = (wx - cam.x) * pixel;
+      const y = (wy - cam.y) * pixel;
+      x = Math.max(w / 2 + 4 * dpr, Math.min(canvas.width - w / 2 - 4 * dpr, x));
+      ctx.fillStyle = 'rgba(29,27,42,0.85)';
+      roundRect(x - w / 2, y - h / 2 + 2 * dpr, w, h, 8 * dpr);
+      ctx.fillStyle = bg;
+      roundRect(x - w / 2, y - h / 2, w, h, 8 * dpr);
+      ctx.fillStyle = fg;
+      ctx.fillText(s.tag, x, y + dpr);
+    }
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.fill();
   }
 
   function drawWalker() {
@@ -306,6 +362,11 @@ export function createWorld(canvas, images, room, { onTap } = {}) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     update(dt);
+    const now2 = findNear();
+    if (now2 !== near) {
+      near = now2;
+      if (onNear) onNear(near);
+    }
     updateCamera();
     draw();
     requestAnimationFrame(frame);
@@ -333,6 +394,7 @@ export function createWorld(canvas, images, room, { onTap } = {}) {
   return {
     stop,
     walkTo,
+    near: () => near,
     // For tests: where the walker is, in tiles.
     position: () => ({ x: Math.floor(walker.x / TILE), y: Math.floor(walker.y / TILE), moving: walker.moving }),
     isWalkable: walkable,

@@ -1,31 +1,96 @@
 // The school world: the child walks around Goshawk Academy.
-// Part 1a: the atrium only, tap to walk. Rooms and the Interact button come in Part 1b.
-import { el, show, backTo, message } from '../ui.js';
+// Part 1b: the hall plus three empty subject rooms, doors, and the Interact button.
+import { el, show, backTo, message, openPopup } from '../ui.js';
 import { applyTheme } from '../themes.js';
 import { loadImages } from '../world/sprites.js';
 import { createWorld } from '../world/engine.js';
-import { ATRIUM } from '../world/maps/atrium.js';
+import { ROOMS } from '../world/maps/rooms.js';
 
 let current = null;
 
 export async function showWorld(child, { onBack }) {
   applyTheme(child.theme);
+  let images = null;
+  let room = ROOMS.atrium;
+  let busy = false;
+
   const leave = () => { if (current) current.stop(); current = null; onBack(); };
 
   const canvas = el('canvas', { class: 'world-canvas', 'aria-label': 'The school. Tap the floor to walk there.' });
-  const title = el('p', { class: 'world-title' }, ATRIUM.name);
-
+  const title = el('p', { class: 'world-title' }, room.name);
+  const fade = el('div', { class: 'world-fade' });
+  const action = el('button', { class: 'world-action', hidden: true, onclick: () => use(current && current.near()) });
   const hud = el('div', { class: 'world-hud' },
     el('button', { class: 'world-btn', 'aria-label': 'Back to Home', onclick: leave }, '‹ Home'),
     title);
-  show(backTo(el('div', { class: 'world' }, canvas, hud), leave));
+
+  show(backTo(el('div', { class: 'world' }, canvas, hud, action, fade), leave));
+
+  // The Interact button shows what the nearby thing does.
+  function setNear(spot) {
+    action.hidden = !spot;
+    if (spot) action.textContent = spot.label;
+  }
+
+  function use(spot) {
+    if (!spot || busy) return;
+    if (spot.soon) return comingSoon();
+    if (spot.go) enter(spot.go, room.id);
+  }
+
+  // Swap rooms behind a quick fade. from: the room we came out of.
+  function enter(id, from) {
+    const next = ROOMS[id];
+    if (!next) return;
+    busy = true;
+    fade.classList.add('on');
+    setTimeout(() => {
+      if (!canvas.isConnected) return;
+      room = next;
+      title.textContent = room.name;
+      const entry = (room.entries && room.entries[from]) || room.start;
+      start(entry);
+      fade.classList.remove('on');
+      busy = false;
+    }, 220);
+  }
+
+  function start(entry) {
+    if (current) current.stop();
+    setNear(null);
+    current = createWorld(canvas, images, room, {
+      entry,
+      onNear: setNear,
+      // Tapping the thing you are standing next to uses it straight away.
+      onTap: (t) => {
+        const near = current && current.near();
+        if (near && t.x >= near.x && t.x < near.x + near.w && t.y >= near.y && t.y < near.y + near.h) {
+          use(near);
+          return false;
+        }
+        return true;
+      },
+    });
+    if (window.__worldTest) window.__world = current;
+  }
+
+  function comingSoon() {
+    let done = false;
+    const close = () => { if (done) return; done = true; forget(); overlay.remove(); };
+    const forget = openPopup(close);
+    const overlay = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', onclick: (e) => { if (e.target === overlay) close(); } },
+      el('div', { class: 'dialog' },
+        el('h2', {}, 'Coming soon!'),
+        el('p', {}, 'A new classroom is being built here. Check back later.'),
+        el('div', { class: 'row' }, el('button', { class: 'btn', onclick: close }, 'OK'))));
+    document.body.append(overlay);
+  }
 
   try {
-    const images = await loadImages();
+    images = await loadImages();
     if (!canvas.isConnected) return;
-    if (current) current.stop();
-    current = createWorld(canvas, images, ATRIUM);
-    if (window.__worldTest) window.__world = current;
+    start(room.start);
+    if (window.__worldTest) window.__enter = (id) => enter(id, room.id);
   } catch {
     hud.append(message('Could not load the school pictures. Check the internet connection.'));
   }

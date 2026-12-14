@@ -1,6 +1,7 @@
-// Goshawk Academy atrium: the central hall. Rooms open off it in Part 1b.
-// Grid key: '#' outside the room, 'W' wall, '.' floor.
+// Goshawk Academy atrium: the central hall. Rooms open off it.
+// Grid key: '#' outside the room, 'W' wall, '.' floor, 'D' doorway (floor in the border).
 // Props are placed by their top left tile (x, y).
+// Spots are things the goshawk can use: standing on or next to one shows the Interact button.
 
 export const ATRIUM = {
   id: 'atrium',
@@ -17,8 +18,8 @@ export const ATRIUM = {
     '#......................#',
     '#......................#',
     '#......................#',
-    '#......................#',
-    '#......................#',
+    'D......................D',
+    'D......................D',
     '#......................#',
     '#......................#',
     '#......................#',
@@ -28,21 +29,38 @@ export const ATRIUM = {
     '########################',
   ],
   props: [
-    { name: 'window', x: 3, y: 1 },
-    { name: 'chart', x: 7, y: 1 },
-    { name: 'chalkboard', x: 15, y: 1 },
+    { name: 'bookcase', x: 3, y: 2 },
+    { name: 'door', x: 6, y: 1 },
+    { name: 'cone', x: 6, y: 3 },
+    { name: 'chart', x: 8, y: 1 },
+    { name: 'double_door', x: 11, y: 1 },
+    { name: 'chalkboard', x: 14, y: 1 },
+    { name: 'door', x: 17, y: 1 },
+    { name: 'cone', x: 17, y: 3 },
     { name: 'window', x: 19, y: 1 },
-    { name: 'bookcase', x: 5, y: 2 },
-    { name: 'globe', x: 17, y: 3 },
     { name: 'palm', x: 1, y: 2 },
     { name: 'palm', x: 22, y: 2 },
+    { name: 'globe', x: 15, y: 3 },
     { name: 'plant', x: 1, y: 15 },
     { name: 'plant', x: 22, y: 15 },
     { name: 'rug_red', x: 10, y: 8 },
-    { name: 'sofa_red', x: 4, y: 9 },
-    { name: 'coffee_table', x: 4, y: 11 },
-    { name: 'sofa_purple', x: 18, y: 9 },
-    { name: 'plant_small', x: 20, y: 9 },
+    { name: 'sofa_red', x: 4, y: 13 },
+    { name: 'coffee_table', x: 4, y: 15 },
+    { name: 'sofa_purple', x: 18, y: 13 },
+    { name: 'plant_small', x: 20, y: 13 },
   ],
-  start: { x: 12, y: 13 },
+  spots: [
+    { id: 'to_sumerset', x: 0, y: 9, w: 1, h: 2, go: 'sumerset', label: 'Go into Sumerset', tag: 'Sumerset', colour: 'maths' },
+    { id: 'to_verbshire', x: 11, y: 1, w: 2, h: 2, go: 'verbshire', label: 'Go into Verbshire', tag: 'Verbshire', colour: 'english' },
+    { id: 'to_fossil_falls', x: 23, y: 9, w: 1, h: 2, go: 'fossil_falls', label: 'Go into Fossil Falls', tag: 'Fossil Falls', colour: 'science' },
+    { id: 'soon_1', x: 6, y: 1, w: 1, h: 2, soon: true, label: 'Look at the door', tag: 'Coming soon', colour: 'soon' },
+    { id: 'soon_2', x: 17, y: 1, w: 1, h: 2, soon: true, label: 'Look at the door', tag: 'Coming soon', colour: 'soon' },
+  ],
+  start: { x: 12, y: 13, dir: 'down' },
+  // Where the goshawk appears when it comes back from each room.
+  entries: {
+    sumerset: { x: 1, y: 9, dir: 'right' },
+    verbshire: { x: 11, y: 3, dir: 'down' },
+    fossil_falls: { x: 22, y: 9, dir: 'left' },
+  },
 };
