@@ -1,0 +1,342 @@
+// School world engine: draws a room on a canvas and walks the character
+// to wherever the child taps. Plain canvas 2D, no libraries.
+import { TILE, FLOORS, WALLS, PROPS, WALKER } from './sprites.js';
+
+const SPEED = 72; // pixels per second (about 4.5 tiles)
+const STEP_FRAME_MS = 100; // walking animation speed
+const IDLE_FRAME_MS = 220;
+const BORDER_LIGHT = '#ece9f3';
+const BORDER_DARK = '#4a4458';
+const OUTSIDE = '#26232f';
+
+// Tiles across and down the view should show at least this many.
+const MIN_TILES_W = 14;
+const MIN_TILES_H = 12;
+
+function tilesOf(px) { return Math.ceil(px / TILE); }
+
+export function createWorld(canvas, images, room, { onTap } = {}) {
+  const W = room.grid[0].length;
+  const H = room.grid.length;
+  const ctx = canvas.getContext('2d');
+
+  // Which tiles can be walked on.
+  const solid = room.grid.map((row) => [...row].map((c) => c !== '.'));
+  const placed = room.props.map((p) => {
+    const def = PROPS[p.name];
+    const tw = tilesOf(def.w);
+    const th = tilesOf(def.h);
+    const [bw, bh] = def.block;
+    for (let dy = 0; dy < bh; dy++) {
+      for (let dx = 0; dx < bw; dx++) {
+        const tx = p.x + dx;
+        const ty = p.y + th - 1 - dy;
+        if (solid[ty] && tx < W) solid[ty][tx] = true;
+      }
+    }
+    return {
+      ...p, def,
+      // Pixel position: centred on its tiles, sitting on the bottom tile.
+      px: p.x * TILE + Math.floor((tw * TILE - def.w) / 2),
+      py: p.y * TILE + (th * TILE - def.h),
+      sortY: (p.y + th) * TILE,
+    };
+  });
+
+  const walkable = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !solid[y][x];
+
+  // The floor, walls and border never move, so draw them once.
+  const background = document.createElement('canvas');
+  background.width = W * TILE;
+  background.height = H * TILE;
+  drawBackground(background.getContext('2d'));
+
+  function drawBackground(g) {
+    g.imageSmoothingEnabled = false;
+    g.fillStyle = OUTSIDE;
+    g.fillRect(0, 0, W * TILE, H * TILE);
+    const floor = FLOORS[room.floor];
+    const wall = WALLS[room.wall];
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const c = room.grid[y][x];
+        if (c === '.') {
+          const sx = (floor.col + (x % floor.w)) * TILE;
+          const sy = (floor.row + (y % floor.h)) * TILE;
+          g.drawImage(images.room, sx, sy, TILE, TILE, x * TILE, y * TILE, TILE, TILE);
+        } else if (c === 'W') {
+          const top = y === 0 || room.grid[y - 1][x] !== 'W';
+          // The middle column of the wall block repeats cleanly; the outer two hold end lines.
+          const sx = (wall.col + 1) * TILE;
+          const sy = (wall.row + (top ? 0 : 1)) * TILE;
+          g.drawImage(images.room, sx, sy, TILE, TILE, x * TILE, y * TILE, TILE, TILE);
+        }
+      }
+    }
+    // A light border where the outside meets the room, like a ceiling edge.
+    const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H && room.grid[y][x] !== '#';
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        if (room.grid[y][x] !== '#') continue;
+        const X = x * TILE;
+        const Y = y * TILE;
+        const edge = (dx, dy) => inside(x + dx, y + dy);
+        g.fillStyle = BORDER_DARK;
+        if (edge(0, 1)) g.fillRect(X, Y + TILE - 6, TILE, 6);
+        if (edge(0, -1)) g.fillRect(X, Y, TILE, 6);
+        if (edge(1, 0)) g.fillRect(X + TILE - 6, Y, 6, TILE);
+        if (edge(-1, 0)) g.fillRect(X, Y, 6, TILE);
+        g.fillStyle = BORDER_LIGHT;
+        if (edge(0, 1)) g.fillRect(X, Y + TILE - 5, TILE, 4);
+        if (edge(0, -1)) g.fillRect(X, Y + 1, TILE, 4);
+        if (edge(1, 0)) g.fillRect(X + TILE - 5, Y, 4, TILE);
+        if (edge(-1, 0)) g.fillRect(X + 1, Y, 4, TILE);
+      }
+    }
+    // Rugs and pictures on walls never overlap the character in front.
+    for (const p of placed) {
+      if (p.def.layer === 'floor' || p.def.layer === 'wall') {
+        g.drawImage(images.props, p.def.sx, p.def.sy, p.def.w, p.def.h, p.px, p.py, p.def.w, p.def.h);
+      }
+    }
+  }
+
+  const standing = placed.filter((p) => !p.def.layer);
+
+  // The walker stands with its feet on the middle of a tile.
+  const walker = {
+    x: room.start.x * TILE + TILE / 2,
+    y: room.start.y * TILE + TILE / 2,
+    dir: 'down',
+    path: [],
+    moving: false,
+    clock: 0,
+  };
+  let marker = null; // where the child last tapped
+  let scale = 3;
+  let pixel = 3; // device pixels per world pixel
+  let cam = { x: 0, y: 0 };
+  let viewW = 0;
+  let viewH = 0;
+  let running = true;
+  let last = performance.now();
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    scale = Math.max(2, Math.min(4, Math.floor(Math.min(
+      rect.width / (MIN_TILES_W * TILE), rect.height / (MIN_TILES_H * TILE)))));
+    pixel = Math.max(1, Math.round(scale * dpr));
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    viewW = canvas.width / pixel;
+    viewH = canvas.height / pixel;
+  }
+
+  function updateCamera() {
+    const mapW = W * TILE;
+    const mapH = H * TILE;
+    // Follow the walker; when the room is smaller than the screen, centre it.
+    cam.x = mapW <= viewW ? (mapW - viewW) / 2 : clamp(walker.x - viewW / 2, 0, mapW - viewW);
+    cam.y = mapH <= viewH ? (mapH - viewH) / 2 : clamp(walker.y - viewH / 2, 0, mapH - viewH);
+    cam.x = Math.round(cam.x);
+    cam.y = Math.round(cam.y);
+  }
+
+  function tileAt(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = canvas.width / rect.width;
+    const wx = ((clientX - rect.left) * dpr) / pixel + cam.x;
+    const wy = ((clientY - rect.top) * dpr) / pixel + cam.y;
+    return { x: Math.floor(wx / TILE), y: Math.floor(wy / TILE) };
+  }
+
+  function walkTo(target) {
+    const from = { x: Math.floor(walker.x / TILE), y: Math.floor(walker.y / TILE) };
+    const goal = walkable(target.x, target.y) ? target : nearestWalkable(target);
+    if (!goal) return;
+    const path = findPath(from, goal);
+    if (!path) return;
+    walker.path = path.map((t) => ({ x: t.x * TILE + TILE / 2, y: t.y * TILE + TILE / 2 }));
+    marker = { x: goal.x, y: goal.y, t: 0 };
+  }
+
+  function nearestWalkable(t) {
+    // Search outwards from the tapped tile for the closest floor tile.
+    const seen = new Set();
+    const queue = [t];
+    while (queue.length) {
+      const c = queue.shift();
+      const key = c.x + ',' + c.y;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (walkable(c.x, c.y)) return c;
+      if (seen.size > W * H) break;
+      for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
+        const n = { x: c.x + dx, y: c.y + dy };
+        if (n.x >= -1 && n.y >= -1 && n.x <= W && n.y <= H) queue.push(n);
+      }
+    }
+    return null;
+  }
+
+  // A* search on the tile grid, 8 directions, never cutting a blocked corner.
+  function findPath(a, b) {
+    const key = (p) => p.y * W + p.x;
+    const h = (p) => {
+      const dx = Math.abs(p.x - b.x);
+      const dy = Math.abs(p.y - b.y);
+      return Math.max(dx, dy) + 0.41 * Math.min(dx, dy);
+    };
+    const open = [{ ...a, g: 0, f: h(a) }];
+    const came = new Map();
+    const best = new Map([[key(a), 0]]);
+    const closed = new Set();
+    while (open.length) {
+      let i = 0;
+      for (let j = 1; j < open.length; j++) if (open[j].f < open[i].f) i = j;
+      const cur = open.splice(i, 1)[0];
+      const ck = key(cur);
+      if (closed.has(ck)) continue;
+      closed.add(ck);
+      if (cur.x === b.x && cur.y === b.y) {
+        const out = [];
+        let k = ck;
+        let p = cur;
+        while (came.has(k)) {
+          out.unshift({ x: p.x, y: p.y });
+          p = came.get(k);
+          k = key(p);
+        }
+        return out;
+      }
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          if (!dx && !dy) continue;
+          const n = { x: cur.x + dx, y: cur.y + dy };
+          if (!walkable(n.x, n.y)) continue;
+          if (dx && dy && (!walkable(cur.x + dx, cur.y) || !walkable(cur.x, cur.y + dy))) continue;
+          const g = cur.g + (dx && dy ? 1.41 : 1);
+          const nk = key(n);
+          if (g >= (best.get(nk) ?? Infinity)) continue;
+          best.set(nk, g);
+          came.set(nk, { x: cur.x, y: cur.y });
+          open.push({ ...n, g, f: g + h(n) });
+        }
+      }
+    }
+    return null;
+  }
+
+  function update(dt) {
+    walker.clock += dt * 1000;
+    if (marker) {
+      marker.t += dt;
+      if (marker.t > 0.6) marker = null;
+    }
+    let move = SPEED * dt;
+    walker.moving = walker.path.length > 0;
+    while (move > 0 && walker.path.length) {
+      const next = walker.path[0];
+      const dx = next.x - walker.x;
+      const dy = next.y - walker.y;
+      const dist = Math.hypot(dx, dy);
+      if (Math.abs(dx) > Math.abs(dy)) walker.dir = dx > 0 ? 'right' : 'left';
+      else if (dy) walker.dir = dy > 0 ? 'down' : 'up';
+      if (dist <= move) {
+        walker.x = next.x;
+        walker.y = next.y;
+        walker.path.shift();
+        move -= dist;
+      } else {
+        walker.x += (dx / dist) * move;
+        walker.y += (dy / dist) * move;
+        move = 0;
+      }
+    }
+  }
+
+  function draw() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = OUTSIDE;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(pixel, 0, 0, pixel, -cam.x * pixel, -cam.y * pixel);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(background, 0, 0);
+
+    if (marker) {
+      const r = 3 + marker.t * 8;
+      ctx.globalAlpha = Math.max(0, 1 - marker.t / 0.6);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(marker.x * TILE + 8, marker.y * TILE + 10, r, r * 0.55, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // Things further down the screen are drawn last, so they sit in front.
+    const items = standing.map((p) => ({ y: p.sortY, draw: () =>
+      ctx.drawImage(images.props, p.def.sx, p.def.sy, p.def.w, p.def.h, p.px, p.py, p.def.w, p.def.h) }));
+    items.push({ y: walker.y + TILE / 2, draw: drawWalker });
+    items.sort((a, b) => a.y - b.y);
+    for (const it of items) it.draw();
+  }
+
+  function drawWalker() {
+    const row = WALKER.order.indexOf(walker.dir);
+    const sheet = walker.moving ? images.run : images.idle;
+    const frame = Math.floor(walker.clock / (walker.moving ? STEP_FRAME_MS : IDLE_FRAME_MS)) % WALKER.frames;
+    const sx = (row * WALKER.frames + frame) * WALKER.w;
+    const x = Math.round(walker.x - WALKER.w / 2);
+    const y = Math.round(walker.y + TILE / 2 - WALKER.h);
+    // Soft shadow under the feet.
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.beginPath();
+    ctx.ellipse(walker.x, walker.y + 6, 5, 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.drawImage(sheet, sx, 0, WALKER.w, WALKER.h, x, y, WALKER.w, WALKER.h);
+  }
+
+  function frame(now) {
+    if (!running) return;
+    if (!canvas.isConnected) { stop(); return; }
+    // Cap the step so a pause (app in the background) does not jump.
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    update(dt);
+    updateCamera();
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  function onPointer(e) {
+    e.preventDefault();
+    const t = tileAt(e.clientX, e.clientY);
+    if (onTap && onTap(t) === false) return;
+    walkTo(t);
+  }
+
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  canvas.addEventListener('pointerdown', onPointer);
+  resize();
+  requestAnimationFrame((t) => { last = t; frame(t); });
+
+  function stop() {
+    running = false;
+    observer.disconnect();
+    canvas.removeEventListener('pointerdown', onPointer);
+  }
+
+  return {
+    stop,
+    walkTo,
+    // For tests: where the walker is, in tiles.
+    position: () => ({ x: Math.floor(walker.x / TILE), y: Math.floor(walker.y / TILE), moving: walker.moving }),
+    isWalkable: walkable,
+  };
+}
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }

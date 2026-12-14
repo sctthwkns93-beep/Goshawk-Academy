@@ -9,6 +9,7 @@ import { showSubject } from './screens/subject.js';
 import { showSettings } from './screens/settings.js';
 import { showAvatar } from './screens/avatar.js';
 import { showBadges } from './screens/badges.js';
+import { showWorld } from './screens/world.js';
 import { showParentArea } from './screens/parent.js';
 import { hasPin, getSoundOn } from './data/family.js';
 import { setSoundEnabled } from './engine/sounds.js';
@@ -44,6 +45,7 @@ function openHome(child) {
     onSettings: () => goSettings(child),
     onAvatar: () => showAvatar(child, { onBack: () => goHome(child) }),
     onBadges: () => showBadges(child, { onBack: () => goHome(child) }),
+    onWorld: () => showWorld(child, { onBack: () => goHome(child) }),
   });
 }
 

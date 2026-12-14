@@ -1,0 +1,48 @@
+// Goshawk Academy atrium: the central hall. Rooms open off it in Part 1b.
+// Grid key: '#' outside the room, 'W' wall, '.' floor.
+// Props are placed by their top left tile (x, y).
+
+export const ATRIUM = {
+  id: 'atrium',
+  name: 'Goshawk Academy',
+  floor: 'yellow_tiles',
+  wall: 'mint',
+  grid: [
+    '########################',
+    '#WWWWWWWWWWWWWWWWWWWWWW#',
+    '#WWWWWWWWWWWWWWWWWWWWWW#',
+    '#......................#',
+    '#......................#',
+    '#......................#',
+    '#......................#',
+    '#......................#',
+    '#......................#',
+    '#......................#',
+    '#......................#',
+    '#......................#',
+    '#......................#',
+    '#......................#',
+    '#......................#',
+    '#......................#',
+    '#......................#',
+    '########################',
+  ],
+  props: [
+    { name: 'window', x: 3, y: 1 },
+    { name: 'chart', x: 7, y: 1 },
+    { name: 'chalkboard', x: 15, y: 1 },
+    { name: 'window', x: 19, y: 1 },
+    { name: 'bookcase', x: 5, y: 2 },
+    { name: 'globe', x: 17, y: 3 },
+    { name: 'palm', x: 1, y: 2 },
+    { name: 'palm', x: 22, y: 2 },
+    { name: 'plant', x: 1, y: 15 },
+    { name: 'plant', x: 22, y: 15 },
+    { name: 'rug_red', x: 10, y: 8 },
+    { name: 'sofa_red', x: 4, y: 9 },
+    { name: 'coffee_table', x: 4, y: 11 },
+    { name: 'sofa_purple', x: 18, y: 9 },
+    { name: 'plant_small', x: 20, y: 9 },
+  ],
+  start: { x: 12, y: 13 },
+};

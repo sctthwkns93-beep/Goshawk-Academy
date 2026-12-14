@@ -17,7 +17,7 @@ export function stopHomeMessages() {
   timer = null;
 }
 
-export function showHome(child, { onSubject, onSwitch, onSettings, onAvatar, onBadges }) {
+export function showHome(child, { onSubject, onSwitch, onSettings, onAvatar, onBadges, onWorld }) {
   stopHomeMessages();
   applyTheme(child.theme);
 
@@ -76,6 +76,8 @@ export function showHome(child, { onSubject, onSwitch, onSettings, onAvatar, onB
         class: `subject-tile subject-${s.key}`, onclick: leave(() => onSubject(s)),
       }, icon(s.icon), el('span', { class: 'subject-name' }, s.name))),
     ),
+    // Test entry to the walkable school (World Phase 1). Will become the main way in later.
+    onWorld ? el('button', { class: 'pill-btn world-entry', onclick: leave(onWorld) }, icon('compass'), 'Explore the school') : null,
     el('footer', { class: 'home-footer' },
       el('button', { class: 'pill-btn', onclick: leave(onSwitch) }, icon('users'), 'Switch profile'),
       el('div', { class: 'footer-right' },
