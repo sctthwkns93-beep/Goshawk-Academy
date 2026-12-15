@@ -14,6 +14,10 @@ const BEAM = 'rgba(255, 246, 214, '; // sunlight colour; the see-through amount 
 const MIN_TILES_W = 14;
 const MIN_TILES_H = 12;
 
+// Door name tags show within TAG_NEAR tiles and fade out by TAG_FAR tiles.
+const TAG_NEAR = 2.5;
+const TAG_FAR = 4;
+
 // Name tag colours over doors: background, text.
 const TAG_COLOURS = {
   maths: ['#2ec4b6', '#06302c'],
@@ -350,6 +354,14 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
     ctx.textBaseline = 'middle';
     for (const s of spots) {
       if (!s.tag) continue;
+      // Names only appear when the goshawk is close, to encourage exploring:
+      // fully shown within TAG_NEAR tiles, fading out by TAG_FAR tiles.
+      const gapX = Math.max(s.x * TILE - walker.x, 0, walker.x - (s.x + s.w) * TILE);
+      const gapY = Math.max(s.y * TILE - walker.y, 0, walker.y - (s.y + s.h) * TILE);
+      const tiles = Math.hypot(gapX, gapY) / TILE;
+      const alpha = clamp((TAG_FAR - tiles) / (TAG_FAR - TAG_NEAR), 0, 1);
+      if (alpha <= 0) continue;
+      ctx.globalAlpha = alpha;
       const [bg, fg] = TAG_COLOURS[s.colour] || TAG_COLOURS.hall;
       const wx = (s.x + s.w / 2) * TILE;
       // Side doorways: name above the opening. Doors in a wall: name on the wall above.
@@ -358,7 +370,8 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
       const h = size + 8 * dpr;
       const w = ctx.measureText(s.tag).width + padX * 2;
       let x = (wx - cam.x) * pixel;
-      const y = (wy - cam.y) * pixel;
+      // Never tuck a tag under the Home button and title bar at the top of the screen.
+      const y = Math.max((wy - cam.y) * pixel, 56 * dpr);
       x = Math.max(w / 2 + 4 * dpr, Math.min(canvas.width - w / 2 - 4 * dpr, x));
       ctx.fillStyle = 'rgba(29,27,42,0.85)';
       roundRect(x - w / 2, y - h / 2 + 2 * dpr, w, h, 8 * dpr);
@@ -367,6 +380,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
       ctx.fillStyle = fg;
       ctx.fillText(s.tag, x, y + dpr);
     }
+    ctx.globalAlpha = 1;
   }
 
   function roundRect(x, y, w, h, r) {
