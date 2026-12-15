@@ -88,13 +88,13 @@ export const SUMERSET = {
   ],
   spots: [
     { id: 'to_hall', x: 21, y: 7, w: 1, h: 2, ...BACK },
-    { id: 'st_number', x: 3, y: 1, w: 4, h: 2, label: 'Number and place value', tag: 'Number', ...STATION },
-    { id: 'st_fractions', x: 15, y: 1, w: 4, h: 2, label: 'Fractions, decimals and percentages', tag: 'Fractions', ...STATION },
-    { id: 'st_addsub', x: 1, y: 4, w: 2, h: 2, label: 'Adding and taking away', tag: 'Add and take away', ...STATION },
+    { id: 'st_number', x: 3, y: 1, w: 4, h: 2, label: 'Number and place value', tag: 'Number', colour: 'maths', open: 'maths_topics', area: 'number', surface: 'blackboard' },
+    { id: 'st_fractions', x: 15, y: 1, w: 4, h: 2, label: 'Fractions, decimals and percentages', tag: 'Fractions', colour: 'maths', open: 'maths_topics', area: 'fractions', surface: 'blackboard' },
+    { id: 'st_addsub', x: 1, y: 4, w: 2, h: 2, label: 'Adding and taking away', tag: 'Add and take away', colour: 'maths', open: 'maths_topics', area: 'addsub', surface: 'blackboard' },
     // Prototype: the first station wired to real learning, shown on a blackboard.
     { id: 'st_muldiv', x: 1, y: 7, w: 2, h: 2, label: 'Times and dividing', tag: 'Times and dividing', colour: 'maths', open: 'maths_topics', area: 'muldiv', surface: 'blackboard' },
-    { id: 'st_measure', x: 19, y: 3, w: 2, h: 2, label: 'Measurement', tag: 'Measurement', ...STATION },
-    { id: 'st_shape', x: 19, y: 11, w: 2, h: 2, label: 'Shape and data', tag: 'Shape and data', ...STATION },
+    { id: 'st_measure', x: 19, y: 3, w: 2, h: 2, label: 'Measurement', tag: 'Measurement', colour: 'maths', open: 'maths_topics', area: 'measure', surface: 'blackboard' },
+    { id: 'st_shape', x: 19, y: 11, w: 2, h: 2, label: 'Shape and data', tag: 'Shape and data', colour: 'maths', open: 'maths_topics', area: 'shape,data', title: 'Shape and data', surface: 'blackboard' },
     { id: 'word_desk', x: 9, y: 3, w: 4, h: 2, label: 'Word problems', tag: 'Word problems', ...STATION },
     { id: 'tables_machine', x: 7, y: 13, w: 2, h: 2, label: 'Times tables', tag: 'Times tables', ...STATION },
     { id: 'quickfire', x: 14, y: 12, w: 4, h: 3, label: 'Quick-fire', tag: 'Quick-fire', ...STATION },

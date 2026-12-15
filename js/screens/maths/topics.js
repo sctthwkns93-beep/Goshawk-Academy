@@ -23,17 +23,19 @@ function mastered(row) {
   return Boolean(row) && isMastered(row.recent, Number(row.level), TOPIC_EXPECTED_LEVEL);
 }
 
-export function showTopics(child, { onBack, year = null, area = null }) {
+export function showTopics(child, { onBack, year = null, area = null, title = null }) {
   applyTheme(child.theme);
   const shownYear = year || defaultYear(child);
-  const reopen = () => showTopics(child, { onBack, year: shownYear, area });
-  const onlyArea = AREAS.find((a) => a.key === area) || null;
+  const reopen = () => showTopics(child, { onBack, year: shownYear, area, title });
+  // area can be one key ('muldiv') or several joined by commas ('shape,data') for a shared station.
+  const areaKeys = area ? String(area).split(',') : [];
+  const onlyArea = areaKeys.length ? { keys: areaKeys, name: title || (AREAS.find((a) => a.key === areaKeys[0]) || {}).name } : null;
   const body = el('div', { class: 'topics-body' }, el('p', { class: 'bar-note centre-text' }, 'Loading'));
 
   show(screen({ title: onlyArea ? onlyArea.name : 'Topic practice', onBack },
     el('div', { class: 'chip-row topics-years' }, ...TOPIC_YEARS.map((y) => el('button', {
       class: 'chip', 'aria-pressed': String(y === shownYear),
-      onclick: () => showTopics(child, { onBack, year: y, area }),
+      onclick: () => showTopics(child, { onBack, year: y, area, title }),
     }, `Year ${y}`))),
     body));
 
@@ -47,7 +49,7 @@ export function showTopics(child, { onBack, year = null, area = null }) {
     } catch {
       offline = true;
     }
-    const topics = TOPICS.filter((t) => t.year === shownYear && (!onlyArea || t.area === onlyArea.key));
+    const topics = TOPICS.filter((t) => t.year === shownYear && (!onlyArea || onlyArea.keys.includes(t.area)));
     const next = topics.find((t) => !mastered(progress.get(t.id)));
     const doneCount = topics.filter((t) => mastered(progress.get(t.id))).length;
 
@@ -58,8 +60,9 @@ export function showTopics(child, { onBack, year = null, area = null }) {
           el('h2', {}, 'Mixed practice'),
           el('p', { class: 'muted' }, `${doneCount} of ${topics.length} topics mastered. Mixed practice picks topics that need more work.`)),
         el('button', { class: 'btn btn-big', onclick: () => startMixed(topics, progress) }, icon('bolt'), el('span', {}, 'Go'))),
-      ...AREAS.map((a) => {
-        const list = topics.filter((t) => t.area === a.key);
+      ...(onlyArea ? [{ key: onlyArea.keys.join('+') }] : AREAS).map((a) => {
+        // A station shows its areas together in one card (Shape and data share a station).
+        const list = topics.filter((t) => (onlyArea ? true : t.area === a.key));
         if (!list.length) return null;
         return el('div', { class: 'card' },
           onlyArea ? null : el('h2', {}, a.name),

@@ -141,3 +141,19 @@
   #app[data-surface="blackboard"] { border-width: 6px; border-bottom-width: 10px; }
   #app[data-surface="blackboard"] .bar { padding-top: 4px; }
 }
+
+/* Long topic lists (8 or more, for example Fractions) on short screens: squeeze the rows a little more. */
+@media (max-height: 700px) {
+  #app[data-surface="blackboard"] .topic-list:has(.topic-row:nth-child(8)) { gap: 3px; }
+  #app[data-surface="blackboard"] .topic-list:has(.topic-row:nth-child(8)) .topic-row { min-height: 31px; padding-top: 1px; padding-bottom: 1px; }
+  #app[data-surface="blackboard"] .topic-list:has(.topic-row:nth-child(8)) .topic-name { font-size: 16px; line-height: 1.1; }
+  #app[data-surface="blackboard"] .topic-list:has(.topic-row:nth-child(8)) .topic-mark { width: 22px; height: 22px; }
+}
+
+/* Very short screens (about 600px or less): 6 or more topics also get the squeezed rows, as long names can wrap. */
+@media (max-height: 600px) {
+  #app[data-surface="blackboard"] .topic-list:has(.topic-row:nth-child(6)) { gap: 3px; }
+  #app[data-surface="blackboard"] .topic-list:has(.topic-row:nth-child(6)) .topic-row { min-height: 31px; padding-top: 1px; padding-bottom: 1px; }
+  #app[data-surface="blackboard"] .topic-list:has(.topic-row:nth-child(6)) .topic-name { font-size: 16px; line-height: 1.1; }
+  #app[data-surface="blackboard"] .topic-list:has(.topic-row:nth-child(6)) .topic-mark { width: 22px; height: 22px; }
+}

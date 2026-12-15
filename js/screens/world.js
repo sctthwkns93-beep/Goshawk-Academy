@@ -82,7 +82,7 @@ export async function showWorld(child, { onBack, at = null }) {
     const entry = { x: at.x, y: at.y, dir: 'up' };
     const back = () => showWorld(child, { onBack, at: { room: room.id, entry } });
     setSurface(spot.surface || 'blackboard', snapshot);
-    open(child, { onBack: back, area: spot.area || null });
+    open(child, { onBack: back, area: spot.area || null, title: spot.title || null });
   }
 
   // Swap rooms behind a quick fade. from: the room we came out of.
