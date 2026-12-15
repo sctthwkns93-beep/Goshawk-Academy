@@ -49,8 +49,6 @@ export const SUMERSET = {
     { name: 'globe', x: 4, y: 3 },
     { name: 'plant', x: 18, y: 3 },
     { name: 'cubes', x: 19, y: 4 },
-    // Number rug in front of the board (the goshawk stands here to use it).
-    { name: 'rug_numbers', x: 9, y: 3 },
     // Pupil desks: three pairs in two rows facing the board, each with a chair behind it,
     // and a few left with books, paper and ink on them.
     { name: 'desk_paper', x: 6, y: 6 }, { name: 'desk_b', x: 7, y: 6 },
@@ -74,8 +72,10 @@ export const SUMERSET = {
     { name: 'coat_rack', x: 20, y: 5 },
     { name: 'coat_rack', x: 20, y: 9 },
     { name: 'shelf_b', x: 17, y: 12 },
-    { name: 'cubes', x: 10, y: 13 },
-    { name: 'abacus', x: 13, y: 13 },
+    // Number rug near the bottom of the room, with counting cubes and an abacus on it.
+    { name: 'rug_numbers', x: 9, y: 11 },
+    { name: 'cubes', x: 9, y: 12 },
+    { name: 'abacus', x: 11, y: 12 },
     // Games corner: a rug, three arcade cabinets and a sign.
     { name: 'rug_red', x: 2, y: 11 },
     { name: 'arcade_front_a', x: 3, y: 10 },
@@ -83,7 +83,8 @@ export const SUMERSET = {
     { name: 'arcade_front_a', x: 5, y: 10 },
     { name: 'sign_games', x: 6, y: 12 },
   ],
-  // Sunlight from the two left windows, spreading across the floor.
+  // Sunlight from the two left windows, spreading across the floor, with dust floating in it.
+  dust: true,
   beams: [
     { dir: 'right', x: 1, y: 4, w: 2, len: 9, slant: 2 },
     { dir: 'right', x: 1, y: 8, w: 2, len: 9, slant: 2 },
@@ -92,6 +93,13 @@ export const SUMERSET = {
     { id: 'to_hall', x: 21, y: 7, w: 1, h: 2, ...BACK },
     // The one place for the Maths learning: opens the Maths board menu on a blackboard.
     { id: 'maths_board', x: 5, y: 1, w: 12, h: 2, label: 'Maths board', tag: 'Maths board', colour: 'maths', open: 'maths_board', surface: 'blackboard', glow: true },
+    // Things to look at: tapping shows a fun maths fact (js/content/world/facts.js).
+    { id: 'look_teacher', x: 2, y: 3, w: 2, h: 1, label: 'Look at the desk', look: 'teacher' },
+    { id: 'look_globe', x: 4, y: 3, w: 1, h: 1, label: 'Look at the globe', look: 'globe' },
+    { id: 'look_clock', x: 17, y: 1, w: 1, h: 2, label: 'Look at the clock', look: 'clock' },
+    { id: 'look_books', x: 1, y: 6, w: 2, h: 1, label: 'Look at the books', look: 'books' },
+    { id: 'look_cubes', x: 9, y: 12, w: 1, h: 1, label: 'Look at the cubes', look: 'cubes' },
+    { id: 'look_abacus', x: 11, y: 12, w: 2, h: 1, label: 'Look at the abacus', look: 'abacus' },
     { id: 'game_swoop', x: 3, y: 10, w: 1, h: 3, label: 'Goshawk Swoop', tag: 'Games', colour: 'maths', open: 'game_swoop', surface: 'arcade' },
     { id: 'game_pairs', x: 4, y: 10, w: 1, h: 3, label: 'Memory Pairs', colour: 'maths', open: 'game_pairs', surface: 'arcade' },
     { id: 'game_nest', x: 5, y: 10, w: 1, h: 3, label: 'Flight to the Nest', colour: 'maths', open: 'game_nest', surface: 'arcade' },

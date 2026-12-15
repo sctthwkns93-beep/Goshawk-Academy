@@ -113,7 +113,7 @@ export const DRAWN = [
     draw(g) {
       disc(g, 7, 7, 6.4, CREAM, K);
       px(g, K, 7, 2, 1, 1); px(g, K, 7, 11, 1, 1); px(g, K, 2, 7, 1, 1); px(g, K, 11, 7, 1, 1);
-      px(g, RED, 7, 4, 1, 4); px(g, K, 7, 7, 3, 1);
+      // No hands here: the world engine draws them live, showing the real time.
     },
   },
   // Station boards and units.

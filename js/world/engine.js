@@ -367,13 +367,83 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
     }
 
     // Things further down the screen are drawn last, so they sit in front.
-    const items = standing.map((p) => ({ y: p.sortY, draw: () =>
-      ctx.drawImage(images[p.def.sheet || 'props'], p.def.sx, p.def.sy, p.def.w, p.def.h, p.px, p.py, p.def.w, p.def.h) }));
+    const items = standing.map((p) => ({ y: p.sortY, draw: () => {
+      ctx.drawImage(images[p.def.sheet || 'props'], p.def.sx, p.def.sy, p.def.w, p.def.h, p.px, p.py, p.def.w, p.def.h);
+      if (p.name.startsWith('arcade_front')) drawArcadeGlow(p, now);
+    } }));
     items.push({ y: walker.y + TILE / 2, draw: drawWalker });
     items.sort((a, b) => a.y - b.y);
     for (const it of items) it.draw();
+    drawClocks(now);
+    drawDust(now);
     drawGlow(now);
     drawTags();
+  }
+
+  // Live classroom clocks: hour and minute hands show the real time, the red hand ticks seconds.
+  const clocks = placed.filter((p) => p.name === 'clock_wall');
+  function hand(cx, cy, angle, len, colour) {
+    ctx.fillStyle = colour;
+    for (let i = 0; i <= len; i += 0.5) {
+      ctx.fillRect(Math.round(cx + Math.sin(angle) * i - 0.5), Math.round(cy - Math.cos(angle) * i - 0.5), 1, 1);
+    }
+  }
+  function drawClocks() {
+    if (!clocks.length) return;
+    const t = new Date();
+    const sec = t.getSeconds();
+    const min = t.getMinutes() + sec / 60;
+    const hr = (t.getHours() % 12) + min / 60;
+    for (const c of clocks) {
+      const cx = c.px + 7.5;
+      const cy = c.py + 7.5;
+      hand(cx, cy, (hr / 12) * Math.PI * 2, 2.6, '#2b2230');
+      hand(cx, cy, (min / 60) * Math.PI * 2, 4.2, '#2b2230');
+      hand(cx, cy, (sec / 60) * Math.PI * 2, 4.6, '#e0523f');
+    }
+  }
+
+  // Specks of dust floating slowly in the sunlight (room.dust), only inside the beams.
+  const motes = [];
+  if (room.dust && room.beams) {
+    let seed = 7;
+    const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    for (const b of room.beams) {
+      for (let i = 0; i < 14; i++) {
+        const along = rnd();
+        const across = rnd();
+        let x;
+        let y;
+        if (b.dir === 'right') {
+          x = (b.x + along * b.len * 0.75) * TILE;
+          y = (b.y + across * b.w + along * (b.slant || 0) * 0.75) * TILE;
+        } else {
+          x = (b.x + across * b.w + along * (b.slant || 0) * 0.75) * TILE;
+          y = (b.y + along * b.len * 0.75) * TILE;
+        }
+        motes.push({ x, y, phase: rnd() * Math.PI * 2, speed: 0.4 + rnd() * 0.6 });
+      }
+    }
+  }
+  function drawDust(now) {
+    if (!motes.length) return;
+    const t = now / 1000;
+    for (const m of motes) {
+      const a = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * m.speed * 2 + m.phase));
+      ctx.fillStyle = `rgba(255, 250, 225, ${a.toFixed(2)})`;
+      ctx.fillRect(Math.round(m.x + Math.sin(t * m.speed * 0.5 + m.phase) * 6), Math.round(m.y + Math.cos(t * m.speed * 0.4 + m.phase) * 4), 1, 1);
+    }
+  }
+
+  // Arcade cabinet screens shimmer gently, each in its own rhythm.
+  function drawArcadeGlow(p, now) {
+    const k = 0.5 + 0.5 * Math.sin(now / 180 + p.x * 1.7);
+    ctx.fillStyle = `rgba(160, 220, 255, ${(0.08 + 0.18 * k).toFixed(2)})`;
+    ctx.fillRect(p.px + 3, p.py + 5, p.def.w - 6, 9);
+    if (Math.floor(now / 90 + p.x * 13) % 37 === 0) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.fillRect(p.px + 3, p.py + 5, p.def.w - 6, 9);
+    }
   }
 
   // A small bouncing "!" bubble over spots marked glow: true (the Maths board), so the child

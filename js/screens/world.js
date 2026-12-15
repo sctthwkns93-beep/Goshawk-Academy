@@ -15,6 +15,12 @@ import { showMathsBoard } from './maths/board.js';
 import { showSwoopStart } from './maths/games/swoop.js';
 import { showPairsStart } from './maths/games/pairs.js';
 import { showNestStart } from './maths/games/nest.js';
+import { LOOK } from '../content/world/facts.js';
+import { icon } from '../icons.js';
+import { canSpeak, speak } from '../engine/voice.js';
+
+// Which fact each object shows next (kept while the app is open, so tapping again moves on).
+const factTurn = new Map();
 
 // Plaza mini games a spot can start (the spot's `game` field names one).
 const GAMES = { fishing: playFishing };
@@ -58,6 +64,7 @@ export async function showWorld(child, { onBack, at = null }) {
 
   // The Interact button shows what the nearby thing does.
   function setNear(spot) {
+    if (factCard && factCard.spot !== spot) closeFact();
     action.hidden = !spot;
     if (spot) action.textContent = spot.label;
   }
@@ -65,9 +72,35 @@ export async function showWorld(child, { onBack, at = null }) {
   function use(spot) {
     if (!spot || busy) return;
     if (spot.soon) return comingSoon(spot);
+    if (spot.look) return showFact(spot);
     if (spot.open) return openStation(spot);
     if (spot.go) enter(spot.go, room.id);
     if (spot.game) openGame(spot);
+  }
+
+  // Look at an object: a small card at the top with the next fun fact for it. It closes with
+  // its X button or when the goshawk walks away.
+  let factCard = null;
+  function closeFact() {
+    if (!factCard) return;
+    factCard.node.remove();
+    factCard = null;
+  }
+  function showFact(spot) {
+    const set = LOOK[spot.look];
+    if (!set) return;
+    const n = (factTurn.get(spot.look) || 0) % set.facts.length;
+    factTurn.set(spot.look, n + 1);
+    const [id, text] = set.facts[n];
+    closeFact();
+    const node = el('div', { class: 'world-fact', role: 'status' },
+      el('div', { class: 'world-fact-words' },
+        el('p', { class: 'world-fact-title' }, set.title),
+        el('p', { class: 'world-fact-text', 'data-audio-id': id }, text)),
+      canSpeak() ? el('button', { class: 'speak-btn', 'aria-label': 'Read aloud', onclick: () => speak(text) }, icon('speaker')) : null,
+      el('button', { class: 'world-fact-close', 'aria-label': 'Close', onclick: closeFact }, icon('close')));
+    hud.after(node);
+    factCard = { spot, node };
   }
 
   // Plaza mini games take over the whole screen. The walker stops first, and when the game
