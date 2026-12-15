@@ -125,6 +125,8 @@ export const ATRIUM = {
     { id: 'game_4', x: 7, y: 20, w: 2, h: 1, soon: true, label: 'Look at the arcade machine', popup: 'game' },
     { id: 'game_5', x: 25, y: 20, w: 2, h: 1, soon: true, label: 'Look at the arcade machine', popup: 'game' },
     { id: 'game_6', x: 28, y: 20, w: 2, h: 1, soon: true, label: 'Look at the arcade machine', popup: 'game' },
+    // The fishing game: the strip above the pond. No name tag, so it is something to find.
+    { id: 'fishing', x: 15, y: 8, w: 4, h: 1, game: 'fishing', label: 'Go fishing' },
   ],
   start: { x: 16, y: 21, dir: 'up' },
   // Where the goshawk appears when it comes back from each room.

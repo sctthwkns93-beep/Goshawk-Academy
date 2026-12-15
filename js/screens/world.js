@@ -5,13 +5,18 @@ import { applyTheme } from '../themes.js';
 import { loadImages } from '../world/sprites.js';
 import { createWorld } from '../world/engine.js';
 import { ROOMS } from '../world/maps/rooms.js';
+import { playFishing } from './fishing.js';
+
+// Plaza mini games a spot can start (the spot's `game` field names one).
+const GAMES = { fishing: playFishing };
 
 let current = null;
 
-export async function showWorld(child, { onBack }) {
+// at: optional { room, entry } to appear somewhere other than the start (used when coming back from a game).
+export async function showWorld(child, { onBack, at = null }) {
   applyTheme(child.theme);
   let images = null;
-  let room = ROOMS.atrium;
+  let room = (at && ROOMS[at.room]) || ROOMS.atrium;
   let busy = false;
 
   const leave = () => { if (current) current.stop(); current = null; onBack(); };
@@ -36,6 +41,19 @@ export async function showWorld(child, { onBack }) {
     if (!spot || busy) return;
     if (spot.soon) return comingSoon(spot);
     if (spot.go) enter(spot.go, room.id);
+    if (spot.game) openGame(spot);
+  }
+
+  // Plaza mini games take over the whole screen. The walker stops first, and when the game
+  // ends the world is rebuilt with the goshawk standing where it started the game.
+  function openGame(spot) {
+    const play = GAMES[spot.game];
+    if (!play) return;
+    busy = true;
+    if (current) current.stop();
+    current = null;
+    const entry = { x: spot.x + Math.floor(spot.w / 2), y: spot.y, dir: 'down' };
+    play(child, { onExit: () => showWorld(child, { onBack, at: { room: room.id, entry } }) });
   }
 
   // Swap rooms behind a quick fade. from: the room we came out of.
@@ -95,7 +113,7 @@ export async function showWorld(child, { onBack }) {
   try {
     images = await loadImages();
     if (!canvas.isConnected) return;
-    start(room.start);
+    start((at && at.entry) || room.start);
     if (window.__worldTest) window.__enter = (id) => enter(id, room.id);
   } catch {
     hud.append(message('Could not load the school pictures. Check the internet connection.'));
