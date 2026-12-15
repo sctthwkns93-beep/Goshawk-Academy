@@ -170,7 +170,16 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
   function findNear() {
     const tx = Math.floor(walker.x / TILE);
     const ty = Math.floor(walker.y / TILE);
-    return spots.find((s) => tx >= s.x - 1 && tx <= s.x + s.w && ty >= s.y - 1 && ty <= s.y + s.h) || null;
+    // Side by side spots (the arcade cabinets): the one whose middle is closest wins.
+    let best = null;
+    let bestD = Infinity;
+    for (const s of spots) {
+      if (tx >= s.x - 1 && tx <= s.x + s.w && ty >= s.y - 1 && ty <= s.y + s.h) {
+        const d = Math.abs(tx + 0.5 - (s.x + s.w / 2)) + Math.abs(ty + 0.5 - (s.y + s.h / 2));
+        if (d < bestD) { best = s; bestD = d; }
+      }
+    }
+    return best;
   }
   let scale = 3;
   let pixel = 3; // device pixels per world pixel

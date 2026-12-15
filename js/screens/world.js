@@ -12,6 +12,9 @@ import { showTimesTables } from './maths/mtc.js';
 import { showWordProblems } from './maths/word.js';
 import { showQuickfireSetup } from './maths/quickfire.js';
 import { showMathsBoard } from './maths/board.js';
+import { showSwoopStart } from './maths/games/swoop.js';
+import { showPairsStart } from './maths/games/pairs.js';
+import { showNestStart } from './maths/games/nest.js';
 
 // Plaza mini games a spot can start (the spot's `game` field names one).
 const GAMES = { fishing: playFishing };
@@ -19,6 +22,9 @@ const GAMES = { fishing: playFishing };
 // Classroom stations a spot can open (the spot's `open` field names one) inside a learning
 // surface (`surface`). Each gets the child and { onBack, area } and shows the normal screens.
 const STATIONS = {
+  game_swoop: (child, opts) => showSwoopStart(child, opts),
+  game_pairs: (child, opts) => showPairsStart(child, opts),
+  game_nest: (child, opts) => showNestStart(child, opts),
   maths_board: (child, opts) => showMathsBoard(child, opts),
   maths_topics: (child, opts) => showTopics(child, opts),
   times_tables: (child, opts) => showTimesTables(child, opts),

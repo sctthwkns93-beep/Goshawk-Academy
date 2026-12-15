@@ -1,0 +1,105 @@
+/* Arcade surface (js/surface.js, kind 'arcade'): the screen of an arcade cabinet, used for the
+   three Maths mini games. Dark purple screen, neon edge, chunky cabinet frame. The games keep
+   their own world themed pictures; this only sets colours and the frame. Fit rules are shared. */
+#app[data-surface="arcade"] {
+  --screen: #1b1236;
+  --screen-dark: #120b27;
+  --glow: #f3eeff;
+  --neon: #ff5fd2;
+  --neon2: #5ad1ff;
+  --cab: #3a2a63;
+  --cab-edge: #6a52a8;
+
+  --text: var(--glow);
+  --text-on-bg: var(--glow);
+  --muted: #c6b8ea;
+  --line: rgba(190, 160, 255, 0.5);
+  --card: rgba(255, 255, 255, 0.08);
+  --chip: rgba(255, 255, 255, 0.14);
+  --link: var(--neon2);
+  --accent: #ffd34d;
+  --accent-text: #1b1236;
+  --ok: #7ee2a0;
+
+  color: var(--glow);
+  background-color: var(--screen);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 95, 210, 0.16), transparent 60%),
+    repeating-linear-gradient(180deg, transparent 0 3px, rgba(255, 255, 255, 0.03) 3px 4px);
+  border: 14px solid var(--cab);
+  border-top-width: 26px;
+  border-bottom-width: 30px;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 3px var(--neon), inset 0 0 36px rgba(255, 95, 210, 0.25), 0 0 0 3px var(--cab-edge), 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+@media (max-width: 560px) {
+  #app[data-surface="arcade"] { border-width: 7px; border-top-width: 12px; border-bottom-width: 16px; border-radius: 12px; }
+}
+#app[data-surface="arcade"] .card,
+#app[data-surface="arcade"] .question-card { border: 2px solid var(--line); background: var(--card); }
+#app[data-surface="arcade"] h1,
+#app[data-surface="arcade"] h2,
+#app[data-surface="arcade"] .bar-title { color: var(--neon); }
+#app[data-surface="arcade"] .answer-btn,
+#app[data-surface="arcade"] .pad-key,
+#app[data-surface="arcade"] .chip { background: rgba(255, 255, 255, 0.1); color: var(--glow); border: 3px solid var(--line); }
+#app[data-surface="arcade"] .btn-ghost { color: var(--glow); border-color: var(--line); }
+#app[data-surface="arcade"] .feedback-ok,
+#app[data-surface="arcade"] .feedback-hint,
+#app[data-surface="arcade"] .feedback-wrong { background: var(--screen-dark); border: 2px solid var(--line); }
+
+/* The games set their own full screen height; inside a cabinet they fill the screen instead. */
+#app[data-surface="arcade"] .screen.swoop,
+#app[data-surface="arcade"] .screen.pairs { height: 100%; min-height: 0; }
+
+/* Flight to the Nest: board, question and answers share the height of the screen. */
+#app[data-surface="arcade"] .nest-body { gap: clamp(4px, 1dvh, 10px); padding-top: 0; padding-bottom: 6px; }
+#app[data-surface="arcade"] .nest-board { max-width: min(560px, 100%, 34dvh); }
+#app[data-surface="arcade"] .nest-question { gap: clamp(4px, 1dvh, 10px); }
+#app[data-surface="arcade"] .nest .question-card { min-height: 0; padding: clamp(4px, 1dvh, 12px) 12px; }
+#app[data-surface="arcade"] .nest .question-prompt { font-size: clamp(17px, 3.3dvh, 28px); line-height: 1.15; }
+#app[data-surface="arcade"] .nest .question-picture svg { max-height: clamp(70px, 15dvh, 180px); }
+#app[data-surface="arcade"] .nest .question-picture { padding: 4px; }
+#app[data-surface="arcade"] .nest .answer-grid { gap: clamp(4px, 1dvh, 10px); }
+#app[data-surface="arcade"] .nest .answer-btn { min-height: clamp(38px, 6.4dvh, 58px); font-size: clamp(18px, 3.2dvh, 26px); padding: 2px 8px; }
+#app[data-surface="arcade"] .nest .pad-key { min-height: clamp(36px, 6.4dvh, 54px); }
+#app[data-surface="arcade"] .nest .pad-display { min-height: clamp(34px, 5.6dvh, 48px); }
+#app[data-surface="arcade"] .nest .feedback { font-size: 15px; }
+#app[data-surface="arcade"] .nest .pad,
+#app[data-surface="arcade"] .nest .answer-grid,
+#app[data-surface="arcade"] .nest .question-card,
+#app[data-surface="arcade"] .nest .feedback { flex-shrink: 0; }
+#app[data-surface="arcade"] .nest .pad { gap: clamp(4px, 0.9dvh, 10px); }
+#app[data-surface="arcade"] .nest .pad-keys { gap: clamp(4px, 0.9dvh, 10px); }
+#app[data-surface="arcade"] .nest .pad-check { min-height: clamp(38px, 6.4dvh, 56px); font-size: clamp(18px, 3dvh, 24px); }
+/* In the nest the pad is as tall as its keys (the screen itself does not have a fixed height). */
+#app[data-surface="arcade"] .nest .pad { flex: none; }
+#app[data-surface="arcade"] .nest .pad-keys { flex: none; grid-template-rows: none; grid-auto-rows: auto; }
+/* Tablets and wide phones: the same height budget, a little tighter. */
+#app[data-surface="arcade"] .nest-help { display: none; }
+#app[data-surface="arcade"] .nest-board { max-width: min(560px, 100%, 30dvh); }
+#app[data-surface="arcade"] .nest .question-picture svg { max-height: clamp(60px, 12dvh, 160px); }
+#app[data-surface="arcade"] .nest .pad-key { min-height: clamp(32px, 5.6dvh, 54px); font-size: clamp(18px, 3.4dvh, 30px); }
+#app[data-surface="arcade"] .nest .pad-display { min-height: clamp(30px, 5dvh, 44px); height: auto; }
+#app[data-surface="arcade"] .nest .pad-check { min-height: clamp(34px, 5.6dvh, 52px); }
+#app[data-surface="arcade"] .nest .question-prompt { font-size: clamp(16px, 3dvh, 26px); }
+#app[data-surface="arcade"] .nest .question-prompt,
+#app[data-surface="arcade"] .nest .question-prompt.question-long { font-size: clamp(15px, 2.7dvh, 24px) !important; line-height: 1.15 !important; }
+#app[data-surface="arcade"] .nest .question-card .question-line { gap: 8px; }
+#app[data-surface="arcade"] .nest .speak-btn { width: 36px; height: 36px; flex: none; }
+/* Question with a picture and the number pad together are the tallest state: squeeze a little more. */
+#app[data-surface="arcade"] .nest .question-card.has-picture .question-picture svg { max-height: clamp(50px, 9.5dvh, 130px); }
+#app[data-surface="arcade"] .nest .pad-key { min-height: clamp(28px, 4.9dvh, 50px) !important; }
+#app[data-surface="arcade"] .nest .pad-display { min-height: clamp(28px, 4.6dvh, 42px) !important; }
+#app[data-surface="arcade"] .nest .pad-check { min-height: clamp(32px, 5.2dvh, 48px) !important; height: auto !important; }
+#app[data-surface="arcade"] .nest-board { max-width: min(560px, 100%, 27dvh); }
+#app[data-surface="arcade"] .nest .pad-key,
+#app[data-surface="arcade"] .nest .pad-display,
+#app[data-surface="arcade"] .nest .pad-check { padding-top: 0 !important; padding-bottom: 0 !important; line-height: 1.1; height: auto; }
+#app[data-surface="arcade"] .nest .pad-key { height: clamp(28px, 4.9dvh, 50px) !important; }
+#app[data-surface="arcade"] .nest .pad-display { height: clamp(28px, 4.6dvh, 42px) !important; }
+/* While a hint or a "have another go" message is showing, tuck the flight board away so the
+   question, keys and message all fit. It comes back for the next question. */
+@media (max-height: 800px) {
+  #app[data-surface="arcade"] .nest-body:has(.feedback-hint, .feedback-wrong) .nest-board { display: none; }
+}

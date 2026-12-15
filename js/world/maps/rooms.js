@@ -76,9 +76,9 @@ export const SUMERSET = {
     { id: 'to_hall', x: 21, y: 7, w: 1, h: 2, ...BACK },
     // The one place for the Maths learning: opens the Maths board menu on a blackboard.
     { id: 'maths_board', x: 5, y: 1, w: 12, h: 2, label: 'Maths board', tag: 'Maths board', colour: 'maths', open: 'maths_board', surface: 'blackboard' },
-    { id: 'game_swoop', x: 3, y: 12, w: 1, h: 3, label: 'Goshawk Swoop', tag: 'Games', ...STATION },
-    { id: 'game_pairs', x: 4, y: 12, w: 1, h: 3, label: 'Memory Pairs', ...STATION },
-    { id: 'game_nest', x: 5, y: 12, w: 1, h: 3, label: 'Flight to the Nest', ...STATION },
+    { id: 'game_swoop', x: 3, y: 12, w: 1, h: 3, label: 'Goshawk Swoop', tag: 'Games', colour: 'maths', open: 'game_swoop', surface: 'arcade' },
+    { id: 'game_pairs', x: 4, y: 12, w: 1, h: 3, label: 'Memory Pairs', colour: 'maths', open: 'game_pairs', surface: 'arcade' },
+    { id: 'game_nest', x: 5, y: 12, w: 1, h: 3, label: 'Flight to the Nest', colour: 'maths', open: 'game_nest', surface: 'arcade' },
   ],
   start: { x: 20, y: 7, dir: 'left' },
 };
