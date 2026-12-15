@@ -6,7 +6,10 @@ import { el, show, backTo, confirmBox, openPopup } from '../ui.js';
 import { icon } from '../icons.js';
 import { loadImages, WALKER } from '../world/sprites.js';
 import { playCorrect } from '../engine/sounds.js';
-import { guarded, showGameEnd, showLoading } from './maths/games/kit.js';
+import { guarded, showGameEnd, showLoading, newId } from './maths/games/kit.js';
+import { saveOrKeep } from '../data/outbox.js';
+import { localDay } from '../data/progress.js';
+import { getFishingFinds } from '../data/fishing.js';
 import { FISHING, pickCatch, withArticle } from '../content/fishing.js';
 import { FISH, SUPPLIES, fishSprite, supplySprite, spriteUrl } from '../content/fishing-art.js';
 
@@ -48,7 +51,9 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
   const loading = showLoading(onExit);
   let images, pack;
   try {
-    [images, pack] = await Promise.all([loadImages(), loadImage(PACK_SHEET)]);
+    let saved;
+    [images, pack, saved] = await Promise.all([loadImages(), loadImage(PACK_SHEET), getFishingFinds(child.id)]);
+    saved.forEach((_, id) => found.add(id)); // supplies found on earlier visits
   } catch {
     if (document.body.contains(loading)) loading.querySelector('.bar-note').textContent = 'Could not load the pond. Check the internet connection.';
     return;
@@ -73,8 +78,12 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
   let ringClock = 0;
   const caught = [];
   const supplies = []; // supplies found this round (ids, new ones only)
+  const foundAt = {}; // supply id to the time it was found this round
   let casts = 0;
   let misses = 0;
+  const sessionId = newId();
+  let startedAt = null; // set when the child presses Start fishing
+  let roundSaved = false;
 
   // Fish swimming about under the water for atmosphere (positions across the water, 0..1).
   const swimmers = Array.from({ length: 6 }, (_, i) => ({
@@ -140,6 +149,7 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
   function say(text) { status.textContent = text || '\u00a0'; status.classList.toggle('quiet', !text); }
 
   function begin() {
+    startedAt = new Date();
     intro.remove();
     setState('ready');
     castBtn.hidden = false;
@@ -175,7 +185,11 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
     countEl.textContent = `${caught.length} caught`;
     playCorrect();
     say('');
-    if (got.kind === 'supply' && got.isNew) { found.add(got.supply.id); supplies.push(got.supply.id); }
+    if (got.kind === 'supply' && got.isNew) {
+      found.add(got.supply.id);
+      supplies.push(got.supply.id);
+      foundAt[got.supply.id] = new Date().toISOString();
+    }
     rings.push({ x: floatPos().x, y: floatPos().y, age: 0, max: 900 });
     setState('result');
     castBtn.textContent = 'Nice!';
@@ -504,12 +518,40 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
   });
   castBtn.addEventListener('click', (e) => { if (e.detail === 0) tap(); });
 
+  // Saves the round: the time (so the daily limit counts it) and any new supplies.
+  // Safe to call twice. Kept on the device and sent later if the connection is down.
+  function saveRound(finished) {
+    if (roundSaved || !startedAt) return Promise.resolve(false);
+    roundSaved = true;
+    const endedAt = new Date();
+    return saveOrKeep({
+      stars: { id: newId(), amount: 0 },
+      sessionId,
+      childId: child.id,
+      subject: 'plaza',
+      activity: 'game_fishing',
+      topicId: null,
+      mode: 'game',
+      finished,
+      startedAt: startedAt.toISOString(),
+      endedAt: endedAt.toISOString(),
+      durationSeconds: Math.max(0, Math.round((endedAt - startedAt) / 1000)),
+      day: localDay(startedAt),
+      results: [],
+      levels: {},
+      details: { casts, fish: caught.filter((c) => c.kind === 'fish').length, supplies: supplies.length, found: supplies },
+      fishingFinds: supplies.map((id) => ({ itemId: id, foundAt: foundAt[id] })),
+    });
+  }
+
   async function exit() {
     if (over) return;
+    if (!startedAt) { over = true; onExit(); return; } // nothing started yet: just leave
     paused = true;
-    const sure = await confirmBox({ title: 'Stop fishing?', confirmLabel: 'Stop', cancelLabel: 'Keep going' });
+    const sure = await confirmBox({ title: 'Stop fishing?', text: 'Anything you have found is kept.', confirmLabel: 'Stop', cancelLabel: 'Keep going' });
     if (!sure || over) { paused = false; return; }
     over = true;
+    saveRound(false); // anything found is kept
     onExit();
   }
 
@@ -529,7 +571,7 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
         supplyLine,
       ],
       stars: 0,
-      saving: Promise.resolve(false),
+      saving: saveRound(true),
       onAgain: () => playFishing(child, { onExit, found, rng, settings }),
       onExit,
     });

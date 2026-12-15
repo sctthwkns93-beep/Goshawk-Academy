@@ -25,7 +25,7 @@ export function weekStart(day) {
 
 export async function childStats(child) {
   const [sessions, days, stars, items, topics] = await Promise.all([
-    supabase.from('sessions').select('activity, subject, correct, questions, finished:details->>finished, table:details->>table, turns:details->>turns, passage:details->>passage').eq('child_id', child.id),
+    supabase.from('sessions').select('activity, subject, correct, questions, finished:details->>finished, table:details->>table, turns:details->>turns, passage:details->>passage').eq('child_id', child.id).neq('subject', 'plaza'),
     supabase.from('activity_days').select('day').eq('child_id', child.id),
     supabase.from('star_transactions').select('amount').eq('child_id', child.id).gt('amount', 0),
     supabase.from('owned_items').select('item_id').eq('child_id', child.id),

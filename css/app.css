@@ -161,6 +161,7 @@ button, input { font: inherit; }
 .subject-english { background: var(--english); color: var(--english-text); }
 .subject-maths { background: var(--maths); color: var(--maths-text); }
 .subject-science { background: var(--science); color: var(--science-text); }
+.subject-plaza { background: #3f86b8; color: #fff; }
 
 .home-footer { margin-top: auto; display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 760px; }
 .pill-btn {

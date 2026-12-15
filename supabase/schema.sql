@@ -60,6 +60,10 @@ insert into public.subjects (key, name, sort_order) values
   ('maths',   'Maths',   2),
   ('science', 'Science', 3);
 
+-- Plaza mini games (fishing and later ones) log their time under this hidden subject (patch 003).
+insert into public.subjects (key, name, sort_order, active) values
+  ('plaza', 'School plaza games', 9, false);
+
 -- ---------------------------------------------------------------------
 -- 3. Child profiles (no surnames, dates of birth or photos)
 -- ---------------------------------------------------------------------
@@ -74,6 +78,7 @@ create table public.child_profiles (
   quiet_start          time,                                  -- null = no quiet hours
   quiet_end            time,
   auto_read_aloud      boolean not null default false,       -- read questions aloud automatically (patch 002)
+  plaza_games_on       boolean not null default true,        -- plaza mini games switched on (patch 003)
   sort_order           smallint not null default 0,
   created_at           timestamptz not null default now(),
   updated_at           timestamptz not null default now()
@@ -177,6 +182,14 @@ create table public.badges_earned (
   badge_id   text not null,                    -- e.g. 'maths.mtc.first_25'
   earned_at  timestamptz not null default now(),
   primary key (child_id, badge_id)
+);
+
+-- School supplies found in the fishing game (patch 003). The trophy room will read this.
+create table public.fishing_finds (
+  child_id   uuid not null references public.child_profiles (id) on delete cascade,
+  item_id    text not null,                    -- stable id, e.g. 'calculator'
+  found_at   timestamptz not null default now(),
+  primary key (child_id, item_id)
 );
 
 -- ---------------------------------------------------------------------
@@ -308,6 +321,7 @@ alter table public.activity_days     enable row level security;
 alter table public.star_transactions enable row level security;
 alter table public.owned_items       enable row level security;
 alter table public.badges_earned     enable row level security;
+alter table public.fishing_finds     enable row level security;
 alter table public.family_pins       enable row level security;  -- no policies: app cannot read it
 
 create policy "own family: read"   on public.families for select to authenticated using (owner_id = auth.uid());
@@ -330,6 +344,8 @@ create policy "own children: days" on public.activity_days for all to authentica
 create policy "own children: owned items" on public.owned_items for all to authenticated
   using (public.is_my_child(child_id)) with check (public.is_my_child(child_id));
 create policy "own children: badges" on public.badges_earned for all to authenticated
+  using (public.is_my_child(child_id)) with check (public.is_my_child(child_id));
+create policy "own children: fishing finds" on public.fishing_finds for all to authenticated
   using (public.is_my_child(child_id)) with check (public.is_my_child(child_id));
 
 -- Star ledger: add and read only, never edit or delete.

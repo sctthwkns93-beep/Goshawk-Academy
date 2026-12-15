@@ -32,6 +32,11 @@ export async function getAllTopicProgress(childId, subject) {
 export async function saveActivity(p) {
   await saveTopics(p);
   await saveSession(p);
+  if (p.fishingFinds && p.fishingFinds.length) {
+    check(await supabase.from('fishing_finds').upsert(
+      p.fishingFinds.map((f) => ({ child_id: p.childId, item_id: f.itemId, found_at: f.foundAt })),
+      { onConflict: 'child_id,item_id', ignoreDuplicates: true }));
+  }
   if (p.finished && p.results.length) {
     check(await supabase.from('activity_days')
       .upsert({ child_id: p.childId, day: p.day }, { onConflict: 'child_id,day', ignoreDuplicates: true }));

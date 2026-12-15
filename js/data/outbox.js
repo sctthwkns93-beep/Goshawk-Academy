@@ -46,6 +46,7 @@ export async function flush() {
         list = read().filter((p) => p.sessionId !== payload.sessionId);
         write(list);
       } catch {
+        if (payload.subject === 'plaza') continue; // A plaza game must never hold up learning results.
         break; // Still offline: try again later.
       }
     }

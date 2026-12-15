@@ -11,7 +11,8 @@ import { PAIRS_PACKS } from '../content/maths/games.js';
 
 const FIELDS = 'id, subject, activity, topic_id, started_at, duration_seconds, questions, correct, '
   + 'finished:details->>finished, table:details->>table, qtype:details->>qtype, pack:details->>pack, '
-  + 'turns:details->>turns, seconds:details->>seconds, score:details->>score, passage:details->>passage';
+  + 'turns:details->>turns, seconds:details->>seconds, score:details->>score, passage:details->>passage, '
+  + 'fish:details->>fish, supplies:details->>supplies';
 
 function check({ data, error }) {
   if (error) throw error;
@@ -37,7 +38,7 @@ export async function hasOlderSessions(childId, before) {
 export async function getHighlights(childId) {
   const rows = check(await supabase.from('sessions')
     .select('activity, questions, correct, finished:details->>finished, turns:details->>turns, seconds:details->>seconds, table:details->>table, passage:details->>passage')
-    .eq('child_id', childId).eq('details->>finished', 'true'));
+    .eq('child_id', childId).neq('subject', 'plaza').eq('details->>finished', 'true'));
   const of = (activity) => rows.filter((r) => r.activity === activity);
   const most = (list) => (list.length ? Math.max(...list.map((r) => r.correct)) : null);
   const nestOf = (activity) => of(activity).map((r) => ({ q: Number(r.questions), s: Number(r.seconds) || 0 })).sort((a, b) => a.q - b.q || a.s - b.s)[0] || null;
@@ -74,6 +75,7 @@ const NAMES = {
   game_swoop: 'Goshawk Swoop',
   game_pairs: 'Memory Pairs',
   game_nest: 'Flight to the Nest',
+  game_fishing: 'Fishing',
   english_quickfire: 'English quick-fire',
   science_quickfire: 'Science quick-fire',
   science_practice: 'Science topic practice',
@@ -146,6 +148,7 @@ export function scoreText(s) {
   const a = String(s.activity).replace(/^english_/, '');
   if (a === 'game_swoop' || a === 'quickfire' || a === 'english_quickfire' || a === 'science_quickfire') return `${s.correct} right`;
   if (a === 'game_pairs') return s.finished ? `${s.turns} turns` : `${s.correct} of 6 pairs`;
+  if (a === 'game_fishing') return `${s.fish || 0} fish${Number(s.supplies) > 0 ? `, ${s.supplies} new ${Number(s.supplies) === 1 ? 'supply' : 'supplies'}` : ''}`;
   if (a === 'game_nest') return s.finished ? `${s.questions} questions in ${clock(s.seconds)}` : `${s.correct} of 15 spaces`;
   return `${s.correct} of ${s.questions}`;
 }
