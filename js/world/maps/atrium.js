@@ -33,7 +33,7 @@ export const ATRIUM = {
     { name: 'door', x: 6, y: 1 },
     { name: 'cone', x: 6, y: 3 },
     { name: 'chart', x: 8, y: 1 },
-    { name: 'double_door', x: 11, y: 1 },
+    { name: 'arch_cream', x: 11, y: 1 },
     { name: 'chalkboard', x: 14, y: 1 },
     { name: 'door', x: 17, y: 1 },
     { name: 'cone', x: 17, y: 3 },

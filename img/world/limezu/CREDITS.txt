@@ -1,0 +1,7 @@
+Art: Modern Interiors by LimeZu (limezu.itch.io), full version, bought by the
+owner of this app. Licence allows use and editing in commercial and
+non-commercial projects; it does not allow reselling or distributing the
+asset. Credit required: limezu.itch.io
+
+Only small cut-out pieces used by this app are kept here (made by
+tools/bake-world-art.py). Please do not reuse these images elsewhere.

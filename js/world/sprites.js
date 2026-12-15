@@ -1,62 +1,71 @@
 // Pixel art for the school world. Every picture is looked up by NAME, so a new
 // art pack only needs this file changing (plus the image files), not the maps.
-// Current pack: LimeZu Modern Interiors, free version (16 x 16 tiles), in
-// img/world/limezu-free/ with its licence. Swap for the full pack later.
+// Pack: LimeZu Modern Interiors, full version (16 x 16 tiles). Credit: limezu.itch.io
+// Only the pieces we use are cut out of the pack and packed into small sheets in
+// img/world/limezu/ by tools/bake-world-art.py, which also writes atlas.js (where
+// each named piece sits). The full pack itself is never put in the repo.
+
+import { FLOOR_AT, WALL_AT, PROP_AT } from './atlas.js';
 
 export const TILE = 16;
 
-const BASE = 'img/world/limezu-free/';
+const BASE = 'img/world/limezu/';
 
 export const SHEETS = {
-  room: BASE + 'room-builder.png',
-  props: BASE + 'interiors.png',
+  room: BASE + 'room.png',
+  props: BASE + 'props.png',
   run: BASE + 'walker-run.png',
   idle: BASE + 'walker-idle.png',
 };
 
 // Floors: a block of tiles on the room sheet, repeated across the room.
 // col and row count in tiles; w and h are the size of the repeating block.
-export const FLOORS = {
-  parquet: { col: 11, row: 13, w: 2, h: 2 },
-  grey_stone: { col: 11, row: 11, w: 2, h: 2 },
-  yellow_tiles: { col: 11, row: 7, w: 1, h: 1 },
-  teal_tiles: { col: 11, row: 9, w: 1, h: 1 },
-  red_brick: { col: 11, row: 5, w: 1, h: 1 },
-};
+export const FLOORS = FLOOR_AT;
 
 // Walls: two tiles tall (top row, bottom row). The middle column repeats cleanly.
-export const WALLS = {
-  orange: { col: 0, row: 5 },
-  yellow: { col: 0, row: 7 },
-  mint: { col: 0, row: 9 },
-  light_wood: { col: 0, row: 11 },
-  wood: { col: 0, row: 13 },
-  red_wood: { col: 0, row: 15 },
-  grey: { col: 0, row: 17 },
-  beige: { col: 0, row: 19 },
+export const WALLS = WALL_AT;
+
+// How each prop behaves. block: how many tiles wide and tall the prop stops the
+// goshawk walking, counted from its bottom left tile (0 means it does not block,
+// for example a rug or a picture on the wall). layer 'floor' is drawn under
+// everything, 'wall' on the wall. Where it sits on the sheet comes from atlas.js.
+const BEHAVIOUR = {
+  plant: { block: [1, 1] },
+  plant_small: { block: [1, 1] },
+  palm: { block: [1, 1] },
+  globe: { block: [1, 1] },
+  bookcase: { block: [2, 1] },
+  sofa_red: { block: [3, 1] },
+  sofa_purple: { block: [2, 1] },
+  coffee_table: { block: [2, 1] },
+  rug_red: { block: [0, 0], layer: 'floor' },
+  rug_blue: { block: [0, 0], layer: 'floor' },
+  rug_gold: { block: [0, 0], layer: 'floor' },
+  window: { block: [0, 0], layer: 'wall' },
+  window_tall: { block: [0, 0], layer: 'wall' },
+  chalkboard: { block: [0, 0], layer: 'wall' },
+  chart: { block: [0, 0], layer: 'wall' },
+  door: { block: [0, 0], layer: 'wall' },
+  arch_cream: { block: [0, 0], layer: 'wall' },
+  glass_doors: { block: [0, 0], layer: 'wall' },
+  desk_row: { block: [4, 1] },
+  pillar: { block: [1, 1] },
+  hedge: { block: [3, 1] },
+  flower_bed: { block: [3, 2] },
+  tree_pot: { block: [1, 1] },
+  tree_pot_big: { block: [1, 1] },
+  palm_big: { block: [1, 1] },
+  sofa_grey: { block: [3, 1] },
+  sofa_grey_l: { block: [1, 2] },
+  sofa_grey_r: { block: [1, 2] },
+  bench: { block: [2, 1] },
+  pond: { block: [14, 6], layer: 'floor' },
+  lily: { block: [0, 0], layer: 'floor' },
+  lily_flower: { block: [0, 0], layer: 'floor' },
 };
 
-// Props: a rectangle in pixels on the props sheet.
-// block: how many tiles wide and tall the prop stops the goshawk walking,
-// counted from its bottom left tile (0 means it does not block, for example a rug
-// or a picture on the wall). layer 'floor' is drawn under everything.
 export const PROPS = {
-  plant: { sx: 167, sy: 713, w: 18, h: 31, block: [1, 1] },
-  plant_small: { sx: 193, sy: 722, w: 14, h: 23, block: [1, 1] },
-  palm: { sx: 213, sy: 704, w: 23, h: 31, block: [1, 1] },
-  globe: { sx: 209, sy: 577, w: 13, h: 21, block: [1, 1] },
-  bookcase: { sx: 80, sy: 224, w: 32, h: 32, block: [2, 1] },
-  sofa_red: { sx: 128, sy: 288, w: 48, h: 26, block: [3, 1] },
-  sofa_purple: { sx: 81, sy: 737, w: 30, h: 31, block: [2, 1] },
-  coffee_table: { sx: 117, sy: 216, w: 38, h: 21, block: [2, 1] },
-  rug_red: { sx: 114, sy: 244, w: 60, h: 40, block: [0, 0], layer: 'floor' },
-  rug_blue: { sx: 212, sy: 178, w: 40, h: 60, block: [0, 0], layer: 'floor' },
-  window: { sx: 115, sy: 391, w: 25, h: 20, block: [0, 0], layer: 'wall' },
-  chalkboard: { sx: 210, sy: 647, w: 28, h: 23, block: [0, 0], layer: 'wall' },
-  chart: { sx: 208, sy: 616, w: 31, h: 21, block: [0, 0], layer: 'wall' },
-  door: { sx: 113, sy: 139, w: 14, h: 21, block: [0, 0], layer: 'wall' },
-  double_door: { sx: 176, sy: 387, w: 32, h: 28, block: [0, 0], layer: 'wall' },
-  desk_row: { sx: 16, sy: 577, w: 64, h: 23, block: [4, 1] },
+  ...Object.fromEntries(Object.entries(BEHAVIOUR).map(([name, b]) => [name, { ...PROP_AT[name], ...b }])),
   // Drawn in code (see CUSTOM below), not from the pack.
   cone: { sheet: 'custom', sx: 0, sy: 0, w: 12, h: 14, block: [1, 1] },
 };

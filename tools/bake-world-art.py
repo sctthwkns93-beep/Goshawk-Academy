@@ -1,0 +1,182 @@
+"""Bakes the school world art from the LimeZu Modern Interiors full pack.
+
+Only the pieces the maps use are cut out and packed into two small sheets
+(img/world/limezu/room.png and props.png), so the full pack never goes in the
+repo. It also writes js/world/atlas.js with where each named piece sits.
+
+Usage: python3 tools/bake-world-art.py /path/to/unzipped/moderninteriors
+Add a new piece by adding a line to ROOM or PROPS below and running it again.
+"""
+import sys, os, json
+from PIL import Image
+
+PACK = sys.argv[1]
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+I16 = PACK + '/1_Interiors/16x16/'
+SUB = I16 + 'Room_Builder_subfiles/'
+SHEET = {
+    'rb': I16 + 'Room_Builder_16x16.png',
+    'floors': SUB + 'Room_Builder_Floors_16x16.png',
+    'walls': SUB + 'Room_Builder_Walls_16x16.png',
+    'arches': SUB + 'Room_Builder_Arched_Entryways_16x16.png',
+    'int': I16 + 'Interiors_16x16.png',
+    'gen': I16 + 'Theme_Sorter/1_Generic_16x16.png',
+    'mus': I16 + 'Theme_Sorter/22_Museum.png',
+    'liv': I16 + 'Theme_Sorter/2_LivingRoom_16x16.png',
+    'glassdoor': PACK + '/3_Animated_objects/16x16/spritesheets/animated_door_glass_double.png',
+}
+_cache = {}
+def sheet(k):
+    if k not in _cache: _cache[k] = Image.open(SHEET[k]).convert('RGBA')
+    return _cache[k]
+
+# Floors and walls, in whole tiles: (sheet, col, row, w, h).
+# Floors: the block repeats across the room. Walls: 3 columns by 2 rows
+# (the engine repeats the middle column).
+ROOM = {
+    'floor:marble': ('floors', 5, 2, 1, 1),
+    'floor:parquet': ('rb', 42, 19, 2, 2),
+    'floor:grey_stone': ('rb', 42, 35, 2, 2),
+    'floor:yellow_tiles': ('rb', 34, 17, 1, 1),
+    'floor:teal_tiles': ('rb', 42, 33, 1, 1),
+    'floor:red_brick': ('rb', 42, 23, 1, 1),
+    'wall:cream': ('walls', 0, 6, 3, 2),
+    'wall:orange': ('rb', 11, 39, 3, 2),
+    'wall:yellow': ('rb', 0, 31, 3, 2),
+    'wall:mint': ('rb', 22, 29, 3, 2),
+    'wall:light_wood': ('rb', 11, 11, 3, 2),
+    'wall:wood': ('rb', 11, 29, 3, 2),
+    'wall:red_wood': ('rb', 11, 33, 3, 2),
+    'wall:grey': ('rb', 22, 17, 3, 2),
+    'wall:beige': ('rb', 0, 21, 3, 2),
+}
+
+# Props, in pixels: (sheet, x, y, w, h). 'trim' cuts away empty edges;
+# 'fill' paints see-through holes inside the piece (arch openings) dark.
+PROPS = {
+    # Kept from the free pack days (same art, found in the full pack).
+    'plant': ('int', 167, 425, 18, 31),
+    'plant_small': ('int', 17, 9650, 14, 23),
+    'palm': ('int', 213, 416, 23, 31),
+    'globe': ('int', 209, 5329, 13, 21),
+    'bookcase': ('int', 80, 224, 32, 32),
+    'sofa_red': ('int', 128, 288, 48, 26),
+    'sofa_purple': ('int', 81, 449, 30, 31),
+    'coffee_table': ('int', 117, 216, 38, 21),
+    'rug_red': ('int', 114, 244, 60, 40),
+    'rug_blue': ('int', 212, 178, 40, 60),
+    'window': ('int', 211, 3463, 25, 20),
+    'chalkboard': ('int', 2, 5415, 28, 23),
+    'chart': ('int', 64, 5432, 31, 21),
+    'door': ('int', 113, 139, 14, 21),
+    'desk_row': ('int', 16, 5329, 64, 23),
+    # Atrium (full pack).
+    'arch_cream': ('arches', 0, 160, 32, 32, {'trim': True, 'fill': '#2f2a3a'}),
+    'glass_doors': ('glassdoor', 0, 0, 32, 48, {'trim': True}),
+    'window_tall': ('gen', 8 * 16, 43 * 16, 48, 32, {'trim': True, 'largest': True}),
+    'pillar': ('mus', 4 * 16, 29 * 16, 16, 64, {'trim': True}),
+    'hedge': ('mus', 8 * 16, 39 * 16, 48, 32, {'trim': True}),
+    'flower_bed': ('mus', 8 * 16, 42 * 16, 48, 48, {'trim': True}),
+    'tree_pot': ('gen', 6 * 16, 57 * 16, 32, 32, {'trim': True, 'largest': True}),
+    'tree_pot_big': ('gen', 8 * 16, 56 * 16, 32, 48, {'trim': True, 'largest': True}),
+    'palm_big': ('mus', 3, 720, 27, 27, {'trim': True}),
+    'sofa_grey': ('liv', 16, 28 * 16, 48, 32, {'trim': True, 'largest': True}),
+    'sofa_grey_l': ('liv', 121, 518, 22, 40, {'trim': True}),
+    'sofa_grey_r': ('liv', 145, 518, 22, 40, {'trim': True}),
+    'bench': ('gen', 1, 256, 30, 22, {'trim': True}),
+    'rug_gold': ('gen', 8 * 16, 7 * 16, 80, 48, {'trim': True, 'largest': True}),
+    'lily': ('mus', 12 * 16, 50 * 16, 16, 16, {'trim': True}),
+    'lily_flower': ('mus', 10 * 16, 50 * 16, 16, 16, {'trim': True}),
+}
+
+def largest_component(im):
+    # Keeps the biggest group of joined see-through-free pixels, drops neighbours.
+    w, h = im.size; a = im.getchannel('A').load(); seen = set(); best = None
+    for y in range(h):
+        for x in range(w):
+            if a[x, y] < 20 or (x, y) in seen: continue
+            stack = [(x, y)]; seen.add((x, y)); comp = []
+            while stack:
+                cx, cy = stack.pop(); comp.append((cx, cy))
+                for nx, ny in ((cx+1, cy), (cx-1, cy), (cx, cy+1), (cx, cy-1)):
+                    if 0 <= nx < w and 0 <= ny < h and (nx, ny) not in seen and a[nx, ny] >= 20:
+                        seen.add((nx, ny)); stack.append((nx, ny))
+            if best is None or len(comp) > len(best): best = comp
+    out = Image.new('RGBA', im.size)
+    px = im.load(); op = out.load()
+    for (x, y) in best: op[x, y] = px[x, y]
+    return out
+
+def fill_holes(im, colour):
+    # Paint see-through pixels that cannot reach the edge (an arch opening).
+    w, h = im.size; a = im.getchannel('A').load(); outside = set(); stack = []
+    for x in range(w): stack += [(x, 0)]
+    for y in range(h): stack += [(0, y), (w - 1, y)]
+    while stack:
+        x, y = stack.pop()
+        if (x, y) in outside or not (0 <= x < w and 0 <= y < h) or a[x, y] >= 20: continue
+        outside.add((x, y)); stack += [(x+1, y), (x-1, y), (x, y+1), (x, y-1)]
+    c = tuple(int(colour[i:i+2], 16) for i in (1, 3, 5)) + (255,)
+    px = im.load()
+    for y in range(h):
+        for x in range(w):
+            if a[x, y] < 20 and (x, y) not in outside: px[x, y] = c
+    return im
+
+def cut(spec):
+    k, x, y, w, h = spec[:5]; opt = spec[5] if len(spec) > 5 else {}
+    im = sheet(k).crop((x, y, x + w, y + h))
+    if opt.get('largest'): im = largest_component(im)
+    if opt.get('trim'):
+        box = im.getchannel('A').point(lambda v: 255 if v >= 20 else 0).getbbox()
+        im = im.crop(box)
+    if opt.get('fill'): im = fill_holes(im, opt['fill'])
+    return im
+
+def pack(pieces, width, step):
+    # Simple shelf packing; step 16 keeps room tiles on the tile grid.
+    x = y = row = 0; pos = {}
+    for name, im in pieces:
+        w = -(-im.width // step) * step; h = -(-im.height // step) * step
+        if x + w > width: x = 0; y += row; row = 0
+        pos[name] = (x, y, im); x += w; row = max(row, h)
+    out = Image.new('RGBA', (width, y + row))
+    for name, (px, py, im) in pos.items(): out.paste(im, (px, py))
+    return out, {n: (p[0], p[1], p[2].width, p[2].height) for n, p in pos.items()}
+
+def crop_tiles(spec):
+    k, c, r, w, h = spec
+    return sheet(k).crop((c * 16, r * 16, (c + w) * 16, (r + h) * 16))
+
+def pond(w, h):
+    # Rock-edged pond built from the museum pond tiles, w by h tiles (at least 4 by 4).
+    m = sheet('mus'); out = Image.new('RGBA', (w * 16, h * 16))
+    cols = [11, 12] + [13] * (w - 4) + [14, 15]
+    rows = [46, 47] + [48] * (h - 3) + [49]
+    for j, r in enumerate(rows):
+        for i, c in enumerate(cols):
+            out.alpha_composite(m.crop((c * 16, r * 16, c * 16 + 16, r * 16 + 16)), (i * 16, j * 16))
+    return out
+
+room_img, room_pos = pack([(n, crop_tiles(s)) for n, s in ROOM.items()], 160, 16)
+prop_img, prop_pos = pack([(n, cut(s)) for n, s in PROPS.items()] + [('pond', pond(14, 6))], 256, 2)
+
+dest = os.path.join(REPO, 'img/world/limezu')
+os.makedirs(dest, exist_ok=True)
+room_img.save(dest + '/room.png')
+prop_img.save(dest + '/props.png')
+for name in ('run', 'idle_anim'):
+    Image.open(PACK + '/2_Characters/Old/Single_Characters_Legacy/16x16/Bob_%s_16x16.png' % name).save(
+        dest + '/walker-%s.png' % ('run' if name == 'run' else 'idle'))
+
+floors = {n[6:]: {'col': p[0] // 16, 'row': p[1] // 16, 'w': p[2] // 16, 'h': p[3] // 16}
+          for n, p in room_pos.items() if n.startswith('floor:')}
+walls = {n[5:]: {'col': p[0] // 16, 'row': p[1] // 16} for n, p in room_pos.items() if n.startswith('wall:')}
+props = {n: {'sx': p[0], 'sy': p[1], 'w': p[2], 'h': p[3]} for n, p in prop_pos.items()}
+js = ('// Made by tools/bake-world-art.py from the LimeZu Modern Interiors full pack.\n'
+      '// Do not edit by hand: change the script and run it again.\n\n'
+      'export const FLOOR_AT = ' + json.dumps(floors) + ';\n\n'
+      'export const WALL_AT = ' + json.dumps(walls) + ';\n\n'
+      'export const PROP_AT = ' + json.dumps(props) + ';\n')
+open(os.path.join(REPO, 'js/world/atlas.js'), 'w').write(js)
+print('room', room_img.size, 'props', prop_img.size)
