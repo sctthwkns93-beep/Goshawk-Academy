@@ -1,0 +1,245 @@
+// Pictures drawn in code for the Sumerset classroom (the pack has no maths props).
+// Each one is a small pixel picture: name, w, h and a draw(g) that paints it onto a
+// canvas context with its top left at (0, 0). sprites.js packs them all into one sheet
+// so they work like pack props. Keep the pack style: a dark outline, flat colours.
+
+const K = '#2b2230';
+const WOOD = '#c98f4f';
+const WOOD_L = '#e0aa64';
+const WOOD_D = '#a8703a';
+const CREAM = '#f6f3ea';
+const BOARD = '#274b3c';
+const RED = '#e0523f';
+const BLUE = '#3f7fe0';
+const YELLOW = '#f2c14e';
+const GREEN = '#4cb86b';
+const ORANGE = '#f08a3a';
+const PURPLE = '#9a63d4';
+const TEAL = '#2ec4b6';
+
+function px(g, c, x, y, w = 1, h = 1) {
+  g.fillStyle = c;
+  g.fillRect(x, y, w, h);
+}
+
+// A filled box with a one pixel dark outline.
+function box(g, x, y, w, h, fill, edge = K) {
+  px(g, edge, x, y, w, h);
+  px(g, fill, x + 1, y + 1, w - 2, h - 2);
+}
+
+function disc(g, cx, cy, r, fill, edge) {
+  for (let y = -r - 1; y <= r + 1; y++) {
+    for (let x = -r - 1; x <= r + 1; x++) {
+      const d = Math.hypot(x, y);
+      if (edge && d <= r + 0.5) px(g, edge, cx + x, cy + y);
+      if (d <= r - 0.6) px(g, fill, cx + x, cy + y);
+    }
+  }
+}
+
+// A tiny pixel letter or number: rows of '#' (paint) and '.' (skip), each pixel s by s.
+function glyph(g, rows, x, y, s, c) {
+  rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') px(g, c, x + i * s, y + j * s, s, s); }));
+}
+
+function bead(g, x, y, c) {
+  px(g, K, x, y, 6, 4);
+  px(g, c, x + 1, y + 1, 4, 2);
+}
+
+export const DRAWN = [
+  // The big class blackboard with a number line underneath (the sticker total goes here later).
+  {
+    name: 'big_board', w: 96, h: 32,
+    draw(g) {
+      box(g, 0, 0, 96, 22, WOOD_D);
+      px(g, WOOD, 1, 1, 94, 1);
+      px(g, BOARD, 3, 3, 90, 15);
+      px(g, '#1d382d', 3, 3, 90, 1);
+      px(g, CREAM, 8, 7, 14, 1); px(g, CREAM, 8, 11, 22, 1); px(g, CREAM, 8, 14, 10, 1);
+      px(g, CREAM, 62, 6, 1, 6); px(g, CREAM, 59, 9, 7, 1);
+      px(g, CREAM, 72, 7, 8, 1); px(g, CREAM, 72, 12, 8, 1);
+      px(g, WOOD, 3, 18, 90, 3);
+      px(g, CREAM, 40, 18, 5, 2); px(g, '#f0a0b8', 48, 18, 3, 2);
+      // Number line.
+      box(g, 2, 24, 92, 8, CREAM);
+      px(g, K, 5, 28, 86, 1);
+      const cols = [RED, BLUE, YELLOW, GREEN, ORANGE, PURPLE];
+      for (let i = 0; i <= 10; i++) px(g, i % 5 === 0 ? RED : cols[i % cols.length], 5 + i * 8 + (i === 10 ? 0 : 0), 25, 2, 6);
+    },
+  },
+  // Times table poster: a colourful grid on cream paper.
+  {
+    name: 'poster_times', w: 16, h: 22,
+    draw(g) {
+      box(g, 0, 0, 16, 22, CREAM);
+      px(g, TEAL, 2, 2, 12, 3);
+      const pal = ['#f7c6c0', '#c9e6f7', '#fbe6a6', '#cdeccb'];
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 3; i++) {
+        px(g, pal[(i + j) % 4], 2 + i * 4, 7 + j * 4, 3, 3);
+        px(g, K, 3 + i * 4, 8 + j * 4, 1, 1);
+      }
+    },
+  },
+  // Round wall clock.
+  {
+    name: 'clock_wall', w: 14, h: 14,
+    draw(g) {
+      disc(g, 7, 7, 6.4, CREAM, K);
+      px(g, K, 7, 2, 1, 1); px(g, K, 7, 11, 1, 1); px(g, K, 2, 7, 1, 1); px(g, K, 11, 7, 1, 1);
+      px(g, RED, 7, 4, 1, 4); px(g, K, 7, 7, 3, 1);
+    },
+  },
+  // Station boards and units.
+  {
+    name: 'st_number', w: 64, h: 28,
+    draw(g) {
+      box(g, 0, 0, 64, 28, WOOD_D);
+      px(g, CREAM, 2, 2, 60, 24);
+      px(g, TEAL, 2, 2, 60, 5);
+      px(g, K, 3, 3, 1, 1);
+      [[13, [RED, RED]], [31, [BLUE, BLUE, BLUE]], [49, [YELLOW]]].forEach(([x, cs]) => {
+        px(g, K, x, 9, 1, 15);
+        cs.forEach((c, i) => bead(g, x - 2, 10 + i * 4, c));
+      });
+      px(g, WOOD, 4, 23, 56, 2);
+    },
+  },
+  {
+    name: 'st_fractions', w: 64, h: 28,
+    draw(g) {
+      box(g, 0, 0, 64, 28, WOOD_D);
+      px(g, CREAM, 2, 2, 60, 24);
+      disc(g, 17, 14, 9, YELLOW, K);
+      disc(g, 17, 14, 7, YELLOW, '#c98f4f');
+      px(g, WOOD_D, 17, 7, 1, 14); px(g, WOOD_D, 10, 14, 14, 1);
+      for (let i = -5; i <= 5; i++) { px(g, WOOD_D, 17 + i, 14 + i); px(g, WOOD_D, 17 + i, 14 - i); }
+      px(g, RED, 14, 10, 2, 2); px(g, RED, 20, 17, 2, 2); px(g, GREEN, 13, 17, 2, 2); px(g, RED, 21, 11, 2, 2);
+      // A missing slice.
+      for (let y = 5; y < 14; y++) for (let x = 18; x < 27; x++) if (x - 17 >= (13 - y) && y < 14 && Math.hypot(x - 17, y - 14) <= 8.5 && x - 17 > 0) px(g, CREAM, x, y);
+      box(g, 34, 5, 26, 18, RED);
+      // The sign reads 1/4.
+      glyph(g, ['.#.', '##.', '.#.', '.#.', '###'], 37, 8, 2, CREAM);
+      glyph(g, ['..#', '..#', '.#.', '#..', '#..'], 44, 8, 2, CREAM);
+      glyph(g, ['#.#', '#.#', '###', '..#', '..#'], 50, 8, 2, CREAM);
+    },
+  },
+  {
+    name: 'st_addsub', w: 32, h: 30,
+    draw(g) {
+      box(g, 0, 13, 32, 17, WOOD);
+      px(g, WOOD_L, 1, 14, 30, 3);
+      box(g, 3, 2, 13, 12, '#8fa3b5');
+      px(g, '#5fd1a3', 5, 4, 9, 3);
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) px(g, CREAM, 5 + i * 3, 8 + j * 3, 2, 2);
+      disc(g, 21, 12, 2, YELLOW, K); disc(g, 26, 12, 2, YELLOW, K); disc(g, 24, 9, 2, '#d8d8e0', K);
+      box(g, 20, 1, 11, 6, CREAM);
+      px(g, RED, 22, 3, 3, 1); px(g, RED, 23, 2, 1, 3);
+      px(g, BLUE, 27, 4, 3, 1);
+    },
+  },
+  {
+    name: 'st_muldiv', w: 32, h: 30,
+    draw(g) {
+      box(g, 1, 0, 30, 22, WOOD_D);
+      px(g, BOARD, 3, 2, 26, 18);
+      const cs = [CREAM, CREAM, YELLOW, CREAM, '#8fd3f4'];
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 5; i++) { px(g, K, 5 + i * 5, 4 + j * 5, 4, 4); px(g, cs[(i + j) % 5], 5 + i * 5, 4 + j * 5, 3, 3); }
+      px(g, K, 4, 22, 3, 8); px(g, WOOD, 5, 22, 1, 7);
+      px(g, K, 25, 22, 3, 8); px(g, WOOD, 26, 22, 1, 7);
+    },
+  },
+  {
+    name: 'st_measure', w: 32, h: 30,
+    draw(g) {
+      box(g, 0, 14, 32, 16, WOOD);
+      px(g, WOOD_L, 1, 15, 30, 3);
+      // Scales.
+      px(g, K, 9, 4, 1, 10); px(g, K, 5, 4, 9, 1); px(g, K, 6, 13, 7, 1);
+      box(g, 2, 8, 6, 3, '#d8d8e0'); box(g, 11, 8, 6, 3, '#d8d8e0');
+      px(g, K, 5, 5, 1, 3); px(g, K, 13, 5, 1, 3);
+      // Ruler.
+      box(g, 18, 18, 12, 5, YELLOW);
+      for (let i = 0; i < 5; i++) px(g, K, 20 + i * 2, 19, 1, i % 2 ? 2 : 3);
+      // Little clock.
+      disc(g, 24, 8, 5, CREAM, K);
+      px(g, RED, 24, 5, 1, 3); px(g, K, 24, 8, 3, 1);
+    },
+  },
+  {
+    name: 'st_shape', w: 32, h: 30,
+    draw(g) {
+      box(g, 0, 0, 32, 30, WOOD_D);
+      px(g, CREAM, 2, 2, 28, 26);
+      px(g, WOOD, 2, 15, 28, 2);
+      // Top shelf: triangle, square, circle.
+      for (let i = 0; i < 6; i++) px(g, RED, 5 + (5 - i), 6 + i, 1 + i * 2, 1);
+      px(g, K, 4, 12, 14, 1);
+      px(g, BLUE, 14, 7, 6, 6); px(g, K, 14, 7, 6, 1); px(g, K, 14, 12, 6, 1);
+      disc(g, 24, 10, 3, YELLOW, K);
+      // Bottom shelf: a small bar chart.
+      [[5, 5, GREEN], [11, 8, ORANGE], [17, 4, PURPLE], [23, 9, TEAL]].forEach(([x, h, c]) => {
+        px(g, K, x, 26 - h, 5, h); px(g, c, x + 1, 27 - h, 3, h - 1);
+      });
+    },
+  },
+  // The times tables machine: a small arcade style cabinet.
+  {
+    name: 'machine_tables', w: 32, h: 30,
+    draw(g) {
+      box(g, 2, 0, 28, 30, '#3b4a8a');
+      px(g, TEAL, 4, 1, 24, 3);
+      box(g, 5, 5, 22, 11, '#14202e');
+      [[8, 8], [14, 8], [20, 8], [8, 12], [14, 12], [20, 12]].forEach(([x, y]) => px(g, '#5fe08a', x, y, 3, 2));
+      px(g, CREAM, 15, 9, 1, 1);
+      box(g, 5, 18, 22, 6, WOOD_L);
+      px(g, RED, 8, 20, 3, 2); px(g, BLUE, 14, 20, 3, 2); px(g, YELLOW, 20, 20, 3, 2);
+      px(g, K, 13, 26, 6, 2);
+    },
+  },
+  {
+    name: 'cubes', w: 16, h: 14,
+    draw(g) {
+      [[1, 8, RED], [6, 8, BLUE], [11, 8, YELLOW], [3, 3, GREEN], [8, 3, ORANGE]].forEach(([x, y, c]) => box(g, x, y, 5, 5, c));
+    },
+  },
+  {
+    name: 'abacus', w: 22, h: 20,
+    draw(g) {
+      box(g, 0, 0, 22, 18, WOOD_D);
+      px(g, CREAM, 2, 2, 18, 14);
+      [4, 8, 12].forEach((y, r) => {
+        px(g, K, 3, y, 16, 1);
+        const c = [RED, BLUE, YELLOW][r];
+        for (let i = 0; i < 4; i++) px(g, c, 4 + i * 3, y - 1, 2, 3);
+        for (let i = 0; i < 2; i++) px(g, K, 14 + i * 2, y - 1, 1, 3);
+      });
+      px(g, K, 2, 18, 3, 2); px(g, K, 17, 18, 3, 2);
+    },
+  },
+  {
+    name: 'coat_rack', w: 16, h: 30,
+    draw(g) {
+      px(g, K, 7, 0, 2, 27);
+      px(g, WOOD, 7, 1, 1, 25);
+      px(g, K, 3, 27, 10, 3); px(g, WOOD_D, 4, 28, 8, 1);
+      box(g, 1, 5, 6, 11, RED); px(g, YELLOW, 3, 8, 2, 2);
+      box(g, 9, 4, 6, 9, BLUE);
+      box(g, 10, 14, 5, 7, GREEN); px(g, K, 11, 13, 3, 1);
+    },
+  },
+  // A rug with a number grid (like a hundred square).
+  {
+    name: 'rug_numbers', w: 64, h: 48,
+    draw(g) {
+      box(g, 0, 0, 64, 48, TEAL);
+      px(g, '#1f9c90', 2, 2, 60, 44);
+      const pal = ['#f7c6c0', '#c9e6f7', '#fbe6a6', '#cdeccb', '#e3d2f5'];
+      for (let j = 0; j < 5; j++) for (let i = 0; i < 6; i++) {
+        px(g, pal[(i + j * 2) % 5], 4 + i * 9, 4 + j * 8, 8, 7);
+        px(g, K, 6 + i * 9, 6 + j * 8, 2, 3);
+      }
+    },
+  },
+];

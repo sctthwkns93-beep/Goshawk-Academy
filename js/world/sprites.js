@@ -6,6 +6,7 @@
 // each named piece sits). The full pack itself is never put in the repo.
 
 import { FLOOR_AT, WALL_AT, PROP_AT } from './atlas.js';
+import { DRAWN } from './drawn.js';
 
 export const TILE = 16;
 
@@ -68,10 +69,67 @@ const BEHAVIOUR = {
   pond: { block: [14, 6], layer: 'floor' },
   lily: { block: [0, 0], layer: 'floor' },
   lily_flower: { block: [0, 0], layer: 'floor' },
+  // Sumerset classroom, from the pack.
+  desk_a: { block: [2, 1] },
+  desk_b: { block: [1, 1] },
+  desk_c: { block: [2, 1] },
+  teacher_desk: { block: [2, 1] },
+  green_desk: { block: [2, 1] },
+  board_wall: { block: [0, 0], layer: 'wall' },
+  board_easel: { block: [2, 1] },
+  poster_numbers: { block: [0, 0], layer: 'wall' },
+  cork_board: { block: [0, 0], layer: 'wall' },
+  locker: { block: [1, 1] },
+  shelf_a: { block: [2, 1] },
+  shelf_b: { block: [2, 1] },
+  computer: { block: [2, 1] },
+  computer_row: { block: [4, 1] },
+  bunting_a: { block: [0, 0], layer: 'wall' },
+  bunting_b: { block: [0, 0], layer: 'wall' },
+  frame_a: { block: [0, 0], layer: 'wall' },
+  frame_b: { block: [0, 0], layer: 'wall' },
+  frame_c: { block: [0, 0], layer: 'wall' },
+  frame_d: { block: [0, 0], layer: 'wall' },
 };
+
+// How each code drawn prop (drawn.js) behaves, same meaning as BEHAVIOUR.
+const DRAWN_BEHAVIOUR = {
+  big_board: { block: [0, 0], layer: 'wall' },
+  poster_times: { block: [0, 0], layer: 'wall' },
+  clock_wall: { block: [0, 0], layer: 'wall' },
+  st_number: { block: [0, 0], layer: 'wall' },
+  st_fractions: { block: [0, 0], layer: 'wall' },
+  st_addsub: { block: [2, 1] },
+  st_muldiv: { block: [2, 1] },
+  st_measure: { block: [2, 1] },
+  st_shape: { block: [2, 1] },
+  machine_tables: { block: [2, 1] },
+  cubes: { block: [1, 1] },
+  abacus: { block: [2, 1] },
+  coat_rack: { block: [1, 1] },
+  rug_numbers: { block: [0, 0], layer: 'floor' },
+};
+
+// Where each drawn prop sits on the custom sheet (the cone takes the top left corner).
+const SHEET_W = 256;
+const DRAWN_AT = {};
+let sheetH = 64;
+{
+  let x = 14;
+  let y = 0;
+  let row = 14;
+  for (const d of DRAWN) {
+    if (x + d.w > SHEET_W) { x = 0; y += row + 2; row = 0; }
+    DRAWN_AT[d.name] = { sx: x, sy: y, w: d.w, h: d.h };
+    x += d.w + 2;
+    row = Math.max(row, d.h);
+  }
+  sheetH = Math.max(64, y + row + 2);
+}
 
 export const PROPS = {
   ...Object.fromEntries(Object.entries(BEHAVIOUR).map(([name, b]) => [name, { ...PROP_AT[name], ...b }])),
+  ...Object.fromEntries(Object.entries(DRAWN_BEHAVIOUR).map(([name, b]) => [name, { sheet: 'custom', ...DRAWN_AT[name], ...b }])),
   // Drawn in code (see CUSTOM below), not from the pack.
   cone: { sheet: 'custom', sx: 0, sy: 0, w: 12, h: 14, block: [1, 1] },
 };
@@ -103,9 +161,15 @@ const CUSTOM = {
 // Builds one small picture sheet from CUSTOM, so drawn props work like pack props.
 function buildCustomSheet() {
   const c = document.createElement('canvas');
-  c.width = 64;
-  c.height = 64;
+  c.width = SHEET_W;
+  c.height = sheetH;
   const g = c.getContext('2d');
+  for (const d of DRAWN) {
+    g.save();
+    g.translate(DRAWN_AT[d.name].sx, DRAWN_AT[d.name].sy);
+    d.draw(g);
+    g.restore();
+  }
   for (const pic of Object.values(CUSTOM)) {
     pic.rows.forEach((row, y) => [...row].forEach((ch, x) => {
       if (!PALETTE[ch]) return;

@@ -97,6 +97,7 @@ export async function showWorld(child, { onBack, at = null }) {
   const POPUPS = {
     door: ['Coming soon!', 'A new classroom is being built here. Check back later.'],
     game: ['Coming soon!', 'This arcade machine is being set up. A new game is on its way.'],
+    station: ['Coming soon!', 'This classroom station is being set up. Learning will open here soon.'],
   };
 
   function comingSoon(spot) {
