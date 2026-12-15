@@ -71,21 +71,41 @@
 #app[data-surface="blackboard"] .topics-mixed h2 { margin: 0 0 2px; font-size: clamp(22px, 3.8dvh, 30px); }
 #app[data-surface="blackboard"] .topics-mixed p { margin: 0; line-height: 1.25; }
 #app[data-surface="blackboard"] .topics-mixed .btn-big { min-height: clamp(44px, 7dvh, 60px); margin-top: 0; font-size: clamp(22px, 3.8dvh, 28px); }
-#app[data-surface="blackboard"] .topic-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: clamp(5px, 1dvh, 8px); }
+#app[data-surface="blackboard"] .topic-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: clamp(5px, 1dvh, 8px); }
 #app[data-surface="blackboard"] .topic-row { min-height: clamp(40px, 6.2dvh, 56px); padding: 4px 12px; }
 #app[data-surface="blackboard"] .topic-name { font-size: clamp(19px, 3.4dvh, 26px); line-height: 1.15; }
 #app[data-surface="blackboard"] .topic-mark { width: 28px; height: 28px; }
+
+/* Narrow phones (including phones set to a large display size, about 330 px wide):
+   less side padding so the cards and rows are never wider than the board. */
+@media (max-width: 400px) {
+  #app[data-surface] { inset: 8px; }
+  #app[data-surface="blackboard"] { border-width: 6px; border-bottom-width: 10px; }
+  #app[data-surface="blackboard"] .screen-body { padding-left: 8px; padding-right: 8px; }
+  #app[data-surface="blackboard"] .topics-body .card { padding-left: 10px; padding-right: 10px; }
+  #app[data-surface="blackboard"] .topic-row { gap: 8px; padding-left: 8px; padding-right: 8px; min-width: 0; }
+  #app[data-surface="blackboard"] .topic-name { min-width: 0; overflow-wrap: anywhere; }
+  #app[data-surface="blackboard"] .topic-next { font-size: 15px; padding: 2px 8px; }
+  #app[data-surface="blackboard"] .topic-mark { width: 24px; height: 24px; }
+  #app[data-surface="blackboard"] .bar { grid-template-columns: 44px 1fr 44px; padding-left: 6px; padding-right: 6px; }
+  #app[data-surface="blackboard"] .pad-keys, #app[data-surface="blackboard"] .pad-display, #app[data-surface="blackboard"] .pad-check { max-width: 100%; }
+}
 
 /* Phones: Mixed practice sits in one row (text left, Go button right) to leave room for 7 topics. */
 @media (max-width: 560px) {
   #app[data-surface="blackboard"] .topics-mixed { flex-direction: row; align-items: center; }
   #app[data-surface="blackboard"] .topics-mixed .muted { font-size: clamp(14px, 2.3dvh, 17px); }
   #app[data-surface="blackboard"] .topics-mixed .btn-big { padding: 0 16px; }
-  #app[data-surface="blackboard"] .topic-row { min-height: clamp(36px, 5.4dvh, 48px); }
+  #app[data-surface="blackboard"] .topic-row { min-height: clamp(38px, 6.6dvh, 52px); }
   #app[data-surface="blackboard"] .topic-name { font-size: clamp(17px, 3dvh, 22px); }
   #app[data-surface="blackboard"] .chip-row { margin-bottom: 6px; }
   #app[data-surface="blackboard"] .bar { padding-bottom: 0; }
 }
+
+/* Short lists get roomy rows; long lists (6 or more topics) stay compact so they still fit. */
+#app[data-surface="blackboard"] .topic-list:not(:has(.topic-row:nth-child(6))) .topic-row { min-height: clamp(48px, 9dvh, 64px); }
+#app[data-surface="blackboard"] .topic-list:not(:has(.topic-row:nth-child(6))) .topic-name { font-size: clamp(21px, 3.8dvh, 28px); }
+#app[data-surface="blackboard"] .topic-list:not(:has(.topic-row:nth-child(6))) .topic-mark { width: 32px; height: 32px; }
 
 /* ---------- End screen ---------- */
 #app[data-surface="blackboard"] .end-body { padding-top: 4px; gap: clamp(6px, 1.4dvh, 14px); flex: 1; min-height: 0; }
@@ -97,6 +117,19 @@
 
 /* Wide and short (a phone on its side): put the pad and question side by side is not needed yet;
    just tighten the header. */
+@media (max-height: 700px), (max-width: 500px) {
+  #app[data-surface="blackboard"] .pad-display { height: 38px; font-size: 26px; }
+  #app[data-surface="blackboard"] .question-card { min-height: 52px; padding-top: 2px; padding-bottom: 2px; }
+  #app[data-surface="blackboard"] .activity-body { gap: 6px; }
+  #app[data-surface="blackboard"] .activity-progress { gap: 2px; }
+  #app[data-surface="blackboard"] .feedback-ok,
+  #app[data-surface="blackboard"] .feedback-hint,
+  #app[data-surface="blackboard"] .feedback-wrong { padding: 4px 10px; }
+  #app[data-surface="blackboard"] .feedback-title { font-size: 18px; white-space: nowrap; }
+  #app[data-surface="blackboard"] .feedback-text { font-size: 15px; line-height: 1.2; margin-top: 0 !important; }
+  #app[data-surface="blackboard"] .feedback-line .speak-btn { width: 32px; height: 32px; }
+  #app[data-surface="blackboard"] .feedback-line .speak-btn svg { width: 18px; height: 18px; }
+}
 @media (max-height: 640px) {
   #app[data-surface="blackboard"] .topic-row { min-height: 34px; padding-top: 2px; padding-bottom: 2px; }
   #app[data-surface="blackboard"] .topic-list { gap: 4px; }
