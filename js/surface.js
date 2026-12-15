@@ -8,14 +8,14 @@
 // on the profile picker and Home, and the world clears it whenever it is shown, so a
 // frame can never be left behind on another screen.
 
-const KINDS = ['blackboard'];
+const KINDS = ['blackboard', 'workbook'];
 let backdropNode = null;
 
 function app() {
   return document.getElementById('app');
 }
 
-// kind: 'blackboard'. backdrop: an image URL (a snapshot of the room canvas) or null.
+// kind: 'blackboard' or 'workbook'. backdrop: an image URL (a snapshot of the room canvas) or null.
 export function setSurface(kind, backdrop = null) {
   if (!KINDS.includes(kind)) return;
   clearSurface();

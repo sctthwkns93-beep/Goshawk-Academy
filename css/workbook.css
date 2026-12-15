@@ -1,0 +1,62 @@
+/* Workbook surface (js/surface.js, kind 'workbook'): a lined exercise book on a wooden desk,
+   used for Times tables and Word problems. Same idea as the blackboard: only colours and the
+   frame change, so every answer type keeps working. Fit rules are shared in surface-fit.css. */
+#app[data-surface="workbook"] {
+  --paper: #fcf9ee;
+  --ink: #2a3140;
+  --pen: #2f6fb5;
+  --ruled: rgba(74, 128, 196, 0.30);
+  --wood: #b98a52;
+  --wood-dark: #84592b;
+
+  --text: var(--ink);
+  --text-on-bg: var(--ink);
+  --muted: #5a6475;
+  --line: #b8c4d4;
+  --card: rgba(255, 255, 255, 0.85);
+  --chip: #eef2f8;
+  --link: var(--pen);
+  --accent: var(--pen);
+  --accent-text: #ffffff;
+  --ok: #2c8a56;
+
+  color: var(--ink);
+  font-family: 'ChalkHand', 'Lexend', system-ui, sans-serif;
+  background-color: var(--paper);
+  /* Blue ruled lines and a red margin line, like an exercise book. */
+  background-image:
+    linear-gradient(90deg, transparent 0 calc(100% - 100% + 34px), rgba(214, 78, 78, 0.55) 34px 36px, transparent 36px),
+    repeating-linear-gradient(180deg, transparent 0 33px, var(--ruled) 33px 34px);
+  border: 14px solid var(--wood);
+  border-bottom-width: 24px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 3px var(--wood-dark), inset 0 0 26px rgba(120, 90, 40, 0.25), 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+@media (max-width: 560px) {
+  #app[data-surface="workbook"] { border-width: 7px; border-bottom-width: 12px; background-image: repeating-linear-gradient(180deg, transparent 0 33px, var(--ruled) 33px 34px); }
+}
+
+/* Writing is pen on paper; headings are a little heavier. */
+#app[data-surface="workbook"] h1,
+#app[data-surface="workbook"] h2,
+#app[data-surface="workbook"] .bar-title { color: var(--pen); font-weight: 700; }
+#app[data-surface="workbook"] .muted,
+#app[data-surface="workbook"] .bar-note { color: var(--muted); font-size: 1.05em; }
+#app[data-surface="workbook"] .card,
+#app[data-surface="workbook"] .question-card { background: var(--card); border: 2px solid var(--line); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08); }
+#app[data-surface="workbook"] .answer-btn,
+#app[data-surface="workbook"] .pad-key,
+#app[data-surface="workbook"] .chip,
+#app[data-surface="workbook"] .topic-row,
+#app[data-surface="workbook"] .choice {
+  background: #ffffff; color: var(--ink); border: 3px solid var(--line);
+}
+#app[data-surface="workbook"] .answer-btn:hover { background: #f1f6fd; }
+#app[data-surface="workbook"] .pad-display { background: #ffffff; color: var(--ink); border-color: var(--pen); }
+#app[data-surface="workbook"] .btn-ghost { color: var(--pen); border-color: var(--line); }
+#app[data-surface="workbook"] .review-wrong { background: rgba(255, 122, 89, 0.2); }
+#app[data-surface="workbook"] .feedback-ok,
+#app[data-surface="workbook"] .feedback-hint,
+#app[data-surface="workbook"] .feedback-wrong { background: #ffffff; border: 2px solid var(--line); }
+#app[data-surface="workbook"] .form input { background: #ffffff; color: var(--ink); }
+#app[data-surface="workbook"] .question-prompt { font-weight: 700; }
