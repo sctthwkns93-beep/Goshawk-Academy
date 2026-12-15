@@ -6,14 +6,23 @@ import { loadImages } from '../world/sprites.js';
 import { createWorld } from '../world/engine.js';
 import { ROOMS } from '../world/maps/rooms.js';
 import { playFishing } from './fishing.js';
+import { setSurface, clearSurface } from '../surface.js';
+import { showTopics } from './maths/topics.js';
 
 // Plaza mini games a spot can start (the spot's `game` field names one).
 const GAMES = { fishing: playFishing };
+
+// Classroom stations a spot can open (the spot's `open` field names one) inside a learning
+// surface (`surface`). Each gets the child and { onBack, area } and shows the normal screens.
+const STATIONS = {
+  maths_topics: (child, opts) => showTopics(child, opts),
+};
 
 let current = null;
 
 // at: optional { room, entry } to appear somewhere other than the start (used when coming back from a game).
 export async function showWorld(child, { onBack, at = null }) {
+  clearSurface();
   applyTheme(child.theme);
   let images = null;
   // Parents can switch plaza mini games off for a child: their spots are left out of the map.
@@ -42,6 +51,7 @@ export async function showWorld(child, { onBack, at = null }) {
   function use(spot) {
     if (!spot || busy) return;
     if (spot.soon) return comingSoon(spot);
+    if (spot.open) return openStation(spot);
     if (spot.go) enter(spot.go, room.id);
     if (spot.game) openGame(spot);
   }
@@ -56,6 +66,23 @@ export async function showWorld(child, { onBack, at = null }) {
     current = null;
     const entry = { x: spot.x + Math.floor(spot.w / 2), y: spot.y, dir: 'down' };
     play(child, { onExit: () => showWorld(child, { onBack, at: { room: room.id, entry } }) });
+  }
+
+  // A classroom station: zoom into its surface (a blackboard) showing the normal learning
+  // screens, with a blurred picture of the room behind. Back returns the goshawk to where it stood.
+  function openStation(spot) {
+    const open = STATIONS[spot.open];
+    if (!open || !current) return;
+    busy = true;
+    const at = current.position();
+    let snapshot = null;
+    try { snapshot = canvas.toDataURL('image/jpeg', 0.7); } catch { snapshot = null; }
+    current.stop();
+    current = null;
+    const entry = { x: at.x, y: at.y, dir: 'up' };
+    const back = () => showWorld(child, { onBack, at: { room: room.id, entry } });
+    setSurface(spot.surface || 'blackboard', snapshot);
+    open(child, { onBack: back, area: spot.area || null });
   }
 
   // Swap rooms behind a quick fade. from: the room we came out of.

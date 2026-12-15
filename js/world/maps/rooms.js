@@ -91,7 +91,8 @@ export const SUMERSET = {
     { id: 'st_number', x: 3, y: 1, w: 4, h: 2, label: 'Number and place value', tag: 'Number', ...STATION },
     { id: 'st_fractions', x: 15, y: 1, w: 4, h: 2, label: 'Fractions, decimals and percentages', tag: 'Fractions', ...STATION },
     { id: 'st_addsub', x: 1, y: 4, w: 2, h: 2, label: 'Adding and taking away', tag: 'Add and take away', ...STATION },
-    { id: 'st_muldiv', x: 1, y: 7, w: 2, h: 2, label: 'Times and dividing', tag: 'Times and dividing', ...STATION },
+    // Prototype: the first station wired to real learning, shown on a blackboard.
+    { id: 'st_muldiv', x: 1, y: 7, w: 2, h: 2, label: 'Times and dividing', tag: 'Times and dividing', colour: 'maths', open: 'maths_topics', area: 'muldiv', surface: 'blackboard' },
     { id: 'st_measure', x: 19, y: 3, w: 2, h: 2, label: 'Measurement', tag: 'Measurement', ...STATION },
     { id: 'st_shape', x: 19, y: 11, w: 2, h: 2, label: 'Shape and data', tag: 'Shape and data', ...STATION },
     { id: 'word_desk', x: 9, y: 3, w: 4, h: 2, label: 'Word problems', tag: 'Word problems', ...STATION },

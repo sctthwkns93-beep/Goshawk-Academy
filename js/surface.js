@@ -1,0 +1,51 @@
+// Learning surfaces: when a child uses a station in a world room, the app's screens are
+// shown inside a frame (a blackboard for now; workbook and laptop later) with a blurred
+// picture of the room behind it. The screens themselves are the normal ones (topic list,
+// questions, end screen): css/surface.css only changes how they look inside the frame.
+// The activity engine, saving, stars, limits and the Back button are not touched.
+//
+// setSurface(kind, backdrop) turns it on; clearSurface() turns it off. app.js clears it
+// on the profile picker and Home, and the world clears it whenever it is shown, so a
+// frame can never be left behind on another screen.
+
+const KINDS = ['blackboard'];
+let backdropNode = null;
+
+function app() {
+  return document.getElementById('app');
+}
+
+// kind: 'blackboard'. backdrop: an image URL (a snapshot of the room canvas) or null.
+export function setSurface(kind, backdrop = null) {
+  if (!KINDS.includes(kind)) return;
+  clearSurface();
+  if (backdrop) {
+    backdropNode = document.createElement('img');
+    backdropNode.className = 'surface-backdrop';
+    backdropNode.alt = '';
+    backdropNode.src = backdrop;
+    document.body.prepend(backdropNode);
+  }
+  document.body.classList.add('has-surface');
+  const a = app();
+  a.dataset.surface = kind;
+  // Zoom in from the room. The class is removed once the animation has run.
+  a.classList.add('surface-enter');
+  a.addEventListener('animationend', () => a.classList.remove('surface-enter'), { once: true });
+}
+
+export function clearSurface() {
+  const a = app();
+  if (a) {
+    delete a.dataset.surface;
+    a.classList.remove('surface-enter');
+  }
+  document.body.classList.remove('has-surface');
+  if (backdropNode) backdropNode.remove();
+  backdropNode = null;
+}
+
+export function surfaceOn() {
+  const a = app();
+  return Boolean(a && a.dataset.surface);
+}

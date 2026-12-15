@@ -17,6 +17,7 @@ import { flush } from './data/outbox.js';
 import { applyTheme } from './themes.js';
 import { DEFAULT_THEME } from './config.js';
 import { guardPlay, setLimitActions } from './screens/limits.js';
+import { clearSurface } from './surface.js';
 
 let recovering = false;
 
@@ -31,10 +32,12 @@ function goParent(onBack) {
 }
 
 function goPicker() {
+  clearSurface();
   showPicker({ onPick: goHome, onParent: () => goParent(goPicker) });
 }
 
 function goHome(child) {
+  clearSurface();
   guardPlay(child, () => openHome(child), { onBack: goPicker });
 }
 

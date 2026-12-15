@@ -1,0 +1,95 @@
+/* Learning surfaces (js/surface.js): the app's screens shown inside a frame in a world room.
+   Only colours and the frame change here, so every answer type keeps working.
+   Colours for each surface are in the variables at the top of its block. */
+
+/* The room behind the frame: a blurred, darker snapshot of the world canvas. */
+.surface-backdrop {
+  position: fixed; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px);
+  object-fit: cover; image-rendering: pixelated; filter: blur(5px) brightness(0.6);
+  z-index: 0; pointer-events: none;
+}
+body.has-surface { background-image: none; overflow: hidden; }
+
+#app[data-surface] {
+  position: fixed; z-index: 1;
+  inset: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  min-height: 0;
+}
+#app[data-surface] .screen { min-height: 100%; }
+#app[data-surface] .bar { padding-top: 12px; }
+#app[data-surface] .screen-body { padding-bottom: 24px; }
+@media (min-width: 700px) {
+  #app[data-surface] { inset: 28px max(28px, 4vw); }
+}
+
+.surface-enter { animation: surface-zoom 0.32s ease-out; transform-origin: 50% 30%; }
+@keyframes surface-zoom {
+  from { transform: scale(0.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .surface-enter { animation: none; } }
+
+/* ---------- Blackboard ---------- */
+#app[data-surface="blackboard"] {
+  --board: #2c5443;
+  --board-dark: #1f3e31;
+  --chalk: #f4f1e6;
+  --wood: #b07a42;
+  --wood-dark: #7d5229;
+
+  /* The normal screens read these, so they become chalk on green. */
+  --text: var(--chalk);
+  --text-on-bg: var(--chalk);
+  --muted: #bcd0c3;
+  --line: rgba(244, 241, 230, 0.45);
+  --card: rgba(255, 255, 255, 0.06);
+  --chip: rgba(255, 255, 255, 0.14);
+  --link: #f2d36b;
+  --accent: #f2d36b;
+  --accent-text: #24392e;
+  --ok: #8fe3a0;
+
+  color: var(--chalk);
+  background-color: var(--board);
+  background-image:
+    radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.07), transparent 60%),
+    radial-gradient(ellipse at 75% 80%, rgba(255, 255, 255, 0.05), transparent 55%);
+  border: 14px solid var(--wood);
+  border-bottom-width: 24px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 3px var(--wood-dark), inset 0 0 40px rgba(0, 0, 0, 0.35), 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+@media (max-width: 560px) {
+  #app[data-surface="blackboard"] { border-width: 7px; border-bottom-width: 12px; }
+}
+
+/* Chalk style controls: outlined, see-through, chalk text. */
+#app[data-surface="blackboard"] .card,
+#app[data-surface="blackboard"] .question-card { border: 2px solid var(--line); }
+#app[data-surface="blackboard"] .answer-btn,
+#app[data-surface="blackboard"] .pad-key,
+#app[data-surface="blackboard"] .chip,
+#app[data-surface="blackboard"] .topic-row,
+#app[data-surface="blackboard"] .choice {
+  background: rgba(255, 255, 255, 0.08); color: var(--chalk); border: 3px solid var(--line);
+}
+#app[data-surface="blackboard"] .answer-btn:hover,
+#app[data-surface="blackboard"] .topic-row:hover { background: rgba(255, 255, 255, 0.14); }
+#app[data-surface="blackboard"] .pad-display { background: var(--board-dark); color: var(--chalk); border-color: var(--accent); }
+#app[data-surface="blackboard"] .btn-ghost { color: var(--chalk); border-color: var(--line); }
+#app[data-surface="blackboard"] .question-prompt { text-shadow: 0 0 1px rgba(244, 241, 230, 0.6); }
+#app[data-surface="blackboard"] .topic-done .topic-mark { color: var(--board-dark); }
+#app[data-surface="blackboard"] .review-wrong { background: rgba(255, 122, 89, 0.22); }
+#app[data-surface="blackboard"] .feedback-ok,
+#app[data-surface="blackboard"] .feedback-hint,
+#app[data-surface="blackboard"] .feedback-wrong { background: var(--board-dark); }
+#app[data-surface="blackboard"] .form input { background: var(--board-dark); color: var(--chalk); }
+
+/* Pictures (shapes, clocks, charts) sit on a sheet of paper pinned to the board, with the
+   normal dark colours, so their lines stay clear. */
+#app[data-surface="blackboard"] .question-picture {
+  --text: #102a3a; --muted: #557086; --line: #c9d6df; --card: #ffffff; --link: #0f4f75; --accent: #ff7a59;
+  color: var(--text); background: #fbf8ef; border-radius: 6px; padding: 10px; align-self: center;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+}
