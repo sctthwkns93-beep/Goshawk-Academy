@@ -55,3 +55,86 @@ export function playFinish() {
   if (!a) return;
   [523.3, 659.3, 784, 1046.5].forEach((f, i) => note(a, f, i * 0.12, 0.3));
 }
+
+// ---------- School world sounds ----------
+// Gentle room sounds in the walkable school. They follow the family sound setting above and
+// also have their own mute button in the world (kept on this device only).
+const WORLD_KEY = 'goshawk.worldSounds';
+let worldOn = true;
+try { worldOn = localStorage.getItem(WORLD_KEY) !== 'off'; } catch { /* storage blocked: stay on */ }
+
+export function worldSoundsOn() {
+  return worldOn;
+}
+
+export function setWorldSounds(on) {
+  worldOn = Boolean(on);
+  try { localStorage.setItem(WORLD_KEY, worldOn ? 'on' : 'off'); } catch { /* ignore */ }
+}
+
+function worldAudio() {
+  return worldOn ? audio() : null;
+}
+
+// A short burst of soft noise, shaped by a filter (chalk and clicks).
+function noise(a, start, length, { volume = 0.06, freq = 3000, q = 1, type = 'bandpass' } = {}) {
+  const frames = Math.max(1, Math.floor(a.sampleRate * length));
+  const buffer = a.createBuffer(1, frames, a.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < frames; i++) data[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource();
+  src.buffer = buffer;
+  const filter = a.createBiquadFilter();
+  filter.type = type;
+  filter.frequency.value = freq;
+  filter.Q.value = q;
+  const gain = a.createGain();
+  const t = a.currentTime + start;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(volume, t + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+  src.connect(filter).connect(gain).connect(a.destination);
+  src.start(t);
+  src.stop(t + length + 0.02);
+}
+
+// The class clock: a very quiet tick.
+export function playTick() {
+  const a = worldAudio();
+  if (!a) return;
+  noise(a, 0, 0.03, { volume: 0.05, freq: 2400, q: 6 });
+}
+
+// Chalk on the board: two short scratchy strokes (when the Maths board opens).
+export function playChalk() {
+  const a = worldAudio();
+  if (!a) return;
+  noise(a, 0, 0.12, { volume: 0.05, freq: 5200, q: 3 });
+  noise(a, 0.16, 0.09, { volume: 0.04, freq: 6000, q: 3 });
+}
+
+// The owl teacher: a soft "hoo hoo".
+export function playHoot() {
+  const a = worldAudio();
+  if (!a) return;
+  note(a, 420, 0, 0.28, { volume: 0.1, slideTo: 380 });
+  note(a, 400, 0.34, 0.4, { volume: 0.1, slideTo: 340 });
+}
+
+// A fact card popping up: a little two-note ding.
+export function playPop() {
+  const a = worldAudio();
+  if (!a) return;
+  note(a, 880, 0, 0.12, { volume: 0.08 });
+  note(a, 1320, 0.07, 0.18, { volume: 0.07 });
+}
+
+// Arcade cabinets: a few random chiptune blips.
+export function playBlips(count = 3) {
+  const a = worldAudio();
+  if (!a) return;
+  const scale = [523.3, 587.3, 659.3, 784, 880, 1046.5];
+  for (let i = 0; i < count; i++) {
+    note(a, scale[Math.floor(Math.random() * scale.length)], i * 0.09, 0.08, { type: 'square', volume: 0.025 });
+  }
+}

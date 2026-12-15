@@ -19,6 +19,7 @@ import { LOOK } from '../content/world/facts.js';
 import { OWL_NAME, owlGreeting } from '../content/world/owl.js';
 import { icon } from '../icons.js';
 import { canSpeak, speak } from '../engine/voice.js';
+import { playTick, playChalk, playHoot, playPop, playBlips, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
 
 // Which fact each object shows next (kept while the app is open, so tapping again moves on).
 const factTurn = new Map();
@@ -60,9 +61,30 @@ export async function showWorld(child, { onBack, at = null }) {
   const title = el('p', { class: 'world-title' }, room.name);
   const fade = el('div', { class: 'world-fade' });
   const action = el('button', { class: 'world-action', hidden: true, onclick: () => use(current && current.near()) });
+  // Room sounds on or off (this device only). The family sound setting still applies.
+  const soundBtn = el('button', { class: 'world-btn world-sound', onclick: () => { setWorldSounds(!worldSoundsOn()); showSound(); } });
+  function showSound() {
+    const on = worldSoundsOn();
+    soundBtn.replaceChildren(icon('speaker'));
+    soundBtn.classList.toggle('is-off', !on);
+    soundBtn.setAttribute('aria-label', on ? 'Room sounds on. Tap to turn off.' : 'Room sounds off. Tap to turn on.');
+    soundBtn.setAttribute('aria-pressed', String(on));
+  }
+  showSound();
   const hud = el('div', { class: 'world-hud' },
     el('button', { class: 'world-btn', 'aria-label': 'Back to Home', onclick: leave }, '‹ Home'),
-    title);
+    title, soundBtn);
+
+  // Gentle sounds near things: the clock ticks, the arcade cabinets blip now and then.
+  let ambientBeat = 0;
+  const ambient = setInterval(() => {
+    if (!canvas.isConnected) { clearInterval(ambient); return; }
+    const near = current && current.near();
+    if (!near || busy) return;
+    ambientBeat += 1;
+    if (near.look === 'clock') playTick();
+    if (near.open && near.open.startsWith('game_') && ambientBeat % 3 === 0) playBlips(2);
+  }, 1000);
 
   show(backTo(el('div', { class: 'world' }, canvas, hud, action, fade), leave));
 
@@ -98,6 +120,7 @@ export async function showWorld(child, { onBack, at = null }) {
     factTurn.set(spot.look, n + 1);
     const [id, text] = set.facts[n];
     showCard(spot, set.title, id, text, false);
+    playPop();
   }
 
   // The owl teacher says hello with the child's name. auto: shown on coming into the room, so
@@ -105,6 +128,7 @@ export async function showWorld(child, { onBack, at = null }) {
   function owlSays(spot, auto) {
     const { id, text } = owlGreeting(child.nickname, new Date(), owlTurn++);
     showCard(spot, OWL_NAME, id, text, auto);
+    playHoot();
   }
 
   function showCard(spot, title, id, text, auto) {
@@ -145,6 +169,8 @@ export async function showWorld(child, { onBack, at = null }) {
     current = null;
     const entry = { x: at.x, y: at.y, dir: 'up' };
     const back = () => showWorld(child, { onBack, at: { room: room.id, entry } });
+    if ((spot.surface || 'blackboard') === 'blackboard') playChalk();
+    if (spot.surface === 'arcade') playBlips(4);
     setSurface(spot.surface || 'blackboard', snapshot);
     open(child, { onBack: back, area: spot.area || null, title: spot.title || null });
   }
