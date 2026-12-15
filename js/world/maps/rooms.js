@@ -97,7 +97,7 @@ export const SUMERSET = {
     { id: 'st_shape', x: 19, y: 11, w: 2, h: 2, label: 'Shape and data', tag: 'Shape and data', colour: 'maths', open: 'maths_topics', area: 'shape,data', title: 'Shape and data', surface: 'blackboard' },
     { id: 'word_desk', x: 9, y: 3, w: 4, h: 2, label: 'Word problems', tag: 'Word problems', colour: 'maths', open: 'word_problems', surface: 'workbook' },
     { id: 'tables_machine', x: 7, y: 13, w: 2, h: 2, label: 'Times tables', tag: 'Times tables', colour: 'maths', open: 'times_tables', surface: 'workbook' },
-    { id: 'quickfire', x: 14, y: 12, w: 4, h: 3, label: 'Quick-fire', tag: 'Quick-fire', ...STATION },
+    { id: 'quickfire', x: 14, y: 12, w: 4, h: 3, label: 'Quick-fire', tag: 'Quick-fire', colour: 'maths', open: 'quickfire', surface: 'laptop' },
     { id: 'game_swoop', x: 3, y: 12, w: 1, h: 3, label: 'Goshawk Swoop', tag: 'Games', ...STATION },
     { id: 'game_pairs', x: 4, y: 12, w: 1, h: 3, label: 'Memory Pairs', ...STATION },
     { id: 'game_nest', x: 5, y: 12, w: 1, h: 3, label: 'Flight to the Nest', ...STATION },

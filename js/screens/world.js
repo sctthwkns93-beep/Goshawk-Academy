@@ -10,6 +10,7 @@ import { setSurface, clearSurface } from '../surface.js';
 import { showTopics } from './maths/topics.js';
 import { showTimesTables } from './maths/mtc.js';
 import { showWordProblems } from './maths/word.js';
+import { showQuickfireSetup } from './maths/quickfire.js';
 
 // Plaza mini games a spot can start (the spot's `game` field names one).
 const GAMES = { fishing: playFishing };
@@ -20,6 +21,7 @@ const STATIONS = {
   maths_topics: (child, opts) => showTopics(child, opts),
   times_tables: (child, opts) => showTimesTables(child, opts),
   word_problems: (child, opts) => showWordProblems(child, opts),
+  quickfire: (child, opts) => showQuickfireSetup(child, opts),
 };
 
 let current = null;
