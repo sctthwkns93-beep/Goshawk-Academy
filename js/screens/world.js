@@ -34,7 +34,7 @@ export async function showWorld(child, { onBack }) {
 
   function use(spot) {
     if (!spot || busy) return;
-    if (spot.soon) return comingSoon();
+    if (spot.soon) return comingSoon(spot);
     if (spot.go) enter(spot.go, room.id);
   }
 
@@ -74,14 +74,20 @@ export async function showWorld(child, { onBack }) {
     if (window.__worldTest) window.__world = current;
   }
 
-  function comingSoon() {
+  const POPUPS = {
+    door: ['Coming soon!', 'A new classroom is being built here. Check back later.'],
+    game: ['Coming soon!', 'This arcade machine is being set up. A new game is on its way.'],
+  };
+
+  function comingSoon(spot) {
+    const [heading, text] = POPUPS[(spot && spot.popup) || 'door'];
     let done = false;
     const close = () => { if (done) return; done = true; forget(); overlay.remove(); };
     const forget = openPopup(close);
     const overlay = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', onclick: (e) => { if (e.target === overlay) close(); } },
       el('div', { class: 'dialog' },
-        el('h2', {}, 'Coming soon!'),
-        el('p', {}, 'A new classroom is being built here. Check back later.'),
+        el('h2', {}, heading),
+        el('p', {}, text),
         el('div', { class: 'row' }, el('button', { class: 'btn', onclick: close }, 'OK'))));
     document.body.append(overlay);
   }

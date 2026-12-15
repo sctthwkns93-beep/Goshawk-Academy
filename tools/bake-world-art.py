@@ -23,6 +23,7 @@ SHEET = {
     'gen': I16 + 'Theme_Sorter/1_Generic_16x16.png',
     'mus': I16 + 'Theme_Sorter/22_Museum.png',
     'liv': I16 + 'Theme_Sorter/2_LivingRoom_16x16.png',
+    'bas': I16 + 'Theme_Sorter/14_Basement_16x16.png',
     'glassdoor': PACK + '/3_Animated_objects/16x16/spritesheets/animated_door_glass_double.png',
 }
 _cache = {}
@@ -85,6 +86,13 @@ PROPS = {
     'sofa_grey_r': ('liv', 145, 518, 22, 40, {'trim': True}),
     'bench': ('gen', 1, 256, 30, 22, {'trim': True}),
     'rug_gold': ('gen', 8 * 16, 7 * 16, 80, 48, {'trim': True, 'largest': True}),
+    # Arcade cabinets (basement sheet): two front views, and side views facing right or left.
+    'arcade_front_a': ('bas', 0, 41 * 16, 16, 48, {'trim': True, 'largest': True}),
+    'arcade_front_b': ('bas', 16, 41 * 16, 16, 48, {'trim': True, 'largest': True}),
+    'arcade_side_r1': ('bas', 64, 41 * 16 + 4, 32, 60, {'trim': True, 'largest': True}),
+    'arcade_side_l1': ('bas', 104, 41 * 16 + 4, 32, 60, {'trim': True, 'largest': True}),
+    'arcade_side_r2': ('bas', 142, 41 * 16 + 4, 32, 60, {'trim': True, 'largest': True}),
+    'arcade_side_r3': ('bas', 32, 41 * 16 + 8, 24, 72, {'trim': True, 'largest': True}),
     'lily': ('mus', 12 * 16, 50 * 16, 16, 16, {'trim': True}),
     'lily_flower': ('mus', 10 * 16, 50 * 16, 16, 16, {'trim': True}),
 }

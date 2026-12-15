@@ -1,5 +1,5 @@
 // Goshawk Academy atrium: the grand entrance hall. Rooms open off it.
-// Layout B (chosen 15 Dec 2026): a central garden with a pond under a glass roof,
+// Layout B (chosen 15 Dec 2026, arcade cabinets added the same day): a central garden with a pond under a glass roof,
 // a wing to each side (Sumerset left, Fossil Falls right), a corridor up to
 // Verbshire, four alcoves for mini games, and the entrance foyer at the bottom.
 // Grid key: '#' outside the room, 'W' wall, '.' floor, 'D' doorway (floor in the border).
@@ -53,11 +53,15 @@ export const ATRIUM = {
     { name: 'door', x: 21, y: 4 },
     { name: 'cone', x: 21, y: 6 },
     { name: 'window_tall', x: 29, y: 4 },
-    // Mini game alcoves (top two), each with a window and a plant for now.
-    { name: 'window_tall', x: 7, y: 2 },
-    { name: 'palm', x: 6, y: 4 },
-    { name: 'window_tall', x: 24, y: 2 },
-    { name: 'palm', x: 27, y: 4 },
+    // Mini game alcoves (top two): a window, a pair of arcade cabinets and a potted tree each.
+    { name: 'window_tall', x: 6, y: 2 },
+    { name: 'arcade_front_a', x: 8, y: 2 },
+    { name: 'arcade_front_b', x: 9, y: 2 },
+    { name: 'tree_pot', x: 10, y: 3 },
+    { name: 'tree_pot', x: 23, y: 3 },
+    { name: 'arcade_front_b', x: 24, y: 2 },
+    { name: 'arcade_front_a', x: 25, y: 2 },
+    { name: 'window_tall', x: 26, y: 2 },
     // Side wings.
     { name: 'window_tall', x: 0, y: 9 },
     { name: 'plant_small', x: 2, y: 10 },
@@ -86,9 +90,11 @@ export const ATRIUM = {
     // Lounge corners of the hall.
     { name: 'sofa_grey', x: 3, y: 17 },
     { name: 'sofa_grey', x: 28, y: 17 },
-    // Mini game alcoves (bottom two).
-    { name: 'tree_pot', x: 8, y: 19 },
-    { name: 'tree_pot', x: 25, y: 19 },
+    // Mini game alcoves (bottom two): a pair of cabinets facing each other in each.
+    { name: 'arcade_side_r1', x: 4, y: 19 },
+    { name: 'arcade_side_l1', x: 7, y: 19 },
+    { name: 'arcade_side_r3', x: 25, y: 18 },
+    { name: 'arcade_side_r2', x: 28, y: 19 },
     // Entrance foyer.
     { name: 'rug_gold', x: 15, y: 19 },
     { name: 'sofa_grey_r', x: 11, y: 19 },
@@ -100,8 +106,8 @@ export const ATRIUM = {
   beams: [
     { x: 3, y: 6, w: 2, len: 8, slant: 3 },
     { x: 29, y: 6, w: 2, len: 8, slant: 3 },
-    { x: 7, y: 4, w: 2, len: 9, slant: 3 },
-    { x: 24, y: 4, w: 2, len: 9, slant: 3 },
+    { x: 6, y: 4, w: 2, len: 9, slant: 3 },
+    { x: 26, y: 4, w: 2, len: 9, slant: 3 },
     // Light through the glass roof over the garden.
     { x: 11, y: 6, w: 3, len: 12, slant: 2 },
     { x: 18, y: 6, w: 3, len: 12, slant: 2 },
@@ -112,6 +118,13 @@ export const ATRIUM = {
     { id: 'to_fossil_falls', x: 33, y: 12, w: 1, h: 2, go: 'fossil_falls', label: 'Go into Fossil Falls', tag: 'Fossil Falls', colour: 'science' },
     { id: 'soon_1', x: 12, y: 4, w: 1, h: 2, soon: true, label: 'Look at the door', tag: 'Coming soon', colour: 'soon' },
     { id: 'soon_2', x: 21, y: 4, w: 1, h: 2, soon: true, label: 'Look at the door', tag: 'Coming soon', colour: 'soon' },
+    // Arcade cabinets: each pair is a spot ready to be wired to a mini game later.
+    { id: 'game_1', x: 8, y: 4, w: 2, h: 1, soon: true, label: 'Look at the arcade machines', popup: 'game' },
+    { id: 'game_2', x: 24, y: 4, w: 2, h: 1, soon: true, label: 'Look at the arcade machines', popup: 'game' },
+    { id: 'game_3', x: 4, y: 20, w: 2, h: 1, soon: true, label: 'Look at the arcade machine', popup: 'game' },
+    { id: 'game_4', x: 7, y: 20, w: 2, h: 1, soon: true, label: 'Look at the arcade machine', popup: 'game' },
+    { id: 'game_5', x: 25, y: 20, w: 2, h: 1, soon: true, label: 'Look at the arcade machine', popup: 'game' },
+    { id: 'game_6', x: 28, y: 20, w: 2, h: 1, soon: true, label: 'Look at the arcade machine', popup: 'game' },
   ],
   start: { x: 16, y: 21, dir: 'up' },
   // Where the goshawk appears when it comes back from each room.
