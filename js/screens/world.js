@@ -12,6 +12,7 @@ import { showTimesTables } from './maths/mtc.js';
 import { showWordProblems } from './maths/word.js';
 import { showQuickfireSetup } from './maths/quickfire.js';
 import { showMathsBoard } from './maths/board.js';
+import { showCertificates, certificateState } from './maths/certificates.js';
 import { showSwoopStart } from './maths/games/swoop.js';
 import { showPairsStart } from './maths/games/pairs.js';
 import { showNestStart } from './maths/games/nest.js';
@@ -37,6 +38,7 @@ const STATIONS = {
   game_pairs: (child, opts) => showPairsStart(child, opts),
   game_nest: (child, opts) => showNestStart(child, opts),
   maths_board: (child, opts) => showMathsBoard(child, opts),
+  certificates: (child, opts) => showCertificates(child, opts),
   maths_topics: (child, opts) => showTopics(child, opts),
   times_tables: (child, opts) => showTimesTables(child, opts),
   word_problems: (child, opts) => showWordProblems(child, opts),
@@ -209,6 +211,13 @@ export async function showWorld(child, { onBack, at = null }) {
       },
     });
     if (window.__worldTest) window.__world = current;
+    // Pin up the child's certificates on the work board, if this room has one.
+    if ((room.props || []).some((p) => p.name === 'work_board')) {
+      const world = current;
+      certificateState(child).then((areas) => {
+        if (areas && world === current) world.setPins(areas.filter((a) => a.earned).map((a) => a.colour));
+      });
+    }
     const teacher = (room.spots || []).find((s) => s.talk);
     if (teacher && !greeted.has(room.id)) {
       greeted.add(room.id);

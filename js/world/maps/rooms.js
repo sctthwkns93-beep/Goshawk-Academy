@@ -39,11 +39,9 @@ export const SUMERSET = {
     { name: 'poster_times', x: 3, y: 1 },
     { name: 'maths_board', x: 5, y: 1 },
     { name: 'clock_wall', x: 17, y: 1 },
-    { name: 'cork_board', x: 19, y: 1 },
-    { name: 'frame_a', x: 19, y: 2 },
-    { name: 'frame_c', x: 20, y: 2 },
+    // Pupils' work board: one certificate pinned up for each Maths area the child has mastered.
+    { name: 'work_board', x: 18, y: 1 },
     { name: 'bunting_a', x: 1, y: 1 },
-    { name: 'bunting_a', x: 19, y: 1 },
     // Teacher's corner on the left of the board.
     { name: 'teacher_desk', x: 2, y: 3 },
     { name: 'globe', x: 4, y: 3 },
@@ -98,6 +96,7 @@ export const SUMERSET = {
     // when you talk to her (js/content/world/owl.js).
     { id: 'owl', x: 16, y: 4, w: 1, h: 1, label: 'Talk to Professor Hoot', talk: 'owl' },
     // Things to look at: tapping shows a fun maths fact (js/content/world/facts.js).
+    { id: 'work_board', x: 18, y: 1, w: 3, h: 2, label: 'Look at my certificates', colour: 'maths', open: 'certificates', surface: 'workbook' },
     { id: 'look_teacher', x: 2, y: 3, w: 2, h: 1, label: 'Look at the desk', look: 'teacher' },
     { id: 'look_globe', x: 4, y: 3, w: 1, h: 1, label: 'Look at the globe', look: 'globe' },
     { id: 'look_clock', x: 17, y: 1, w: 1, h: 2, label: 'Look at the clock', look: 'clock' },

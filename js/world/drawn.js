@@ -326,4 +326,18 @@ export const DRAWN = [
       px(g, ORANGE, 5, 21, 2, 1); px(g, ORANGE, 9, 21, 2, 1);
     },
   },
+  // The pupils' work board: an empty cork board with a red header strip and six pin marks.
+  // The engine pins a certificate in each place the child has earned (see setPins in engine.js).
+  {
+    name: 'work_board', w: 40, h: 28,
+    draw(g) {
+      box(g, 0, 0, 40, 28, WOOD_D);
+      px(g, WOOD, 1, 1, 38, 1);
+      px(g, '#c99a5e', 2, 2, 36, 24);
+      for (let i = 0; i < 40; i++) px(g, '#b5854b', 3 + ((i * 7) % 34), 6 + ((i * 11) % 19), 1, 1);
+      px(g, RED, 4, 3, 32, 3);
+      px(g, CREAM, 6, 4, 6, 1); px(g, CREAM, 14, 4, 10, 1); px(g, CREAM, 26, 4, 8, 1);
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) px(g, '#9c7040', 8 + c * 11, 9 + r * 9, 2, 1);
+    },
+  },
 ];

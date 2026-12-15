@@ -116,6 +116,7 @@ const DRAWN_BEHAVIOUR = {
   window_side: { block: [0, 0], layer: 'wall' },
   sign_games: { block: [1, 1] },
   owl_teacher: { block: [1, 1] },
+  work_board: { block: [0, 0], layer: 'wall' },
 };
 
 // Where each drawn prop sits on the custom sheet (the cone takes the top left corner).

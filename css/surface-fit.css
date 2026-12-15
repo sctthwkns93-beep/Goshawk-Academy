@@ -216,3 +216,16 @@
 /* After answering, keep the options on show so the right one (and the child's) can be seen. */
 #app[data-surface] .qotd-body .qotd-answers { display: grid !important; }
 #app[data-surface] .qotd-body:has(.feedback) .qotd-answers .answer-btn { min-height: clamp(38px, 6.5dvh, 64px); }
+
+/* Certificates (pupils' work board), shown in the workbook. */
+#app[data-surface] .cert-intro { margin: 0 0 clamp(6px, 1.4dvh, 12px); font-size: clamp(15px, 2.5dvh, 19px); color: var(--muted); }
+#app[data-surface] .cert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 46%), 1fr)); gap: clamp(6px, 1.4dvh, 12px); }
+#app[data-surface] .cert { position: relative; border-radius: 10px; padding: clamp(8px, 1.6dvh, 14px) 10px; text-align: center; min-height: clamp(84px, 15dvh, 140px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+#app[data-surface] .cert-earned { background: #fffdf3; border: 3px double #b8892f; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12); }
+#app[data-surface] .cert-todo { background: rgba(255, 255, 255, 0.5); border: 2px dashed var(--line); color: var(--muted); }
+#app[data-surface] .cert-seal { width: clamp(26px, 5dvh, 40px); height: clamp(26px, 5dvh, 40px); border-radius: 50%; background: var(--seal); display: grid; place-items: center; color: #fff; flex: none; }
+#app[data-surface] .cert-todo .cert-seal { background: transparent; border: 2px dashed var(--seal); }
+#app[data-surface] .cert-seal svg { width: 60%; height: 60%; }
+#app[data-surface] .cert-name { margin: 2px 0 0; font-weight: 700; font-size: clamp(15px, 2.7dvh, 22px); line-height: 1.15; }
+#app[data-surface] .cert-earned .cert-name { color: #7a5a12; }
+#app[data-surface] .cert-sub { margin: 0; font-size: clamp(13px, 2.2dvh, 17px); line-height: 1.2; }

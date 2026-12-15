@@ -13,13 +13,13 @@ import { getAllTopicProgress } from '../../data/progress.js';
 const ROUND = 10;
 const TOPIC_SETTINGS = { startLevel: TOPIC_START_LEVEL, expectedLevels: { 3: TOPIC_EXPECTED_LEVEL, 4: TOPIC_EXPECTED_LEVEL, 5: TOPIC_EXPECTED_LEVEL, 6: TOPIC_EXPECTED_LEVEL } };
 
-function defaultYear(child) {
+export function defaultYear(child) {
   if (TOPIC_YEARS.includes(child.year_group)) return child.year_group;
   // Nearest year that has topics so far.
   return TOPIC_YEARS.reduce((best, y) => (Math.abs(y - child.year_group) < Math.abs(best - child.year_group) ? y : best), TOPIC_YEARS[0]);
 }
 
-function mastered(row) {
+export function mastered(row) {
   return Boolean(row) && isMastered(row.recent, Number(row.level), TOPIC_EXPECTED_LEVEL);
 }
 

@@ -375,10 +375,35 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
     items.push({ y: walker.y + TILE / 2, draw: drawWalker });
     items.sort((a, b) => a.y - b.y);
     for (const it of items) it.draw();
+    drawPins();
     drawClocks(now);
     drawDust(now);
     drawGlow(now);
     drawTags();
+  }
+
+  // Certificates pinned on the pupils' work board: setPins(['#e0523f', ...]) gives one colour per
+  // certificate, filled in order into the board's six places (3 across, 2 down).
+  const workBoard = placed.find((p) => p.name === 'work_board');
+  let pins = [];
+  function setPins(list) { pins = (list || []).slice(0, 6); }
+  function drawPins() {
+    if (!workBoard || !pins.length) return;
+    pins.forEach((colour, i) => {
+      const x = workBoard.px + 5 + (i % 3) * 11;
+      const y = workBoard.py + 8 + Math.floor(i / 3) * 9;
+      ctx.fillStyle = '#2b2230';
+      ctx.fillRect(x, y, 9, 8);
+      ctx.fillStyle = '#fbf6e6';
+      ctx.fillRect(x + 1, y + 1, 7, 6);
+      ctx.fillStyle = '#c9c1aa';
+      ctx.fillRect(x + 2, y + 2, 5, 1);
+      ctx.fillRect(x + 2, y + 4, 3, 1);
+      ctx.fillStyle = colour;
+      ctx.fillRect(x + 5, y + 4, 2, 2);
+      ctx.fillStyle = '#e0523f';
+      ctx.fillRect(x + 4, y, 1, 1);
+    });
   }
 
   // Live classroom clocks: hour and minute hands show the real time, the red hand ticks seconds.
@@ -579,6 +604,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
     stop,
     walkTo,
     near: () => near,
+    setPins,
     // For tests: where the walker is, in tiles.
     position: () => ({ x: Math.floor(walker.x / TILE), y: Math.floor(walker.y / TILE), moving: walker.moving }),
     isWalkable: walkable,
