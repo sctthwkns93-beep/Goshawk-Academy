@@ -94,6 +94,33 @@ const BEHAVIOUR = {
   frame_b: { block: [0, 0], layer: 'wall' },
   frame_c: { block: [0, 0], layer: 'wall' },
   frame_d: { block: [0, 0], layer: 'wall' },
+  // Fossil Falls science lab, from the pack.
+  skeleton: { block: [1, 1] },
+  fossil_case: { block: [2, 1] },
+  fossil_case_wide: { block: [3, 1] },
+  dino_fossil: { block: [4, 2] },
+  frame_butterfly: { block: [0, 0], layer: 'wall' },
+  frame_beetle: { block: [0, 0], layer: 'wall' },
+  potions: { block: [2, 1] },
+  lab_desk: { block: [3, 1] },
+  lab_desk_b: { block: [3, 1] },
+  lab_bottles: { block: [2, 1] },
+  lab_screen: { block: [0, 0], layer: 'wall' },
+  pot_plant_a: { block: [1, 1] },
+  pot_plant_b: { block: [1, 1] },
+  pot_plant_c: { block: [1, 1] },
+  pot_sunflower: { block: [1, 1] },
+  pot_pink: { block: [1, 1] },
+  pot_red: { block: [1, 1] },
+  pot_blue: { block: [1, 1] },
+  pot_purple: { block: [1, 1] },
+  hang_plant: { block: [1, 1] },
+  plant_shelf: { block: [2, 1] },
+  palm_small: { block: [1, 1] },
+  // The fish tank's eight frames and the frog's six (only frame 0 shows until the
+  // animations are added).
+  ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`fish_tank_${i}`, { block: [2, 1] }])),
+  ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [`frog_${i}`, { block: [1, 1] }])),
 };
 
 // How each code drawn prop (drawn.js) behaves, same meaning as BEHAVIOUR.
@@ -117,6 +144,13 @@ const DRAWN_BEHAVIOUR = {
   sign_games: { block: [1, 1] },
   owl_teacher: { block: [1, 1] },
   work_board: { block: [0, 0], layer: 'wall' },
+  science_board: { block: [0, 0], layer: 'wall' },
+  window_side_r: { block: [0, 0], layer: 'wall' },
+  glass_wall: { block: [1, 1] },
+  cactus: { block: [1, 1] },
+  flytrap: { block: [1, 1] },
+  mushroom: { block: [1, 1] },
+  pitcher_plant: { block: [1, 1] },
 };
 
 // Where each drawn prop sits on the custom sheet (the cone takes the top left corner).

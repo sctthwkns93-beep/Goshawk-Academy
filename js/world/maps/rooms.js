@@ -145,38 +145,92 @@ export const VERBSHIRE = {
   start: { x: 7, y: 10, dir: 'up' },
 };
 
-// Science, to the right of the hall. Its way out is on the left.
+// Science, to the right of the hall: a mad scientist's laboratory (design in
+// app/science-room-design.md). 25 x 17 tiles: the main lab, with a glass greenhouse wing on the
+// right where the sunlight comes in. The wide Science board on the back wall will be the one place
+// for the Science learning (still "being set up" until it is wired). Its way out is on the left.
+// Spaces kept free for the experiments added in the next step: volcano (13,6), magnets (5,10),
+// telescope (20,6), plant growing machine (20,11), and game cabinets later (2 to 4, 13 to 15).
 export const FOSSIL_FALLS = {
   id: 'fossil_falls',
   name: 'Fossil Falls',
   subject: 'science',
-  floor: 'red_brick',
+  floor: 'teal_tiles',
   wall: 'grey',
+  // Stone paving in the greenhouse.
+  floorAreas: [{ x: 18, y: 4, w: 6, h: 9, floor: 'grey_stone' }],
   grid: [
-    '################',
-    '#WWWWWWWWWWWWWW#',
-    '#WWWWWWWWWWWWWW#',
-    '#..............#',
-    '#..............#',
-    '#..............#',
-    'D..............#',
-    'D..............#',
-    '#..............#',
-    '#..............#',
-    '#..............#',
-    '################',
+    '#########################',
+    '#WWWWWWWWWWWWWWWWW#######',
+    '#WWWWWWWWWWWWWWWWW#######',
+    '#.................#######',
+    '#.................WWWWWW#',
+    '#.................WWWWWW#',
+    '#.......................#',
+    'D.......................#',
+    'D.......................#',
+    '#.......................#',
+    '#.......................#',
+    '#.......................#',
+    '#.......................#',
+    '#.................#######',
+    '#.................#######',
+    '#.................#######',
+    '#########################',
   ],
   props: [
-    { name: 'window', x: 3, y: 1 },
-    { name: 'chart', x: 7, y: 1 },
-    { name: 'window', x: 11, y: 1 },
-    { name: 'globe', x: 6, y: 3 },
-    { name: 'globe', x: 9, y: 3 },
-    { name: 'palm', x: 14, y: 2 },
-    { name: 'plant', x: 14, y: 9 },
+    // Back wall: clock, the Science board, insect display frames.
+    { name: 'clock_wall', x: 1, y: 1 },
+    { name: 'science_board', x: 2, y: 1 },
+    { name: 'frame_butterfly', x: 14, y: 1 },
+    { name: 'frame_beetle', x: 16, y: 1 },
+    { name: 'pot_plant_c', x: 17, y: 3 },
+    // Left side: the fish tank, a skeleton, plants.
+    { name: 'fish_tank_0', x: 1, y: 4 },
+    { name: 'pot_plant_a', x: 1, y: 6 },
+    { name: 'pot_blue', x: 3, y: 5 },
+    { name: 'flytrap', x: 1, y: 13 },
+    { name: 'skeleton', x: 1, y: 10 },
+    { name: 'pot_sunflower', x: 1, y: 15 },
+    { name: 'cactus', x: 5, y: 14 },
+    // Middle: the bubbling beakers bench, and a lab desk with a computer.
+    { name: 'lab_bottles', x: 6, y: 6 },
+    { name: 'lab_desk_b', x: 12, y: 9 },
+    { name: 'pot_pink', x: 9, y: 9 },
+    // Bottom: the dinosaur fossil and fossil cases (it is Fossil Falls, after all).
+    { name: 'dino_fossil', x: 8, y: 12 },
+    { name: 'fossil_case', x: 13, y: 13 },
+    { name: 'fossil_case_wide', x: 15, y: 13 },
+    { name: 'pot_purple', x: 17, y: 12 },
+    { name: 'pot_red', x: 16, y: 12 },
+    { name: 'palm', x: 17, y: 6 },
+    // Greenhouse: glass posts either side of the way in, windows, odd plants and a frog.
+    { name: 'glass_wall', x: 18, y: 5 },
+    { name: 'glass_wall', x: 18, y: 11 },
+    { name: 'window', x: 19, y: 4 },
+    { name: 'window', x: 21, y: 4 },
+    { name: 'window_side_r', x: 24, y: 6 },
+    { name: 'window_side_r', x: 24, y: 9 },
+    { name: 'flytrap', x: 19, y: 6 },
+    { name: 'plant_shelf', x: 22, y: 6 },
+    { name: 'mushroom', x: 23, y: 9 },
+    { name: 'frog_0', x: 22, y: 10 },
+    { name: 'cactus', x: 19, y: 11 },
+    { name: 'palm_small', x: 22, y: 11 },
+    { name: 'pitcher_plant', x: 23, y: 11 },
   ],
-  spots: [{ id: 'to_hall', x: 0, y: 6, w: 1, h: 2, ...BACK }],
-  start: { x: 1, y: 6, dir: 'right' },
+  // Sunlight from the greenhouse windows, spreading left into the lab, with dust floating in it.
+  dust: true,
+  beams: [
+    { dir: 'left', x: 24, y: 6, w: 2, len: 13, slant: 2 },
+    { dir: 'left', x: 24, y: 9, w: 2, len: 13, slant: 2 },
+  ],
+  spots: [
+    { id: 'to_hall', x: 0, y: 7, w: 1, h: 2, ...BACK },
+    // The one place for the Science learning (wired in a later step).
+    { id: 'science_board', x: 2, y: 1, w: 12, h: 2, label: 'Science board', tag: 'Science board', colour: 'science', popup: 'station', soon: true, glow: true },
+  ],
+  start: { x: 1, y: 7, dir: 'right' },
 };
 
 export const ROOMS = {

@@ -70,12 +70,18 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
     g.imageSmoothingEnabled = false;
     g.fillStyle = OUTSIDE;
     g.fillRect(0, 0, W * TILE, H * TILE);
-    const floor = FLOORS[room.floor];
     const wall = WALLS[room.wall];
+    // A room can lay a different floor in parts of it (room.floorAreas: x, y, w, h, floor),
+    // for example paving in the Fossil Falls greenhouse.
+    const floorAt = (x, y) => {
+      const a = (room.floorAreas || []).find((f) => x >= f.x && x < f.x + f.w && y >= f.y && y < f.y + f.h);
+      return FLOORS[(a && a.floor) || room.floor];
+    };
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
         const c = room.grid[y][x];
         if (isFloor(c)) {
+          const floor = floorAt(x, y);
           const sx = (floor.col + (x % floor.w)) * TILE;
           const sy = (floor.row + (y % floor.h)) * TILE;
           g.drawImage(images.room, sx, sy, TILE, TILE, x * TILE, y * TILE, TILE, TILE);
@@ -131,12 +137,14 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
     for (const b of room.beams) {
       // dir 'right': light from a window in the left wall, spreading across the floor to the
       // right (w is its height, slant moves the far end down).
-      if (b.dir === 'right') {
+      // dir 'left' is the same from a window in the right wall: x is where the light starts
+      // (the left edge of the window's tile) and it spreads to the left.
+      if (b.dir === 'right' || b.dir === 'left') {
         const bx = b.x * TILE;
         const by = b.y * TILE;
         const h = b.w * TILE;
         const sl = (b.slant || 0) * TILE;
-        const bx1 = bx + b.len * TILE;
+        const bx1 = bx + (b.dir === 'left' ? -1 : 1) * b.len * TILE;
         const fadeR = g.createLinearGradient(bx, 0, bx1, 0);
         fadeR.addColorStop(0, BEAM + '0.45)');
         fadeR.addColorStop(0.6, BEAM + '0.22)');
@@ -440,8 +448,8 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
         const across = rnd();
         let x;
         let y;
-        if (b.dir === 'right') {
-          x = (b.x + along * b.len * 0.75) * TILE;
+        if (b.dir === 'right' || b.dir === 'left') {
+          x = (b.x + (b.dir === 'left' ? -1 : 1) * along * b.len * 0.75) * TILE;
           y = (b.y + across * b.w + along * (b.slant || 0) * 0.75) * TILE;
         } else {
           x = (b.x + across * b.w + along * (b.slant || 0) * 0.75) * TILE;

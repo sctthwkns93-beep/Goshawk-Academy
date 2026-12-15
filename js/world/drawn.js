@@ -43,6 +43,15 @@ function glyph(g, rows, x, y, s, c) {
   rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') px(g, c, x + i * s, y + j * s, s, s); }));
 }
 
+// A terracotta plant pot.
+function pot(g, x, y, w, h) {
+  px(g, K, x, y, w, h);
+  px(g, '#c4683f', x + 1, y + 1, w - 2, h - 2);
+  px(g, '#e08a5a', x, y, w, 2);
+  px(g, K, x, y + 2, w, 1);
+  px(g, '#5a3a22', x + 1, y, w - 2, 1);
+}
+
 function bead(g, x, y, c) {
   px(g, K, x, y, 6, 4);
   px(g, c, x + 1, y + 1, 4, 2);
@@ -338,6 +347,112 @@ export const DRAWN = [
       px(g, RED, 4, 3, 32, 3);
       px(g, CREAM, 6, 4, 6, 1); px(g, CREAM, 14, 4, 10, 1); px(g, CREAM, 26, 4, 8, 1);
       for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) px(g, '#9c7040', 8 + c * 11, 9 + r * 9, 2, 1);
+    },
+  },
+
+  // ---- Fossil Falls, the Science lab (app/science-room-design.md) ----
+  // The Science board: a wide blackboard with a flask, a planet, a leaf and a lightning bolt in
+  // chalk colours. It will open all the Science learning (wired in a later step).
+  {
+    name: 'science_board', w: 192, h: 32,
+    draw(g) {
+      box(g, 0, 0, 192, 29, WOOD_D);
+      px(g, WOOD, 1, 1, 190, 1);
+      px(g, BOARD, 4, 4, 184, 18);
+      px(g, '#1d382d', 4, 4, 184, 1);
+      const icons = [
+        [['..###..', '...#...', '...#...', '..#.#..', '.#...#.', '#.###.#', '#######'], '#9fe3a0'],
+        [['.......##', '...###.#.', '..#####..', '.#######.', '..#####..', '.#.###...', '##.......'], YELLOW],
+        [['....###', '..#####', '.####.#', '.###.##', '.#.####', '..###..', '#......'], '#9fe3a0'],
+        [['...##', '..##.', '.##..', '#####', '..##.', '.##..', '##...'], '#9fd3f5'],
+      ];
+      icons.forEach(([rows, c], i) => glyph(g, rows, 40 + i * 34, 6, 2, c));
+      // A little atom on the left and chalk notes on the right.
+      px(g, CREAM, 10, 12, 17, 1); px(g, CREAM, 18, 6, 1, 13);
+      px(g, CREAM, 12, 8, 2, 1); px(g, CREAM, 22, 16, 2, 1); px(g, CREAM, 12, 16, 2, 1); px(g, CREAM, 22, 8, 2, 1);
+      disc(g, 18, 12, 1, '#f0a0b8');
+      px(g, CREAM, 166, 8, 16, 1); px(g, CREAM, 166, 12, 12, 1); px(g, CREAM, 166, 16, 14, 1);
+      // Chalk tray with chalk and a duster.
+      px(g, WOOD, 4, 22, 184, 4);
+      px(g, CREAM, 90, 22, 6, 2); px(g, '#9fe3a0', 99, 22, 4, 2); px(g, YELLOW, 106, 22, 4, 2);
+      px(g, K, 150, 21, 10, 3); px(g, '#8a7a66', 151, 21, 8, 2);
+    },
+  },
+  // A window in the RIGHT side wall (mirror of window_side), drawn in the left part of the tile.
+  {
+    name: 'window_side_r', w: 16, h: 32,
+    draw(g) {
+      px(g, K, 0, 1, 7, 30);
+      px(g, CREAM, 1, 2, 5, 28);
+      px(g, '#a9d8f2', 2, 3, 3, 12);
+      px(g, '#a9d8f2', 2, 17, 3, 12);
+      px(g, '#e4f5ff', 4, 3, 1, 5);
+      px(g, '#e4f5ff', 4, 17, 1, 5);
+    },
+  },
+  // A greenhouse glass panel seen edge on: a green metal post with glass, two tiles tall.
+  {
+    name: 'glass_wall', w: 16, h: 32,
+    draw(g) {
+      px(g, '#2f5d46', 5, 0, 6, 31);
+      px(g, '#bfe6dc', 6, 2, 4, 27);
+      px(g, '#e8fbf6', 6, 3, 1, 9);
+      px(g, '#2f5d46', 5, 15, 6, 2);
+      px(g, K, 4, 30, 8, 2);
+    },
+  },
+  // Odd plants for the lab: a cactus, a Venus flytrap, a giant spotted mushroom, a pitcher plant.
+  {
+    name: 'cactus', w: 14, h: 22,
+    draw(g) {
+      pot(g, 2, 15, 10, 7);
+      px(g, K, 5, 1, 5, 15); px(g, '#4c9a52', 6, 2, 3, 14); px(g, '#7cc26f', 6, 2, 1, 13);
+      px(g, K, 1, 5, 4, 3); px(g, K, 1, 3, 3, 3); px(g, '#4c9a52', 2, 4, 1, 3); px(g, '#4c9a52', 2, 6, 3, 1);
+      px(g, K, 10, 7, 3, 3); px(g, K, 11, 5, 3, 3); px(g, '#4c9a52', 12, 6, 1, 3); px(g, '#4c9a52', 10, 8, 2, 1);
+      px(g, '#ff7ab6', 6, 0, 3, 1);
+      px(g, '#d8f0b0', 7, 5, 1, 1); px(g, '#d8f0b0', 8, 9, 1, 1); px(g, '#d8f0b0', 7, 12, 1, 1);
+    },
+  },
+  {
+    name: 'flytrap', w: 16, h: 20,
+    draw(g) {
+      pot(g, 3, 13, 10, 7);
+      px(g, '#4c9a52', 7, 6, 1, 7); px(g, '#4c9a52', 4, 9, 1, 4); px(g, '#4c9a52', 11, 8, 1, 5);
+      const jaw = (x, y) => {
+        px(g, K, x, y, 6, 5);
+        px(g, '#7cc26f', x + 1, y + 1, 4, 1);
+        px(g, '#d94a4a', x + 1, y + 2, 4, 1);
+        px(g, '#7cc26f', x + 1, y + 3, 4, 1);
+        px(g, CREAM, x, y + 1, 1, 1); px(g, CREAM, x + 5, y + 1, 1, 1); px(g, CREAM, x, y + 3, 1, 1); px(g, CREAM, x + 5, y + 3, 1, 1);
+      };
+      jaw(5, 1); jaw(1, 5); jaw(9, 4);
+    },
+  },
+  {
+    name: 'mushroom', w: 16, h: 24,
+    draw(g) {
+      px(g, K, 5, 11, 6, 12); px(g, CREAM, 6, 11, 4, 11); px(g, '#ddd3c0', 9, 12, 1, 10);
+      px(g, K, 4, 21, 8, 3); px(g, '#6b4a2f', 5, 22, 6, 1);
+      px(g, K, 1, 4, 14, 8); px(g, K, 3, 2, 10, 2); px(g, K, 5, 1, 6, 1);
+      px(g, '#d93b3b', 2, 5, 12, 6); px(g, '#d93b3b', 4, 3, 8, 2); px(g, '#d93b3b', 6, 2, 4, 1);
+      px(g, '#f06a5a', 5, 3, 3, 1);
+      px(g, CREAM, 4, 5, 2, 2); px(g, CREAM, 9, 4, 2, 1); px(g, CREAM, 11, 7, 2, 2); px(g, CREAM, 7, 8, 2, 1); px(g, CREAM, 3, 9, 1, 1);
+      px(g, '#c9bba3', 2, 11, 12, 1);
+    },
+  },
+  {
+    name: 'pitcher_plant', w: 14, h: 22,
+    draw(g) {
+      pot(g, 2, 15, 10, 7);
+      px(g, '#4c9a52', 4, 4, 1, 11); px(g, '#4c9a52', 9, 6, 1, 9);
+      const cup = (x, y, c) => {
+        px(g, K, x, y, 5, 8);
+        px(g, c, x + 1, y + 1, 3, 6);
+        px(g, '#3b1f3a', x + 1, y + 1, 3, 1);
+        px(g, '#7cc26f', x + 1, y + 6, 3, 1);
+      };
+      cup(1, 2, '#a64ca6'); cup(8, 5, '#c0679a');
+      px(g, '#7cc26f', 5, 9, 3, 2);
     },
   },
 ];
