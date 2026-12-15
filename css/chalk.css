@@ -1,0 +1,82 @@
+/* Chalk look for the blackboard learning surface (js/surface.js, css/surface.css).
+   Chalk edges come from the SVG filters #chalk and #chalk-line in index.html. The filters are
+   used on text and thin outlines only, never on a whole panel, to keep iPads fast.
+   Outlines are drawn on a ::before layer so the writing inside is not roughened twice.
+   Handwriting font: Patrick Hand (SIL Open Font Licence, see fonts/PATRICK-HAND-LICENSE.txt).
+   If chalk is slow on a device, remove the "filter: url(#chalk)" lines and keep the rest. */
+
+@font-face { font-family: 'ChalkHand'; src: url('../fonts/patrick-hand-latin-400-normal.woff2') format('woff2'); font-weight: 400 700; }
+
+/* Shared chalk texture: wobbly edges plus grain, only on text and outlines (not the whole board). */
+#app[data-surface="blackboard"] .bar-title,
+#app[data-surface="blackboard"] .question-prompt,
+#app[data-surface="blackboard"] .answer-btn,
+#app[data-surface="blackboard"] .pad-key,
+#app[data-surface="blackboard"] .pad-display,
+#app[data-surface="blackboard"] .topic-name,
+#app[data-surface="blackboard"] .chip,
+#app[data-surface="blackboard"] .card h2,
+#app[data-surface="blackboard"] .feedback-title,
+#app[data-surface="blackboard"] .activity-count { filter: url(#chalk); }
+#app[data-surface="blackboard"] .card,
+#app[data-surface="blackboard"] .question-card,
+#app[data-surface="blackboard"] .topic-row,
+#app[data-surface="blackboard"] .feedback-ok,
+#app[data-surface="blackboard"] .feedback-hint,
+#app[data-surface="blackboard"] .feedback-wrong { position: relative; border-color: transparent !important; }
+#app[data-surface="blackboard"] .card::before,
+#app[data-surface="blackboard"] .question-card::before,
+#app[data-surface="blackboard"] .topic-row::before,
+#app[data-surface="blackboard"] .feedback-ok::before,
+#app[data-surface="blackboard"] .feedback-hint::before,
+#app[data-surface="blackboard"] .feedback-wrong::before {
+  content: ''; position: absolute; inset: 0; border: 2.5px solid var(--line); border-radius: inherit;
+  filter: url(#chalk-line); pointer-events: none;
+}
+/* Chalk lines are thinner and drier than the solid outlines. */
+#app[data-surface="blackboard"] { --line: rgba(244, 241, 230, 0.7); }
+#app[data-surface="blackboard"] .answer-btn,
+#app[data-surface="blackboard"] .pad-key,
+#app[data-surface="blackboard"] .chip,
+#app[data-surface="blackboard"] .topic-row { border-width: 2.5px; background: transparent; }
+/* Yellow chalk buttons keep dark text but get the dusty edge. */
+#app[data-surface="blackboard"] .btn { filter: none; box-shadow: 0 0 0 2px rgba(255,255,255,0.15) inset; }
+
+/* Version B: handwriting font for the board's writing. Numbers stay big and clear. */
+#app[data-surface="blackboard"] { font-family: 'ChalkHand', 'Lexend', sans-serif; }
+#app[data-surface="blackboard"] button,
+#app[data-surface="blackboard"] .btn { font-family: 'ChalkHand', 'Lexend', sans-serif; }
+#app[data-surface="blackboard"] .question-prompt { font-size: 52px; font-weight: 400; letter-spacing: 2px; }
+#app[data-surface="blackboard"] .question-prompt,
+#app[data-surface="blackboard"] .answer-btn,
+#app[data-surface="blackboard"] .pad-key,
+#app[data-surface="blackboard"] .pad-display,
+#app[data-surface="blackboard"] .topic-name,
+#app[data-surface="blackboard"] .bar-title { -webkit-text-stroke: 1.1px var(--chalk); }
+#app[data-surface="blackboard"] .pad-key,
+#app[data-surface="blackboard"] .answer-btn { font-size: 40px; }
+#app[data-surface="blackboard"] .topic-name { font-size: 24px; }
+#app[data-surface="blackboard"] .btn { font-size: 28px; -webkit-text-stroke: 0.6px #24392e; }
+#app[data-surface="blackboard"] .answer-btn,
+#app[data-surface="blackboard"] .pad-key { font-weight: 400; }
+#app[data-surface="blackboard"] .bar-title { font-weight: 400; font-size: 32px; }
+
+
+/* Version B readability: the handwriting font runs small, so the small writing is raised and thickened. */
+#app[data-surface="blackboard"] .muted,
+#app[data-surface="blackboard"] .bar-note,
+#app[data-surface="blackboard"] .feedback-text { font-size: 22px; color: #e4eadf; -webkit-text-stroke: 0.5px #e4eadf; }
+#app[data-surface="blackboard"] .card h2 { font-size: 30px; font-weight: 400; -webkit-text-stroke: 1px var(--chalk); }
+#app[data-surface="blackboard"] .chip { font-size: 24px; -webkit-text-stroke: 0.8px var(--chalk); }
+#app[data-surface="blackboard"] .topic-name { font-size: 28px; }
+#app[data-surface="blackboard"] .topic-next { font-size: 20px; -webkit-text-stroke: 0.6px #24392e; padding: 4px 14px; }
+#app[data-surface="blackboard"] .activity-count { font-size: 22px; -webkit-text-stroke: 0.6px var(--chalk); }
+#app[data-surface="blackboard"] .feedback-title { font-size: 32px; -webkit-text-stroke: 1px var(--chalk); }
+@media (max-width: 560px) {
+  #app[data-surface="blackboard"] .topic-name { font-size: 22px; line-height: 1.2; }
+  #app[data-surface="blackboard"] .bar-title { font-size: 26px; }
+  #app[data-surface="blackboard"] .muted,
+  #app[data-surface="blackboard"] .bar-note { font-size: 19px; }
+  #app[data-surface="blackboard"] .topic-next { font-size: 16px; padding: 2px 10px; }
+  #app[data-surface="blackboard"] .question-prompt { font-size: 40px; }
+}

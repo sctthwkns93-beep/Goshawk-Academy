@@ -16,8 +16,24 @@
   <link rel="stylesheet" href="css/themes.css">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/surface.css">
+  <link rel="stylesheet" href="css/chalk.css">
 </head>
 <body data-theme="ocean_reef">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="chalk" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="wob"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="8" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.75" result="grain"/>
+    <feComposite in="wob" in2="grain" operator="in"/>
+  </filter>
+  <filter id="chalk-line" x="-3%" y="-3%" width="106%" height="106%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="5" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" result="wob"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="2" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.6" result="grain"/>
+    <feComposite in="wob" in2="grain" operator="in"/>
+  </filter></defs></svg>
   <div id="app">
     <div class="centre"><p class="muted">Loading Goshawk Academy</p></div>
   </div>
