@@ -149,8 +149,9 @@ export const VERBSHIRE = {
 // app/science-room-design.md). 25 x 17 tiles: the main lab, with a glass greenhouse wing on the
 // right where the sunlight comes in. The wide Science board on the back wall will be the one place
 // for the Science learning (still "being set up" until it is wired). Its way out is on the left.
-// Spaces kept free for the experiments added in the next step: volcano (13,6), magnets (5,10),
-// telescope (20,6), plant growing machine (20,11), and game cabinets later (2 to 4, 13 to 15).
+// Two rows of pupil desks face the board. Spaces kept free for the experiments added in the next
+// step: volcano (14,7), magnets (14,10), telescope (20,6), plant growing machine (20,11), Dr Axel
+// (16,3), and game cabinets later (2 to 4, 13 to 15).
 export const FOSSIL_FALLS = {
   id: 'fossil_falls',
   name: 'Fossil Falls',
@@ -185,24 +186,36 @@ export const FOSSIL_FALLS = {
     { name: 'frame_butterfly', x: 14, y: 1 },
     { name: 'frame_beetle', x: 16, y: 1 },
     { name: 'pot_plant_c', x: 17, y: 3 },
+    // Pupil desks: three pairs in two rows facing the board, each with a chair behind it.
+    { name: 'desk_paper', x: 5, y: 6 }, { name: 'desk_b', x: 6, y: 6 },
+    { name: 'desk_b', x: 8, y: 6 }, { name: 'desk_ink', x: 9, y: 6 },
+    { name: 'desk_apple', x: 11, y: 6 }, { name: 'desk_b', x: 12, y: 6 },
+    { name: 'desk_b', x: 5, y: 9 }, { name: 'desk_apple', x: 6, y: 9 },
+    { name: 'desk_ink', x: 8, y: 9 }, { name: 'desk_b', x: 9, y: 9 },
+    { name: 'desk_b', x: 11, y: 9 }, { name: 'desk_paper', x: 12, y: 9 },
+    { name: 'chair_back', x: 5, y: 7 }, { name: 'chair_back', x: 6, y: 7 },
+    { name: 'chair_back', x: 8, y: 7 }, { name: 'chair_back', x: 9, y: 7 },
+    { name: 'chair_back', x: 11, y: 7 }, { name: 'chair_back', x: 12, y: 7 },
+    { name: 'chair_back', x: 5, y: 10 }, { name: 'chair_back', x: 6, y: 10 },
+    { name: 'chair_back', x: 8, y: 10 }, { name: 'chair_back', x: 9, y: 10 },
+    { name: 'chair_back', x: 11, y: 10 }, { name: 'chair_back', x: 12, y: 10 },
     // Left side: the fish tank, a skeleton, plants.
     { name: 'fish_tank_0', x: 1, y: 4 },
-    { name: 'pot_plant_a', x: 1, y: 6 },
     { name: 'pot_blue', x: 3, y: 5 },
-    { name: 'flytrap', x: 1, y: 13 },
+    { name: 'pot_plant_a', x: 1, y: 8 },
     { name: 'skeleton', x: 1, y: 10 },
+    { name: 'flytrap', x: 1, y: 13 },
     { name: 'pot_sunflower', x: 1, y: 15 },
-    { name: 'cactus', x: 5, y: 14 },
-    // Middle: the bubbling beakers bench, and a lab desk with a computer.
-    { name: 'lab_bottles', x: 6, y: 6 },
-    { name: 'lab_desk_b', x: 12, y: 9 },
-    { name: 'pot_pink', x: 9, y: 9 },
-    // Bottom: the dinosaur fossil and fossil cases (it is Fossil Falls, after all).
-    { name: 'dino_fossil', x: 8, y: 12 },
+    // Right side: the bubbling beakers bench by the board.
+    { name: 'lab_bottles', x: 14, y: 4 },
+    // Bottom: a lab desk with flasks, the dinosaur fossil and fossil cases (it is Fossil Falls).
+    { name: 'lab_desk_b', x: 5, y: 13 },
+    { name: 'dino_fossil', x: 8, y: 13 },
+    { name: 'cactus', x: 12, y: 14 },
     { name: 'fossil_case', x: 13, y: 13 },
     { name: 'fossil_case_wide', x: 15, y: 13 },
-    { name: 'pot_purple', x: 17, y: 12 },
     { name: 'pot_red', x: 16, y: 12 },
+    { name: 'pot_purple', x: 17, y: 12 },
     { name: 'palm', x: 17, y: 6 },
     // Greenhouse: glass posts either side of the way in, windows, odd plants and a frog.
     { name: 'glass_wall', x: 18, y: 5 },
