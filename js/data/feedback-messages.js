@@ -10,6 +10,7 @@ export const PRAISE = [
   { id: 'fb.praise.06', text: 'Fantastic!' },
 ];
 
+export const SECOND_TRY = { id: 'fb.second_try', text: 'You got there that time. Next time, try for first go!' };
 export const TRY_AGAIN = { id: 'fb.try_again', text: 'Not quite. Have another go.' };
 export const ANSWER_IS = { id: 'fb.answer_is', text: 'The answer is' };
 export const TIME_UP = { id: 'fb.time_up', text: "Time's up!" };

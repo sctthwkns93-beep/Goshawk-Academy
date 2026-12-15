@@ -42,7 +42,7 @@ import { starsFor, addStarsLocally } from '../data/rewards.js';
 import { checkBadges } from '../data/badge-check.js';
 import { showNewBadges } from '../screens/badge-popup.js';
 import { guardPlay, checkAfterPlay } from '../screens/limits.js';
-import { PRAISE, TRY_AGAIN, ANSWER_IS, TIME_UP, END_MESSAGES, pick } from '../data/feedback-messages.js';
+import { PRAISE, SECOND_TRY, TRY_AGAIN, ANSWER_IS, TIME_UP, END_MESSAGES, pick } from '../data/feedback-messages.js';
 
 const PAUSE_CORRECT = { practice: 1200, quickfire: 600 };
 const PAUSE_WRONG_QUICKFIRE = 1800;
@@ -375,9 +375,13 @@ async function startActivity(config) {
         clearTimeout(countdown);
         input.lock();
         playCorrect();
-        const p = pick(PRAISE);
+        // Only a right answer at the first try counts as right. Getting it on the second try
+        // (after the hint) is praised, but it is saved as wrong, so a topic cannot be mastered
+        // by guessing twice.
+        const firstTry = attempts === 1;
+        const p = firstTry ? pick(PRAISE) : SECOND_TRY;
         say('feedback-ok', el('p', { class: 'feedback-title', 'data-audio-id': p.id }, p.text));
-        record(true, value);
+        record(firstTry, value);
         next(round ? ROUND_PAUSE_CORRECT : PAUSE_CORRECT[mode] || 1200);
         return;
       }
