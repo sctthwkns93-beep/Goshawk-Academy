@@ -1,15 +1,531 @@
 // The fishing game: a plaza mini game on the atrium pond (see app/fishing-game-brief.md).
-// Step 3: stub screen only. It proves the spot, the Interact button, the time limit and
-// quiet hours check, and the Back button. The game itself comes next.
-import { el, show, screen } from '../ui.js';
-import { guarded } from './maths/games/kit.js';
+// Tap to cast, wait for the float to dip under the water, tap again to hook the fish.
+// A 60 second round. Fish are always thrown back; now and then a school supply comes up.
+// Step 4a: the game itself. Saving finds and the session comes in step 4b.
+import { el, show, backTo, confirmBox, openPopup } from '../ui.js';
+import { icon } from '../icons.js';
+import { loadImages, WALKER } from '../world/sprites.js';
+import { playCorrect } from '../engine/sounds.js';
+import { guarded, showGameEnd, showLoading } from './maths/games/kit.js';
+import { FISHING, pickCatch, withArticle } from '../content/fishing.js';
+import { FISH, SUPPLIES, fishSprite, supplySprite, spriteUrl } from '../content/fishing-art.js';
 
-// Checks the daily time limit and quiet hours first, then shows the game.
-// onExit: back to the school, standing by the pond.
-export const playFishing = guarded(function play(child, { onExit }) {
-  show(screen({ title: 'Fishing', onBack: onExit },
-    el('div', { class: 'card centre-text' },
-      el('h2', {}, 'The pond is being set up'),
-      el('p', {}, 'The fishing game is on its way.'),
-      el('div', { class: 'row' }, el('button', { class: 'btn', onclick: onExit }, 'Back to the school')))));
-});
+const PACK_SHEET = 'img/fishing/pack.png';
+const PACK = { rod_blue: 0, rod_orange: 1, rod_red: 2, bucket: 3, cellW: 32, cellH: 40 };
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Could not load ' + src));
+    img.src = src;
+  });
+}
+
+// A dark silhouette of a fish, for the fish seen swimming under the water.
+const shadows = new Map();
+function shadowOf(id) {
+  if (!shadows.has(id)) {
+    const src = fishSprite(id);
+    const c = document.createElement('canvas');
+    c.width = src.width;
+    c.height = src.height;
+    const x = c.getContext('2d');
+    x.drawImage(src, 0, 0);
+    x.globalCompositeOperation = 'source-in';
+    x.fillStyle = '#1c4f7a';
+    x.fillRect(0, 0, c.width, c.height);
+    shadows.set(id, c);
+  }
+  return shadows.get(id);
+}
+
+const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+const rand = (a, b) => a + Math.random() * (b - a);
+
+async function playFishingNow(child, { onExit, found = new Set(), rng = Math.random, settings = {} }) {
+  const S = { ...FISHING, ...settings };
+  const loading = showLoading(onExit);
+  let images, pack;
+  try {
+    [images, pack] = await Promise.all([loadImages(), loadImage(PACK_SHEET)]);
+  } catch {
+    if (document.body.contains(loading)) loading.querySelector('.bar-note').textContent = 'Could not load the pond. Check the internet connection.';
+    return;
+  }
+  if (!document.body.contains(loading)) return; // Went back while it was loading.
+
+  // ---- State ----
+  // intro, ready, casting, waiting, bite, result, over
+  let state = 'intro';
+  let stateT = 0; // game milliseconds in this state
+  let timeLeft = S.roundSeconds * 1000;
+  let paused = false;
+  let over = false;
+  let ending = false; // time ran out: finish after the cast in progress
+  let gameClock = 0;
+  let waitMs = 2000;
+  let target = { x: 0.5, y: 0.4 }; // where the float lands, 0..1 across the water
+  let pending = null; // what the current bite will bring up
+  let resultKind = 'miss'; // 'miss' | 'fish' | 'supply'
+  let visitor = null; // the fish that comes to bite
+  let rings = [];
+  let ringClock = 0;
+  const caught = [];
+  const supplies = []; // supplies found this round (ids, new ones only)
+  let casts = 0;
+  let misses = 0;
+
+  // Fish swimming about under the water for atmosphere (positions across the water, 0..1).
+  const swimmers = Array.from({ length: 6 }, (_, i) => ({
+    id: FISH[i % FISH.length].id,
+    x: Math.random(),
+    y: 0.12 + Math.random() * 0.76,
+    dir: Math.random() < 0.5 ? -1 : 1,
+    speed: 0.02 + Math.random() * 0.03,
+  }));
+
+  // ---- Screen ----
+  const countEl = el('span', { class: 'round-score' }, '0 caught');
+  const clock = el('span', { class: 'activity-count' }, `${S.roundSeconds}s`);
+  const fill = el('span', { class: 'time-fill' });
+  const status = el('p', { class: 'fishing-status', role: 'status', 'aria-live': 'polite' }, '');
+  const canvas = el('canvas', { class: 'fishing-canvas', 'aria-label': 'The pond. Tap to cast your line.' });
+  const castBtn = el('button', { class: 'btn fishing-cast', hidden: true }, 'Cast');
+
+  const intro = el('div', { class: 'fishing-intro card centre-text' },
+    el('h2', {}, 'Go fishing'),
+    el('p', {}, 'Tap to cast your line. When the float dips under the water, tap again to hook the fish.'),
+    el('p', {}, `You have ${S.roundSeconds} seconds. The fish always go back in the pond. Who knows what else you might pull up?`),
+    el('button', { class: 'btn', onclick: begin }, 'Start fishing'));
+
+  const stage = el('div', { class: 'fishing-stage' }, canvas, castBtn, intro);
+  const node = backTo(el('div', { class: 'screen activity fishing' },
+    el('header', { class: 'bar' },
+      el('button', { class: 'icon-btn', 'aria-label': 'Stop', onclick: exit }, icon('close')),
+      el('div', { class: 'activity-progress activity-round' }, countEl, clock),
+      el('span', { class: 'bar-spacer' })),
+    el('main', { class: 'screen-body activity-body fishing-body' },
+      el('div', { class: 'time-bar' }, fill),
+      status,
+      stage)), exit);
+  show(node);
+
+  // ---- Layout (a small pixel scene, scaled up with sharp pixels) ----
+  const ctx = canvas.getContext('2d');
+  let lw = 0, lh = 0, waterH = 0, feetY = 0, cx = 0, tip = { x: 0, y: 0 };
+  let sizeKey = '';
+
+  function layout() {
+    const w = stage.clientWidth || 360, h = stage.clientHeight || 480;
+    const key = `${w}x${h}`;
+    if (key === sizeKey) return;
+    sizeKey = key;
+    const scale = Math.max(3, Math.min(8, Math.floor(Math.min(w, h) / 110)));
+    lw = Math.max(80, Math.round(w / scale));
+    lh = Math.max(110, Math.round(h / scale));
+    canvas.width = lw;
+    canvas.height = lh;
+    waterH = Math.round(lh * 0.68);
+    feetY = waterH + 16;
+    cx = Math.round(lw / 2);
+    tip = { x: cx + 17, y: feetY - 36 };
+  }
+
+  // Where the float is, in scene pixels.
+  const floatPos = () => ({ x: Math.round(8 + target.x * (lw - 16)), y: Math.round(18 + target.y * (waterH - 34)) });
+
+  // ---- Flow ----
+  function setState(next) { state = next; stateT = 0; }
+  function say(text) { status.textContent = text || '\u00a0'; }
+
+  function begin() {
+    intro.remove();
+    setState('ready');
+    castBtn.hidden = false;
+    castBtn.textContent = 'Cast';
+    say('Tap to cast');
+  }
+
+  function cast() {
+    casts += 1;
+    target = { x: rand(0.18, 0.82), y: rand(0.22, 0.78) };
+    pending = pickCatch(found, rng, S);
+    waitMs = rand(S.waitMs[0], S.waitMs[1]);
+    const f = floatPos();
+    const fromLeft = f.x > lw / 2;
+    // The fish that will bite: it swims in from the nearer side while the child waits.
+    visitor = {
+      id: pending.kind === 'fish' ? pending.fish.id : 'minnow',
+      x0: fromLeft ? -22 : lw + 22,
+      y: f.y + rand(-3, 3),
+      dir: fromLeft ? 1 : -1,
+    };
+    setState('casting');
+    castBtn.textContent = 'Wait for it';
+    say('');
+  }
+
+  function hook() {
+    const got = pending;
+    pending = null;
+    visitor = null;
+    resultKind = got.kind;
+    caught.push(got);
+    countEl.textContent = `${caught.length} caught`;
+    playCorrect();
+    if (got.kind === 'fish') {
+      say(`You caught ${withArticle(got.fish.name.toLowerCase())}! Back it goes.`);
+    } else {
+      say('Something is on the line!');
+      if (got.isNew) { found.add(got.supply.id); supplies.push(got.supply.id); }
+    }
+    rings.push({ x: floatPos().x, y: floatPos().y, age: 0, max: 900 });
+    setState('result');
+    castBtn.textContent = 'Nice!';
+  }
+
+  function miss(message) {
+    misses += 1;
+    resultKind = 'miss';
+    pending = null;
+    visitor = null;
+    say(message);
+    setState('result');
+    castBtn.textContent = 'Oh well';
+  }
+
+  // The child tapped the pond or the button.
+  function tap() {
+    if (over || paused) return;
+    if (state === 'ready' && !ending) cast();
+    else if (state === 'casting' || state === 'waiting') miss('Too soon! The fish swam off.');
+    else if (state === 'bite') hook();
+  }
+
+  // After a result: the next cast, or the end if time ran out.
+  function afterResult() {
+    if (ending || timeLeft <= 0) { finish(); return; }
+    setState('ready');
+    castBtn.textContent = 'Cast';
+    say('Tap to cast');
+  }
+
+  function showSupplyPopup(got) {
+    paused = true;
+    let done = false;
+    const close = () => { if (done) return; done = true; forget(); overlay.remove(); paused = false; afterResult(); };
+    const forget = openPopup(close);
+    const sprite = el('img', { class: 'fishing-find', alt: got.supply.name, src: spriteUrl(supplySprite(got.supply.id), 8) });
+    const overlay = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true' },
+      el('div', { class: 'dialog centre-text' },
+        el('h2', {}, got.isNew ? `You found ${withArticle(got.supply.name)}!` : `${capital(withArticle(got.supply.name))} again!`),
+        sprite,
+        el('p', {}, got.isNew ? 'It is a new school supply for your collection.' : 'You already have one of these. Keep fishing for the others.'),
+        el('div', { class: 'row' }, el('button', { class: 'btn', onclick: close }, got.isNew ? 'Brilliant' : 'OK'))));
+    document.body.append(overlay);
+  }
+
+  // ---- Frame loop ----
+  let last = performance.now();
+  function frame(now) {
+    if (over) return;
+    if (!document.body.contains(stage)) { over = true; return; } // Left the screen another way.
+    const dt = Math.min(100, now - last); // a pause (app in the background) does not eat the clock
+    last = now;
+    layout();
+    if (!paused) update(dt);
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  function update(dt) {
+    gameClock += dt;
+    // Fish under the water drift about all the time.
+    for (const s of swimmers) {
+      s.x += s.dir * s.speed * (dt / 1000);
+      if (s.x > 1.15) { s.x = -0.15; s.y = 0.12 + Math.random() * 0.76; }
+      if (s.x < -0.15) { s.x = 1.15; s.y = 0.12 + Math.random() * 0.76; }
+    }
+    rings.forEach((r) => { r.age += dt; });
+    rings = rings.filter((r) => r.age < r.max);
+    if (state === 'intro') return;
+
+    // The clock runs while a round is going (not on the end after-cast, not during a pop-up).
+    if (timeLeft > 0) {
+      timeLeft = Math.max(0, timeLeft - dt);
+      fill.style.width = `${(timeLeft / (S.roundSeconds * 1000)) * 100}%`;
+      clock.textContent = `${Math.ceil(timeLeft / 1000)}s`;
+      if (timeLeft <= 0) {
+        ending = true;
+        if (state === 'ready') { finish(); return; }
+      }
+    }
+    stateT += dt;
+
+    if (state === 'casting' && stateT >= S.castMs) {
+      const f = floatPos();
+      rings.push({ x: f.x, y: f.y, age: 0, max: 800 });
+      setState('waiting');
+    } else if (state === 'waiting') {
+      if (stateT >= waitMs) {
+        setState('bite');
+        ringClock = 0;
+        say('Tap now!');
+        castBtn.textContent = 'Catch!';
+        const f = floatPos();
+        rings.push({ x: f.x, y: f.y, age: 0, max: 700 });
+      }
+    } else if (state === 'bite') {
+      ringClock += dt;
+      if (ringClock > 260) {
+        ringClock = 0;
+        const f = floatPos();
+        rings.push({ x: f.x, y: f.y, age: 0, max: 700 });
+      }
+      if (stateT >= S.biteMs) miss('It got away!');
+    } else if (state === 'result') {
+      const got = caught[caught.length - 1];
+      if (resultKind === 'supply' && stateT >= S.jumpMs) {
+        resultKind = 'fish'; // shown once: from here on wait for the pop-up
+        showSupplyPopup(got);
+        setState('popup');
+      } else if (resultKind !== 'supply' && stateT >= S.resultMs) {
+        afterResult();
+      }
+    }
+  }
+
+  // ---- Drawing ----
+  function render() {
+    if (!lw) return;
+    ctx.imageSmoothingEnabled = false;
+    drawWater();
+    drawSwimmers();
+    drawBank();
+    drawLineAndFloat();
+    drawCatch();
+    drawGoshawk();
+    drawRod();
+  }
+
+  function drawWater() {
+    ctx.fillStyle = '#3f86b8';
+    ctx.fillRect(0, 0, lw, waterH);
+    // Soft light streaks that slide slowly.
+    ctx.fillStyle = 'rgba(255,255,255,0.13)';
+    for (let y = 5, i = 0; y < waterH - 4; y += 7, i++) {
+      const off = Math.round(Math.sin(gameClock / 900 + i * 1.7) * 5);
+      for (let x = (i * 23) % 30 - 10; x < lw; x += 30) ctx.fillRect(x + off, y, 9, 1);
+    }
+    ctx.fillStyle = 'rgba(20,70,110,0.18)';
+    for (let y = 8, i = 0; y < waterH - 4; y += 11, i++) {
+      const off = Math.round(Math.cos(gameClock / 1100 + i) * 4);
+      for (let x = (i * 31) % 40 - 5; x < lw; x += 40) ctx.fillRect(x + off, y, 7, 1);
+    }
+    // Lily pads and a flower, like the atrium pond.
+    for (const [nx, ny] of [[0.12, 0.18], [0.84, 0.3], [0.2, 0.82], [0.78, 0.88]]) {
+      const x = Math.round(nx * lw), y = Math.round(ny * waterH);
+      ctx.fillStyle = '#3f9d5a';
+      ctx.fillRect(x - 3, y - 1, 7, 3);
+      ctx.fillRect(x - 2, y - 2, 5, 5);
+      ctx.fillStyle = '#3f86b8';
+      ctx.fillRect(x + 1, y, 3, 1);
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(Math.round(0.84 * lw), Math.round(0.3 * waterH) - 3, 2, 2);
+    ctx.fillStyle = '#ffd166';
+    ctx.fillRect(Math.round(0.84 * lw), Math.round(0.3 * waterH) - 3, 1, 1);
+    // Ripple rings.
+    for (const r of rings) {
+      const u = r.age / r.max;
+      ctx.strokeStyle = `rgba(255,255,255,${(1 - u) * 0.8})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(r.x + 0.5, r.y + 0.5, 2 + u * 9, 1 + u * 4.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  function drawSwimmers() {
+    ctx.globalAlpha = 0.4;
+    for (const s of swimmers) drawFishAt(shadowOf(s.id), Math.round(s.x * lw), Math.round(8 + s.y * (waterH - 24)), s.dir);
+    ctx.globalAlpha = 1;
+    // The fish that is coming to bite swims to the float.
+    if (visitor && (state === 'casting' || state === 'waiting' || state === 'bite')) {
+      const f = floatPos();
+      const total = state === 'casting' ? 1 : waitMs;
+      const elapsed = state === 'casting' ? 0 : Math.min(stateT, waitMs);
+      const u = state === 'bite' ? 1 : Math.min(1, (state === 'casting' ? 0 : elapsed / total));
+      const ease = 1 - (1 - u) * (1 - u);
+      const x = Math.round(visitor.x0 + (f.x - visitor.x0 - visitor.dir * 6) * ease);
+      ctx.globalAlpha = 0.55;
+      drawFishAt(shadowOf(visitor.id), x, Math.round(visitor.y), visitor.dir);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // Fish sprites face right; dir -1 flips them. (x, y) is the centre.
+  function drawFishAt(sprite, x, y, dir, scale = 1) {
+    const w = sprite.width * scale, h = sprite.height * scale;
+    ctx.save();
+    ctx.translate(x, y);
+    if (dir < 0) ctx.scale(-1, 1);
+    ctx.drawImage(sprite, Math.round(-w / 2), Math.round(-h / 2), w, h);
+    ctx.restore();
+  }
+
+  function drawBank() {
+    // Rocks along the water's edge, then cream stone paving.
+    ctx.fillStyle = '#e9dcc2';
+    ctx.fillRect(0, waterH, lw, lh - waterH);
+    ctx.fillStyle = '#d8c9a8';
+    for (let y = waterH + 14; y < lh; y += 16) ctx.fillRect(0, y, lw, 1);
+    for (let row = 0, y = waterH + 14; y < lh; y += 16, row++) for (let x = (row % 2) * 8; x < lw; x += 16) ctx.fillRect(x, y, 1, 16);
+    for (let x = -3; x < lw + 6; x += 7) {
+      const j = (x * 7) % 3;
+      ctx.fillStyle = '#6e5339';
+      ctx.fillRect(x, waterH - 2 + j % 2, 7, 6);
+      ctx.fillStyle = '#9a7b57';
+      ctx.fillRect(x + 1, waterH - 2 + j % 2, 5, 4);
+      ctx.fillStyle = '#b89a73';
+      ctx.fillRect(x + 1, waterH - 2 + j % 2, 3, 1);
+    }
+    // The bucket from the pack, beside the goshawk.
+    ctx.drawImage(pack, PACK.bucket * PACK.cellW, 0, PACK.cellW, PACK.cellH, cx - 34, feetY - PACK.cellH + 8, PACK.cellW, PACK.cellH);
+  }
+
+  function drawGoshawk() {
+    const row = WALKER.order.indexOf('up');
+    const frameNo = Math.floor(gameClock / 220) % WALKER.frames;
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.beginPath();
+    ctx.ellipse(cx, feetY + 6, 5, 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.drawImage(images.idle, (row * WALKER.frames + frameNo) * WALKER.w, 0, WALKER.w, WALKER.h, cx - WALKER.w / 2, feetY - 24, WALKER.w, WALKER.h);
+  }
+
+  function drawRod() {
+    // A simple rod held out over the water.
+    const px = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); };
+    const x0 = cx + 5, y0 = feetY - 8;
+    const n = 26;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      px(x0 + (tip.x - x0) * t, y0 + (tip.y - y0) * t, t < 0.3 ? '#4a3220' : '#7a5230');
+    }
+    px(tip.x, tip.y - 1, '#c8c8d0');
+  }
+
+  // The line runs from the rod tip to the float, sagging a little.
+  function drawLineAndFloat() {
+    if (state === 'intro' || state === 'ready' || state === 'popup') return;
+    let f = floatPos();
+    let lift = 0;
+    if (state === 'casting') {
+      const u = Math.min(1, stateT / S.castMs);
+      f = { x: tip.x + (f.x - tip.x) * u, y: tip.y + (f.y - tip.y) * u };
+      lift = Math.sin(u * Math.PI) * 16;
+      f.y -= lift;
+    }
+    if (state === 'result') {
+      // Reeling in: the float comes back to the rod tip.
+      const u = Math.min(1, stateT / (resultKind === 'miss' ? S.resultMs : S.jumpMs));
+      f = { x: f.x + (tip.x - f.x) * u * 0.85, y: f.y + (tip.y - f.y) * u * 0.85 };
+    }
+    const sag = state === 'waiting' || state === 'bite' ? 3 : 1;
+    const midX = (tip.x + f.x) / 2, midY = (tip.y + f.y) / 2 + sag;
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    for (let i = 0; i <= 30; i++) {
+      const t = i / 30, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
+      ctx.fillRect(Math.round(a * tip.x + b * midX + c * f.x), Math.round(a * tip.y + b * midY + c * f.y), 1, 1);
+    }
+    // The float: red top, white bottom. It bobs, then dips right under at a bite.
+    let bob = state === 'waiting' ? Math.round(Math.sin(stateT / 260)) : 0;
+    let dip = 0;
+    if (state === 'bite') dip = Math.round(2 + Math.sin(stateT / 45));
+    const fx = Math.round(f.x), fy = Math.round(f.y) + bob + dip;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(fx - 1, fy + 1, 3, 2);
+    ctx.fillStyle = '#e4572e';
+    ctx.fillRect(fx - 1, fy - 1, 3, 2);
+    ctx.fillStyle = '#2f3142';
+    ctx.fillRect(fx, fy - 3, 1, 2);
+    if (state === 'bite') {
+      // Water over the float: it has gone under.
+      ctx.fillStyle = 'rgba(63,134,184,0.75)';
+      ctx.fillRect(fx - 2, fy, 5, 4);
+    }
+  }
+
+  // The catch leaps out of the water and falls back in.
+  function drawCatch() {
+    if (state !== 'result' && state !== 'popup') return;
+    const got = caught[caught.length - 1];
+    if (!got || resultKind === 'miss') return;
+    const u = state === 'popup' ? 1 : Math.min(1, stateT / S.jumpMs);
+    if (u >= 1) return;
+    const f = floatPos();
+    const sprite = got.kind === 'fish' ? fishSprite(got.fish.id) : supplySprite(got.supply.id);
+    const hgt = Math.sin(u * Math.PI) * 34;
+    const x = Math.round(f.x + u * 10), y = Math.round(f.y - hgt - 6);
+    if (got.kind === 'fish') {
+      const tilt = (u - 0.5) * 1.4;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(tilt);
+      ctx.drawImage(sprite, -sprite.width, -sprite.height, sprite.width * 2, sprite.height * 2);
+      ctx.restore();
+    } else {
+      ctx.drawImage(sprite, x - sprite.width, y - sprite.height, sprite.width * 2, sprite.height * 2);
+    }
+  }
+
+  // ---- Controls ----
+  // pointerdown for taps (a click can be missed), plus click with detail 0 for keyboards.
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.fishing-intro')) return;
+    e.preventDefault();
+    tap();
+  });
+  castBtn.addEventListener('click', (e) => { if (e.detail === 0) tap(); });
+
+  async function exit() {
+    if (over) return;
+    paused = true;
+    const sure = await confirmBox({ title: 'Stop fishing?', confirmLabel: 'Stop', cancelLabel: 'Keep going' });
+    if (!sure || over) { paused = false; return; }
+    over = true;
+    onExit();
+  }
+
+  function finish() {
+    if (over) return;
+    over = true;
+    const fishCount = caught.filter((c) => c.kind === 'fish').length;
+    const title = caught.length >= 8 ? 'Brilliant fishing!' : caught.length >= 4 ? 'Nice catching!' : 'Good try!';
+    const supplyLine = supplies.length
+      ? el('p', { class: 'end-score' }, `New school supplies: ${supplies.map((id) => SUPPLIES.find((s) => s.id === id).name).join(', ')}`)
+      : el('p', { class: 'end-score' }, 'No new school supplies this time');
+    showGameEnd({
+      child,
+      title,
+      lines: [
+        el('p', { class: 'end-score' }, `You caught ${fishCount} fish in ${S.roundSeconds} seconds`),
+        supplyLine,
+      ],
+      stars: 0,
+      saving: Promise.resolve(false),
+      onAgain: () => playFishing(child, { onExit, found, rng, settings }),
+      onExit,
+    });
+  }
+
+  layout();
+  say('');
+  if (window.__fishingTest) window.__fishing = { get state() { return state; }, get caught() { return caught; }, get casts() { return casts; }, get misses() { return misses; }, get timeLeft() { return timeLeft; }, found };
+  requestAnimationFrame((t) => { last = t; frame(t); });
+}
+
+// Checks the daily time limit and quiet hours first.
+export const playFishing = guarded(playFishingNow);
