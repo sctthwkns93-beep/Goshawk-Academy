@@ -8,6 +8,7 @@ const IDLE_FRAME_MS = 220;
 const BORDER_LIGHT = '#ece9f3';
 const BORDER_DARK = '#4a4458';
 const OUTSIDE = '#26232f';
+const BEAM = 'rgba(255, 246, 214, '; // sunlight colour; the see-through amount is added per stop
 
 // Tiles across and down the view should show at least this many.
 const MIN_TILES_W = 14;
@@ -109,6 +110,40 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
         g.drawImage(images[p.def.sheet || 'props'], p.def.sx, p.def.sy, p.def.w, p.def.h, p.px, p.py, p.def.w, p.def.h);
       }
     }
+    drawBeams(g);
+  }
+
+  // Soft see-through beams of sunlight across the floor (room.beams), only on floor tiles.
+  // Each beam: x, y (top left, in tiles), w (width), len (length), slant (tiles it
+  // shifts right by the far end; negative shifts left).
+  function drawBeams(g) {
+    if (!room.beams || !room.beams.length) return;
+    g.save();
+    g.beginPath();
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) if (isFloor(room.grid[y][x])) g.rect(x * TILE, y * TILE, TILE, TILE);
+    }
+    g.clip();
+    for (const b of room.beams) {
+      const x0 = b.x * TILE;
+      const y0 = b.y * TILE;
+      const w = b.w * TILE;
+      const s = (b.slant || 0) * TILE;
+      const y1 = y0 + b.len * TILE;
+      const fade = g.createLinearGradient(0, y0, 0, y1);
+      fade.addColorStop(0, BEAM + '0.5)');
+      fade.addColorStop(0.6, BEAM + '0.26)');
+      fade.addColorStop(1, BEAM + '0)');
+      g.fillStyle = fade;
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.lineTo(x0 + w, y0);
+      g.lineTo(x0 + w + s, y1);
+      g.lineTo(x0 + s, y1);
+      g.closePath();
+      g.fill();
+    }
+    g.restore();
   }
 
   const standing = placed.filter((p) => !p.def.layer);

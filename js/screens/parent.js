@@ -43,6 +43,10 @@ export async function showParentArea({ onExit }) {
         if (ok) await supabase.auth.signOut();
       } }, 'Sign out of this device'),
     ),
+    el('section', { class: 'card' },
+      el('h2', {}, 'Art credits'),
+      el('p', { class: 'muted' }, 'School world pixel art: Modern Interiors by LimeZu (limezu.itch.io).'),
+    ),
   ));
 
   getSoundOn().then((on) => { sound.checked = on; sound.disabled = false; setSoundEnabled(on); }).catch(() => {});
