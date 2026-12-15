@@ -5,9 +5,9 @@ import { ATRIUM } from './atrium.js';
 const BACK = { label: 'Back to the hall', tag: 'Hall', colour: 'hall', go: 'atrium' };
 
 // Maths, to the left of the hall: a traditional primary classroom (design in app/maths-room-design.md).
-// 22 x 16 tiles. Back wall: windows, Number and Fractions stations, the big blackboard, clock and poster.
-// Stations (tag shown when close) open the Maths screens; until the learning surfaces are built
-// each is a "being set up" spot (soon: true, popup: 'station'). Its way out is on the right.
+// 22 x 16 tiles. The wide Maths board on the back wall is the focus: it opens every Maths learning
+// screen (js/screens/maths/board.js). The three arcade cabinets (games) are still "being set up"
+// spots (soon: true, popup: 'station'). Its way out is on the right.
 const STATION = { popup: 'station', soon: true, colour: 'maths' };
 export const SUMERSET = {
   id: 'sumerset',
@@ -34,70 +34,48 @@ export const SUMERSET = {
     '######################',
   ],
   props: [
-    // Back wall.
+    // Back wall: the Maths board is the focus, with a clock, posters, bunting and windows.
     { name: 'window', x: 1, y: 1 },
-    { name: 'st_number', x: 3, y: 1 },
-    { name: 'clock_wall', x: 7, y: 1 },
-    { name: 'big_board', x: 8, y: 1 },
-    { name: 'poster_times', x: 14, y: 1 },
-    { name: 'st_fractions', x: 15, y: 1 },
+    { name: 'poster_times', x: 3, y: 1 },
+    { name: 'maths_board', x: 5, y: 1 },
+    { name: 'clock_wall', x: 17, y: 1 },
     { name: 'cork_board', x: 19, y: 1 },
     { name: 'frame_a', x: 19, y: 2 },
     { name: 'frame_c', x: 20, y: 2 },
     { name: 'bunting_a', x: 1, y: 1 },
-    { name: 'bunting_b', x: 14, y: 1 },
     { name: 'bunting_a', x: 19, y: 1 },
-    // Teacher's desk (Word problems) at the front, with a globe, cubes and plants.
-    { name: 'teacher_desk', x: 9, y: 3 },
-    { name: 'green_desk', x: 11, y: 3 },
-    { name: 'cubes', x: 13, y: 4 },
-    { name: 'globe', x: 14, y: 3 },
-    { name: 'plant', x: 6, y: 3 },
-    { name: 'plant', x: 17, y: 3 },
-    // Pupil desks: two rows of three pairs facing the board.
-    { name: 'desk_b', x: 6, y: 5 }, { name: 'desk_b', x: 7, y: 5 },
-    { name: 'desk_a', x: 10, y: 5 },
-    { name: 'desk_b', x: 14, y: 5 }, { name: 'desk_b', x: 15, y: 5 },
-    { name: 'desk_b', x: 6, y: 8 }, { name: 'desk_b', x: 7, y: 8 },
-    { name: 'desk_c', x: 10, y: 8 },
-    { name: 'desk_b', x: 14, y: 8 }, { name: 'desk_b', x: 15, y: 8 },
-    // Maths rug with equipment on it.
-    { name: 'rug_numbers', x: 9, y: 10 },
-    { name: 'cubes', x: 10, y: 12 },
-    { name: 'abacus', x: 12, y: 11 },
-    // Left wall: Adding and taking away, Times and dividing, shelves.
-    { name: 'st_addsub', x: 1, y: 4 },
-    { name: 'st_muldiv', x: 1, y: 7 },
-    { name: 'shelf_a', x: 1, y: 10 },
-    { name: 'locker', x: 3, y: 10 },
-    // Right wall: Measurement, coat racks either side of the door, Shape and data.
-    { name: 'st_measure', x: 19, y: 3 },
+    // Teacher's corner on the left of the board.
+    { name: 'teacher_desk', x: 2, y: 3 },
+    { name: 'globe', x: 4, y: 3 },
+    { name: 'plant', x: 18, y: 3 },
+    { name: 'cubes', x: 19, y: 4 },
+    // Number rug in front of the board (the goshawk stands here to use it).
+    { name: 'rug_numbers', x: 9, y: 3 },
+    // Pupil desks: two rows facing the board, with a clear aisle in the middle.
+    { name: 'desk_b', x: 6, y: 6 }, { name: 'desk_b', x: 7, y: 6 },
+    { name: 'desk_a', x: 10, y: 6 },
+    { name: 'desk_b', x: 14, y: 6 }, { name: 'desk_b', x: 15, y: 6 },
+    { name: 'desk_b', x: 6, y: 9 }, { name: 'desk_b', x: 7, y: 9 },
+    { name: 'desk_c', x: 10, y: 9 },
+    { name: 'desk_b', x: 14, y: 9 }, { name: 'desk_b', x: 15, y: 9 },
+    // Walls and corners: shelves, lockers, coat racks either side of the door.
+    { name: 'shelf_a', x: 1, y: 6 },
+    { name: 'locker', x: 1, y: 9 },
     { name: 'coat_rack', x: 20, y: 5 },
     { name: 'coat_rack', x: 20, y: 9 },
-    { name: 'st_shape', x: 19, y: 11 },
-    // Bottom of the room: games corner, times tables machine, quick-fire computers.
+    { name: 'shelf_b', x: 17, y: 11 },
+    { name: 'cubes', x: 9, y: 12 },
+    { name: 'abacus', x: 12, y: 12 },
+    // Games corner: three arcade cabinets.
     { name: 'arcade_front_a', x: 3, y: 12 },
     { name: 'arcade_front_b', x: 4, y: 12 },
     { name: 'arcade_front_a', x: 5, y: 12 },
-    { name: 'machine_tables', x: 7, y: 13 },
-    { name: 'computer_row', x: 14, y: 12 },
-    { name: 'shelf_b', x: 17, y: 9 },
   ],
-  beams: [
-    { x: 1, y: 3, w: 2, len: 7, slant: 3 },
-  ],
+  beams: [],
   spots: [
     { id: 'to_hall', x: 21, y: 7, w: 1, h: 2, ...BACK },
-    { id: 'st_number', x: 3, y: 1, w: 4, h: 2, label: 'Number and place value', tag: 'Number', colour: 'maths', open: 'maths_topics', area: 'number', surface: 'blackboard' },
-    { id: 'st_fractions', x: 15, y: 1, w: 4, h: 2, label: 'Fractions, decimals and percentages', tag: 'Fractions', colour: 'maths', open: 'maths_topics', area: 'fractions', surface: 'blackboard' },
-    { id: 'st_addsub', x: 1, y: 4, w: 2, h: 2, label: 'Adding and taking away', tag: 'Add and take away', colour: 'maths', open: 'maths_topics', area: 'addsub', surface: 'blackboard' },
-    // Prototype: the first station wired to real learning, shown on a blackboard.
-    { id: 'st_muldiv', x: 1, y: 7, w: 2, h: 2, label: 'Times and dividing', tag: 'Times and dividing', colour: 'maths', open: 'maths_topics', area: 'muldiv', surface: 'blackboard' },
-    { id: 'st_measure', x: 19, y: 3, w: 2, h: 2, label: 'Measurement', tag: 'Measurement', colour: 'maths', open: 'maths_topics', area: 'measure', surface: 'blackboard' },
-    { id: 'st_shape', x: 19, y: 11, w: 2, h: 2, label: 'Shape and data', tag: 'Shape and data', colour: 'maths', open: 'maths_topics', area: 'shape,data', title: 'Shape and data', surface: 'blackboard' },
-    { id: 'word_desk', x: 9, y: 3, w: 4, h: 2, label: 'Word problems', tag: 'Word problems', colour: 'maths', open: 'word_problems', surface: 'workbook' },
-    { id: 'tables_machine', x: 7, y: 13, w: 2, h: 2, label: 'Times tables', tag: 'Times tables', colour: 'maths', open: 'times_tables', surface: 'workbook' },
-    { id: 'quickfire', x: 14, y: 12, w: 4, h: 3, label: 'Quick-fire', tag: 'Quick-fire', colour: 'maths', open: 'quickfire', surface: 'laptop' },
+    // The one place for the Maths learning: opens the Maths board menu on a blackboard.
+    { id: 'maths_board', x: 5, y: 1, w: 12, h: 2, label: 'Maths board', tag: 'Maths board', colour: 'maths', open: 'maths_board', surface: 'blackboard' },
     { id: 'game_swoop', x: 3, y: 12, w: 1, h: 3, label: 'Goshawk Swoop', tag: 'Games', ...STATION },
     { id: 'game_pairs', x: 4, y: 12, w: 1, h: 3, label: 'Memory Pairs', ...STATION },
     { id: 'game_nest', x: 5, y: 12, w: 1, h: 3, label: 'Flight to the Nest', ...STATION },

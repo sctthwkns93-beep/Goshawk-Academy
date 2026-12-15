@@ -49,6 +49,31 @@ function bead(g, x, y, c) {
 }
 
 export const DRAWN = [
+  // The Maths board: a wide class blackboard with the four operation signs, the one place that
+  // opens all the Maths learning (Topic practice, Times tables, Quick-fire, Word problems).
+  {
+    name: 'maths_board', w: 192, h: 32,
+    draw(g) {
+      box(g, 0, 0, 192, 29, WOOD_D);
+      px(g, WOOD, 1, 1, 190, 1);
+      px(g, BOARD, 4, 4, 184, 18);
+      px(g, '#1d382d', 4, 4, 184, 1);
+      const signs = [
+        [['..#..', '..#..', '#####', '..#..', '..#..'], YELLOW],
+        [['.....', '.....', '#####', '.....', '.....'], '#f0a0b8'],
+        [['#...#', '.#.#.', '..#..', '.#.#.', '#...#'], '#9fe3a0'],
+        [['..#..', '.....', '#####', '.....', '..#..'], '#9fd3f5'],
+      ];
+      signs.forEach(([rows, c], i) => glyph(g, rows, 22 + i * 32, 5, 3, c));
+      // Chalk scribbles either side, and a number line along the bottom of the board.
+      px(g, CREAM, 8, 8, 8, 1); px(g, CREAM, 8, 12, 5, 1); px(g, CREAM, 8, 16, 9, 1);
+      px(g, CREAM, 156, 8, 24, 1); px(g, CREAM, 156, 12, 18, 1); px(g, CREAM, 156, 16, 22, 1);
+      // Chalk tray with chalk and a duster.
+      px(g, WOOD, 4, 22, 184, 4);
+      px(g, CREAM, 90, 22, 6, 2); px(g, '#f0a0b8', 99, 22, 4, 2); px(g, '#9fd3f5', 106, 22, 4, 2);
+      px(g, K, 150, 21, 10, 3); px(g, '#8a7a66', 151, 21, 8, 2);
+    },
+  },
   // The big class blackboard with a number line underneath (the sticker total goes here later).
   {
     name: 'big_board', w: 96, h: 32,

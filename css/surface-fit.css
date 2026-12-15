@@ -159,24 +159,44 @@
 }
 
 /* Times tables page inside the workbook: both cards share the height so nothing scrolls. */
-#app[data-surface="workbook"] .qf-card { padding: clamp(8px, 1.6dvh, 16px) clamp(10px, 2vw, 18px); gap: clamp(4px, 1dvh, 8px); }
-#app[data-surface="workbook"] .qf-card h2 { margin: 0; font-size: clamp(20px, 3.4dvh, 28px); }
-#app[data-surface="workbook"] .qf-card .lead { margin: 0; font-size: clamp(16px, 2.6dvh, 22px); line-height: 1.2; }
-#app[data-surface="workbook"] .qf-card .muted { margin: 0; font-size: clamp(14px, 2.2dvh, 18px); line-height: 1.2; }
-#app[data-surface="workbook"] .qf-card .qf-best { margin: 0; font-size: clamp(14px, 2.2dvh, 18px); }
-#app[data-surface="workbook"] .qf-card .btn-big { min-height: clamp(42px, 7dvh, 60px); }
-#app[data-surface="workbook"] .table-grid { grid-template-columns: repeat(auto-fit, minmax(clamp(52px, 8dvh, 74px), 1fr)); gap: clamp(5px, 1dvh, 10px); }
-#app[data-surface="workbook"] .table-btn { min-height: clamp(40px, 7dvh, 60px); padding: 0; font-size: clamp(20px, 3.4dvh, 28px); }
+#app[data-surface] .qf-card { padding: clamp(8px, 1.6dvh, 16px) clamp(10px, 2vw, 18px); gap: clamp(4px, 1dvh, 8px); }
+#app[data-surface] .qf-card h2 { margin: 0; font-size: clamp(20px, 3.4dvh, 28px); }
+#app[data-surface] .qf-card .lead { margin: 0; font-size: clamp(16px, 2.6dvh, 22px); line-height: 1.2; }
+#app[data-surface] .qf-card .muted { margin: 0; font-size: clamp(14px, 2.2dvh, 18px); line-height: 1.2; }
+#app[data-surface] .qf-card .qf-best { margin: 0; font-size: clamp(14px, 2.2dvh, 18px); }
+#app[data-surface] .qf-card .btn-big { min-height: clamp(42px, 7dvh, 60px); }
+#app[data-surface] .table-grid { grid-template-columns: repeat(auto-fit, minmax(clamp(52px, 8dvh, 74px), 1fr)); gap: clamp(5px, 1dvh, 10px); }
+#app[data-surface] .table-btn { min-height: clamp(40px, 7dvh, 60px); padding: 0; font-size: clamp(20px, 3.4dvh, 28px); }
 @media (max-height: 700px) {
-  #app[data-surface="workbook"] .qf-card .muted:not(.qf-best) { display: none; }
+  #app[data-surface] .qf-card .muted:not(.qf-best) { display: none; }
 }
 
 /* Quick-fire setup inside the laptop: smaller chips and tighter spacing so Level, Questions and Start fit. */
-#app[data-surface="laptop"] .qf-card .chip-row { gap: clamp(4px, 0.8dvh, 8px); margin: 0; }
-#app[data-surface="laptop"] .qf-card .chip { min-height: clamp(32px, 5.2dvh, 44px); padding: 2px 12px; font-size: clamp(15px, 2.4dvh, 19px); }
-#app[data-surface="laptop"] .qf-card h2 { margin: clamp(2px, 0.6dvh, 8px) 0 0; font-size: clamp(18px, 3dvh, 24px); }
-#app[data-surface="laptop"] .qf-card .lead { margin: 0; font-size: clamp(16px, 2.6dvh, 22px); }
-#app[data-surface="laptop"] .qf-card .qf-best { margin: 0; min-height: 0; font-size: clamp(13px, 2dvh, 17px); }
-#app[data-surface="laptop"] .qf-card .btn-big { min-height: clamp(40px, 6.5dvh, 56px); margin-top: 0; }
-#app[data-surface="laptop"] .qf-card { gap: clamp(3px, 0.8dvh, 8px); padding: clamp(8px, 1.4dvh, 16px); }
-@media (max-height: 700px) { #app[data-surface="laptop"] .qf-card .lead { display: none; } }
+#app[data-surface] .qf-card .chip-row { gap: clamp(4px, 0.8dvh, 8px); margin: 0; }
+#app[data-surface] .qf-card .chip { min-height: clamp(32px, 5.2dvh, 44px); padding: 2px 12px; font-size: clamp(15px, 2.4dvh, 19px); }
+#app[data-surface] .qf-card h2 { margin: clamp(2px, 0.6dvh, 8px) 0 0; font-size: clamp(18px, 3dvh, 24px); }
+#app[data-surface] .qf-card .lead { margin: 0; font-size: clamp(16px, 2.6dvh, 22px); }
+#app[data-surface] .qf-card .qf-best { margin: 0; min-height: 0; font-size: clamp(13px, 2dvh, 17px); }
+#app[data-surface] .qf-card .btn-big { min-height: clamp(40px, 6.5dvh, 56px); margin-top: 0; }
+#app[data-surface] .qf-card { gap: clamp(3px, 0.8dvh, 8px); padding: clamp(8px, 1.4dvh, 16px); }
+@media (max-height: 700px) { #app[data-surface] .qf-card:has(.chip-row) .lead { display: none; } }
+
+/* The Maths board menu: four big rows, roomy on every screen (never more than four). */
+#app[data-surface] .board-menu { padding: clamp(10px, 2dvh, 20px); }
+#app[data-surface] .board-menu .topic-list { grid-template-columns: 1fr; gap: clamp(8px, 1.8dvh, 16px); }
+#app[data-surface] .board-row { min-height: clamp(56px, 11dvh, 92px); gap: 12px; padding: 6px 14px; }
+#app[data-surface] .board-row .topic-name { font-size: clamp(22px, 4.2dvh, 34px); flex: 1; }
+#app[data-surface] .board-icon { width: clamp(34px, 6dvh, 48px); height: clamp(34px, 6dvh, 48px); display: grid; place-items: center; flex: none; }
+#app[data-surface] .board-icon svg { width: 70%; height: 70%; }
+#app[data-surface] .board-about { font-size: clamp(14px, 2.4dvh, 19px); color: var(--muted); text-align: right; }
+@media (max-width: 400px) { #app[data-surface] .board-about { display: none; } }
+
+/* Topic areas list: six rows in one column. */
+#app[data-surface] .areas-list { grid-template-columns: 1fr; }
+#app[data-surface] .areas-list .topic-row { min-height: clamp(44px, 9dvh, 72px); }
+#app[data-surface] .areas-list .topic-name { font-size: clamp(19px, 3.6dvh, 28px); }
+/* Area list has plenty of room, so it is never squeezed like the long topic lists. */
+#app[data-surface] .areas-list { gap: 8px !important; }
+#app[data-surface] .areas-list .topic-row { min-height: clamp(48px, 9dvh, 72px) !important; padding-top: 4px !important; padding-bottom: 4px !important; }
+#app[data-surface] .areas-list .topic-name { font-size: clamp(19px, 3.6dvh, 28px) !important; }
+#app[data-surface] .areas-list .topic-mark { width: 28px !important; height: 28px !important; }
