@@ -16,7 +16,9 @@ let current = null;
 export async function showWorld(child, { onBack, at = null }) {
   applyTheme(child.theme);
   let images = null;
-  let room = (at && ROOMS[at.room]) || ROOMS.atrium;
+  // Parents can switch plaza mini games off for a child: their spots are left out of the map.
+  const forChild = (r) => (child.plaza_games_on === false ? { ...r, spots: (r.spots || []).filter((s) => !s.plaza) } : r);
+  let room = forChild((at && ROOMS[at.room]) || ROOMS.atrium);
   let busy = false;
 
   const leave = () => { if (current) current.stop(); current = null; onBack(); };
@@ -58,7 +60,7 @@ export async function showWorld(child, { onBack, at = null }) {
 
   // Swap rooms behind a quick fade. from: the room we came out of.
   function enter(id, from) {
-    const next = ROOMS[id];
+    const next = ROOMS[id] && forChild(ROOMS[id]);
     if (!next) return;
     busy = true;
     fade.classList.add('on');

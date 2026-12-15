@@ -105,6 +105,9 @@ function showChildForm({ child = null, onDone }) {
   const readAloud = el('input', { type: 'checkbox', class: 'switch', id: 'read-switch' });
   readAloud.checked = Boolean(child?.auto_read_aloud);
 
+  const plazaGames = el('input', { type: 'checkbox', class: 'switch', id: 'plaza-switch' });
+  plazaGames.checked = child?.plaza_games_on !== false;
+
   const timeSection = editing ? el('div', { class: 'form-section' },
     el('h2', {}, 'Time and reading'),
     el('label', {}, 'Daily time limit'),
@@ -114,6 +117,8 @@ function showChildForm({ child = null, onDone }) {
     el('p', { class: 'hint' }, 'The app rests at these times, for example after bedtime.'),
     quietTimes,
     el('label', { class: 'switch-row', for: 'read-switch' }, el('span', {}, 'Read questions aloud automatically'), readAloud),
+    el('label', { class: 'switch-row', for: 'plaza-switch' }, el('span', {}, 'Plaza mini games'), plazaGames),
+    el('p', { class: 'hint' }, 'The fishing game in the school hall, and any later plaza games. They count towards the daily time limit and quiet hours. Switch off to hide them.'),
   ) : null;
 
   const save = el('button', { class: 'btn btn-wide', type: 'submit' }, editing ? 'Save changes' : 'Add child');
@@ -132,6 +137,7 @@ function showChildForm({ child = null, onDone }) {
       settings.quiet_end = quietOn.checked ? quietEnd.value : null;
       // Only sent when changed, so the form still works before database step 002 has been run.
       if (readAloud.checked !== Boolean(child.auto_read_aloud)) settings.auto_read_aloud = readAloud.checked;
+      if (plazaGames.checked !== (child.plaza_games_on !== false)) settings.plaza_games_on = plazaGames.checked;
     }
     await busy(save, async () => {
       try {
@@ -139,10 +145,14 @@ function showChildForm({ child = null, onDone }) {
         else await addChild({ nickname: name, year_group: year });
         onDone();
       } catch (err) {
-        const missing = String(err?.message || '').includes('auto_read_aloud');
+        const text = String(err?.message || '');
+        const missing = text.includes('auto_read_aloud');
+        const missingPlaza = text.includes('plaza_games_on');
         msgArea.append(message(missing
           ? 'Could not save read aloud. The database step for Phase 9 (patch 002) needs running in Supabase first.'
-          : `Could not save. ${err?.message || 'Check the internet connection and try again.'}`));
+          : missingPlaza
+            ? 'Could not save the plaza games switch. The database step for the fishing game (patch 003) needs running in Supabase first.'
+            : `Could not save. ${err?.message || 'Check the internet connection and try again.'}`));
       }
     });
   } },
