@@ -73,6 +73,10 @@ const BEHAVIOUR = {
   desk_a: { block: [2, 1] },
   desk_b: { block: [1, 1] },
   desk_c: { block: [2, 1] },
+  chair_back: { block: [1, 1] },
+  desk_apple: { block: [1, 1] },
+  desk_paper: { block: [1, 1] },
+  desk_ink: { block: [1, 1] },
   teacher_desk: { block: [2, 1] },
   green_desk: { block: [2, 1] },
   board_wall: { block: [0, 0], layer: 'wall' },
@@ -109,6 +113,8 @@ const DRAWN_BEHAVIOUR = {
   abacus: { block: [2, 1] },
   coat_rack: { block: [1, 1] },
   rug_numbers: { block: [0, 0], layer: 'floor' },
+  window_side: { block: [0, 0], layer: 'wall' },
+  sign_games: { block: [1, 1] },
 };
 
 // Where each drawn prop sits on the custom sheet (the cone takes the top left corner).

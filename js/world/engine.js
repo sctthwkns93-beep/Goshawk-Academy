@@ -129,6 +129,28 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
     }
     g.clip();
     for (const b of room.beams) {
+      // dir 'right': light from a window in the left wall, spreading across the floor to the
+      // right (w is its height, slant moves the far end down).
+      if (b.dir === 'right') {
+        const bx = b.x * TILE;
+        const by = b.y * TILE;
+        const h = b.w * TILE;
+        const sl = (b.slant || 0) * TILE;
+        const bx1 = bx + b.len * TILE;
+        const fadeR = g.createLinearGradient(bx, 0, bx1, 0);
+        fadeR.addColorStop(0, BEAM + '0.45)');
+        fadeR.addColorStop(0.6, BEAM + '0.22)');
+        fadeR.addColorStop(1, BEAM + '0)');
+        g.fillStyle = fadeR;
+        g.beginPath();
+        g.moveTo(bx, by);
+        g.lineTo(bx1, by + sl);
+        g.lineTo(bx1, by + h + sl);
+        g.lineTo(bx, by + h);
+        g.closePath();
+        g.fill();
+        continue;
+      }
       const x0 = b.x * TILE;
       const y0 = b.y * TILE;
       const w = b.w * TILE;
@@ -324,7 +346,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
     }
   }
 
-  function draw() {
+  function draw(now = performance.now()) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = OUTSIDE;
@@ -350,7 +372,29 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
     items.push({ y: walker.y + TILE / 2, draw: drawWalker });
     items.sort((a, b) => a.y - b.y);
     for (const it of items) it.draw();
+    drawGlow(now);
     drawTags();
+  }
+
+  // A small bouncing "!" bubble over spots marked glow: true (the Maths board), so the child
+  // can see where to go. Hidden while the walker is next to that spot.
+  function drawGlow(now) {
+    for (const s of spots) {
+      if (!s.glow || s === near) continue;
+      const bob = Math.round(Math.sin(now / 260) * 2);
+      const cx = Math.round((s.x + s.w / 2) * TILE);
+      const top = s.y * TILE - 13 + bob;
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+      ctx.fillRect(cx - 5, top + 1, 11, 12);
+      ctx.fillStyle = '#2b2230';
+      ctx.fillRect(cx - 6, top - 1, 12, 12);
+      ctx.fillStyle = '#ffd34d';
+      ctx.fillRect(cx - 5, top, 10, 10);
+      ctx.fillStyle = '#2b2230';
+      ctx.fillRect(cx - 1, top + 2, 2, 4);
+      ctx.fillRect(cx - 1, top + 7, 2, 2);
+      ctx.fillRect(cx - 1, top + 11, 2, 2);
+    }
   }
 
   // Door names, drawn at screen size so the words stay sharp and readable.

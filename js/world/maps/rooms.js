@@ -51,34 +51,50 @@ export const SUMERSET = {
     { name: 'cubes', x: 19, y: 4 },
     // Number rug in front of the board (the goshawk stands here to use it).
     { name: 'rug_numbers', x: 9, y: 3 },
-    // Pupil desks: two rows facing the board, with a clear aisle in the middle.
-    { name: 'desk_b', x: 6, y: 6 }, { name: 'desk_b', x: 7, y: 6 },
-    { name: 'desk_a', x: 10, y: 6 },
-    { name: 'desk_b', x: 14, y: 6 }, { name: 'desk_b', x: 15, y: 6 },
-    { name: 'desk_b', x: 6, y: 9 }, { name: 'desk_b', x: 7, y: 9 },
-    { name: 'desk_c', x: 10, y: 9 },
-    { name: 'desk_b', x: 14, y: 9 }, { name: 'desk_b', x: 15, y: 9 },
-    // Walls and corners: shelves, lockers, coat racks either side of the door.
+    // Pupil desks: three pairs in two rows facing the board, each with a chair behind it,
+    // and a few left with books, paper and ink on them.
+    { name: 'desk_paper', x: 6, y: 6 }, { name: 'desk_b', x: 7, y: 6 },
+    { name: 'desk_b', x: 10, y: 6 }, { name: 'desk_apple', x: 11, y: 6 },
+    { name: 'desk_ink', x: 14, y: 6 }, { name: 'desk_b', x: 15, y: 6 },
+    { name: 'desk_b', x: 6, y: 9 }, { name: 'desk_ink', x: 7, y: 9 },
+    { name: 'desk_paper', x: 10, y: 9 }, { name: 'desk_b', x: 11, y: 9 },
+    { name: 'desk_b', x: 14, y: 9 }, { name: 'desk_apple', x: 15, y: 9 },
+    { name: 'chair_back', x: 6, y: 7 }, { name: 'chair_back', x: 7, y: 7 },
+    { name: 'chair_back', x: 10, y: 7 }, { name: 'chair_back', x: 11, y: 7 },
+    { name: 'chair_back', x: 14, y: 7 }, { name: 'chair_back', x: 15, y: 7 },
+    { name: 'chair_back', x: 6, y: 10 }, { name: 'chair_back', x: 7, y: 10 },
+    { name: 'chair_back', x: 10, y: 10 }, { name: 'chair_back', x: 11, y: 10 },
+    { name: 'chair_back', x: 14, y: 10 }, { name: 'chair_back', x: 15, y: 10 },
+    // Left wall: windows letting the sun in, shelves and a locker between them.
+    { name: 'window_side', x: 0, y: 4 },
+    { name: 'window_side', x: 0, y: 8 },
     { name: 'shelf_a', x: 1, y: 6 },
     { name: 'locker', x: 1, y: 9 },
+    // Right wall: coat racks either side of the door to the hall.
     { name: 'coat_rack', x: 20, y: 5 },
     { name: 'coat_rack', x: 20, y: 9 },
-    { name: 'shelf_b', x: 17, y: 11 },
-    { name: 'cubes', x: 9, y: 12 },
-    { name: 'abacus', x: 12, y: 12 },
-    // Games corner: three arcade cabinets.
-    { name: 'arcade_front_a', x: 3, y: 12 },
-    { name: 'arcade_front_b', x: 4, y: 12 },
-    { name: 'arcade_front_a', x: 5, y: 12 },
+    { name: 'shelf_b', x: 17, y: 12 },
+    { name: 'cubes', x: 10, y: 13 },
+    { name: 'abacus', x: 13, y: 13 },
+    // Games corner: a rug, three arcade cabinets and a sign.
+    { name: 'rug_red', x: 2, y: 11 },
+    { name: 'arcade_front_a', x: 3, y: 10 },
+    { name: 'arcade_front_b', x: 4, y: 10 },
+    { name: 'arcade_front_a', x: 5, y: 10 },
+    { name: 'sign_games', x: 6, y: 12 },
   ],
-  beams: [],
+  // Sunlight from the two left windows, spreading across the floor.
+  beams: [
+    { dir: 'right', x: 1, y: 4, w: 2, len: 9, slant: 2 },
+    { dir: 'right', x: 1, y: 8, w: 2, len: 9, slant: 2 },
+  ],
   spots: [
     { id: 'to_hall', x: 21, y: 7, w: 1, h: 2, ...BACK },
     // The one place for the Maths learning: opens the Maths board menu on a blackboard.
-    { id: 'maths_board', x: 5, y: 1, w: 12, h: 2, label: 'Maths board', tag: 'Maths board', colour: 'maths', open: 'maths_board', surface: 'blackboard' },
-    { id: 'game_swoop', x: 3, y: 12, w: 1, h: 3, label: 'Goshawk Swoop', tag: 'Games', colour: 'maths', open: 'game_swoop', surface: 'arcade' },
-    { id: 'game_pairs', x: 4, y: 12, w: 1, h: 3, label: 'Memory Pairs', colour: 'maths', open: 'game_pairs', surface: 'arcade' },
-    { id: 'game_nest', x: 5, y: 12, w: 1, h: 3, label: 'Flight to the Nest', colour: 'maths', open: 'game_nest', surface: 'arcade' },
+    { id: 'maths_board', x: 5, y: 1, w: 12, h: 2, label: 'Maths board', tag: 'Maths board', colour: 'maths', open: 'maths_board', surface: 'blackboard', glow: true },
+    { id: 'game_swoop', x: 3, y: 10, w: 1, h: 3, label: 'Goshawk Swoop', tag: 'Games', colour: 'maths', open: 'game_swoop', surface: 'arcade' },
+    { id: 'game_pairs', x: 4, y: 10, w: 1, h: 3, label: 'Memory Pairs', colour: 'maths', open: 'game_pairs', surface: 'arcade' },
+    { id: 'game_nest', x: 5, y: 10, w: 1, h: 3, label: 'Flight to the Nest', colour: 'maths', open: 'game_nest', surface: 'arcade' },
   ],
   start: { x: 20, y: 7, dir: 'left' },
 };

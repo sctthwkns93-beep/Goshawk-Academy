@@ -258,13 +258,42 @@ export const DRAWN = [
   {
     name: 'rug_numbers', w: 64, h: 48,
     draw(g) {
-      box(g, 0, 0, 64, 48, TEAL);
-      px(g, '#1f9c90', 2, 2, 60, 44);
+      px(g, 'rgba(60, 40, 20, 0.28)', 2, 46, 62, 2);
+      px(g, 'rgba(60, 40, 20, 0.28)', 62, 2, 2, 44);
+      box(g, 0, 0, 62, 46, TEAL);
+      px(g, '#1f9c90', 2, 2, 58, 42);
       const pal = ['#f7c6c0', '#c9e6f7', '#fbe6a6', '#cdeccb', '#e3d2f5'];
       for (let j = 0; j < 5; j++) for (let i = 0; i < 6; i++) {
         px(g, pal[(i + j * 2) % 5], 4 + i * 9, 4 + j * 8, 8, 7);
         px(g, K, 6 + i * 9, 6 + j * 8, 2, 3);
       }
+    },
+  },
+  // A window in the left side wall (the wall is a thin strip seen edge on): frame and glass,
+  // drawn in the right hand part of the tile where the wall edge is.
+  {
+    name: 'window_side', w: 16, h: 32,
+    draw(g) {
+      px(g, K, 9, 1, 7, 30);
+      px(g, CREAM, 10, 2, 5, 28);
+      px(g, '#a9d8f2', 11, 3, 3, 12);
+      px(g, '#a9d8f2', 11, 17, 3, 12);
+      px(g, '#e4f5ff', 11, 3, 1, 5);
+      px(g, '#e4f5ff', 11, 17, 1, 5);
+    },
+  },
+  // A little standing sign for the games corner: a board with a joystick on it.
+  {
+    name: 'sign_games', w: 14, h: 22,
+    draw(g) {
+      px(g, WOOD_D, 6, 12, 2, 10);
+      px(g, K, 3, 20, 8, 2);
+      box(g, 0, 0, 14, 13, PURPLE);
+      px(g, '#ff5fd2', 1, 1, 12, 1);
+      px(g, K, 4, 8, 6, 3); px(g, '#3a2a63', 5, 9, 4, 1);
+      px(g, K, 6, 4, 2, 4);
+      disc(g, 7, 4, 1, RED, K);
+      px(g, YELLOW, 10, 9, 1, 1);
     },
   },
 ];
