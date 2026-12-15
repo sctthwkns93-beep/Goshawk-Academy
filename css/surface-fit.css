@@ -1,0 +1,110 @@
+/* Blackboard surface: everything fits on the screen without scrolling, and the chosen Year is clear.
+   Sizes follow the height of the screen (dvh, the visible height with the browser bar showing),
+   so they work on a tablet with a browser bar, an iPad upright or on its side, and a phone.
+   Loaded after chalk.css so these sizes win. The board itself still scrolls as a safety net on
+   very small screens, but the normal screens are sized not to need it. */
+
+#app[data-surface="blackboard"] { overflow-x: hidden; }
+#app[data-surface="blackboard"] .screen { height: 100%; min-height: 0; }
+#app[data-surface="blackboard"] .bar { padding: 8px 12px 2px; grid-template-columns: 48px 1fr 48px; }
+#app[data-surface="blackboard"] .bar .icon-btn { width: 44px; height: 44px; }
+#app[data-surface="blackboard"] .bar-title { font-size: clamp(22px, 4.2dvh, 32px); line-height: 1.15; }
+#app[data-surface="blackboard"] .screen-body {
+  padding: 2px 16px 10px; min-height: 0; display: flex; flex-direction: column;
+}
+
+/* The chosen Year (and any chosen chip) is filled in yellow with dark writing. */
+#app[data-surface="blackboard"] .chip { min-height: clamp(38px, 5.6dvh, 52px); padding: 4px 18px; font-size: clamp(18px, 3.2dvh, 24px); margin: 0; }
+#app[data-surface="blackboard"] .chip[aria-pressed="true"] {
+  background: var(--accent); color: var(--accent-text); border-color: var(--accent);
+  -webkit-text-stroke: 0.6px var(--accent-text); filter: none;
+}
+#app[data-surface="blackboard"] .chip-row { margin-bottom: clamp(6px, 1.4dvh, 12px); gap: 10px; flex-shrink: 0; }
+
+/* ---------- Questions ---------- */
+#app[data-surface="blackboard"] .activity-body { gap: clamp(6px, 1.3dvh, 12px); flex: 1; }
+#app[data-surface="blackboard"] .question-card {
+  flex: 0 1 auto; min-height: clamp(60px, 11dvh, 130px); padding: 6px 16px; gap: 8px;
+}
+#app[data-surface="blackboard"] .question-prompt { font-size: clamp(28px, 6.2dvh, 52px); }
+#app[data-surface="blackboard"] .question-long { font-size: clamp(20px, 3.6dvh, 28px) !important; }
+#app[data-surface="blackboard"] .question-picture svg { max-height: 24dvh; }
+#app[data-surface="blackboard"] .speak-btn { width: 44px; height: 44px; }
+#app[data-surface="blackboard"] .speak-btn svg { width: 24px; height: 24px; }
+
+/* Number pad: the keys share whatever height is left, never more than a normal key. */
+#app[data-surface="blackboard"] .pad { flex: 1 1 0; min-height: 0; gap: clamp(6px, 1.2dvh, 10px); justify-content: flex-start; }
+#app[data-surface="blackboard"] .pad-display { min-height: 0; height: clamp(42px, 7.6dvh, 70px); flex-shrink: 0; font-size: clamp(26px, 5.2dvh, 40px); }
+#app[data-surface="blackboard"] .pad-keys {
+  flex: 1 1 0; min-height: 0; max-height: calc(4 * 72px + 3 * 10px);
+  grid-template-rows: repeat(4, minmax(0, 1fr)); gap: clamp(6px, 1.2dvh, 10px);
+}
+#app[data-surface="blackboard"] .pad-key { min-height: 0; font-size: clamp(22px, 4.6dvh, 40px); }
+#app[data-surface="blackboard"] .pad-check { flex-shrink: 0; min-height: 0; height: clamp(42px, 7.4dvh, 62px); font-size: clamp(20px, 3.6dvh, 28px); }
+#app[data-surface="blackboard"] .pad-minus { min-height: 0; height: 40px; }
+
+/* Choice buttons (two columns) share the height left, never more than a normal button. */
+#app[data-surface="blackboard"] .answer-grid { flex: 1 1 0; min-height: 0; max-height: 40dvh; grid-auto-rows: minmax(0, 1fr); gap: clamp(8px, 1.6dvh, 14px); }
+#app[data-surface="blackboard"] .answer-btn { min-height: 0; font-size: clamp(22px, 4.6dvh, 38px); }
+#app[data-surface="blackboard"] .answer-grid-long .answer-btn { font-size: clamp(18px, 3.4dvh, 26px); }
+
+/* Hints and explanations are compact. */
+#app[data-surface="blackboard"] .feedback { flex-shrink: 0; }
+#app[data-surface="blackboard"] .feedback-ok,
+#app[data-surface="blackboard"] .feedback-hint,
+#app[data-surface="blackboard"] .feedback-wrong { padding: clamp(6px, 1.2dvh, 12px) 14px; border-width: 3px; }
+#app[data-surface="blackboard"] .feedback-title { font-size: clamp(20px, 3.8dvh, 30px); }
+#app[data-surface="blackboard"] .feedback-answer { font-size: clamp(18px, 3.2dvh, 26px); }
+#app[data-surface="blackboard"] .muted,
+#app[data-surface="blackboard"] .feedback-text { font-size: clamp(16px, 2.8dvh, 22px); margin-top: 2px !important; }
+#app[data-surface="blackboard"] .feedback-line .speak-btn { width: 38px; height: 38px; }
+#app[data-surface="blackboard"] .feedback .btn { min-height: 44px; margin-top: 8px; padding: 6px 20px; font-size: clamp(20px, 3.4dvh, 26px); }
+/* Once the answer is shown (there is a Next button), the input is not needed, so it makes room. */
+#app[data-surface="blackboard"] .activity-body:has(.feedback .btn) .pad,
+#app[data-surface="blackboard"] .activity-body:has(.feedback .btn) .answer-grid { display: none; }
+
+/* ---------- Topic list ---------- */
+#app[data-surface="blackboard"] .topics-body { display: flex; flex-direction: column; gap: clamp(6px, 1.2dvh, 10px); min-height: 0; }
+#app[data-surface="blackboard"] .topics-body > .bar-note { display: none; }
+#app[data-surface="blackboard"] .topics-body .card { padding: clamp(8px, 1.6dvh, 16px) 16px; margin: 0; }
+#app[data-surface="blackboard"] .topics-mixed { gap: 12px; }
+#app[data-surface="blackboard"] .topics-mixed h2 { margin: 0 0 2px; font-size: clamp(22px, 3.8dvh, 30px); }
+#app[data-surface="blackboard"] .topics-mixed p { margin: 0; line-height: 1.25; }
+#app[data-surface="blackboard"] .topics-mixed .btn-big { min-height: clamp(44px, 7dvh, 60px); margin-top: 0; font-size: clamp(22px, 3.8dvh, 28px); }
+#app[data-surface="blackboard"] .topic-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: clamp(5px, 1dvh, 8px); }
+#app[data-surface="blackboard"] .topic-row { min-height: clamp(40px, 6.2dvh, 56px); padding: 4px 12px; }
+#app[data-surface="blackboard"] .topic-name { font-size: clamp(19px, 3.4dvh, 26px); line-height: 1.15; }
+#app[data-surface="blackboard"] .topic-mark { width: 28px; height: 28px; }
+
+/* Phones: Mixed practice sits in one row (text left, Go button right) to leave room for 7 topics. */
+@media (max-width: 560px) {
+  #app[data-surface="blackboard"] .topics-mixed { flex-direction: row; align-items: center; }
+  #app[data-surface="blackboard"] .topics-mixed .muted { font-size: clamp(14px, 2.3dvh, 17px); }
+  #app[data-surface="blackboard"] .topics-mixed .btn-big { padding: 0 16px; }
+  #app[data-surface="blackboard"] .topic-row { min-height: clamp(36px, 5.4dvh, 48px); }
+  #app[data-surface="blackboard"] .topic-name { font-size: clamp(17px, 3dvh, 22px); }
+  #app[data-surface="blackboard"] .chip-row { margin-bottom: 6px; }
+  #app[data-surface="blackboard"] .bar { padding-bottom: 0; }
+}
+
+/* ---------- End screen ---------- */
+#app[data-surface="blackboard"] .end-body { padding-top: 4px; gap: clamp(6px, 1.4dvh, 14px); flex: 1; min-height: 0; }
+#app[data-surface="blackboard"] .end-goshawk { height: clamp(90px, 26dvh, 240px); }
+#app[data-surface="blackboard"] .end-card { padding: clamp(10px, 1.8dvh, 20px) 16px; margin: 0; }
+#app[data-surface="blackboard"] .end-title { font-size: clamp(24px, 4.4dvh, 32px) !important; }
+#app[data-surface="blackboard"] .end-score { font-size: clamp(18px, 3dvh, 22px); }
+#app[data-surface="blackboard"] .end-card .btn { min-height: 48px; margin-top: 8px; }
+
+/* Wide and short (a phone on its side): put the pad and question side by side is not needed yet;
+   just tighten the header. */
+@media (max-height: 640px) {
+  #app[data-surface="blackboard"] .topic-row { min-height: 34px; padding-top: 2px; padding-bottom: 2px; }
+  #app[data-surface="blackboard"] .topic-list { gap: 4px; }
+  #app[data-surface="blackboard"] .chip { min-height: 34px; }
+  #app[data-surface="blackboard"] .topics-body .card { padding-top: 6px; padding-bottom: 6px; }
+  #app[data-surface="blackboard"] .topics-mixed h2 { font-size: 20px; }
+}
+@media (max-height: 520px) {
+  #app[data-surface="blackboard"] { border-width: 6px; border-bottom-width: 10px; }
+  #app[data-surface="blackboard"] .bar { padding-top: 4px; }
+}
