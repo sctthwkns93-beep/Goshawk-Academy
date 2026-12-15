@@ -137,7 +137,7 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
 
   // ---- Flow ----
   function setState(next) { state = next; stateT = 0; }
-  function say(text) { status.textContent = text || '\u00a0'; }
+  function say(text) { status.textContent = text || '\u00a0'; status.classList.toggle('quiet', !text); }
 
   function begin() {
     intro.remove();
@@ -174,12 +174,8 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
     caught.push(got);
     countEl.textContent = `${caught.length} caught`;
     playCorrect();
-    if (got.kind === 'fish') {
-      say(`You caught ${withArticle(got.fish.name.toLowerCase())}! Back it goes.`);
-    } else {
-      say('Something is on the line!');
-      if (got.isNew) { found.add(got.supply.id); supplies.push(got.supply.id); }
-    }
+    say('');
+    if (got.kind === 'supply' && got.isNew) { found.add(got.supply.id); supplies.push(got.supply.id); }
     rings.push({ x: floatPos().x, y: floatPos().y, age: 0, max: 900 });
     setState('result');
     castBtn.textContent = 'Nice!';
@@ -211,18 +207,35 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
     say('Tap to cast');
   }
 
-  function showSupplyPopup(got) {
+  // Shows what was caught, big and clear. The clock stays paused until the child carries on.
+  function showCatchPopup(got) {
     paused = true;
     let done = false;
     const close = () => { if (done) return; done = true; forget(); overlay.remove(); paused = false; afterResult(); };
     const forget = openPopup(close);
-    const sprite = el('img', { class: 'fishing-find', alt: got.supply.name, src: spriteUrl(supplySprite(got.supply.id), 8) });
+    const isFish = got.kind === 'fish';
+    const name = isFish ? got.fish.name.toLowerCase() : got.supply.name;
+    const picture = isFish ? fishSprite(got.fish.id) : supplySprite(got.supply.id);
+    let heading, text, button;
+    if (isFish) {
+      heading = `You caught ${withArticle(name)}!`;
+      text = 'Into the pond it goes. Keep fishing!';
+      button = 'Throw it back';
+    } else if (got.isNew) {
+      heading = `You found ${withArticle(name)}!`;
+      text = 'It is a new school supply for your collection.';
+      button = 'Brilliant';
+    } else {
+      heading = `${capital(withArticle(name))} again!`;
+      text = 'You already have one of these. Keep fishing for the others.';
+      button = 'OK';
+    }
     const overlay = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true' },
       el('div', { class: 'dialog centre-text' },
-        el('h2', {}, got.isNew ? `You found ${withArticle(got.supply.name)}!` : `${capital(withArticle(got.supply.name))} again!`),
-        sprite,
-        el('p', {}, got.isNew ? 'It is a new school supply for your collection.' : 'You already have one of these. Keep fishing for the others.'),
-        el('div', { class: 'row' }, el('button', { class: 'btn', onclick: close }, got.isNew ? 'Brilliant' : 'OK'))));
+        el('h2', {}, heading),
+        el('img', { class: 'fishing-find', alt: name, src: spriteUrl(picture, 8) }),
+        el('p', {}, text),
+        el('div', { class: 'row' }, el('button', { class: 'btn', onclick: close }, button))));
     document.body.append(overlay);
   }
 
@@ -285,12 +298,13 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
       }
       if (stateT >= S.biteMs) miss('It got away!');
     } else if (state === 'result') {
-      const got = caught[caught.length - 1];
-      if (resultKind === 'supply' && stateT >= S.jumpMs) {
-        resultKind = 'fish'; // shown once: from here on wait for the pop-up
-        showSupplyPopup(got);
-        setState('popup');
-      } else if (resultKind !== 'supply' && stateT >= S.resultMs) {
+      if (resultKind !== 'miss') {
+        // Every catch is shown in a pop-up, which stops the clock until the child carries on.
+        if (stateT >= S.jumpMs) {
+          showCatchPopup(caught[caught.length - 1]);
+          setState('popup');
+        }
+      } else if (stateT >= S.resultMs) {
         afterResult();
       }
     }

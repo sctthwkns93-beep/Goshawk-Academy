@@ -783,15 +783,17 @@ button.star-chip { cursor: pointer; }
 .world-fade { position: absolute; inset: 0; background: #1d1b2a; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
 .world-fade.on { opacity: 1; pointer-events: auto; }
 
-/* Fishing game (plaza mini game on the atrium pond) */
-.screen.fishing { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
-.fishing-body { display: flex; flex-direction: column; gap: 12px; min-height: 0; max-width: 1000px; }
-.fishing-stage { position: relative; flex: 1; min-height: 0; border-radius: 16px; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+/* Fishing game (plaza mini game on the atrium pond). The whole screen is pond water. */
+.screen.fishing { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; background: #3f86b8; }
+.fishing-body { display: flex; flex-direction: column; gap: 10px; min-height: 0; max-width: none; padding: 0; }
+.fishing-body .time-bar { margin: 0 20px; background: rgba(255, 255, 255, 0.35); }
+.fishing-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .fishing-canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
 .fishing-status {
-  align-self: center; max-width: 100%; min-height: 38px; margin: 0; padding: 6px 18px; border-radius: 999px;
+  align-self: center; max-width: 92%; min-height: 38px; margin: 0; padding: 6px 18px; border-radius: 999px;
   background: rgba(0, 0, 0, 0.4); color: #fff; font-size: 20px; font-weight: 600; text-align: center; flex-shrink: 0;
 }
-.fishing-cast { position: absolute; right: 14px; bottom: 14px; min-width: 150px; font-size: 22px; padding: 14px 26px; }
+.fishing-status.quiet { background: transparent; }
+.fishing-cast { position: absolute; right: 14px; bottom: calc(env(safe-area-inset-bottom) + 14px); min-width: 150px; font-size: 22px; padding: 14px 26px; }
 .fishing-intro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92%, 440px); }
-.fishing-find { display: block; margin: 8px auto; width: 128px; height: 128px; image-rendering: pixelated; image-rendering: crisp-edges; }
+.fishing-find { display: block; margin: 8px auto; width: 160px; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }

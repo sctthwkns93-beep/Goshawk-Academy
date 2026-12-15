@@ -9,7 +9,7 @@ export const FISHING = {
   waitMs: [1500, 3500], // how long the float sits before a bite
   biteMs: 1600, // how long the child has to tap once the float dips
   castMs: 650, // the float flying out
-  jumpMs: 900, // the catch leaping out of the water
+  jumpMs: 450, // the catch leaping out of the water before its pop-up
   resultMs: 1300, // how long a result message stays before the next cast
 };
 
