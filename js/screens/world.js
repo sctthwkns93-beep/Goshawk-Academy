@@ -16,11 +16,15 @@ import { showSwoopStart } from './maths/games/swoop.js';
 import { showPairsStart } from './maths/games/pairs.js';
 import { showNestStart } from './maths/games/nest.js';
 import { LOOK } from '../content/world/facts.js';
+import { OWL_NAME, owlGreeting } from '../content/world/owl.js';
 import { icon } from '../icons.js';
 import { canSpeak, speak } from '../engine/voice.js';
 
 // Which fact each object shows next (kept while the app is open, so tapping again moves on).
 const factTurn = new Map();
+// Rooms whose teacher has already said hello since the app was opened.
+const greeted = new Set();
+let owlTurn = 0;
 
 // Plaza mini games a spot can start (the spot's `game` field names one).
 const GAMES = { fishing: playFishing };
@@ -64,7 +68,7 @@ export async function showWorld(child, { onBack, at = null }) {
 
   // The Interact button shows what the nearby thing does.
   function setNear(spot) {
-    if (factCard && factCard.spot !== spot) closeFact();
+    if (factCard && !factCard.auto && factCard.spot !== spot) closeFact();
     action.hidden = !spot;
     if (spot) action.textContent = spot.label;
   }
@@ -73,6 +77,7 @@ export async function showWorld(child, { onBack, at = null }) {
     if (!spot || busy) return;
     if (spot.soon) return comingSoon(spot);
     if (spot.look) return showFact(spot);
+    if (spot.talk) return owlSays(spot, false);
     if (spot.open) return openStation(spot);
     if (spot.go) enter(spot.go, room.id);
     if (spot.game) openGame(spot);
@@ -92,15 +97,27 @@ export async function showWorld(child, { onBack, at = null }) {
     const n = (factTurn.get(spot.look) || 0) % set.facts.length;
     factTurn.set(spot.look, n + 1);
     const [id, text] = set.facts[n];
+    showCard(spot, set.title, id, text, false);
+  }
+
+  // The owl teacher says hello with the child's name. auto: shown on coming into the room, so
+  // it stays until closed or for a few seconds, even when the goshawk is not next to her.
+  function owlSays(spot, auto) {
+    const { id, text } = owlGreeting(child.nickname, new Date(), owlTurn++);
+    showCard(spot, OWL_NAME, id, text, auto);
+  }
+
+  function showCard(spot, title, id, text, auto) {
     closeFact();
     const node = el('div', { class: 'world-fact', role: 'status' },
       el('div', { class: 'world-fact-words' },
-        el('p', { class: 'world-fact-title' }, set.title),
+        el('p', { class: 'world-fact-title' }, title),
         el('p', { class: 'world-fact-text', 'data-audio-id': id }, text)),
       canSpeak() ? el('button', { class: 'speak-btn', 'aria-label': 'Read aloud', onclick: () => speak(text) }, icon('speaker')) : null,
       el('button', { class: 'world-fact-close', 'aria-label': 'Close', onclick: closeFact }, icon('close')));
     hud.after(node);
-    factCard = { spot, node };
+    factCard = { spot, node, auto };
+    if (auto) setTimeout(() => { if (factCard && factCard.node === node) closeFact(); }, 7000);
   }
 
   // Plaza mini games take over the whole screen. The walker stops first, and when the game
@@ -166,6 +183,11 @@ export async function showWorld(child, { onBack, at = null }) {
       },
     });
     if (window.__worldTest) window.__world = current;
+    const teacher = (room.spots || []).find((s) => s.talk);
+    if (teacher && !greeted.has(room.id)) {
+      greeted.add(room.id);
+      owlSays(teacher, true);
+    }
   }
 
   const POPUPS = {

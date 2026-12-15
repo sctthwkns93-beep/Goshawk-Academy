@@ -370,6 +370,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
     const items = standing.map((p) => ({ y: p.sortY, draw: () => {
       ctx.drawImage(images[p.def.sheet || 'props'], p.def.sx, p.def.sy, p.def.w, p.def.h, p.px, p.py, p.def.w, p.def.h);
       if (p.name.startsWith('arcade_front')) drawArcadeGlow(p, now);
+      if (p.name === 'owl_teacher') drawOwlBlink(p, now);
     } }));
     items.push({ y: walker.y + TILE / 2, draw: drawWalker });
     items.sort((a, b) => a.y - b.y);
@@ -433,6 +434,17 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
       ctx.fillStyle = `rgba(255, 250, 225, ${a.toFixed(2)})`;
       ctx.fillRect(Math.round(m.x + Math.sin(t * m.speed * 0.5 + m.phase) * 6), Math.round(m.y + Math.cos(t * m.speed * 0.4 + m.phase) * 4), 1, 1);
     }
+  }
+
+  // The owl teacher blinks for a moment every few seconds.
+  function drawOwlBlink(p, now) {
+    if (now % 4200 > 160) return;
+    ctx.fillStyle = '#8a5a34';
+    ctx.fillRect(p.px + 3, p.py + 8, 5, 3);
+    ctx.fillRect(p.px + 9, p.py + 8, 5, 3);
+    ctx.fillStyle = '#2b2230';
+    ctx.fillRect(p.px + 3, p.py + 9, 5, 1);
+    ctx.fillRect(p.px + 9, p.py + 9, 5, 1);
   }
 
   // Arcade cabinet screens shimmer gently, each in its own rhythm.

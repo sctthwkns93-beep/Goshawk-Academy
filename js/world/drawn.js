@@ -296,4 +296,34 @@ export const DRAWN = [
       px(g, YELLOW, 10, 9, 1, 1);
     },
   },
+  // The owl teacher: a brown owl with a cream tummy, big eyes and a mortarboard hat.
+  // The engine makes her blink now and then (eyes at x 5 and 10, y 9).
+  {
+    name: 'owl_teacher', w: 16, h: 22,
+    draw(g) {
+      const BROWN = '#8a5a34';
+      const BROWN_D = '#6b4426';
+      // Hat.
+      px(g, K, 2, 1, 12, 3); px(g, '#3a3340', 3, 2, 10, 1);
+      px(g, K, 5, 4, 6, 2);
+      px(g, YELLOW, 13, 3, 1, 4); px(g, YELLOW, 12, 7, 2, 1);
+      // Body and wings.
+      for (let y = 5; y < 21; y++) {
+        const half = y < 8 ? 5 : y < 18 ? 6 : 5;
+        px(g, K, 8 - half - 1, y, half * 2 + 2, 1);
+        px(g, BROWN, 8 - half, y, half * 2, 1);
+      }
+      px(g, BROWN_D, 2, 11, 2, 7); px(g, BROWN_D, 12, 11, 2, 7);
+      // Tummy with little feather marks.
+      px(g, CREAM, 5, 12, 6, 7);
+      px(g, '#d9c9a8', 6, 14, 1, 1); px(g, '#d9c9a8', 9, 14, 1, 1); px(g, '#d9c9a8', 7, 16, 1, 1); px(g, '#d9c9a8', 10, 17, 1, 1);
+      // Eyes and beak.
+      disc(g, 5, 9, 2, CREAM, K);
+      disc(g, 11, 9, 2, CREAM, K);
+      px(g, K, 5, 9, 1, 1); px(g, K, 11, 9, 1, 1);
+      px(g, ORANGE, 7, 11, 2, 2); px(g, '#c45f1e', 7, 12, 2, 1);
+      // Feet.
+      px(g, ORANGE, 5, 21, 2, 1); px(g, ORANGE, 9, 21, 2, 1);
+    },
+  },
 ];

@@ -48,6 +48,8 @@ export const SUMERSET = {
     { name: 'teacher_desk', x: 2, y: 3 },
     { name: 'globe', x: 4, y: 3 },
     { name: 'plant', x: 18, y: 3 },
+    // The class teacher, an owl, standing by the right end of the board.
+    { name: 'owl_teacher', x: 16, y: 3 },
     { name: 'cubes', x: 19, y: 4 },
     // Pupil desks: three pairs in two rows facing the board, each with a chair behind it,
     // and a few left with books, paper and ink on them.
@@ -72,8 +74,7 @@ export const SUMERSET = {
     { name: 'coat_rack', x: 20, y: 5 },
     { name: 'coat_rack', x: 20, y: 9 },
     { name: 'shelf_b', x: 17, y: 12 },
-    // Number rug near the bottom of the room, with counting cubes and an abacus on it.
-    { name: 'rug_numbers', x: 9, y: 11 },
+    // Counting cubes and an abacus near the bottom of the room.
     { name: 'cubes', x: 9, y: 12 },
     { name: 'abacus', x: 11, y: 12 },
     // Games corner: a rug, three arcade cabinets and a sign.
@@ -93,6 +94,9 @@ export const SUMERSET = {
     { id: 'to_hall', x: 21, y: 7, w: 1, h: 2, ...BACK },
     // The one place for the Maths learning: opens the Maths board menu on a blackboard.
     { id: 'maths_board', x: 5, y: 1, w: 12, h: 2, label: 'Maths board', tag: 'Maths board', colour: 'maths', open: 'maths_board', surface: 'blackboard', glow: true },
+    // The owl teacher: says hello (good morning or good afternoon) when you come in, and again
+    // when you talk to her (js/content/world/owl.js).
+    { id: 'owl', x: 16, y: 4, w: 1, h: 1, label: 'Talk to Professor Hoot', talk: 'owl' },
     // Things to look at: tapping shows a fun maths fact (js/content/world/facts.js).
     { id: 'look_teacher', x: 2, y: 3, w: 2, h: 1, label: 'Look at the desk', look: 'teacher' },
     { id: 'look_globe', x: 4, y: 3, w: 1, h: 1, label: 'Look at the globe', look: 'globe' },

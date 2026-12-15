@@ -115,6 +115,7 @@ const DRAWN_BEHAVIOUR = {
   rug_numbers: { block: [0, 0], layer: 'floor' },
   window_side: { block: [0, 0], layer: 'wall' },
   sign_games: { block: [1, 1] },
+  owl_teacher: { block: [1, 1] },
 };
 
 // Where each drawn prop sits on the custom sheet (the cone takes the top left corner).
