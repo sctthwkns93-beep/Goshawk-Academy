@@ -102,6 +102,8 @@ export const ATRIUM = {
     { name: 'water_cooler', x: 30, y: 5 },
     // Reception desk by the entrance, with the pond behind it.
     { name: 'reception_desk', x: 15, y: 16 },
+    // Fills the gap in the desk (nudged by pixels to line up with it).
+    { name: 'desk_top', x: 15, y: 16, ox: 8, oy: -4 },
     // Lamps (they glow from the evening): two beside the desk, one by each sofa, two flanking the doors.
     { name: 'lamp_floor', x: 14, y: 17 },
     { name: 'lamp_floor', x: 19, y: 17 },

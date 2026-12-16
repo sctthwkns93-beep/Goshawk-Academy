@@ -849,3 +849,6 @@ button.star-chip { cursor: pointer; }
 .world-map-dot { width: 14px; height: 14px; border-radius: 50%; background: #e0523f; border: 3px solid #fff; }
 /* Leave room for the Map button so a long Interact label does not cover it. */
 .world > .world-action { max-width: calc(100% - 128px); }
+/* Keep the school's top bar and Map button on one line when the phone uses large text. */
+.world-btn { white-space: nowrap; flex: none; font-size: min(1.05rem, 4.4vw); }
+.world-title { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: min(1rem, 4.4vw); }

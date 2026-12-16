@@ -723,4 +723,19 @@ export const DRAWN = [
       px(g, K, 1, 10, 14, 10); px(g, WOOD, 2, 11, 12, 8); px(g, WOOD_L, 2, 11, 12, 1); px(g, WOOD_D, 2, 15, 12, 1); px(g, WOOD_D, 10, 12, 4, 7);
     },
   },
+  // Reception desk top: fills the open middle of the U shaped desk, with a notepad, a bell and
+  // a little plant. It sits behind the desk picture, so only the gap shows it.
+  {
+    name: 'desk_top', w: 36, h: 18,
+    draw(g) {
+      px(g, '#e0b870', 0, 0, 36, 18);
+      px(g, K, 0, 0, 36, 1);
+      box(g, 3, 10, 9, 6, CREAM);
+      px(g, '#9696aa', 5, 12, 5, 1);
+      box(g, 15, 11, 5, 4, YELLOW);
+      px(g, K, 17, 10, 1, 1);
+      box(g, 26, 12, 5, 5, '#a85f41');
+      disc(g, 28, 9, 3, GREEN, K);
+    },
+  },
 ];
