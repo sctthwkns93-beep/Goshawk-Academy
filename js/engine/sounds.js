@@ -235,6 +235,14 @@ export function playJumble() {
   [523.3, 659.3, 784].forEach((f) => note(a, f, 2.2, 0.35, { volume: 0.05 }));
 }
 
+// Opening a book: one soft page turn.
+export function playPage() {
+  const a = worldAudio();
+  if (!a) return;
+  noise(a, 0, 0.18, { volume: 0.05, freq: 1400, q: 0.7 });
+  noise(a, 0.12, 0.1, { volume: 0.03, freq: 2600, q: 1 });
+}
+
 // The flying book: soft page flaps.
 export function playFlap() {
   const a = worldAudio();

@@ -1,7 +1,8 @@
 // The English board: the one menu behind the big blackboard in the Verbshire library.
-// Spelling, Topic practice (choose Grammar, Punctuation or Vocabulary first) and Quick-fire.
-// Each opens the normal English screen, which comes back here with Back. Reading and the
-// Question of the day join in later steps (app/english-room-design.md). The mini games are the
+// Spelling, Topic practice (choose Grammar, Punctuation or Vocabulary first), Reading (in the
+// open book look) and Quick-fire.
+// Each opens the normal English screen, which comes back here with Back. The Question of the day
+// joins in a later step (app/english-room-design.md). The mini games are the
 // arcade cabinets in the room.
 import { el, show, screen } from '../../ui.js';
 import { icon } from '../../icons.js';
@@ -9,6 +10,8 @@ import { applyTheme } from '../../themes.js';
 import { showSpelling } from './spelling.js';
 import { showEnglishTopics, defaultYear } from './topics.js';
 import { showEnglishQuickfire } from './quickfire.js';
+import { showReading } from './reading.js';
+import { switchSurface } from '../../surface.js';
 import { AREAS, TOPICS, TOPIC_YEARS } from '../../content/english/topics.js';
 
 export function showEnglishBoard(child, { onBack }) {
@@ -17,6 +20,8 @@ export function showEnglishBoard(child, { onBack }) {
   const items = [
     { name: 'Spelling', about: 'Learn your words', icon: 'target', open: () => showSpelling(child, { onBack: reopen }) },
     { name: 'Topic practice', about: 'Learn step by step', icon: 'book', open: () => showEnglishAreas(child, { onBack: reopen }) },
+    // Reading opens in the open book look, and the board comes back as a blackboard.
+    { name: 'Reading', about: 'Stories, facts and poems', icon: 'compass', open: () => { switchSurface('book'); showReading(child, { onBack: () => { switchSurface('blackboard'); reopen(); } }); } },
     { name: 'Quick-fire', about: 'Beat the clock', icon: 'bolt', open: () => showEnglishQuickfire(child, { onBack: reopen }) },
   ];
   show(screen({ title: 'English board', onBack },

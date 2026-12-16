@@ -15,6 +15,7 @@ import { showQuickfireSetup } from './maths/quickfire.js';
 import { showMathsBoard } from './maths/board.js';
 import { showScienceBoard } from './science/board.js';
 import { showEnglishBoard } from './english/board.js';
+import { showReading } from './english/reading.js';
 import { ENGLISH_SWOOP, ENGLISH_PAIRS, ENGLISH_NEST } from './english/games.js';
 import { showCertificates, certificateState } from './maths/certificates.js';
 import { showSwoopStart } from './maths/games/swoop.js';
@@ -28,7 +29,7 @@ import { dailyState, starsWaiting, collectTasks, handInLost, carrying, setCarryi
 import { localDay } from '../data/progress.js';
 import { bloomCount, lastSeenBloom, setSeenBloom } from '../data/bloom.js';
 import { canSpeak, speak } from '../engine/voice.js';
-import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, playRumble, playClink, playTwinkle, playGrow, playGloop, playJumble, playFlap, playClack, playShuffle, playTrickle, playSplash, playBell, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
+import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, playRumble, playClink, playTwinkle, playGrow, playGloop, playPage, playJumble, playFlap, playClack, playShuffle, playTrickle, playSplash, playBell, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
 
 // Which fact each object shows next (kept while the app is open, so tapping again moves on).
 const factTurn = new Map();
@@ -49,6 +50,7 @@ const STATIONS = {
   maths_board: (child, opts) => showMathsBoard(child, opts),
   science_board: (child, opts) => showScienceBoard(child, opts),
   english_board: (child, opts) => showEnglishBoard(child, opts),
+  reading: (child, opts) => showReading(child, opts),
   certificates: (child, opts) => showCertificates(child, opts),
   maths_topics: (child, opts) => showTopics(child, opts),
   times_tables: (child, opts) => showTimesTables(child, opts),
@@ -221,6 +223,7 @@ export async function showWorld(child, { onBack, at = null }) {
     const back = () => showWorld(child, { onBack, at: { room: room.id, entry } });
     if ((spot.surface || 'blackboard') === 'blackboard') playChalk();
     if (spot.surface === 'arcade') playBlips(4);
+    if (spot.surface === 'book') playPage();
     setSurface(spot.surface || 'blackboard', snapshot, room.subject || null);
     open(child, { onBack: back, area: spot.area || null, title: spot.title || null, subject: room.subject || 'maths' });
   }

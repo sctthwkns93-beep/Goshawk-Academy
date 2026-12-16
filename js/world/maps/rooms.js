@@ -187,7 +187,7 @@ export const VERBSHIRE = {
   spots: [
     { id: 'to_hall', x: 15, y: 14, w: 2, h: 1, ...BACK },
     { id: 'english_board', x: 10, y: 1, w: 12, h: 2, label: 'English board', tag: 'English board', colour: 'english', glow: true, open: 'english_board', surface: 'blackboard' },
-    { id: 'reading', soon: true, popup: 'station', x: 2, y: 9, w: 3, h: 1, label: 'Read in the nook', tag: 'Reading nook', colour: 'english' },
+    { id: 'reading', x: 2, y: 9, w: 3, h: 1, label: 'Read in the nook', tag: 'Reading nook', colour: 'english', open: 'reading', surface: 'book' },
     { id: 'work_board', soon: true, popup: 'station', x: 22, y: 1, w: 3, h: 2, label: 'Look at my certificates', colour: 'english' },
     { id: 'inkwell', x: 21, y: 4, w: 2, h: 1, label: 'Talk to Mr Inkwell', talk: 'inkwell' },
     { id: 'fx_letters', x: 7, y: 1, w: 2, h: 2, label: 'Jumble the letters', look: 'letters', fx: 'letters', factDelay: 2600 },

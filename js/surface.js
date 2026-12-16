@@ -8,14 +8,14 @@
 // on the profile picker and Home, and the world clears it whenever it is shown, so a
 // frame can never be left behind on another screen.
 
-const KINDS = ['blackboard', 'workbook', 'laptop', 'arcade'];
+const KINDS = ['blackboard', 'workbook', 'laptop', 'arcade', 'book'];
 let backdropNode = null;
 
 function app() {
   return document.getElementById('app');
 }
 
-// kind: 'blackboard', 'workbook', 'laptop' or 'arcade'. backdrop: an image URL (a snapshot of the room canvas) or null.
+// kind: 'blackboard', 'workbook', 'laptop', 'arcade' or 'book' (an open book, for Reading). backdrop: an image URL (a snapshot of the room canvas) or null.
 // room: the room's subject ('english'), set as #app[data-room] so a subject can size its own
 // writing (English questions are words, Maths ones are mostly numbers).
 export function setSurface(kind, backdrop = null, room = null) {
@@ -35,6 +35,14 @@ export function setSurface(kind, backdrop = null, room = null) {
   // Zoom in from the room. The class is removed once the animation has run.
   a.classList.add('surface-enter');
   a.addEventListener('animationend', () => a.classList.remove('surface-enter'), { once: true });
+}
+
+// Change the look of the surface already showing (the English board opening Reading in the open
+// book look, and back), keeping the room behind it. Does nothing if no surface is showing.
+export function switchSurface(kind) {
+  const a = app();
+  if (!a || !a.dataset.surface || !KINDS.includes(kind)) return;
+  a.dataset.surface = kind;
 }
 
 export function clearSurface() {
