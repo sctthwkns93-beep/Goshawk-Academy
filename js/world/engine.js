@@ -253,6 +253,9 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     const dpr = window.devicePixelRatio || 1;
     scale = Math.max(2, Math.min(4, Math.floor(Math.min(
       rect.width / (MIN_TILES_W * TILE), rect.height / (MIN_TILES_H * TILE)))));
+    // A room can ask to show more of its height (room.viewTiles), so that its board is in view
+    // from the door. Never smaller than 3 on a tablet.
+    if (room.viewTiles && scale > 3) scale = Math.max(3, Math.min(scale, Math.floor(rect.height / (room.viewTiles * TILE))));
     pixel = Math.max(1, Math.round(scale * dpr));
     canvas.width = Math.round(rect.width * dpr);
     canvas.height = Math.round(rect.height * dpr);

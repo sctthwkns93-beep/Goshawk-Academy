@@ -51,6 +51,7 @@ ROOM = {
     'floor:teal_tiles': ('rb', 42, 33, 1, 1),
     'floor:red_brick': ('rb', 42, 23, 1, 1),
     'floor:light_wood': ('floors', 1, 12, 1, 2),
+    'floor:pale_wood': ('floors', 1, 25, 1, 1),
     'wall:cream': ('walls', 0, 6, 3, 2),
     'wall:orange': ('rb', 11, 39, 3, 2),
     'wall:yellow': ('rb', 0, 31, 3, 2),
@@ -60,6 +61,7 @@ ROOM = {
     'wall:red_wood': ('rb', 11, 33, 3, 2),
     'wall:grey': ('rb', 22, 17, 3, 2),
     'wall:beige': ('rb', 0, 21, 3, 2),
+    'wall:sky': ('walls', 22, 8, 3, 2),
 }
 
 # Props, in pixels: (sheet, x, y, w, h). 'trim' cuts away empty edges;
@@ -170,6 +172,14 @@ PROPS = {
     'frog_3': ('frog', 48, 0, 16, 16),
     'frog_4': ('frog', 64, 0, 16, 16),
     'frog_5': ('frog', 80, 0, 16, 16),
+    # Verbshire library (Classroom and library sheet, Living room lamps).
+    'library_s': ('cls', 0, 420, 48, 56, {'trim': True, 'largest': True}),
+    'library_m': ('cls', 50, 420, 62, 56, {'trim': True, 'largest': True}),
+    'library_l': ('cls', 116, 420, 74, 56, {'trim': True, 'largest': True}),
+    'library_low': ('cls', 128, 262, 32, 38, {'trim': True, 'largest': True}),
+    'book_stand': ('cls', 230, 234, 22, 34, {'trim': True, 'largest': True}),
+    'book_pile': ('cls', 196, 274, 24, 30, {'trim': True, 'largest': True}),
+    'books_loose': ('cls', 192, 302, 32, 18, {'trim': True}),
     'lily': ('mus', 12 * 16, 50 * 16, 16, 16, {'trim': True}),
     'lily_flower': ('mus', 10 * 16, 50 * 16, 16, 16, {'trim': True}),
     # The fishing spot above the pond (fishing sheet). The rod is the blue one: its handle and

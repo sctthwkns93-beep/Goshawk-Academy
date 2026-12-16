@@ -65,6 +65,24 @@ function bead(g, x, y, c) {
   px(g, c, x + 1, y + 1, 4, 2);
 }
 
+// A squashy beanbag, 24 x 18: a wide round base with a dent where somebody has been sitting.
+function beanbag(g, c, light, dark) {
+  const half = [3, 5, 6, 7, 8, 9, 9, 10, 10, 11, 11, 11, 11, 11, 11, 10, 9, 7];
+  half.forEach((h, y) => { px(g, K, 12 - h - 1, y, h * 2 + 2, 1); px(g, c, 12 - h, y, h * 2, 1); });
+  px(g, K, 9, 0, 6, 1);
+  px(g, light, 9, 2, 4, 1); px(g, light, 7, 3, 3, 2); px(g, light, 5, 6, 2, 3);
+  px(g, dark, 8, 8, 9, 1); px(g, dark, 7, 9, 11, 2); px(g, dark, 9, 11, 7, 1);
+  px(g, dark, 3, 14, 18, 1); px(g, dark, 3, 15, 18, 1); px(g, dark, 4, 16, 16, 1);
+}
+
+const LETTERS = {
+  A: ['.##.', '#..#', '####', '#..#', '#..#'], B: ['###.', '#..#', '###.', '#..#', '###.'],
+  C: ['.###', '#...', '#...', '#...', '.###'], W: ['#...#', '#...#', '#.#.#', '##.##', '#...#'],
+  O: ['.##.', '#..#', '#..#', '#..#', '.##.'], R: ['###.', '#..#', '###.', '#.#.', '#..#'],
+  D: ['###.', '#..#', '#..#', '#..#', '###.'], S: ['.###', '#...', '.##.', '...#', '###.'],
+  Z: ['####', '...#', '.##.', '#...', '####'], E: ['####', '#...', '###.', '#...', '####'],
+};
+
 export const DRAWN = [
   // The Maths board: a wide class blackboard with the four operation signs, the one place that
   // opens all the Maths learning (Topic practice, Times tables, Quick-fire, Word problems).
@@ -358,6 +376,123 @@ export const DRAWN = [
     },
   },
 
+  // ---- Verbshire, the English library (app/english-room-design.md) ----
+  // The English board: same size and frame as the Maths and Science boards, with ABC, an open
+  // book, speech marks and a pencil in chalk colours. Opens all the English learning.
+  {
+    name: 'english_board', w: 192, h: 32,
+    draw(g) {
+      box(g, 0, 0, 192, 29, WOOD_D);
+      px(g, WOOD, 1, 1, 190, 1);
+      px(g, BOARD, 4, 4, 184, 18);
+      px(g, '#1d382d', 4, 4, 184, 1);
+      glyph(g, LETTERS.A, 14, 6, 3, '#f0a0b8');
+      glyph(g, LETTERS.B, 30, 6, 3, YELLOW);
+      glyph(g, LETTERS.C, 46, 6, 3, '#9fd3f5');
+      // Open book.
+      glyph(g, ['.####...####.', '#....#.#....#', '#.##..#..##.#', '#.....#.....#', '#.##..#..##.#', '#.....#.....#', '.####.#.####.', '.....###.....'], 78, 5, 2, CREAM);
+      // Speech marks round a chalk line.
+      glyph(g, ['..#...#', '.#...#.', '###.###', '###.###'], 112, 7, 2, '#9fe3a0');
+      glyph(g, ['###.###', '###.###', '.#...#.', '#...#..'], 146, 7, 2, '#9fe3a0');
+      px(g, CREAM, 129, 13, 14, 1); px(g, CREAM, 129, 17, 10, 1);
+      // Pencil.
+      for (let i = 0; i < 10; i++) { px(g, i < 2 ? '#f0a0b8' : i > 7 ? CREAM : YELLOW, 180 - i, 6 + i, 3, 3); }
+      px(g, CREAM, 162, 19, 8, 1);
+      px(g, WOOD, 4, 22, 184, 4);
+      px(g, CREAM, 90, 22, 6, 2); px(g, '#f0a0b8', 99, 22, 4, 2); px(g, '#9fd3f5', 106, 22, 4, 2);
+      px(g, K, 150, 21, 10, 3); px(g, '#8a7a66', 151, 21, 8, 2);
+    },
+  },
+  // Mr Inkwell, the English teacher: a purple octopus in round glasses and a bow tie, with a
+  // pencil in one arm, an open book in another and a wave from a third.
+  {
+    name: 'mr_inkwell', w: 30, h: 28,
+    draw(g) {
+      const P = '#9a63d4'; const PL = '#b98ae8'; const PD = '#7446ad';
+      const arm = (pts) => {
+        pts.forEach(([x, y]) => px(g, K, x - 1, y - 1, 4, 4));
+        pts.forEach(([x, y]) => px(g, P, x, y, 2, 2));
+      };
+      // Raised arms, then the arms he stands on.
+      arm([[8, 17], [6, 17], [4, 16], [3, 14], [3, 12]]);
+      arm([[20, 17], [22, 17], [24, 16], [25, 15]]);
+      arm([[9, 20], [7, 21], [5, 23], [3, 24], [1, 23]]);
+      arm([[19, 20], [21, 21], [23, 23], [25, 24], [27, 23]]);
+      arm([[11, 21], [10, 23], [8, 25]]);
+      arm([[17, 21], [18, 23], [20, 25]]);
+      arm([[13, 22], [13, 24], [12, 25]]);
+      arm([[15, 22], [15, 24], [16, 25]]);
+      // Head.
+      const half = [4, 6, 7, 8, 8, 9, 9, 9, 9, 9, 9, 9, 8, 8, 7, 7, 6, 6, 6, 6, 5];
+      half.forEach((h, y) => { px(g, K, 15 - h - 1, y + 1, h * 2 + 2, 1); });
+      px(g, K, 11, 0, 8, 1);
+      half.forEach((h, y) => { px(g, P, 15 - h, y + 1, h * 2, 1); });
+      px(g, PL, 10, 3, 4, 1); px(g, PL, 9, 4, 2, 3); px(g, PD, 20, 4, 2, 2); px(g, PD, 18, 2, 1, 1);
+      px(g, P, 13, 22, 4, 3); px(g, P, 10, 20, 10, 2);
+      // Glasses and eyes.
+      disc(g, 11, 10, 3, '#ffffff', K); disc(g, 19, 10, 3, '#ffffff', K);
+      px(g, K, 14, 10, 2, 1);
+      px(g, K, 11, 10, 2, 2); px(g, K, 18, 10, 2, 2); px(g, '#ffffff', 11, 10, 1, 1); px(g, '#ffffff', 18, 10, 1, 1);
+      // Cheeks and smile.
+      px(g, '#f0a0b8', 8, 14, 2, 1); px(g, '#f0a0b8', 20, 14, 2, 1);
+      px(g, K, 13, 14, 1, 1); px(g, K, 14, 15, 2, 1); px(g, K, 16, 14, 1, 1);
+      // Bow tie.
+      px(g, K, 10, 17, 10, 4); px(g, ORANGE, 11, 18, 3, 2); px(g, ORANGE, 16, 18, 3, 2); px(g, YELLOW, 14, 18, 2, 2);
+      // Pencil (left) and open book (right).
+      px(g, K, 2, 2, 4, 11); px(g, YELLOW, 3, 5, 2, 7); px(g, CREAM, 3, 3, 2, 2); px(g, K, 3, 2, 2, 1); px(g, '#f0a0b8', 3, 11, 2, 1);
+      px(g, K, 22, 9, 8, 7); px(g, RED, 23, 14, 6, 1); px(g, CREAM, 23, 10, 3, 4); px(g, CREAM, 27, 10, 2, 4); px(g, '#b8b0a0', 23, 12, 2, 1); px(g, '#b8b0a0', 27, 12, 2, 1);
+    },
+  },
+  // A giant red typewriter on a table, with paper sticking out of the top.
+  {
+    name: 'typewriter', w: 32, h: 31,
+    draw(g) {
+      table(g, 0, 19, 32, 12);
+      box(g, 9, 0, 14, 10, '#ffffff'); px(g, '#9a94a8', 11, 3, 9, 1); px(g, '#9a94a8', 11, 5, 7, 1);
+      box(g, 4, 7, 24, 4, '#4a4458'); px(g, K, 2, 8, 2, 2); px(g, K, 28, 8, 2, 2);
+      box(g, 3, 10, 26, 11, RED); px(g, '#f58a78', 4, 11, 24, 1); px(g, '#b83a2b', 4, 19, 24, 1);
+      for (let r = 0; r < 2; r++) for (let i = 0; i < 7; i++) px(g, CREAM, 6 + i * 3 - (r ? 0 : 0), 13 + r * 3, 2, 2);
+    },
+  },
+  // The magnetic letter wall: a white board covered in colourful letters.
+  {
+    name: 'letter_wall', w: 32, h: 28,
+    draw(g) {
+      box(g, 0, 0, 32, 28, '#8f8a9c'); px(g, '#f7f9fc', 2, 2, 28, 24); px(g, '#dfe6f0', 2, 25, 28, 1);
+      [['W', 3, 4, BLUE], ['O', 10, 5, RED], ['R', 16, 4, GREEN], ['D', 22, 5, ORANGE], ['S', 25, 12, PURPLE],
+        ['Z', 4, 12, YELLOW], ['A', 12, 13, TEAL], ['E', 18, 12, RED], ['B', 7, 19, PURPLE], ['C', 15, 20, BLUE], ['A', 22, 19, GREEN]]
+        .forEach(([l, x, y, c]) => glyph(g, LETTERS[l], x, y, 1, c));
+    },
+  },
+  // The reading nook's big window: sky, clouds and treetops.
+  {
+    name: 'window_big', w: 78, h: 29,
+    draw(g) {
+      box(g, 0, 0, 78, 29, CREAM);
+      px(g, '#a9d8f2', 3, 3, 72, 21);
+      for (const [x, y, w] of [[9, 7, 10], [44, 6, 12], [62, 10, 8]]) { px(g, '#ffffff', x, y, w, 3); px(g, '#ffffff', x + 2, y - 2, w - 5, 2); }
+      for (const [x, r] of [[6, 5], [16, 4], [27, 6], [38, 4], [49, 6], [60, 5], [70, 5]]) {
+        for (let y = 24 - r; y < 24; y++) { const h = Math.round(Math.sqrt(r * r - (24 - y - 1) ** 2)) + 1; px(g, '#57a860', Math.max(3, x - h), y, Math.min(75, x + h) - Math.max(3, x - h), 1); }
+        px(g, '#7cc47e', x - 1, 25 - r, 3, 1);
+      }
+      for (const x of [21, 39, 57]) { px(g, K, x - 1, 3, 1, 21); px(g, CREAM, x, 3, 2, 21); px(g, K, x + 2, 3, 1, 21); }
+      px(g, K, 2, 24, 74, 1); px(g, '#d9d2c0', 1, 27, 76, 1);
+    },
+  },
+  { name: 'beanbag_red', w: 24, h: 18, draw(g) { beanbag(g, '#ff7a59', '#ffad96', '#d95a3c'); } },
+  { name: 'beanbag_yellow', w: 24, h: 18, draw(g) { beanbag(g, '#f6c945', '#ffe694', '#d0a028'); } },
+  { name: 'beanbag_teal', w: 24, h: 18, draw(g) { beanbag(g, '#2ec4b6', '#8ae6dc', '#1f9a8f'); } },
+  // A round rainbow rug for the reading nook.
+  {
+    name: 'rug_rainbow', w: 80, h: 60,
+    draw(g) {
+      const rings = [[K, 1], ['#f3836b', 0.975], ['#f7b267', 0.83], ['#f7dc7f', 0.68], ['#9bd89c', 0.53], ['#8cc9ee', 0.38], ['#b99be0', 0.22]];
+      for (let y = 0; y < 60; y++) for (let x = 0; x < 80; x++) {
+        const d = Math.hypot((x - 39.5) / 40, (y - 29.5) / 30);
+        for (let i = rings.length - 1; i >= 0; i--) if (d <= rings[i][1]) { px(g, rings[i][0], x, y); break; }
+      }
+    },
+  },
   // ---- Fossil Falls, the Science lab (app/science-room-design.md) ----
   // The Science board: a wide blackboard with a flask, a planet, a leaf and a lightning bolt in
   // chalk colours. It will open all the Science learning (wired in a later step).

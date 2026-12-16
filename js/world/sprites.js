@@ -130,6 +130,14 @@ const BEHAVIOUR = {
   // animations are added).
   ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`fish_tank_${i}`, { block: [2, 1] }])),
   ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [`frog_${i}`, { block: [1, 1] }])),
+  // Verbshire library, from the pack.
+  library_s: { block: [3, 1] },
+  library_m: { block: [4, 1] },
+  library_l: { block: [5, 1] },
+  library_low: { block: [2, 1] },
+  book_stand: { block: [1, 1] },
+  book_pile: { block: [1, 1] },
+  books_loose: { block: [0, 0], layer: 'floor' },
   // The fishing spot: things to walk past, never blocking.
   fishing_chair: { block: [0, 0] },
   fishing_bucket: { block: [0, 0] },
@@ -170,6 +178,16 @@ const DRAWN_BEHAVIOUR = {
   flytrap: { block: [1, 1] },
   mushroom: { block: [1, 1] },
   pitcher_plant: { block: [1, 1] },
+  // Verbshire, the English library.
+  english_board: { block: [0, 0], layer: 'wall' },
+  mr_inkwell: { block: [2, 1] },
+  typewriter: { block: [2, 1] },
+  letter_wall: { block: [0, 0], layer: 'wall' },
+  window_big: { block: [0, 0], layer: 'wall' },
+  beanbag_red: { block: [2, 1] },
+  beanbag_yellow: { block: [2, 1] },
+  beanbag_teal: { block: [2, 1] },
+  rug_rainbow: { block: [0, 0], layer: 'floor' },
   // The atrium.
   water_cooler: { block: [1, 1] },
   // Phase F: things that appear as the child masters units.
