@@ -1,7 +1,8 @@
 # Draws the outside of Goshawk Academy (pixel art) for the launch animation.
 # A modern glass academy with green roofs, trees and two ponds, seen from the front.
 # Run from the repo root: python3 tools/draw-school.py
-# Saves into img/intro/: sky.png, clouds.png, school.png (see-through sky, doors shut), door.png (one left door leaf).
+# Saves into img/intro/: sky.png, clouds.png, school.png (see-through sky, doors shut), door.png (one left door leaf),
+# fountain.png (8 looping frames, one fountain, drawn at the centre of each pond).
 # The picture is 480 x 480. Keep the middle third clear and important: phones crop the sides.
 import math, random
 from pathlib import Path
@@ -226,17 +227,20 @@ def words(p, text, cx, y, col):
         x += len(g[0]) + 1
 
 
-def small_crest(p, x, y):
-    """The small crest from the foyer rug, read from js/world/drawn.js so there is only one copy."""
-    src = Path('js/world/drawn.js').read_text()
-    part = src[src.index("name: 'crest'"):]
-    rows = [r.strip(" ',") for r in part[part.index('const half = [') + 14:part.index('];')].strip().split('\n')]
-    cols = dict(K=K, G=GOLD, g=c('cf8f23'), N=NAVY, D=c('6f645d'), R=c('a39485'), C=c('fff6e0'), O=c('f2a52b'), Y=GOLD, B=c('5d6472'), W=c('8f7460'), P=c('fff6e0'), p=c('b9a68c'))
-    for j, r in enumerate(rows):
-        for i, ch in enumerate(r):
-            if ch != '.':
-                p.box(x + i, y + j, 1, 1, cols[ch])
-                p.box(x + 27 - i, y + j, 1, 1, cols[ch])
+def main_crest(p, cx, y):
+    """The school crest from img/brand/crest.png at half size (64 x 72), keeping its own colours."""
+    big = np.array(Image.open('img/brand/crest.png').convert('RGBA'))
+    pal = np.unique(big[big[..., 3] > 0][:, :3], axis=0).astype(int)
+    for j in range(72):
+        for i in range(64):
+            four = big[j * 2:j * 2 + 2, i * 2:i * 2 + 2].reshape(4, 4).astype(int)
+            on = four[four[:, 3] > 0][:, :3]
+            if len(on) < 2:
+                continue
+            # The commonest colour of the four, or the palette colour nearest to their average.
+            cols, n = np.unique(on, axis=0, return_counts=True)
+            col = cols[n.argmax()] if n.max() > len(on) / 2 else pal[((pal - on.mean(0)) ** 2).sum(1).argmin()]
+            p.box(cx - 32 + i, y + j, 1, 1, tuple(int(v) for v in col) + (255,))
 
 
 def hall(p):
@@ -269,8 +273,8 @@ def hall(p):
     gap = (np.abs(X - C) < 70) & (Y > crown + 10) & (Y < top + 1)    # timber underside
     p.put(gap, WOOD_D)
     p.put(gap & ((X % 6) == 0), K)
-    # The school crest on a navy panel.
-    small_crest(p, C - 14, 172)
+    # The school crest on the glass.
+    main_crest(p, C, 149)
     # Entrance canopy with the school name.
     p.frame(188, 226, 104, 15, NAVY)
     p.box(189, 227, 102, 1, c('2c4f8a'))
@@ -358,14 +362,12 @@ def pond(p, cx, cy, rx, ry, flip):
     v = np.clip((Y - (cy - ry)) / (2 * ry), 0, 1)
     p.a[water] = steps(np.clip(.15 + v * .6, 0, 1), WATER)[water]
     p.put(water & (e(0, 4) >= 1), c('2f6288'))                       # shade under the far bank
-    # Reflection of the glass hall and ripples.
-    ref = water & (np.abs(X - (cx + (28 if not flip else -28))) < 11 + 3 * np.sin(Y * 1.3)) & (Y < cy + ry * .3)
-    p.put(ref & (Y % 3 == 0), c('cfe3d2'))
+    # Ripples.
     for _ in range(26):
         rx0, ry0, ln = rnd.randint(int(cx - rx), int(cx + rx)), rnd.randint(int(cy - ry) + 5, int(cy + ry)), rnd.randint(4, 12)
         p.put(water & (Y == ry0) & (X >= rx0) & (X < rx0 + ln), WATER[3])
     # Lily pads and flowers.
-    for lx, ly, fl in ((-.45, .3, 1), (-.28, .52, 0), (.35, .45, 1), (.1, -.1, 0), (.58, .05, 0)):
+    for lx, ly, fl in ((-.64, .28, 1), (-.46, .6, 0), (.62, .42, 1), (.72, -.1, 0)):
         x, y = cx + lx * rx * (-1 if flip else 1), cy + ly * ry
         s = ((X - x) / 7) ** 2 + ((Y - y) / 3.4) ** 2 < 1
         p.put(s, LEAF[3]); p.put(s & (Y < y - 1), LEAF[4]); p.put(edge_of(s), LEAF[0])
@@ -433,10 +435,70 @@ def school():
     return p
 
 
+FRAMES, FW, FH = 8, 72, 64       # fountain sheet: 8 looping frames side by side
+PONDS = ((94, 378), (386, 378))   # pond centres; each frame sits at (x - 36, y - 48)
+
+
+def fountain():
+    """A small stone fountain with moving water, as a strip of looping frames."""
+    sheet = np.zeros((FH, FW * FRAMES, 4), np.uint8)
+    white, light, mid = c('ffffff'), c('d8f1f8'), c('9fd4e6')
+    ox, wy = FW // 2, 48                                             # centre, and the water line
+    for f in range(FRAMES):
+        fr = np.zeros((FH, FW, 4), np.uint8)
+        ph = f / FRAMES
+
+        def dot(x, y, col, w=1, h=1):
+            x, y = int(round(x)), int(round(y))
+            fr[max(y, 0):max(y + h, 0), max(x, 0):max(x + w, 0)] = col
+        # Rings spreading over the pond from where the water lands.
+        for k in range(3):
+            q = (k + ph) / 3
+            rx, ry = 13 + q * 21, 4 + q * 8.5
+            for d in range(0, 360, 3):
+                if (d // 12 + k) % 5 < (4 if q < .5 else 2):
+                    dot(ox + rx * math.cos(math.radians(d)), wy + 2 + ry * math.sin(math.radians(d)), light if q < .45 else mid)
+        # Stone bowl on a short stem.
+        for y, half, col in ((0, 3, STONE_D), (-1, 3, STONE_D), (-2, 3, STONE), (-3, 4, STONE), (-4, 7, STONE_D), (-5, 10, STONE), (-6, 12, STONE), (-7, 13, STONE_L)):
+            dot(ox - half - 1, wy + y, K, half * 2 + 2)
+            dot(ox - half, wy + y, col, half * 2)
+        dot(ox - 5, wy + 1, K, 10)
+        dot(ox - 13, wy - 8, K, 26); dot(ox - 11, wy - 8, WATER[3], 22)
+        # Arching jets: light runs along each arc, so the water looks as if it is flowing.
+        for reach, top, n in ((21, 25, 3), (11, 31, 3)):
+            for side in (-1, 1):
+                a0, y0 = top, wy - 8
+                drop = 10 if reach > 13 else 0
+                end = (1 + math.sqrt(1 + drop / a0)) / 2             # where the arc meets the pond or bowl
+                N = 90
+                for i in range(N):
+                    t = i / N * end
+                    x, y = ox - .5 + side * reach * t / end, y0 - 4 * a0 * t * (1 - t)
+                    run = (i / N * n - ph) % 1
+                    if i / N > .55 and run > .78:
+                        continue                                     # gaps: the jet breaks into drops as it falls
+                    dot(x, y, white if run < .3 else light if run < .6 else mid, 1, 2 if i / N > .5 else 1)
+                if drop:                                             # splash where it lands
+                    for q in (-1, 1):
+                        dot(ox - .5 + side * reach + q * (1 + ph * 3), wy + 1 - math.sin(ph * math.pi) * 4, white)
+                    dot(ox - 2 + side * reach, wy + 2, white, 4)
+        # Middle plume, bobbing a little.
+        tall = 35 + round(math.sin(ph * 2 * math.pi) * 1.5)
+        for k in range(tall):
+            run = (k / 9 - ph * 2) % 1
+            dot(ox - 1, wy - 9 - k, white if run < .5 else light, 2 if k < tall - 5 else 1)
+        for k in range(4):                                           # drops thrown off the top
+            q = (ph + k / 4) % 1
+            dot(ox - .5 + (-1) ** k * (1 + q * 4), wy - 9 - tall + 1 - 4 * q * (1 - q) * 5 + q * 9, white)
+        sheet[:, f * FW:(f + 1) * FW] = fr
+    Image.fromarray(sheet).save(OUT / 'fountain.png')
+
+
 OUT = Path('img/intro')
 OUT.mkdir(parents=True, exist_ok=True)
 if __name__ == '__main__':
     sky().save('sky.png'); clouds().save('clouds.png'); school().save('school.png')
+    fountain()
     d = door()
     x, y, w, h = DOOR
     Image.fromarray(d.a[y:y + h, x:x + w]).save(OUT / 'door.png')
