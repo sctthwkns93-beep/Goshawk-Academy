@@ -17,10 +17,10 @@ import { showSwoopStart } from './maths/games/swoop.js';
 import { showPairsStart } from './maths/games/pairs.js';
 import { showNestStart } from './maths/games/nest.js';
 import { LOOK } from '../content/world/facts.js';
-import { OWL_NAME, owlGreeting } from '../content/world/owl.js';
+import { residentGreeting } from '../content/world/owl.js';
 import { icon } from '../icons.js';
 import { canSpeak, speak } from '../engine/voice.js';
-import { playTick, playChalk, playHoot, playPop, playBlips, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
+import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
 
 // Which fact each object shows next (kept while the app is open, so tapping again moves on).
 const factTurn = new Map();
@@ -100,7 +100,7 @@ export async function showWorld(child, { onBack, at = null }) {
   function use(spot) {
     if (!spot || busy) return;
     if (spot.soon) return comingSoon(spot);
-    if (spot.look) return showFact(spot);
+    if (spot.look) { showFact(spot); experiment(spot); return; }
     if (spot.talk) return owlSays(spot, false);
     if (spot.open) return openStation(spot);
     if (spot.go) enter(spot.go, room.id);
@@ -125,12 +125,20 @@ export async function showWorld(child, { onBack, at = null }) {
     playPop();
   }
 
+  // An experiment (spot.fx): the room plays its animation and sound alongside the fun fact.
+  const FX_SOUND = { fish: playPlop, beakers: playBubbles };
+  function experiment(spot) {
+    if (!spot.fx || !current) return;
+    current.play(spot);
+    if (FX_SOUND[spot.fx]) FX_SOUND[spot.fx]();
+  }
+
   // The owl teacher says hello with the child's name. auto: shown on coming into the room, so
   // it stays until closed or for a few seconds, even when the goshawk is not next to her.
   function owlSays(spot, auto) {
-    const { id, text } = owlGreeting(child.nickname, new Date(), owlTurn++);
-    showCard(spot, OWL_NAME, id, text, auto);
-    playHoot();
+    const { name, id, text } = residentGreeting(spot.talk, child.nickname, new Date(), owlTurn++);
+    showCard(spot, name, id, text, auto);
+    if (spot.talk === 'axel') playBlub(); else playHoot();
   }
 
   function showCard(spot, title, id, text, auto) {

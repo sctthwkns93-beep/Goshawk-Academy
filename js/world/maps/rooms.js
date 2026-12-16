@@ -158,8 +158,6 @@ export const FOSSIL_FALLS = {
   subject: 'science',
   floor: 'teal_tiles',
   wall: 'grey',
-  // Stone paving in the greenhouse.
-  floorAreas: [{ x: 18, y: 4, w: 6, h: 9, floor: 'grey_stone' }],
   grid: [
     '#########################',
     '#WWWWWWWWWWWWWWWWW#######',
@@ -186,6 +184,8 @@ export const FOSSIL_FALLS = {
     { name: 'frame_butterfly', x: 14, y: 1 },
     { name: 'frame_beetle', x: 16, y: 1 },
     { name: 'pot_plant_c', x: 17, y: 3 },
+    // Dr Axel, the lab's axolotl scientist, by the right end of the board.
+    { name: 'dr_axel', x: 16, y: 3 },
     // Pupil desks: three pairs in two rows facing the board, each with a chair behind it.
     { name: 'desk_paper', x: 5, y: 6 }, { name: 'desk_b', x: 6, y: 6 },
     { name: 'desk_b', x: 8, y: 6 }, { name: 'desk_ink', x: 9, y: 6 },
@@ -200,7 +200,8 @@ export const FOSSIL_FALLS = {
     { name: 'chair_back', x: 8, y: 10 }, { name: 'chair_back', x: 9, y: 10 },
     { name: 'chair_back', x: 11, y: 10 }, { name: 'chair_back', x: 12, y: 10 },
     // Left side: the fish tank, a skeleton, plants.
-    { name: 'fish_tank_0', x: 1, y: 4 },
+    // The fish tank and the frog move through their animation frames all the time.
+    { name: 'fish_tank_0', x: 1, y: 4, frames: ['fish_tank_0', 'fish_tank_1', 'fish_tank_2', 'fish_tank_3', 'fish_tank_4', 'fish_tank_5', 'fish_tank_6', 'fish_tank_7'], ms: 160 },
     { name: 'pot_blue', x: 3, y: 5 },
     { name: 'pot_plant_a', x: 1, y: 8 },
     { name: 'skeleton', x: 1, y: 10 },
@@ -227,7 +228,7 @@ export const FOSSIL_FALLS = {
     { name: 'flytrap', x: 19, y: 6 },
     { name: 'plant_shelf', x: 22, y: 6 },
     { name: 'mushroom', x: 23, y: 9 },
-    { name: 'frog_0', x: 22, y: 10 },
+    { name: 'frog_0', x: 22, y: 10, frames: ['frog_0', 'frog_1', 'frog_2', 'frog_3', 'frog_4', 'frog_5'], ms: 180 },
     { name: 'cactus', x: 19, y: 11 },
     { name: 'palm_small', x: 22, y: 11 },
     { name: 'pitcher_plant', x: 23, y: 11 },
@@ -242,6 +243,11 @@ export const FOSSIL_FALLS = {
     { id: 'to_hall', x: 0, y: 7, w: 1, h: 2, ...BACK },
     // The one place for the Science learning (wired in a later step).
     { id: 'science_board', x: 2, y: 1, w: 12, h: 2, label: 'Science board', tag: 'Science board', colour: 'science', popup: 'station', soon: true, glow: true },
+    // Dr Axel says hello when you come in, and again when you talk to him (js/content/world/owl.js).
+    { id: 'axel', x: 16, y: 4, w: 1, h: 1, label: 'Talk to Dr Axel', talk: 'axel' },
+    // Experiments: tap to watch something happen and read a fun fact (js/content/world/facts.js).
+    { id: 'fx_fish', x: 1, y: 4, w: 2, h: 2, label: 'Feed the fish', look: 'fish', fx: 'fish' },
+    { id: 'fx_beakers', x: 14, y: 4, w: 2, h: 2, label: 'Mix the beakers', look: 'beakers', fx: 'beakers' },
   ],
   start: { x: 1, y: 7, dir: 'right' },
 };

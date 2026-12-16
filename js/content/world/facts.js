@@ -3,6 +3,25 @@
 // Tapping the same object again shows the next fact. UK spelling, no em dashes.
 
 export const LOOK = {
+  // Fossil Falls experiments (spots with look and fx: tapping also plays an animation).
+  fish: {
+    title: 'The fish tank',
+    facts: [
+      ['world.fact.fish.1', 'Fish breathe with gills. Water flows over the gills and they take in the oxygen that is dissolved in it.'],
+      ['world.fact.fish.2', 'Fish are vertebrates. That means they have a backbone, just like you.'],
+      ['world.fact.fish.3', 'Most fish have a swim bladder, a small bag of gas inside them that helps them float at the right depth.'],
+      ['world.fact.fish.4', 'Goldfish can see more colours than people can, including some ultraviolet light.'],
+    ],
+  },
+  beakers: {
+    title: 'Bubbling beakers',
+    facts: [
+      ['world.fact.beakers.1', 'Mix bicarbonate of soda with vinegar and it fizzes. The bubbles are carbon dioxide, a new material, so it is an irreversible change.'],
+      ['world.fact.beakers.2', 'The bubbles in a fizzy drink are carbon dioxide gas that was dissolved in the liquid.'],
+      ['world.fact.beakers.3', 'Beakers have lines on the side to measure how much liquid is inside, in millilitres.'],
+      ['world.fact.beakers.4', 'Scientists wear goggles in the lab to keep their eyes safe from splashes.'],
+    ],
+  },
   globe: {
     title: 'The globe',
     facts: [

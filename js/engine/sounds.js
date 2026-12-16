@@ -121,6 +121,32 @@ export function playHoot() {
   note(a, 400, 0.34, 0.4, { volume: 0.1, slideTo: 340 });
 }
 
+// Dr Axel speaks: a soft, bubbly little tune.
+export function playBlub() {
+  const a = worldAudio();
+  if (!a) return;
+  note(a, 330, 0, 0.12, { volume: 0.1, slideTo: 440 });
+  note(a, 392, 0.14, 0.12, { volume: 0.1, slideTo: 523 });
+  note(a, 494, 0.28, 0.18, { volume: 0.09, slideTo: 392 });
+}
+
+// Bubbling beakers: lots of quick rising bloops.
+export function playBubbles(count = 8) {
+  const a = worldAudio();
+  if (!a) return;
+  for (let i = 0; i < count; i++) {
+    const f = 300 + Math.random() * 500;
+    note(a, f, i * 0.11 + Math.random() * 0.05, 0.07, { volume: 0.05, slideTo: f * 1.8 });
+  }
+}
+
+// Fish food landing on the water: a few soft plops.
+export function playPlop() {
+  const a = worldAudio();
+  if (!a) return;
+  for (let i = 0; i < 3; i++) note(a, 700 - i * 60, i * 0.22, 0.09, { volume: 0.06, slideTo: 260 });
+}
+
 // A fact card popping up: a little two-note ding.
 export function playPop() {
   const a = worldAudio();

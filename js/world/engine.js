@@ -376,9 +376,13 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
 
     // Things further down the screen are drawn last, so they sit in front.
     const items = standing.map((p) => ({ y: p.sortY, draw: () => {
-      ctx.drawImage(images[p.def.sheet || 'props'], p.def.sx, p.def.sy, p.def.w, p.def.h, p.px, p.py, p.def.w, p.def.h);
+      // A prop with frames (a list of piece names, all the same size) moves through them every
+      // ms milliseconds, faster while an experiment on it is playing.
+      const d = p.frames ? PROPS[p.frames[Math.floor(now / (busyFx(p) ? 70 : p.ms || 150)) % p.frames.length]] : p.def;
+      ctx.drawImage(images[d.sheet || 'props'], d.sx, d.sy, d.w, d.h, p.px, p.py, d.w, d.h);
       if (p.name.startsWith('arcade_front')) drawArcadeGlow(p, now);
       if (p.name === 'owl_teacher') drawOwlBlink(p, now);
+      if (p.name === 'dr_axel') drawAxelBlink(p, now);
     } }));
     items.push({ y: walker.y + TILE / 2, draw: drawWalker });
     items.sort((a, b) => a.y - b.y);
@@ -386,6 +390,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
     drawPins();
     drawClocks(now);
     drawDust(now);
+    drawEffects(now);
     drawGlow(now);
     drawTags();
   }
@@ -478,6 +483,64 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
     ctx.fillStyle = '#2b2230';
     ctx.fillRect(p.px + 3, p.py + 9, 5, 1);
     ctx.fillRect(p.px + 9, p.py + 9, 5, 1);
+  }
+
+  // Dr Axel blinks too, in his own rhythm.
+  function drawAxelBlink(p, now) {
+    if ((now + 1700) % 4700 > 160) return;
+    ctx.fillStyle = '#f4a6c0';
+    ctx.fillRect(p.px + 5, p.py + 6, 2, 2);
+    ctx.fillRect(p.px + 9, p.py + 6, 2, 2);
+    ctx.fillStyle = '#2b2230';
+    ctx.fillRect(p.px + 5, p.py + 7, 2, 1);
+    ctx.fillRect(p.px + 9, p.py + 7, 2, 1);
+  }
+
+  // Experiments (spot field fx): play(spot) starts a short animation drawn over the room, at the
+  // spot's tiles. Each kind is a function of t, from 0 at the start to 1 at the end.
+  // Spots marked fx also show a small idle sign of life (the beakers bubble gently).
+  let effects = [];
+  const FX = {
+    // Fish food: flakes drift down into the water. The tank's fish swim faster meanwhile.
+    fish: { ms: 2600, draw(e, t) {
+      for (let i = 0; i < 7; i++) {
+        const k = Math.max(0, Math.min(1, t * 1.6 - i * 0.08));
+        if (k <= 0 || k >= 1) continue;
+        const x = e.x + 8 + ((i * 11) % 17) + Math.round(Math.sin(k * 6 + i) * 1.5);
+        const y = e.y + 4 + Math.round(k * 20);
+        ctx.fillStyle = i % 2 ? '#c8813a' : '#e8a95a';
+        ctx.fillRect(x, y, 1, 1);
+      }
+    } },
+    // Bubbling beakers: coloured bubbles pour up out of the flasks, changing colour as they go.
+    beakers: { ms: 3200, draw(e, t) { beakerBubbles(e, t, 14); } },
+  };
+  const BUBBLE = ['#7cf2b0', '#ff8ad8', '#8ad8ff', '#ffd34d'];
+  function beakerBubbles(e, t, count) {
+    for (let i = 0; i < count; i++) {
+      const life = ((t * (count > 4 ? 3 : 1) + i / count) % 1);
+      const x = e.x + 6 + ((i * 7) % 20) + Math.round(Math.sin(life * 9 + i) * 1.5);
+      const y = e.y + 6 - Math.round(life * (count > 4 ? 22 : 10));
+      ctx.globalAlpha = 1 - life * 0.6;
+      ctx.fillStyle = BUBBLE[(i + Math.floor(t * 4)) % BUBBLE.length];
+      const r = count > 4 ? (i % 3 === 0 ? 3 : 2) : 1;
+      ctx.fillRect(x, y, r, r);
+      if (r > 1) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, 1, 1); }
+    }
+    ctx.globalAlpha = 1;
+  }
+  function busyFx(p) {
+    return effects.some((e) => p.x >= e.spot.x && p.x < e.spot.x + e.spot.w && p.y >= e.spot.y && p.y < e.spot.y + e.spot.h);
+  }
+  function drawEffects(now) {
+    effects = effects.filter((e) => now - e.start < FX[e.kind].ms);
+    for (const e of effects) FX[e.kind].draw(e, (now - e.start) / FX[e.kind].ms);
+    // Idle: the beakers always bubble a little.
+    for (const s of spots) {
+      if (s.fx === 'beakers' && !effects.some((e) => e.spot === s)) {
+        beakerBubbles({ x: s.x * TILE, y: s.y * TILE }, (now % 2400) / 2400, 3);
+      }
+    }
   }
 
   // Arcade cabinet screens shimmer gently, each in its own rhythm.
@@ -609,6 +672,12 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
   }
 
   return {
+    // Start an experiment's animation (spot.fx), restarting it if it is already playing.
+    play(spot) {
+      if (!spot || !FX[spot.fx]) return;
+      effects = effects.filter((e) => e.spot !== spot);
+      effects.push({ kind: spot.fx, spot, x: spot.x * TILE, y: spot.y * TILE, start: performance.now() });
+    },
     stop,
     walkTo,
     near: () => near,

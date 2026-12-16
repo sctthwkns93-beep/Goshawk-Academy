@@ -145,6 +145,7 @@ const DRAWN_BEHAVIOUR = {
   owl_teacher: { block: [1, 1] },
   work_board: { block: [0, 0], layer: 'wall' },
   science_board: { block: [0, 0], layer: 'wall' },
+  dr_axel: { block: [1, 1] },
   window_side_r: { block: [0, 0], layer: 'wall' },
   glass_wall: { block: [1, 1] },
   cactus: { block: [1, 1] },

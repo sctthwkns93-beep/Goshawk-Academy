@@ -455,4 +455,41 @@ export const DRAWN = [
       px(g, '#7cc26f', 5, 9, 3, 2);
     },
   },
+
+  // Dr Axel, the Science lab's resident: a pink axolotl in a white lab coat with goggles pushed
+  // up on his head and frilly gills either side. Blinks like Professor Hoot (engine.js).
+  {
+    name: 'dr_axel', w: 16, h: 22,
+    draw(g) {
+      const PINK = '#f4a6c0';
+      const PINK_D = '#e0608a';
+      // Gills: three frills each side of the head.
+      for (const [x, y] of [[0, 3], [0, 6], [1, 9], [14, 3], [14, 6], [13, 9]]) {
+        px(g, K, x, y, 2, 2); px(g, PINK_D, x, y, 1, 1);
+      }
+      // Head.
+      px(g, K, 2, 2, 12, 10); px(g, K, 3, 1, 10, 1); px(g, K, 3, 12, 10, 1);
+      px(g, PINK, 3, 2, 10, 10);
+      px(g, '#fbd0de', 4, 3, 3, 1);
+      // Goggles on his forehead.
+      px(g, '#3a3340', 3, 3, 10, 1);
+      px(g, K, 4, 2, 3, 3); px(g, '#8fe3f2', 5, 3, 1, 1);
+      px(g, K, 9, 2, 3, 3); px(g, '#8fe3f2', 10, 3, 1, 1);
+      // Eyes, cheeks and a smile.
+      px(g, K, 5, 6, 2, 2); px(g, K, 9, 6, 2, 2);
+      px(g, '#ffffff', 5, 6, 1, 1); px(g, '#ffffff', 9, 6, 1, 1);
+      px(g, '#f27aa0', 3, 9, 2, 1); px(g, '#f27aa0', 11, 9, 2, 1);
+      px(g, K, 7, 9, 2, 1); px(g, K, 6, 8, 1, 1); px(g, K, 9, 8, 1, 1);
+      // Lab coat with a pink front, a pocket and a pen.
+      px(g, K, 3, 12, 10, 9);
+      px(g, '#ffffff', 4, 13, 8, 7);
+      px(g, PINK, 7, 13, 2, 7);
+      px(g, '#d6dde6', 4, 19, 8, 1);
+      px(g, '#d6dde6', 9, 15, 2, 2); px(g, '#4a7bd8', 10, 14, 1, 2);
+      // Arms and feet.
+      px(g, K, 1, 13, 3, 5); px(g, PINK, 2, 14, 1, 3);
+      px(g, K, 12, 13, 3, 5); px(g, PINK, 13, 14, 1, 3);
+      px(g, PINK_D, 4, 21, 3, 1); px(g, PINK_D, 9, 21, 3, 1);
+    },
+  },
 ];
