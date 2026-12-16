@@ -1,8 +1,7 @@
 // The English board: the one menu behind the big blackboard in the Verbshire library.
-// Spelling, Topic practice (choose Grammar, Punctuation or Vocabulary first), Reading (in the
+// Question of the day, Spelling, Topic practice (choose Grammar, Punctuation or Vocabulary first), Reading (in the
 // open book look) and Quick-fire.
-// Each opens the normal English screen, which comes back here with Back. The Question of the day
-// joins in a later step (app/english-room-design.md). The mini games are the
+// Each opens the normal English screen, which comes back here with Back. The mini games are the
 // arcade cabinets in the room.
 import { el, show, screen } from '../../ui.js';
 import { icon } from '../../icons.js';
@@ -12,12 +11,16 @@ import { showEnglishTopics, defaultYear } from './topics.js';
 import { showEnglishQuickfire } from './quickfire.js';
 import { showReading } from './reading.js';
 import { switchSurface } from '../../surface.js';
+import { showQotd } from '../maths/qotd.js';
+import { getQotdAnswer } from '../../data/qotd.js';
 import { AREAS, TOPICS, TOPIC_YEARS } from '../../content/english/topics.js';
 
 export function showEnglishBoard(child, { onBack }) {
   applyTheme(child.theme);
   const reopen = () => showEnglishBoard(child, { onBack });
+  const qotdNote = el('span', { class: 'topic-next board-qotd-note' });
   const items = [
+    { name: 'Question of the day', about: 'New every day', icon: 'star', open: () => showQotd(child, { onBack: reopen, subject: 'english' }), qotd: true },
     { name: 'Spelling', about: 'Learn your words', icon: 'target', open: () => showSpelling(child, { onBack: reopen }) },
     { name: 'Topic practice', about: 'Learn step by step', icon: 'book', open: () => showEnglishAreas(child, { onBack: reopen }) },
     // Reading opens in the open book look, and the board comes back as a blackboard.
@@ -26,10 +29,16 @@ export function showEnglishBoard(child, { onBack }) {
   ];
   show(screen({ title: 'English board', onBack },
     el('div', { class: 'card board-menu' },
-      el('div', { class: 'topic-list' }, ...items.map((it) => el('button', { class: 'topic-row board-row', onclick: it.open },
+      el('div', { class: 'topic-list' }, ...items.map((it) => el('button', { class: `topic-row board-row${it.qotd ? ' board-qotd' : ''}`, onclick: it.open },
         el('span', { class: 'topic-mark board-icon' }, icon(it.icon)),
         el('span', { class: 'topic-name' }, it.name),
-        el('span', { class: 'board-about' }, it.about)))))));
+        it.qotd ? qotdNote : el('span', { class: 'board-about' }, it.about)))))));
+
+  // "New!" until this child has answered today's English question, then a tick.
+  getQotdAnswer(child.id, undefined, 'english').then((done) => {
+    qotdNote.replaceChildren(done ? icon('check') : 'New!');
+    qotdNote.classList.toggle('is-new', !done);
+  });
 }
 
 // Topic practice starts with Grammar, Punctuation or Vocabulary, so the topic list that follows

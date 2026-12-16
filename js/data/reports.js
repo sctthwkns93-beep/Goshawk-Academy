@@ -80,6 +80,7 @@ const NAMES = {
   science_quickfire: 'Science quick-fire',
   qotd: 'Maths question of the day',
   science_qotd: 'Science question of the day',
+  english_qotd: 'English question of the day',
   science_practice: 'Science topic practice',
   science_mixed_practice: 'Science mixed practice',
   english_practice: 'English topic practice',
@@ -151,8 +152,8 @@ export function scoreText(s) {
   if (a === 'game_swoop' || a === 'quickfire' || a === 'english_quickfire' || a === 'science_quickfire') return `${s.correct} right`;
   if (a === 'game_pairs') return s.finished ? `${s.turns} turns` : `${s.correct} of 6 pairs`;
   if (a === 'game_fishing') return `${s.fish || 0} fish${Number(s.supplies) > 0 ? `, ${s.supplies} new ${Number(s.supplies) === 1 ? 'supply' : 'supplies'}` : ''}`;
-  // Question of the day (Maths 'qotd', Science 'science_qotd'): one question, right or not.
-  if (a === 'qotd' || a === 'science_qotd') return String(s.qotd_right) === 'true' ? 'Right' : 'Not this time';
+  // Question of the day (Maths 'qotd', Science 'science_qotd', English 'english_qotd'): one question, right or not.
+  if (a === 'qotd' || a === 'science_qotd' || a === 'english_qotd') return String(s.qotd_right) === 'true' ? 'Right' : 'Not this time';
   if (a === 'game_nest') return s.finished ? `${s.questions} questions in ${clock(s.seconds)}` : `${s.correct} of 15 spaces`;
   return `${s.correct} of ${s.questions}`;
 }

@@ -268,8 +268,7 @@ export async function showWorld(child, { onBack, at = null }) {
     });
     if (window.__worldTest) window.__world = current;
     // Pin up the child's certificates on the work board, if this room has one.
-    // English has no certificates yet, so its board stays empty for now.
-    if (room.subject !== 'english' && (room.props || []).some((p) => p.name === 'work_board')) {
+    if ((room.props || []).some((p) => p.name === 'work_board')) {
       const world = current;
       certificateState(child, room.subject || 'maths').then((areas) => {
         if (areas && world === current) world.setPins(areas.filter((a) => a.earned).map((a) => a.colour));

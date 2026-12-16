@@ -1,7 +1,8 @@
 // Question of the day answers: one per child per day. Kept on the device straight away (so it
 // cannot be answered twice even when offline) and saved as a session (activity 'qotd', topic
 // 'maths.qotd.YYYY-MM-DD') so other devices know too. No stars for now (Scott to decide later).
-// Science has its own daily question: activity 'science_qotd', topic 'science.qotd.YYYY-MM-DD'.
+// Science and English have their own daily questions: activity 'science_qotd' or 'english_qotd',
+// topic 'science.qotd.YYYY-MM-DD' or 'english.qotd.YYYY-MM-DD'.
 import { supabase } from '../supabase.js';
 import { saveOrKeep } from './outbox.js';
 import { localDay } from './progress.js';

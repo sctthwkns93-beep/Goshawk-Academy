@@ -1,4 +1,5 @@
-// Question of the day on the Maths board, and on the Science board (subject: 'science'). One question a day; each child answers it once.
+// Question of the day on the Maths board, the Science board (subject: 'science') and the
+// English board (subject: 'english'). One question a day; each child answers it once.
 // After answering (or coming back later the same day) the child sees their answer, the right
 // answer and why. Uses the normal question and answer styles, so it suits every surface.
 import { el, show, screen } from '../../ui.js';
@@ -8,10 +9,11 @@ import { canSpeak, speak, spokenForm } from '../../engine/voice.js';
 import { playCorrect, playWrong } from '../../engine/sounds.js';
 import { questionForDay as mathsQuestion } from '../../content/maths/qotd.js';
 import { questionForDay as scienceQuestion } from '../../content/science/qotd.js';
+import { questionForDay as englishQuestion } from '../../content/english/qotd.js';
 import { getQotdAnswer, saveQotdAnswer } from '../../data/qotd.js';
 import { newId } from './games/kit.js';
 
-const QUESTION_FOR = { maths: mathsQuestion, science: scienceQuestion };
+const QUESTION_FOR = { maths: mathsQuestion, science: scienceQuestion, english: englishQuestion };
 
 export function showQotd(child, { onBack, subject = 'maths' }) {
   applyTheme(child.theme);

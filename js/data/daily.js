@@ -29,10 +29,10 @@ const POOLS = {
     { id: 'maths_topic', text: 'Practise a Maths topic', go: 'sumerset', activities: ['practice', 'mixed_practice', 'word_problems'] },
   ],
   english: [
-    { id: 'english_any', text: 'Do any English activity', go: 'home' },
-    { id: 'english_spell', text: 'Take a spelling test', go: 'home', activities: ['english_spelling_test'] },
-    { id: 'english_read', text: 'Read a story and answer the questions', go: 'home', activities: ['english_reading'] },
-    { id: 'english_topic', text: 'Practise some grammar or punctuation', go: 'home', activities: ['english_practice', 'english_mixed_practice', 'english_quickfire'] },
+    { id: 'english_any', text: 'Do any English activity', go: 'verbshire' },
+    { id: 'english_spell', text: 'Take a spelling test', go: 'verbshire', activities: ['english_spelling_test'] },
+    { id: 'english_read', text: 'Read a story and answer the questions', go: 'verbshire', activities: ['english_reading'] },
+    { id: 'english_topic', text: 'Practise some grammar or punctuation', go: 'verbshire', activities: ['english_practice', 'english_mixed_practice', 'english_quickfire'] },
   ],
   science: [
     { id: 'science_any', text: 'Do any Science activity', go: 'fossil_falls' },
@@ -50,7 +50,7 @@ export const LOST_ITEMS = [
   { id: 'pencils', name: 'pencil case', prop: 'lost_pencils' },
 ];
 export const LOST_PLACES = [
-  { x: 4, y: 15 }, { x: 29, y: 15 }, { x: 3, y: 11 }, { x: 31, y: 13 }, { x: 12, y: 20 },
+  { x: 4, y: 15 }, { x: 28, y: 15 }, { x: 3, y: 11 }, { x: 31, y: 13 }, { x: 12, y: 20 },
   { x: 22, y: 20 }, { x: 13, y: 22 }, { x: 20, y: 22 }, { x: 5, y: 7 }, { x: 25, y: 9 },
 ];
 

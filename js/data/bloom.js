@@ -1,6 +1,6 @@
 // How much the school has bloomed (Phase F). One step for every unit the child has mastered,
-// counted as the certificates earned in Maths (six areas) and Science (five units), as shown on
-// the work boards. English joins when it has certificates. The last known number is kept on the
+// counted as the certificates earned in Maths (six areas), Science (five units) and English (five),
+// as shown on the work boards (16 steps in all). The last known number is kept on the
 // device so the hall looks the same offline.
 import { certificateState } from '../screens/maths/certificates.js';
 
@@ -16,7 +16,7 @@ export async function bloomCount(child) {
   if (typeof window !== 'undefined' && window.__worldBloom != null) return Number(window.__worldBloom);
   try {
     let n = 0;
-    for (const subject of ['maths', 'science']) {
+    for (const subject of ['maths', 'science', 'english']) {
       const areas = await certificateState(child, subject);
       if (areas) n += areas.filter((a) => a.earned).length;
       else return cachedBloom(child.id);

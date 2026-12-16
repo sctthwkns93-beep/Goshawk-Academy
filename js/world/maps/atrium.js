@@ -141,6 +141,7 @@ export const ATRIUM = {
   // Notice board tasks and lost property (js/data/daily.js). desk: where lost things are handed in.
   daily: true,
   // The school blooms as units are mastered (js/data/bloom.js): what appears at each step.
+  // 16 steps: 6 Maths areas, 5 Science units and 5 English certificates in one topic year.
   bloom: [
     { at: 1, props: [{ name: 'banner', x: 14, y: 23 }] },
     { at: 2, props: [{ name: 'banner', x: 19, y: 23 }] },
@@ -152,6 +153,13 @@ export const ATRIUM = {
     { at: 8, props: [{ name: 'flower_tub', x: 21, y: 17 }] },
     { at: 9, props: [{ name: 'flower_tub', x: 4, y: 13 }] },
     { at: 10, props: [{ name: 'flower_tub', x: 29, y: 14 }], butterflies: [{ x: 26, y: 10, w: 5, h: 4 }] },
+    // English (16 Dec 2026): the corridor up to Verbshire fills with flowers, then the garden.
+    { at: 11, props: [{ name: 'flower_tub', x: 14, y: 4 }] },
+    { at: 12, props: [{ name: 'flower_tub', x: 19, y: 4 }] },
+    { at: 13, props: [{ name: 'tree_pot', x: 11, y: 7 }] },
+    { at: 14, props: [{ name: 'tree_pot', x: 22, y: 7 }] },
+    { at: 15, props: [{ name: 'flower_tub', x: 2, y: 8 }] },
+    { at: 16, props: [{ name: 'flower_tub', x: 30, y: 7 }], butterflies: [{ x: 14, y: 2, w: 6, h: 3 }] },
   ],
   desk: { x: 15, y: 17, w: 4, h: 2 },
   // A stone path round the garden and soft shadows under the furniture (see ground.js).
@@ -163,9 +171,9 @@ export const ATRIUM = {
     { id: 'scott', kind: 'kid', name: 'Scott', colour: '#e0523f', look: 0, jokes: SCOTT_JOKES,
       route: [{ x: 5, y: 7 }, { x: 8, y: 12 }, { x: 4, y: 16 }, { x: 12, y: 15 }, { x: 8, y: 10 }] },
     { id: 'karen', kind: 'kid', name: 'Karen', colour: '#1a9488', look: 1, jokes: KAREN_LINES,
-      route: [{ x: 28, y: 8 }, { x: 29, y: 12 }, { x: 29, y: 17 }, { x: 21, y: 15 }, { x: 25, y: 11 }] },
+      route: [{ x: 28, y: 8 }, { x: 28, y: 12 }, { x: 29, y: 17 }, { x: 21, y: 15 }, { x: 25, y: 11 }] },
     { id: 'tammy', kind: 'cat', name: 'Tammy', colour: '#8a6a00', bench: { x: 24, y: 12 }, drop: { x: 24, y: 13 },
-      wander: [{ x: 12, y: 17 }, { x: 16, y: 18 }, { x: 21, y: 19 }, { x: 24, y: 18 }, { x: 16, y: 15 }, { x: 11, y: 16 }] },
+      wander: [{ x: 12, y: 17 }, { x: 16, y: 19 }, { x: 21, y: 19 }, { x: 24, y: 18 }, { x: 16, y: 15 }, { x: 11, y: 16 }] },
   ],
   beams: [
     { x: 6, y: 4, w: 2, len: 9, slant: 3 },
