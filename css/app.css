@@ -837,3 +837,15 @@ button.star-chip { cursor: pointer; }
 .notice-task.is-done .notice-text { opacity: 0.75; }
 .notice-star { font-weight: 800; color: #b8860b; }
 .notice-bonus { font-weight: 600; margin-bottom: 0; }
+
+/* School map button and full screen map (js/world/minimap.js). */
+.world-map-btn { position: absolute; left: 16px; bottom: calc(env(safe-area-inset-bottom) + 18px); }
+.world-map { flex-direction: column; justify-content: flex-start; gap: 12px; background: #26232f; color: #fff; padding: calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 12px); }
+.world-map-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
+.world-map-head h2 { margin: 0; font-size: 1.3rem; }
+.world-map-body { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.world-map-canvas { display: block; }
+.world-map-key { margin: 0; display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.world-map-dot { width: 14px; height: 14px; border-radius: 50%; background: #e0523f; border: 3px solid #fff; }
+/* Leave room for the Map button so a long Interact label does not cover it. */
+.world > .world-action { max-width: calc(100% - 128px); }

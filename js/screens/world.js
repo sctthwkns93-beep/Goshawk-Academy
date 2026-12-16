@@ -5,6 +5,7 @@ import { applyTheme } from '../themes.js';
 import { loadImages } from '../world/sprites.js';
 import { createWorld } from '../world/engine.js';
 import { ROOMS } from '../world/maps/rooms.js';
+import { openMap } from '../world/minimap.js';
 import { playFishing } from './fishing.js';
 import { setSurface, clearSurface } from '../surface.js';
 import { showTopics } from './maths/topics.js';
@@ -83,6 +84,8 @@ export async function showWorld(child, { onBack, at = null }) {
     soundBtn.setAttribute('aria-pressed', String(on));
   }
   showSound();
+  // The school map (view only).
+  const mapBtn = el('button', { class: 'world-btn world-map-btn', onclick: () => { if (current && !busy) openMap(dress(room), current.position()); } }, 'Map');
   const hud = el('div', { class: 'world-hud' },
     el('button', { class: 'world-btn', 'aria-label': 'Back to Home', onclick: leave }, '‹ Home'),
     title, soundBtn);
@@ -106,7 +109,7 @@ export async function showWorld(child, { onBack, at = null }) {
     if (near.open && near.open.startsWith('game_') && ambientBeat % 3 === 0) playBlips(2);
   }, 1000);
 
-  show(backTo(el('div', { class: 'world' }, canvas, hud, action, fade), leave));
+  show(backTo(el('div', { class: 'world' }, canvas, hud, mapBtn, action, fade), leave));
 
   // The Interact button shows what the nearby thing does.
   function setNear(spot) {
