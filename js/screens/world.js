@@ -123,7 +123,17 @@ export async function showWorld(child, { onBack, at = null }) {
     if (!spot.go && current && current.sparkle) current.sparkle(spot);
     if (spot.daily) return useDaily(spot);
     if (spot.soon) return comingSoon(spot);
-    if (spot.look) { showFact(spot); experiment(spot); return; }
+    if (spot.look) {
+      experiment(spot);
+      // Some animations end by showing something (the letters land, the typewriter finishes its
+      // line), so their card waits for the end (spot.factDelay), if the goshawk is still there.
+      if (spot.factDelay) {
+        closeFact();
+        const id = spot.id;
+        setTimeout(() => { const n = current && current.near(); if (n && n.id === id && !busy) showFact(n); }, spot.factDelay);
+      } else showFact(spot);
+      return;
+    }
     if (spot.talk) return owlSays(spot, false);
     if (spot.open) return openStation(spot);
     if (spot.go) enter(spot.go, room.id);
