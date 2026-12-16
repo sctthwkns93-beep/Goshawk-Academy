@@ -244,6 +244,26 @@ dest = os.path.join(REPO, 'img/world/limezu')
 os.makedirs(dest, exist_ok=True)
 room_img.save(dest + '/room.png')
 prop_img.save(dest + '/props.png')
+
+# Each baked sheet is also saved under a name with a short fingerprint of its contents
+# (props-1a2b3c4d.png), and atlas.js names those files. A phone that still has an older atlas.js
+# in its cache then loads the older sheet that matches it, never a new sheet with old positions
+# (that mix once drew lab pieces in place of the atrium pond). The plain room.png and props.png
+# stay for older copies of the app. Hashed files from the previous bake are kept for the same
+# reason; older ones are removed.
+import hashlib, glob, re, shutil
+def fingerprint(path):
+    return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
+sheet_files = {}
+for kind in ('room', 'props'):
+    h = fingerprint(dest + '/%s.png' % kind)
+    sheet_files[kind] = '%s-%s.png' % (kind, h)
+    shutil.copyfile(dest + '/%s.png' % kind, dest + '/' + sheet_files[kind])
+atlas_path = os.path.join(REPO, 'js/world/atlas.js')
+previous = set(re.findall(r'(?:room|props)-[0-9a-f]{8}\.png', open(atlas_path).read())) if os.path.exists(atlas_path) else set()
+for f in glob.glob(dest + '/room-*.png') + glob.glob(dest + '/props-*.png'):
+    if os.path.basename(f) not in previous and os.path.basename(f) not in sheet_files.values():
+        os.remove(f)
 for name in ('run', 'idle_anim'):
     Image.open(PACK + '/2_Characters/Old/Single_Characters_Legacy/16x16/Bob_%s_16x16.png' % name).save(
         dest + '/walker-%s.png' % ('run' if name == 'run' else 'idle'))
@@ -256,6 +276,8 @@ js = ('// Made by tools/bake-world-art.py from the LimeZu Modern Interiors full 
       '// Do not edit by hand: change the script and run it again.\n\n'
       'export const FLOOR_AT = ' + json.dumps(floors) + ';\n\n'
       'export const WALL_AT = ' + json.dumps(walls) + ';\n\n'
-      'export const PROP_AT = ' + json.dumps(props) + ';\n')
+      'export const PROP_AT = ' + json.dumps(props) + ';\n\n'
+      '// The sheet files these positions belong to (see the fingerprint note in the script).\n'
+      'export const SHEET_FILES = ' + json.dumps(sheet_files) + ';\n')
 open(os.path.join(REPO, 'js/world/atlas.js'), 'w').write(js)
 print('room', room_img.size, 'props', prop_img.size)

@@ -6,6 +6,8 @@
 // each named piece sits). The full pack itself is never put in the repo.
 
 import { FLOOR_AT, WALL_AT, PROP_AT } from './atlas.js';
+// Read as a namespace so an older cached atlas.js without SHEET_FILES still loads.
+import * as ATLAS from './atlas.js';
 import { DRAWN } from './drawn.js';
 
 export const TILE = 16;
@@ -13,8 +15,10 @@ export const TILE = 16;
 const BASE = 'img/world/limezu/';
 
 export const SHEETS = {
-  room: BASE + 'room.png',
-  props: BASE + 'props.png',
+  // The sheet files named in atlas.js, so the art always matches the positions (a cached old
+  // atlas.js with a new sheet once drew lab pieces in place of the atrium pond).
+  room: BASE + ((ATLAS.SHEET_FILES && ATLAS.SHEET_FILES.room) || 'room.png'),
+  props: BASE + ((ATLAS.SHEET_FILES && ATLAS.SHEET_FILES.props) || 'props.png'),
   run: BASE + 'walker-run.png',
   idle: BASE + 'walker-idle.png',
 };
