@@ -103,6 +103,15 @@ export const ATRIUM = {
     { name: 'plant', x: 21, y: 22 },
     { name: 'glass_doors', x: 16, y: 23 },
   ],
+  // Signs of life (see life.js): glints and a jumping fish on the pond, butterflies over the flower beds.
+  life: {
+    water: { x: 11.2, y: 10.1, w: 11.6, h: 3.4 },
+    fish: true,
+    butterflies: [{ x: 7, y: 15.3, w: 4, h: 1.8 }, { x: 23, y: 15.3, w: 4, h: 1.8 }],
+  },
+  // Rare far-off school bell, and soft water sounds near the pond (world.js).
+  ambience: { bell: true, water: { x: 10, y: 9, w: 14, h: 6 } },
+  dust: true,
   beams: [
     { x: 3, y: 6, w: 2, len: 8, slant: 3 },
     { x: 29, y: 6, w: 2, len: 8, slant: 3 },

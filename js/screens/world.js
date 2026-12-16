@@ -21,7 +21,7 @@ import { LOOK, FACT_PICS } from '../content/world/facts.js';
 import { residentGreeting } from '../content/world/owl.js';
 import { icon } from '../icons.js';
 import { canSpeak, speak } from '../engine/voice.js';
-import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, playRumble, playClink, playTwinkle, playGrow, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
+import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, playRumble, playClink, playTwinkle, playGrow, playTrickle, playSplash, playBell, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
 
 // Which fact each object shows next (kept while the app is open, so tapping again moves on).
 const factTurn = new Map();
@@ -83,9 +83,17 @@ export async function showWorld(child, { onBack, at = null }) {
   let ambientBeat = 0;
   const ambient = setInterval(() => {
     if (!canvas.isConnected) { clearInterval(ambient); return; }
-    const near = current && current.near();
-    if (!near || busy) return;
+    if (!current || busy) return;
     ambientBeat += 1;
+    // Room ambience: soft water near a pond, and a rare far-off school bell.
+    const amb = room.ambience;
+    if (amb) {
+      const at = current.position();
+      if (amb.water && ambientBeat % 2 === 0 && tilesFrom(at, amb.water) <= 3) playTrickle();
+      if (amb.bell && ambientBeat % 150 === 90) playBell();
+    }
+    const near = current.near();
+    if (!near) return;
     if (near.look === 'clock') playTick();
     if (near.open && near.open.startsWith('game_') && ambientBeat % 3 === 0) playBlips(2);
   }, 1000);
@@ -211,6 +219,9 @@ export async function showWorld(child, { onBack, at = null }) {
     current = createWorld(canvas, images, room, {
       entry,
       onNear: setNear,
+      // A fish landing back in the pond, heard only from nearby. Tapping the water: a plop.
+      onSplash: (at) => { if (!busy && tilesFrom(current.position(), { x: at.x, y: at.y, w: 0, h: 0 }) <= 7) playSplash(); },
+      onWater: () => { if (!busy) playSplash(); },
       // Tapping the thing you are standing next to uses it straight away.
       onTap: (t) => {
         const near = current && current.near();
@@ -263,4 +274,11 @@ export async function showWorld(child, { onBack, at = null }) {
   } catch {
     hud.append(message('Could not load the school pictures. Check the internet connection.'));
   }
+}
+
+// How many tiles a spot is from an area (0 inside it).
+function tilesFrom(at, r) {
+  const dx = Math.max(r.x - at.x, 0, at.x - (r.x + r.w));
+  const dy = Math.max(r.y - at.y, 0, at.y - (r.y + r.h));
+  return Math.hypot(dx, dy);
 }

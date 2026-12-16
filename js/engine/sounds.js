@@ -195,3 +195,30 @@ export function playBlips(count = 3) {
     note(a, scale[Math.floor(Math.random() * scale.length)], i * 0.09, 0.08, { type: 'square', volume: 0.025 });
   }
 }
+
+// Water near the pond: a few soft, quiet trickles (played about every other second nearby).
+export function playTrickle() {
+  const a = worldAudio();
+  if (!a) return;
+  for (let i = 0; i < 3; i++) {
+    noise(a, Math.random() * 0.7, 0.08 + Math.random() * 0.1, { volume: 0.012 + Math.random() * 0.01, freq: 1800 + Math.random() * 1600, q: 2 });
+  }
+  if (Math.random() < 0.3) note(a, 900 + Math.random() * 300, 0.3, 0.06, { volume: 0.015, slideTo: 1400 });
+}
+
+// A fish landing back in the pond: a small, soft splash.
+export function playSplash() {
+  const a = worldAudio();
+  if (!a) return;
+  noise(a, 0, 0.18, { volume: 0.03, freq: 1400, q: 1 });
+  note(a, 520, 0.02, 0.1, { volume: 0.03, slideTo: 260 });
+}
+
+// The school bell, far away down a corridor: two soft, long notes.
+export function playBell() {
+  const a = worldAudio();
+  if (!a) return;
+  note(a, 880, 0, 1.4, { volume: 0.03 });
+  note(a, 1320, 0, 0.9, { volume: 0.01 });
+  note(a, 698, 0.55, 1.6, { volume: 0.028 });
+}

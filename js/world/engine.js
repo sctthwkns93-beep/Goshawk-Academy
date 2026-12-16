@@ -1,5 +1,6 @@
 // School world engine: draws a room on a canvas and walks the character
 // to wherever the child taps. Plain canvas 2D, no libraries.
+import { createLife, swayOffset } from './life.js';
 import { TILE, FLOORS, WALLS, PROPS, WALKER } from './sprites.js';
 
 const SPEED = 72; // pixels per second (about 4.5 tiles)
@@ -30,7 +31,7 @@ const TAG_COLOURS = {
 function tilesOf(px) { return Math.ceil(px / TILE); }
 const isFloor = (c) => c === '.' || c === 'D';
 
-export function createWorld(canvas, images, room, { onTap, onNear, entry } = {}) {
+export function createWorld(canvas, images, room, { onTap, onNear, entry, onSplash, onWater } = {}) {
   const W = room.grid[0].length;
   const H = room.grid.length;
   const ctx = canvas.getContext('2d');
@@ -57,6 +58,9 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
       sortY: (p.y + th) * TILE,
     };
   });
+
+  // Water glints, jumping fish, ripples and butterflies (room.life, see life.js).
+  const life = createLife(room, { onSplash });
 
   const walkable = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !solid[y][x];
 
@@ -374,12 +378,22 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
       ctx.globalAlpha = 1;
     }
 
+    life.drawWater(ctx, now);
+
     // Things further down the screen are drawn last, so they sit in front.
     const items = standing.map((p) => ({ y: p.sortY, draw: () => {
       // A prop with frames (a list of piece names, all the same size) moves through them every
       // ms milliseconds, faster while an experiment on it is playing.
       const d = p.frames ? PROPS[p.frames[Math.floor(now / (busyFx(p) ? 70 : p.ms || 150)) % p.frames.length]] : p.def;
-      ctx.drawImage(images[d.sheet || 'props'], d.sx, d.sy, d.w, d.h, p.px, p.py, d.w, d.h);
+      if (d.sway) {
+        // Plants: the leafy top leans a pixel now and then while the pot stays still.
+        const cut = Math.round(d.h * d.sway);
+        const lean = swayOffset(p, now);
+        ctx.drawImage(images[d.sheet || 'props'], d.sx, d.sy, d.w, cut, p.px + lean, p.py, d.w, cut);
+        ctx.drawImage(images[d.sheet || 'props'], d.sx, d.sy + cut, d.w, d.h - cut, p.px, p.py + cut, d.w, d.h - cut);
+      } else {
+        ctx.drawImage(images[d.sheet || 'props'], d.sx, d.sy, d.w, d.h, p.px, p.py, d.w, d.h);
+      }
       if (p.name.startsWith('arcade_front')) drawArcadeGlow(p, now);
       if (p.name === 'owl_teacher') drawOwlBlink(p, now);
       if (p.name === 'dr_axel') drawAxelBlink(p, now);
@@ -387,6 +401,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
     items.push({ y: walker.y + TILE / 2, draw: drawWalker });
     items.sort((a, b) => a.y - b.y);
     for (const it of items) it.draw();
+    life.drawAir(ctx, now);
     drawPins();
     drawClocks(now);
     drawDust(now);
@@ -744,6 +759,9 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
   function onPointer(e) {
     e.preventDefault();
     const t = tileAt(e.clientX, e.clientY);
+    const rect = canvas.getBoundingClientRect();
+    const dpr = canvas.width / rect.width;
+    if (life.tapWater(((e.clientX - rect.left) * dpr) / pixel + cam.x, ((e.clientY - rect.top) * dpr) / pixel + cam.y) && onWater) onWater();
     if (onTap && onTap(t) === false) return;
     walkTo(t);
   }
