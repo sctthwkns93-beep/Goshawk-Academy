@@ -14,6 +14,8 @@ import { showWordProblems } from './maths/word.js';
 import { showQuickfireSetup } from './maths/quickfire.js';
 import { showMathsBoard } from './maths/board.js';
 import { showScienceBoard } from './science/board.js';
+import { showEnglishBoard } from './english/board.js';
+import { ENGLISH_SWOOP, ENGLISH_PAIRS, ENGLISH_NEST } from './english/games.js';
 import { showCertificates, certificateState } from './maths/certificates.js';
 import { showSwoopStart } from './maths/games/swoop.js';
 import { showPairsStart } from './maths/games/pairs.js';
@@ -40,11 +42,13 @@ const GAMES = { fishing: playFishing };
 // Classroom stations a spot can open (the spot's `open` field names one) inside a learning
 // surface (`surface`). Each gets the child and { onBack, area } and shows the normal screens.
 const STATIONS = {
-  game_swoop: (child, opts) => showSwoopStart(child, opts),
-  game_pairs: (child, opts) => showPairsStart(child, opts),
-  game_nest: (child, opts) => showNestStart(child, opts),
+  // The game cabinets play the room's subject: English rooms pass the English game settings.
+  game_swoop: (child, opts) => showSwoopStart(child, { ...opts, ...(opts.subject === 'english' ? { game: ENGLISH_SWOOP } : {}) }),
+  game_pairs: (child, opts) => showPairsStart(child, { ...opts, ...(opts.subject === 'english' ? { game: ENGLISH_PAIRS } : {}) }),
+  game_nest: (child, opts) => showNestStart(child, { ...opts, ...(opts.subject === 'english' ? { game: ENGLISH_NEST } : {}) }),
   maths_board: (child, opts) => showMathsBoard(child, opts),
   science_board: (child, opts) => showScienceBoard(child, opts),
+  english_board: (child, opts) => showEnglishBoard(child, opts),
   certificates: (child, opts) => showCertificates(child, opts),
   maths_topics: (child, opts) => showTopics(child, opts),
   times_tables: (child, opts) => showTimesTables(child, opts),

@@ -186,7 +186,7 @@ export const VERBSHIRE = {
   ],
   spots: [
     { id: 'to_hall', x: 15, y: 14, w: 2, h: 1, ...BACK },
-    { id: 'english_board', soon: true, popup: 'station', x: 10, y: 1, w: 12, h: 2, label: 'English board', tag: 'English board', colour: 'english', glow: true },
+    { id: 'english_board', x: 10, y: 1, w: 12, h: 2, label: 'English board', tag: 'English board', colour: 'english', glow: true, open: 'english_board', surface: 'blackboard' },
     { id: 'reading', soon: true, popup: 'station', x: 2, y: 9, w: 3, h: 1, label: 'Read in the nook', tag: 'Reading nook', colour: 'english' },
     { id: 'work_board', soon: true, popup: 'station', x: 22, y: 1, w: 3, h: 2, label: 'Look at my certificates', colour: 'english' },
     { id: 'inkwell', x: 21, y: 4, w: 2, h: 1, label: 'Talk to Mr Inkwell', talk: 'inkwell' },
@@ -194,9 +194,9 @@ export const VERBSHIRE = {
     { id: 'fx_book', x: 8, y: 5, w: 1, h: 2, label: 'Open the flying book', look: 'book', fx: 'book' },
     { id: 'fx_typewriter', x: 23, y: 5, w: 2, h: 2, label: 'Type something', look: 'typewriter', fx: 'typewriter', factDelay: 2700 },
     { id: 'fx_bookcase', x: 18, y: 11, w: 4, h: 3, label: 'Look at the restless bookcase', look: 'bookcase', fx: 'bookcase' },
-    { id: 'game_swoop', soon: true, popup: 'station', x: 8, y: 10, w: 1, h: 3, label: 'Word Swoop', tag: 'Games', colour: 'english' },
-    { id: 'game_pairs', soon: true, popup: 'station', x: 9, y: 10, w: 1, h: 3, label: 'Word Pairs', colour: 'english' },
-    { id: 'game_nest', soon: true, popup: 'station', x: 10, y: 10, w: 1, h: 3, label: 'Flight to the Nest', colour: 'english' },
+    { id: 'game_swoop', x: 8, y: 10, w: 1, h: 3, label: 'Word Swoop', tag: 'Games', colour: 'english', open: 'game_swoop', surface: 'arcade' },
+    { id: 'game_pairs', x: 9, y: 10, w: 1, h: 3, label: 'Word Pairs', colour: 'english', open: 'game_pairs', surface: 'arcade' },
+    { id: 'game_nest', x: 10, y: 10, w: 1, h: 3, label: 'Flight to the Nest', colour: 'english', open: 'game_nest', surface: 'arcade' },
   ],
   start: { x: 15, y: 13, dir: 'up' },
 };

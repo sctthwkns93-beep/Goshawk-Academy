@@ -16,17 +16,19 @@ export function defaultYear(child) {
   return TOPIC_YEARS.reduce((best, y) => (Math.abs(y - child.year_group) < Math.abs(best - child.year_group) ? y : best), TOPIC_YEARS[0]);
 }
 
-const mastered = (row) => Boolean(row) && isMastered(row.recent, Number(row.level), TOPIC_EXPECTED_LEVEL);
+export const mastered = (row) => Boolean(row) && isMastered(row.recent, Number(row.level), TOPIC_EXPECTED_LEVEL);
 const score = (row) => (row && row.attempts ? row.correct / row.attempts : 0);
 
-export function showEnglishTopics(child, { onBack, year = null }) {
+export function showEnglishTopics(child, { onBack, year = null, area = null, title = null }) {
   applyTheme(child.theme);
   const shownYear = year || defaultYear(child);
-  const reopen = () => showEnglishTopics(child, { onBack, year: shownYear });
+  const reopen = () => showEnglishTopics(child, { onBack, year: shownYear, area, title });
   const body = el('div', { class: 'topics-body' }, el('p', { class: 'bar-note centre-text' }, 'Loading'));
 
-  show(screen({ title: 'Topic practice', onBack },
-    TOPIC_YEARS.length > 1 ? el('div', { class: 'chip-row topics-years' }, ...TOPIC_YEARS.map((y) => el('button', {
+  // area (from the English board): only that area's topics, with no heading and no Year chips
+  // (the board chose the year), and Mixed practice mixes only that area.
+  show(screen({ title: area ? title || 'Topic practice' : 'Topic practice', onBack },
+    TOPIC_YEARS.length > 1 && !area ? el('div', { class: 'chip-row topics-years' }, ...TOPIC_YEARS.map((y) => el('button', {
       class: 'chip', 'aria-pressed': String(y === shownYear),
       onclick: () => showEnglishTopics(child, { onBack, year: y }),
     }, `Year ${y}`))) : null,
@@ -37,7 +39,7 @@ export function showEnglishTopics(child, { onBack, year = null }) {
     let progress = new Map();
     let offline = false;
     try { progress = await getAllTopicProgress(child.id, 'english'); } catch { offline = true; }
-    const topics = TOPICS.filter((t) => t.year === shownYear);
+    const topics = TOPICS.filter((t) => t.year === shownYear && (!area || t.area === area));
     const next = topics.find((t) => !mastered(progress.get(t.id)));
     const doneCount = topics.filter((t) => mastered(progress.get(t.id))).length;
 
@@ -48,11 +50,11 @@ export function showEnglishTopics(child, { onBack, year = null }) {
           el('h2', {}, 'Mixed practice'),
           el('p', { class: 'muted' }, `${doneCount} of ${topics.length} topics mastered. Mixed practice picks topics that need more work.`)),
         el('button', { class: 'btn btn-big', onclick: () => startMixed(topics, progress) }, icon('bolt'), el('span', {}, 'Go'))),
-      ...AREAS.map((area) => {
-        const list = topics.filter((t) => t.area === area.key);
+      ...AREAS.map((a) => {
+        const list = topics.filter((t) => t.area === a.key);
         if (!list.length) return null;
         return el('div', { class: 'card' },
-          el('h2', {}, area.name),
+          area ? null : el('h2', {}, a.name),
           el('div', { class: 'topic-list' }, ...list.map((t) => {
             const done = mastered(progress.get(t.id));
             return el('button', { class: `topic-row${done ? ' topic-done' : ''}`, onclick: () => startTopic(t) },
