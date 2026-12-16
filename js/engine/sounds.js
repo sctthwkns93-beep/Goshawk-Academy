@@ -147,6 +147,37 @@ export function playPlop() {
   for (let i = 0; i < 3; i++) note(a, 700 - i * 60, i * 0.22, 0.09, { volume: 0.06, slideTo: 260 });
 }
 
+// Volcano: a low rumble, then a whoosh.
+export function playRumble() {
+  const a = worldAudio();
+  if (!a) return;
+  note(a, 70, 0, 0.9, { type: 'sawtooth', volume: 0.05, slideTo: 50 });
+  note(a, 90, 0.15, 0.7, { type: 'triangle', volume: 0.08, slideTo: 60 });
+  note(a, 200, 0.6, 0.5, { type: 'sawtooth', volume: 0.03, slideTo: 900 });
+}
+
+// Magnet: paperclips clicking on, one after another.
+export function playClink(count = 5) {
+  const a = worldAudio();
+  if (!a) return;
+  for (let i = 0; i < count; i++) note(a, 2200 + i * 120, 0.15 + i * 0.12, 0.04, { type: 'square', volume: 0.02 });
+}
+
+// Telescope: a sparkly run of high notes.
+export function playTwinkle() {
+  const a = worldAudio();
+  if (!a) return;
+  [1568, 2093, 1760, 2349, 2637].forEach((f, i) => note(a, f, i * 0.1, 0.16, { volume: 0.04 }));
+}
+
+// Plant machine: a hum, then notes rising as the plant grows.
+export function playGrow() {
+  const a = worldAudio();
+  if (!a) return;
+  note(a, 110, 0, 2.6, { type: 'triangle', volume: 0.04 });
+  [392, 440, 523.3, 587.3, 659.3, 784].forEach((f, i) => note(a, f, 0.3 + i * 0.45, 0.25, { volume: 0.06 }));
+}
+
 // A fact card popping up: a little two-note ding.
 export function playPop() {
   const a = worldAudio();

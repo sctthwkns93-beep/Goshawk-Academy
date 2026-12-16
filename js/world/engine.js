@@ -514,7 +514,95 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
     } },
     // Bubbling beakers: coloured bubbles pour up out of the flasks, changing colour as they go.
     beakers: { ms: 3200, draw(e, t) { beakerBubbles(e, t, 14); } },
+    // Volcano: a glow in the crater, then lava blobs fly up and fall, then a puff of smoke.
+    volcano: { ms: 3200, draw(e, t) {
+      const cx = e.x + 16;
+      const cy = e.y + 8;
+      ctx.globalAlpha = 0.45 * Math.sin(Math.min(1, t * 1.2) * Math.PI);
+      ctx.fillStyle = '#ff8a3b';
+      ctx.fillRect(cx - 5, cy - 3, 10, 5);
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < 18; i++) {
+        const k = (t - 0.1 - i * 0.025) / 0.45;
+        if (k <= 0 || k >= 1) continue;
+        const vx = ((i * 37) % 21) - 10;
+        const x = cx + Math.round(vx * k * 1.4);
+        const y = cy - Math.round(30 * k - 34 * k * k);
+        ctx.fillStyle = ['#ff4a1c', '#ff8a3b', '#ffd34d'][i % 3];
+        ctx.fillRect(x, y, i % 4 === 0 ? 2 : 1, i % 4 === 0 ? 2 : 1);
+      }
+      for (let i = 0; i < 5; i++) {
+        const k = (t - 0.45 - i * 0.06) / 0.5;
+        if (k <= 0 || k >= 1) continue;
+        ctx.globalAlpha = 0.6 * (1 - k);
+        ctx.fillStyle = '#9a9a9a';
+        const r = 2 + Math.round(k * 3);
+        ctx.fillRect(cx - 4 + i * 2 - r, cy - 6 - Math.round(k * 20) - r, r * 2, r * 2);
+      }
+      ctx.globalAlpha = 1;
+    } },
+    // Magnet: the paperclips slide across and stick to the magnet, then drop back (drawClips).
+    magnets: { ms: 3000, draw() {} },
+    // Telescope: stars twinkle out of the big end.
+    telescope: { ms: 2600, draw(e, t) {
+      for (let i = 0; i < 9; i++) {
+        const k = (t * 2 + i / 9) % 1;
+        const x = e.x + 26 + ((i * 13) % 14) - 4;
+        const y = e.y - 2 - ((i * 7) % 14);
+        ctx.globalAlpha = Math.sin(k * Math.PI);
+        ctx.fillStyle = i % 2 ? '#ffd34d' : '#ffffff';
+        ctx.fillRect(x, y, 1, 1);
+        if (k > 0.3 && k < 0.7) { ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); }
+      }
+      ctx.globalAlpha = 1;
+    } },
+    // Plant machine: the lights blink and a plant grows in the dome: shoot, leaves, then a flower.
+    plant: { ms: 4200, draw(e, t) {
+      const g = Math.min(1, t / 0.75);
+      const top = e.y + 13 - Math.round(g * 9);
+      ctx.fillStyle = '#4c9a52';
+      ctx.fillRect(e.x + 16, top, 1, e.y + 13 - top);
+      if (g > 0.35) {
+        ctx.fillStyle = '#7cc26f';
+        ctx.fillRect(e.x + 13, e.y + 9, 3, 2); ctx.fillRect(e.x + 17, e.y + 8, 3, 2);
+      }
+      if (g > 0.65) {
+        ctx.fillStyle = '#7cc26f';
+        ctx.fillRect(e.x + 12, e.y + 6, 4, 2); ctx.fillRect(e.x + 17, e.y + 5, 4, 2);
+      }
+      if (g >= 1) {
+        ctx.fillStyle = '#ff7ab6';
+        ctx.fillRect(e.x + 14, top - 2, 5, 3); ctx.fillRect(e.x + 15, top - 3, 3, 5);
+        ctx.fillStyle = '#ffd34d';
+        ctx.fillRect(e.x + 16, top - 1, 1, 1);
+      }
+      const on = Math.floor(t * 12) % 3;
+      ctx.fillStyle = ['#ff8a7a', '#fff07a', '#9cf2a8'][on];
+      ctx.fillRect(e.x + 6 + on * 5, e.y + 22, 3, 3);
+    } },
   };
+  // Paperclips on the magnet table: at rest on the right of the table, and while the magnet
+  // experiment plays they slide one by one to the magnet's ends, then fall back at the end.
+  const CLIPS = [[20, 15], [25, 16], [22, 18], [27, 19], [19, 19]];
+  function drawClips(now) {
+    for (const s of spots) {
+      if (s.fx !== 'magnets') continue;
+      const e = effects.find((f) => f.spot === s);
+      const t = e ? (now - e.start) / FX.magnets.ms : 0;
+      CLIPS.forEach(([x, y], i) => {
+        const tip = i % 2 ? [13, 18] : [13, 11];
+        let k = Math.max(0, Math.min(1, (t - i * 0.08) / 0.25));
+        if (t > 0.85) k = Math.max(0, 1 - (t - 0.85) / 0.15);
+        k = k * k;
+        const cx = s.x * TILE + Math.round(x + (tip[0] + (i >> 1) * 2 - x) * k);
+        const cy = s.y * TILE + Math.round(y + (tip[1] + (i % 3) - y) * k);
+        ctx.fillStyle = '#2b2230';
+        ctx.fillRect(cx - 1, cy - 1, 5, 3);
+        ctx.fillStyle = '#c9d2dc';
+        ctx.fillRect(cx, cy, 3, 1);
+      });
+    }
+  }
   const BUBBLE = ['#7cf2b0', '#ff8ad8', '#8ad8ff', '#ffd34d'];
   function beakerBubbles(e, t, count) {
     for (let i = 0; i < count; i++) {
@@ -534,6 +622,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry } = {})
   }
   function drawEffects(now) {
     effects = effects.filter((e) => now - e.start < FX[e.kind].ms);
+    drawClips(now);
     for (const e of effects) FX[e.kind].draw(e, (now - e.start) / FX[e.kind].ms);
     // Idle: the beakers always bubble a little.
     for (const s of spots) {

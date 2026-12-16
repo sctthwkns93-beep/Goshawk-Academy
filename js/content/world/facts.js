@@ -22,6 +22,42 @@ export const LOOK = {
       ['world.fact.beakers.4', 'Scientists wear goggles in the lab to keep their eyes safe from splashes.'],
     ],
   },
+  volcano: {
+    title: 'The volcano',
+    facts: [
+      ['world.fact.volcano.1', 'A volcano is an opening in the Earth\'s crust where hot melted rock, called magma, comes up from deep underground.'],
+      ['world.fact.volcano.2', 'Melted rock that comes out of a volcano is called lava. It can be hotter than 1,000 °C.'],
+      ['world.fact.volcano.3', 'When lava cools down it turns into solid rock. That is a change of state, from liquid to solid.'],
+      ['world.fact.volcano.4', 'Mount Vesuvius in Italy erupted almost 2,000 years ago and buried the town of Pompeii in ash.'],
+    ],
+  },
+  magnets: {
+    title: 'The magnet',
+    facts: [
+      ['world.fact.magnets.1', 'Magnets attract things made of iron or steel, like these paperclips. Most other metals, like aluminium and copper, are not magnetic.'],
+      ['world.fact.magnets.2', 'Every magnet has a north pole and a south pole. Opposite poles attract and the same poles repel.'],
+      ['world.fact.magnets.3', 'A magnet can pull without touching. Its force even works through paper.'],
+      ['world.fact.magnets.4', 'The Earth acts like a giant magnet. That is why a compass needle points north.'],
+    ],
+  },
+  telescope: {
+    title: 'Through the telescope',
+    facts: [
+      ['world.fact.telescope.1', 'The Moon goes round the Earth about once every 27 days. It does not make its own light. It reflects light from the Sun.', 'moon'],
+      ['world.fact.telescope.2', 'Saturn is the sixth planet from the Sun. Its rings are made of billions of pieces of ice and rock.', 'saturn'],
+      ['world.fact.telescope.3', 'The round craters on the Moon were made by rocks from space crashing into it.', 'moon'],
+      ['world.fact.telescope.4', 'Galileo was one of the first people to study the sky with a telescope, over 400 years ago. He saw that Saturn looked strange, because of its rings.', 'saturn'],
+    ],
+  },
+  plant: {
+    title: 'The plant growing machine',
+    facts: [
+      ['world.fact.plant.1', 'Plants need light, water, air, nutrients from the soil and room to grow well.'],
+      ['world.fact.plant.2', 'When a seed starts to grow into a seedling, it is called germination.'],
+      ['world.fact.plant.3', 'Plants make their own food in their leaves, using sunlight.'],
+      ['world.fact.plant.4', 'Flowers make seeds. Insects like bees carry pollen from one flower to another.'],
+    ],
+  },
   globe: {
     title: 'The globe',
     facts: [
@@ -72,4 +108,10 @@ export const LOOK = {
       ['world.fact.teacher.3', 'Mistakes help your brain grow. Every wrong answer is a chance to learn.'],
     ],
   },
+};
+
+// Small pictures shown on a fact card (third field of a fact line).
+export const FACT_PICS = {
+  moon: '<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" fill="#1d1b2a"/><circle cx="28" cy="28" r="20" fill="#d9d6cc" stroke="#2b2230" stroke-width="2"/><circle cx="21" cy="22" r="4" fill="#b9b4a6"/><circle cx="33" cy="33" r="5" fill="#b9b4a6"/><circle cx="34" cy="20" r="2.5" fill="#b9b4a6"/><circle cx="22" cy="35" r="2" fill="#b9b4a6"/></svg>',
+  saturn: '<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" fill="#1d1b2a"/><ellipse cx="28" cy="29" rx="24" ry="7" fill="none" stroke="#e8d29a" stroke-width="3"/><circle cx="28" cy="28" r="12" fill="#e8b25a" stroke="#2b2230" stroke-width="2"/><path d="M17 25h22M16.5 30h23" stroke="#c98d3a" stroke-width="2"/><path d="M5 31a24 7 0 0 0 46 0" fill="none" stroke="#e8d29a" stroke-width="3"/><circle cx="10" cy="12" r="1" fill="#fff"/><circle cx="46" cy="44" r="1" fill="#fff"/></svg>',
 };

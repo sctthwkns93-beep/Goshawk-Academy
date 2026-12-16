@@ -43,6 +43,14 @@ function glyph(g, rows, x, y, s, c) {
   rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') px(g, c, x + i * s, y + j * s, s, s); }));
 }
 
+// A small wooden lab table: top board at y, legs below.
+function table(g, x, y, w, h) {
+  px(g, K, x, y, w, 4);
+  px(g, '#a8703a', x + 1, y + 1, w - 2, 2);
+  px(g, K, x + 2, y + 4, 3, h - 4); px(g, '#6b4426', x + 3, y + 4, 1, h - 5);
+  px(g, K, x + w - 5, y + 4, 3, h - 4); px(g, '#6b4426', x + w - 4, y + 4, 1, h - 5);
+}
+
 // A terracotta plant pot.
 function pot(g, x, y, w, h) {
   px(g, K, x, y, w, h);
@@ -490,6 +498,89 @@ export const DRAWN = [
       px(g, K, 1, 13, 3, 5); px(g, PINK, 2, 14, 1, 3);
       px(g, K, 12, 13, 3, 5); px(g, PINK, 13, 14, 1, 3);
       px(g, PINK_D, 4, 21, 3, 1); px(g, PINK_D, 9, 21, 3, 1);
+    },
+  },
+
+  // Fossil Falls experiments, part 2. Each sits on a 2 x 2 tile space; the engine draws what
+  // happens when it is tapped (FX in engine.js).
+  // A model volcano on a little wooden table.
+  {
+    name: 'volcano', w: 32, h: 28,
+    draw(g) {
+      table(g, 0, 17, 32, 11);
+      for (let y = 4; y < 18; y++) {
+        const half = 3 + Math.round((y - 4) * 0.8);
+        px(g, K, 16 - half - 1, y, half * 2 + 2, 1);
+        px(g, '#8a5a34', 16 - half, y, half * 2, 1);
+        px(g, '#a8703a', 16 - half, y, Math.max(1, Math.round(half * 0.6)), 1);
+      }
+      px(g, K, 12, 3, 8, 2); px(g, '#5a1d12', 13, 4, 6, 1);
+      // Old lava streaks down the side.
+      px(g, '#e8572a', 14, 5, 2, 5); px(g, '#e8572a', 13, 10, 2, 3); px(g, '#ffb03b', 14, 6, 1, 3);
+      px(g, '#e8572a', 18, 5, 1, 3); px(g, '#e8572a', 19, 8, 1, 2);
+    },
+  },
+  // A table with a big red horseshoe magnet (the paperclips are drawn by the engine so they can move).
+  {
+    name: 'magnet_table', w: 32, h: 24,
+    draw(g) {
+      table(g, 0, 13, 32, 11);
+      // Horseshoe magnet standing on the table, open side facing right.
+      px(g, K, 2, 2, 11, 12);
+      px(g, '#d93b3b', 3, 3, 9, 10);
+      px(g, K, 6, 6, 7, 4);
+      px(g, '#f06a5a', 4, 4, 6, 1);
+      px(g, '#c9d2dc', 10, 3, 2, 3); px(g, '#c9d2dc', 10, 10, 2, 3);
+      px(g, '#ffffff', 10, 3, 1, 1); px(g, '#ffffff', 10, 10, 1, 1);
+    },
+  },
+  // A brass and navy telescope on a tripod, pointing up towards the greenhouse windows.
+  {
+    name: 'telescope', w: 24, h: 32,
+    draw(g) {
+      // Tripod.
+      for (let i = 0; i < 12; i++) {
+        px(g, K, 11 - Math.round(i * 0.6), 19 + i, 2, 1);
+        px(g, K, 12 + Math.round(i * 0.6), 19 + i, 2, 1);
+        px(g, K, 12, 19 + i, 1, 1);
+      }
+      // Tube going up to the right.
+      for (let i = 0; i < 16; i++) {
+        const x = 3 + i;
+        const y = 19 - Math.round(i * 0.95);
+        px(g, K, x, y - 2, 3, 5);
+      }
+      for (let i = 0; i < 16; i++) {
+        const x = 4 + i;
+        const y = 19 - Math.round(i * 0.95);
+        px(g, '#3d4f8a', x, y - 1, 1, 3);
+        px(g, '#6a7fc4', x, y - 1, 1, 1);
+      }
+      px(g, '#e0b03b', 9, 13, 2, 3); px(g, '#e0b03b', 16, 6, 2, 3);
+      // Big lens end and small eyepiece.
+      px(g, K, 18, 0, 5, 6); px(g, '#e0b03b', 19, 1, 3, 4); px(g, '#a9d8f2', 20, 2, 1, 2);
+      px(g, K, 1, 19, 4, 4); px(g, '#e0b03b', 2, 20, 2, 2);
+    },
+  },
+  // The plant growing machine: a metal box with dials and lights under a glass dome of soil.
+  {
+    name: 'plant_machine', w: 32, h: 32,
+    draw(g) {
+      // Base box.
+      px(g, K, 2, 17, 28, 15);
+      px(g, '#8c96a3', 3, 18, 26, 13);
+      px(g, '#a9b3bf', 3, 18, 26, 2);
+      px(g, '#5c6672', 3, 29, 26, 2);
+      // Lights and a dial.
+      disc(g, 7, 23, 1, '#e0523f', K); disc(g, 12, 23, 1, '#ffd34d', K); disc(g, 17, 23, 1, '#5cc16a', K);
+      disc(g, 24, 23, 3, CREAM, K); px(g, K, 24, 21, 1, 3);
+      // Glass dome with soil.
+      px(g, K, 6, 3, 20, 15); px(g, K, 8, 1, 16, 2); px(g, K, 10, 0, 12, 1);
+      px(g, '#cdeef0', 7, 4, 18, 13); px(g, '#cdeef0', 9, 2, 14, 2); px(g, '#cdeef0', 11, 1, 10, 1);
+      px(g, '#ffffff', 9, 4, 1, 6); px(g, '#ffffff', 10, 3, 2, 1);
+      px(g, '#6b4a2f', 7, 13, 18, 4); px(g, '#8a6240', 8, 13, 16, 1);
+      // A tiny seedling waiting to grow.
+      px(g, '#4c9a52', 16, 11, 1, 2); px(g, '#7cc26f', 15, 10, 1, 1); px(g, '#7cc26f', 17, 10, 1, 1);
     },
   },
 ];

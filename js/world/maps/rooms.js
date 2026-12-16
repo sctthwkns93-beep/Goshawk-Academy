@@ -215,9 +215,14 @@ export const FOSSIL_FALLS = {
     { name: 'cactus', x: 12, y: 14 },
     { name: 'fossil_case', x: 13, y: 13 },
     { name: 'fossil_case_wide', x: 15, y: 13 },
-    { name: 'pot_red', x: 16, y: 12 },
+    { name: 'flytrap', x: 16, y: 11 },
     { name: 'pot_purple', x: 17, y: 12 },
     { name: 'palm', x: 17, y: 6 },
+    // Experiments on the right of the lab and in the greenhouse.
+    { name: 'volcano', x: 14, y: 7 },
+    { name: 'magnet_table', x: 14, y: 10 },
+    { name: 'telescope', x: 20, y: 6 },
+    { name: 'plant_machine', x: 20, y: 11 },
     // Greenhouse: glass posts either side of the way in, windows, odd plants and a frog.
     { name: 'glass_wall', x: 18, y: 5 },
     { name: 'glass_wall', x: 18, y: 11 },
@@ -225,7 +230,6 @@ export const FOSSIL_FALLS = {
     { name: 'window', x: 21, y: 4 },
     { name: 'window_side_r', x: 24, y: 6 },
     { name: 'window_side_r', x: 24, y: 9 },
-    { name: 'flytrap', x: 19, y: 6 },
     { name: 'plant_shelf', x: 22, y: 6 },
     { name: 'mushroom', x: 23, y: 9 },
     { name: 'frog_0', x: 22, y: 10, frames: ['frog_0', 'frog_1', 'frog_2', 'frog_3', 'frog_4', 'frog_5'], ms: 180 },
@@ -248,6 +252,10 @@ export const FOSSIL_FALLS = {
     // Experiments: tap to watch something happen and read a fun fact (js/content/world/facts.js).
     { id: 'fx_fish', x: 1, y: 4, w: 2, h: 2, label: 'Feed the fish', look: 'fish', fx: 'fish' },
     { id: 'fx_beakers', x: 14, y: 4, w: 2, h: 2, label: 'Mix the beakers', look: 'beakers', fx: 'beakers' },
+    { id: 'fx_volcano', x: 14, y: 7, w: 2, h: 2, label: 'Make it erupt', look: 'volcano', fx: 'volcano' },
+    { id: 'fx_magnets', x: 14, y: 10, w: 2, h: 2, label: 'Try the magnet', look: 'magnets', fx: 'magnets' },
+    { id: 'fx_telescope', x: 20, y: 6, w: 2, h: 2, label: 'Look through the telescope', look: 'telescope', fx: 'telescope' },
+    { id: 'fx_plant', x: 20, y: 11, w: 2, h: 2, label: 'Start the plant machine', look: 'plant', fx: 'plant' },
   ],
   start: { x: 1, y: 7, dir: 'right' },
 };

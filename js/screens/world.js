@@ -16,11 +16,11 @@ import { showCertificates, certificateState } from './maths/certificates.js';
 import { showSwoopStart } from './maths/games/swoop.js';
 import { showPairsStart } from './maths/games/pairs.js';
 import { showNestStart } from './maths/games/nest.js';
-import { LOOK } from '../content/world/facts.js';
+import { LOOK, FACT_PICS } from '../content/world/facts.js';
 import { residentGreeting } from '../content/world/owl.js';
 import { icon } from '../icons.js';
 import { canSpeak, speak } from '../engine/voice.js';
-import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
+import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, playRumble, playClink, playTwinkle, playGrow, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
 
 // Which fact each object shows next (kept while the app is open, so tapping again moves on).
 const factTurn = new Map();
@@ -120,13 +120,13 @@ export async function showWorld(child, { onBack, at = null }) {
     if (!set) return;
     const n = (factTurn.get(spot.look) || 0) % set.facts.length;
     factTurn.set(spot.look, n + 1);
-    const [id, text] = set.facts[n];
-    showCard(spot, set.title, id, text, false);
+    const [id, text, pic] = set.facts[n];
+    showCard(spot, set.title, id, text, false, FACT_PICS[pic]);
     playPop();
   }
 
   // An experiment (spot.fx): the room plays its animation and sound alongside the fun fact.
-  const FX_SOUND = { fish: playPlop, beakers: playBubbles };
+  const FX_SOUND = { fish: playPlop, beakers: playBubbles, volcano: playRumble, magnets: playClink, telescope: playTwinkle, plant: playGrow };
   function experiment(spot) {
     if (!spot.fx || !current) return;
     current.play(spot);
@@ -141,9 +141,10 @@ export async function showWorld(child, { onBack, at = null }) {
     if (spot.talk === 'axel') playBlub(); else playHoot();
   }
 
-  function showCard(spot, title, id, text, auto) {
+  function showCard(spot, title, id, text, auto, pic) {
     closeFact();
     const node = el('div', { class: 'world-fact', role: 'status' },
+      pic ? el('div', { class: 'world-fact-pic', 'aria-hidden': 'true', html: pic }) : null,
       el('div', { class: 'world-fact-words' },
         el('p', { class: 'world-fact-title' }, title),
         el('p', { class: 'world-fact-text', 'data-audio-id': id }, text)),
