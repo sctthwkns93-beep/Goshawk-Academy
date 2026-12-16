@@ -12,6 +12,7 @@ import { showTimesTables } from './maths/mtc.js';
 import { showWordProblems } from './maths/word.js';
 import { showQuickfireSetup } from './maths/quickfire.js';
 import { showMathsBoard } from './maths/board.js';
+import { showScienceBoard } from './science/board.js';
 import { showCertificates, certificateState } from './maths/certificates.js';
 import { showSwoopStart } from './maths/games/swoop.js';
 import { showPairsStart } from './maths/games/pairs.js';
@@ -38,6 +39,7 @@ const STATIONS = {
   game_pairs: (child, opts) => showPairsStart(child, opts),
   game_nest: (child, opts) => showNestStart(child, opts),
   maths_board: (child, opts) => showMathsBoard(child, opts),
+  science_board: (child, opts) => showScienceBoard(child, opts),
   certificates: (child, opts) => showCertificates(child, opts),
   maths_topics: (child, opts) => showTopics(child, opts),
   times_tables: (child, opts) => showTimesTables(child, opts),

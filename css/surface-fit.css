@@ -122,6 +122,8 @@
   #app[data-surface] .question-card { min-height: 52px; padding-top: 2px; padding-bottom: 2px; }
   #app[data-surface] .activity-body { gap: 6px; }
   #app[data-surface] .activity-progress { gap: 2px; }
+  /* Quick-fire: keep a space between "N right" and the clock. */
+  #app[data-surface] .activity-round { gap: 16px; }
   #app[data-surface] .feedback-ok,
   #app[data-surface] .feedback-hint,
   #app[data-surface] .feedback-wrong { padding: 4px 10px; }
@@ -229,3 +231,10 @@
 #app[data-surface] .cert-name { margin: 2px 0 0; font-weight: 700; font-size: clamp(15px, 2.7dvh, 22px); line-height: 1.15; }
 #app[data-surface] .cert-earned .cert-name { color: #7a5a12; }
 #app[data-surface] .cert-sub { margin: 0; font-size: clamp(13px, 2.2dvh, 17px); line-height: 1.2; }
+
+/* Phones: answers with a long word (for example "metamorphosis") get a smaller font so the word
+   fits in its half-width button. Number answers keep the big font. */
+@media (max-width: 500px) {
+  #app[data-surface] .answer-grid-wordy .answer-btn { font-size: clamp(16px, 5.2vw, 24px); padding-left: 6px; padding-right: 6px; }
+}
+#app[data-surface] .answer-btn { overflow-wrap: anywhere; }

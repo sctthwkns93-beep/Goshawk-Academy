@@ -148,7 +148,7 @@ export const VERBSHIRE = {
 // Science, to the right of the hall: a mad scientist's laboratory (design in
 // app/science-room-design.md). 25 x 17 tiles: the main lab, with a glass greenhouse wing on the
 // right where the sunlight comes in. The wide Science board on the back wall will be the one place
-// for the Science learning (still "being set up" until it is wired). Its way out is on the left.
+// for the Science learning (js/screens/science/board.js, on the blackboard surface). Its way out is on the left.
 // Two rows of pupil desks face the board. Spaces kept free for the experiments added in the next
 // step: volcano (14,7), magnets (14,10), telescope (20,6), plant growing machine (20,11), Dr Axel
 // (16,3), and game cabinets later (2 to 4, 13 to 15).
@@ -245,8 +245,8 @@ export const FOSSIL_FALLS = {
   ],
   spots: [
     { id: 'to_hall', x: 0, y: 7, w: 1, h: 2, ...BACK },
-    // The one place for the Science learning (wired in a later step).
-    { id: 'science_board', x: 2, y: 1, w: 12, h: 2, label: 'Science board', tag: 'Science board', colour: 'science', popup: 'station', soon: true, glow: true },
+    // The one place for the Science learning: opens the Science board on the blackboard.
+    { id: 'science_board', x: 2, y: 1, w: 12, h: 2, label: 'Science board', tag: 'Science board', colour: 'science', open: 'science_board', surface: 'blackboard', glow: true },
     // Dr Axel says hello when you come in, and again when you talk to him (js/content/world/owl.js).
     { id: 'axel', x: 16, y: 4, w: 1, h: 1, label: 'Talk to Dr Axel', talk: 'axel' },
     // Experiments: tap to watch something happen and read a fun fact (js/content/world/facts.js).

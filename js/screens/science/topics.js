@@ -1,5 +1,8 @@
 // Science topic practice: topics grouped by curriculum unit, with ticks for mastered
 // topics, a "Try next" marker and Mixed practice. Same layout as Maths topic practice.
+// area: optional unit key (for example 'sound') to show only that unit's topics, used by the
+// Science board in the school world (with title, the unit's name). The Year chips are then
+// hidden (units differ between years) and Mixed practice mixes only that unit.
 import { el, show, screen, message } from '../../ui.js';
 import { icon } from '../../icons.js';
 import { applyTheme } from '../../themes.js';
@@ -19,14 +22,14 @@ export function defaultYear(child) {
 const mastered = (row) => Boolean(row) && isMastered(row.recent, Number(row.level), TOPIC_EXPECTED_LEVEL);
 const score = (row) => (row && row.attempts ? row.correct / row.attempts : 0);
 
-export function showScienceTopics(child, { onBack, year = null }) {
+export function showScienceTopics(child, { onBack, year = null, area = null, title = null }) {
   applyTheme(child.theme);
   const shownYear = year || defaultYear(child);
-  const reopen = () => showScienceTopics(child, { onBack, year: shownYear });
+  const reopen = () => showScienceTopics(child, { onBack, year: shownYear, area, title });
   const body = el('div', { class: 'topics-body' }, el('p', { class: 'bar-note centre-text' }, 'Loading'));
 
-  show(screen({ title: 'Topic practice', onBack },
-    TOPIC_YEARS.length > 1 ? el('div', { class: 'chip-row topics-years' }, ...TOPIC_YEARS.map((y) => el('button', {
+  show(screen({ title: area ? title || 'Topic practice' : 'Topic practice', onBack },
+    TOPIC_YEARS.length > 1 && !area ? el('div', { class: 'chip-row topics-years' }, ...TOPIC_YEARS.map((y) => el('button', {
       class: 'chip', 'aria-pressed': String(y === shownYear),
       onclick: () => showScienceTopics(child, { onBack, year: y }),
     }, `Year ${y}`))) : null,
@@ -37,22 +40,23 @@ export function showScienceTopics(child, { onBack, year = null }) {
     let progress = new Map();
     let offline = false;
     try { progress = await getAllTopicProgress(child.id, 'science'); } catch { offline = true; }
-    const topics = TOPICS.filter((t) => t.year === shownYear);
+    const topics = TOPICS.filter((t) => t.year === shownYear && (!area || t.unit === area));
     const next = topics.find((t) => !mastered(progress.get(t.id)));
     const doneCount = topics.filter((t) => mastered(progress.get(t.id))).length;
 
     body.replaceChildren(...[
       offline ? message('Could not load your progress. You can still practise.') : null,
-      el('div', { class: 'card topics-mixed' },
+      // Mixed practice needs at least two topics to mix.
+      topics.length < 2 ? null : el('div', { class: 'card topics-mixed' },
         el('div', {},
           el('h2', {}, 'Mixed practice'),
           el('p', { class: 'muted' }, `${doneCount} of ${topics.length} topics mastered. Mixed practice picks topics that need more work.`)),
         el('button', { class: 'btn btn-big', onclick: () => startMixed(topics, progress) }, icon('bolt'), el('span', {}, 'Go'))),
-      ...unitsFor(shownYear).map((area) => {
-        const list = topics.filter((t) => t.area === area.key);
+      ...unitsFor(shownYear).map((u) => {
+        const list = topics.filter((t) => t.unit === u.key);
         if (!list.length) return null;
         return el('div', { class: 'card' },
-          el('h2', {}, area.name),
+          area ? null : el('h2', {}, u.name),
           el('div', { class: 'topic-list' }, ...list.map((t) => {
             const done = mastered(progress.get(t.id));
             return el('button', { class: `topic-row${done ? ' topic-done' : ''}`, onclick: () => startTopic(t) },

@@ -21,7 +21,9 @@ function buttons(options, onAnswer, kind) {
   });
   return {
     // Long choices (whole sentences) go in one column so punctuation is easy to read.
-    node: el('div', { class: `answer-grid answer-grid-${kind}${options.some(([l]) => String(l).length > 18) ? ' answer-grid-long' : ''}` }, ...list),
+    // Wordy ones (a word of 10 letters or more, such as "metamorphosis") are marked so a
+    // learning surface can use a smaller font on phones.
+    node: el('div', { class: `answer-grid answer-grid-${kind}${options.some(([l]) => String(l).length > 18) ? ' answer-grid-long' : ''}${options.some(([l]) => String(l).split(' ').some((w) => w.length >= 10)) ? ' answer-grid-wordy' : ''}` }, ...list),
     lock() { locked = true; },
     unlock() { locked = false; },
     // Grey out a wrong choice so the second try is from what is left.
