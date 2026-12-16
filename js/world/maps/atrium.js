@@ -88,8 +88,9 @@ export const ATRIUM = {
     { name: 'pillar', x: 27, y: 6 },
     { name: 'pillar', x: 6, y: 13 },
     { name: 'pillar', x: 27, y: 13 },
-    { name: 'bench', x: 14, y: 16 },
-    { name: 'bench', x: 18, y: 16 },
+    // One bench on each side path of the garden (the cat naps on the right hand one).
+    { name: 'bench', x: 8, y: 11 },
+    { name: 'bench', x: 24, y: 12 },
     // The fishing spot (hidden when the parent switches plaza games off): chair, bucket and rod.
     { name: 'fishing_rod', x: 15, y: 7, plaza: true },
     { name: 'fishing_chair', x: 16, y: 7, plaza: true },
@@ -99,10 +100,8 @@ export const ATRIUM = {
     { name: 'locker', x: 28, y: 5, ox: -7 },
     { name: 'locker', x: 29, y: 5, ox: -7 },
     { name: 'water_cooler', x: 30, y: 5 },
-    // Reception desk in the left wing.
-    { name: 'reception_desk', x: 3, y: 10 },
-    // The school crest set into the floor between the garden and the foyer.
-    { name: 'crest', x: 16, y: 17 },
+    // Reception desk by the entrance, with the pond behind it.
+    { name: 'reception_desk', x: 15, y: 16 },
     // Lounge corners of the hall.
     { name: 'sofa_grey', x: 3, y: 17 },
     { name: 'sofa_grey', x: 28, y: 17 },
@@ -113,6 +112,8 @@ export const ATRIUM = {
     { name: 'arcade_side_r2', x: 28, y: 19 },
     // Entrance foyer.
     { name: 'rug_gold', x: 15, y: 19 },
+    // The school crest in the middle of the rug (nudged by pixels to sit centred).
+    { name: 'crest', x: 16, y: 19, ox: 8, oy: 8 },
     { name: 'sofa_grey_r', x: 11, y: 19 },
     { name: 'sofa_grey_l', x: 21, y: 19 },
     { name: 'plant', x: 11, y: 22 },
@@ -129,7 +130,7 @@ export const ATRIUM = {
   ambience: { bell: true, water: { x: 10, y: 9, w: 14, h: 6 } },
   dust: true,
   // A stone path round the garden and soft shadows under the furniture (see ground.js).
-  paths: [{ ring: { x: 8, y: 7, w: 18, h: 9, hole: { x: 10, y: 9, w: 14, h: 6 } } }],
+  paths: [{ ring: { x: 7, y: 6, w: 20, h: 12, hole: { x: 10, y: 9, w: 14, h: 6 } } }],
   shadows: true,
   // Two classmates on slow loops and the school cat (see npcs.js). Tiles must be floor.
   npcs: [
@@ -137,7 +138,7 @@ export const ATRIUM = {
       route: [{ x: 5, y: 7 }, { x: 8, y: 12 }, { x: 4, y: 16 }, { x: 12, y: 15 }, { x: 8, y: 10 }] },
     { id: 'karen', kind: 'kid', name: 'Karen', colour: '#1a9488', look: 1, jokes: KAREN_LINES,
       route: [{ x: 28, y: 8 }, { x: 29, y: 12 }, { x: 29, y: 17 }, { x: 21, y: 15 }, { x: 25, y: 11 }] },
-    { id: 'tammy', kind: 'cat', name: 'Tammy', colour: '#8a6a00', bench: { x: 18, y: 16 }, drop: { x: 18, y: 17 },
+    { id: 'tammy', kind: 'cat', name: 'Tammy', colour: '#8a6a00', bench: { x: 24, y: 12 }, drop: { x: 24, y: 13 },
       wander: [{ x: 12, y: 17 }, { x: 16, y: 18 }, { x: 21, y: 19 }, { x: 24, y: 18 }, { x: 16, y: 15 }, { x: 11, y: 16 }] },
   ],
   beams: [
