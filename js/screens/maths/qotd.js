@@ -1,4 +1,4 @@
-// Question of the day on the Maths board. One question a day; each child answers it once.
+// Question of the day on the Maths board, and on the Science board (subject: 'science'). One question a day; each child answers it once.
 // After answering (or coming back later the same day) the child sees their answer, the right
 // answer and why. Uses the normal question and answer styles, so it suits every surface.
 import { el, show, screen } from '../../ui.js';
@@ -6,14 +6,17 @@ import { icon } from '../../icons.js';
 import { applyTheme } from '../../themes.js';
 import { canSpeak, speak, spokenForm } from '../../engine/voice.js';
 import { playCorrect, playWrong } from '../../engine/sounds.js';
-import { questionForDay } from '../../content/maths/qotd.js';
+import { questionForDay as mathsQuestion } from '../../content/maths/qotd.js';
+import { questionForDay as scienceQuestion } from '../../content/science/qotd.js';
 import { getQotdAnswer, saveQotdAnswer } from '../../data/qotd.js';
 import { newId } from './games/kit.js';
 
-export function showQotd(child, { onBack }) {
+const QUESTION_FOR = { maths: mathsQuestion, science: scienceQuestion };
+
+export function showQotd(child, { onBack, subject = 'maths' }) {
   applyTheme(child.theme);
   const startedAt = new Date();
-  const q = questionForDay(startedAt);
+  const q = QUESTION_FOR[subject](startedAt);
   const answers = el('div', { class: 'answer-grid qotd-answers' });
   const result = el('div', { class: 'qotd-result' });
 
@@ -26,7 +29,7 @@ export function showQotd(child, { onBack }) {
       answers,
       result)));
 
-  getQotdAnswer(child.id).then((done) => {
+  getQotdAnswer(child.id, undefined, subject).then((done) => {
     if (done) return showDone(done, false);
     answers.replaceChildren(...q.options.map((o) => el('button', { class: 'answer-btn answer-choice', onclick: () => pick(o) }, o)));
   });
@@ -34,7 +37,7 @@ export function showQotd(child, { onBack }) {
   function pick(choice) {
     const correct = choice === q.answer;
     if (correct) playCorrect(); else playWrong();
-    saveQotdAnswer({ child, question: q, choice, correct, sessionId: newId(), startedAt });
+    saveQotdAnswer({ child, question: q, choice, correct, sessionId: newId(), startedAt, subject });
     showDone({ choice, correct }, true);
   }
 

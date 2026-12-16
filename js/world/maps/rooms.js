@@ -178,11 +178,11 @@ export const FOSSIL_FALLS = {
     '#########################',
   ],
   props: [
-    // Back wall: clock, the Science board, insect display frames.
+    // Back wall: clock, the Science board and the certificates board (pins one certificate per
+    // Science unit the child has earned).
     { name: 'clock_wall', x: 1, y: 1 },
     { name: 'science_board', x: 2, y: 1 },
-    { name: 'frame_butterfly', x: 14, y: 1 },
-    { name: 'frame_beetle', x: 16, y: 1 },
+    { name: 'work_board', x: 14, y: 1 },
     { name: 'pot_plant_c', x: 17, y: 3 },
     // Dr Axel, the lab's axolotl scientist, by the right end of the board.
     { name: 'dr_axel', x: 16, y: 3 },
@@ -226,8 +226,9 @@ export const FOSSIL_FALLS = {
     // Greenhouse: glass posts either side of the way in, windows, odd plants and a frog.
     { name: 'glass_wall', x: 18, y: 5 },
     { name: 'glass_wall', x: 18, y: 11 },
-    { name: 'window', x: 19, y: 4 },
-    { name: 'window', x: 21, y: 4 },
+    { name: 'window', x: 18, y: 4 },
+    { name: 'frame_butterfly', x: 20, y: 4 },
+    { name: 'window', x: 22, y: 4 },
     { name: 'window_side_r', x: 24, y: 6 },
     { name: 'window_side_r', x: 24, y: 9 },
     { name: 'plant_shelf', x: 22, y: 6 },
@@ -248,6 +249,7 @@ export const FOSSIL_FALLS = {
     // The one place for the Science learning: opens the Science board on the blackboard.
     { id: 'science_board', x: 2, y: 1, w: 12, h: 2, label: 'Science board', tag: 'Science board', colour: 'science', open: 'science_board', surface: 'blackboard', glow: true },
     // Dr Axel says hello when you come in, and again when you talk to him (js/content/world/owl.js).
+    { id: 'work_board', x: 14, y: 1, w: 3, h: 2, label: 'Look at my certificates', colour: 'science', open: 'certificates', surface: 'workbook' },
     { id: 'axel', x: 16, y: 4, w: 1, h: 1, label: 'Talk to Dr Axel', talk: 'axel' },
     // Experiments: tap to watch something happen and read a fun fact (js/content/world/facts.js).
     { id: 'fx_fish', x: 1, y: 4, w: 2, h: 2, label: 'Feed the fish', look: 'fish', fx: 'fish' },

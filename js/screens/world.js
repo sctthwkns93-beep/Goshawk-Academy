@@ -185,7 +185,7 @@ export async function showWorld(child, { onBack, at = null }) {
     if ((spot.surface || 'blackboard') === 'blackboard') playChalk();
     if (spot.surface === 'arcade') playBlips(4);
     setSurface(spot.surface || 'blackboard', snapshot);
-    open(child, { onBack: back, area: spot.area || null, title: spot.title || null });
+    open(child, { onBack: back, area: spot.area || null, title: spot.title || null, subject: room.subject || 'maths' });
   }
 
   // Swap rooms behind a quick fade. from: the room we came out of.
@@ -225,7 +225,7 @@ export async function showWorld(child, { onBack, at = null }) {
     // Pin up the child's certificates on the work board, if this room has one.
     if ((room.props || []).some((p) => p.name === 'work_board')) {
       const world = current;
-      certificateState(child).then((areas) => {
+      certificateState(child, room.subject || 'maths').then((areas) => {
         if (areas && world === current) world.setPins(areas.filter((a) => a.earned).map((a) => a.colour));
       });
     }

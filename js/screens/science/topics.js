@@ -19,7 +19,7 @@ export function defaultYear(child) {
   return TOPIC_YEARS.reduce((best, y) => (Math.abs(y - child.year_group) < Math.abs(best - child.year_group) ? y : best), TOPIC_YEARS[0]);
 }
 
-const mastered = (row) => Boolean(row) && isMastered(row.recent, Number(row.level), TOPIC_EXPECTED_LEVEL);
+export const mastered = (row) => Boolean(row) && isMastered(row.recent, Number(row.level), TOPIC_EXPECTED_LEVEL);
 const score = (row) => (row && row.attempts ? row.correct / row.attempts : 0);
 
 export function showScienceTopics(child, { onBack, year = null, area = null, title = null }) {

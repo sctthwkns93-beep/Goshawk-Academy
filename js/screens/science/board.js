@@ -1,5 +1,6 @@
 // The Science board: the one menu behind the big blackboard in the Fossil Falls lab.
-// Two ways in for now: Topic practice (choose a unit first) and Quick-fire. Each opens the
+// Question of the day (shared with Maths, its own Science questions), Topic practice (choose a
+// unit first) and Quick-fire. Each opens the
 // normal Science screen, which comes back here with Back. Sort it and the Science games join
 // when they are built (Science parts C and D).
 import { el, show, screen } from '../../ui.js';
@@ -8,20 +9,30 @@ import { applyTheme } from '../../themes.js';
 import { showScienceTopics, defaultYear } from './topics.js';
 import { showScienceQuickfire } from './quickfire.js';
 import { unitsFor, TOPICS, TOPIC_YEARS } from '../../content/science/topics.js';
+import { showQotd } from '../maths/qotd.js';
+import { getQotdAnswer } from '../../data/qotd.js';
 
 export function showScienceBoard(child, { onBack }) {
   applyTheme(child.theme);
   const reopen = () => showScienceBoard(child, { onBack });
+  const qotdNote = el('span', { class: 'topic-next board-qotd-note' });
   const items = [
+    { name: 'Question of the day', about: 'New every day', icon: 'star', open: () => showQotd(child, { onBack: reopen, subject: 'science' }), qotd: true },
     { name: 'Topic practice', about: 'Learn step by step', icon: 'book', open: () => showScienceAreas(child, { onBack: reopen }) },
     { name: 'Quick-fire', about: 'Beat the clock', icon: 'bolt', open: () => showScienceQuickfire(child, { onBack: reopen }) },
   ];
   show(screen({ title: 'Science board', onBack },
     el('div', { class: 'card board-menu' },
-      el('div', { class: 'topic-list' }, ...items.map((it) => el('button', { class: 'topic-row board-row', onclick: it.open },
+      el('div', { class: 'topic-list' }, ...items.map((it) => el('button', { class: `topic-row board-row${it.qotd ? ' board-qotd' : ''}`, onclick: it.open },
         el('span', { class: 'topic-mark board-icon' }, icon(it.icon)),
         el('span', { class: 'topic-name' }, it.name),
-        el('span', { class: 'board-about' }, it.about)))))));
+        it.qotd ? qotdNote : el('span', { class: 'board-about' }, it.about)))))));
+
+  // "New!" until this child has answered today's Science question, then a tick.
+  getQotdAnswer(child.id, undefined, 'science').then((done) => {
+    qotdNote.replaceChildren(done ? icon('check') : 'New!');
+    qotdNote.classList.toggle('is-new', !done);
+  });
 }
 
 // Topic practice starts by choosing one of the year's five units, so every topic list that
