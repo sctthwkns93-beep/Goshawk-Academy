@@ -5,6 +5,7 @@ import { createNpcs } from './npcs.js';
 import { paintGround } from './ground.js';
 import { dayState, worldHour } from './daylight.js';
 import { TILE, FLOORS, WALLS, PROPS, WALKER } from './sprites.js';
+import { LETTERS, LETTER_WALL } from './drawn.js';
 
 const SPEED = 72; // pixels per second (about 4.5 tiles)
 const STEP_FRAME_MS = 100; // walking animation speed
@@ -449,6 +450,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
       if (p.name.startsWith('arcade_front')) drawArcadeGlow(p, now);
       if (p.name === 'owl_teacher') drawOwlBlink(p, now);
       if (p.name === 'dr_axel') drawAxelBlink(p, now);
+      if (p.name === 'mr_inkwell') drawInkwellBlink(p, now);
     } }));
     items.push({ y: walker.y + TILE / 2, draw: drawWalker });
     for (const n of npcs.drawables()) items.push({ y: n.y, draw: () => n.draw(ctx, now) });
@@ -567,6 +569,39 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     ctx.fillRect(p.px + 9, p.py + 7, 2, 1);
   }
 
+  // Mr Inkwell blinks behind his round glasses.
+  function drawInkwellBlink(p, now) {
+    if ((now + 900) % 5100 > 170) return;
+    for (const cx of [11, 19]) {
+      ctx.fillStyle = '#9a63d4';
+      ctx.fillRect(p.px + cx - 1, p.py + 8, 3, 5);
+      ctx.fillRect(p.px + cx - 2, p.py + 9, 5, 3);
+      ctx.fillStyle = '#2b2230';
+      ctx.fillRect(p.px + cx - 2, p.py + 10, 5, 1);
+    }
+  }
+
+  // A small open book: two white pages either side of a red spine. lift (0 to 1) raises the
+  // pages like wings for flapping.
+  function drawBook(x, y, lift) {
+    const up = Math.round(lift * 3);
+    ctx.fillStyle = '#2b2230';
+    ctx.fillRect(x - 7, y - up, 7, 5); ctx.fillRect(x + 1, y - up, 7, 5);
+    ctx.fillRect(x - 1, y - 1, 3, 7);
+    ctx.fillStyle = '#f6f3ea';
+    ctx.fillRect(x - 6, y + 1 - up, 6, 3); ctx.fillRect(x + 1, y + 1 - up, 6, 3);
+    ctx.fillStyle = '#b8b0a0';
+    ctx.fillRect(x - 5, y + 2 - up, 4, 1); ctx.fillRect(x + 2, y + 2 - up, 4, 1);
+    ctx.fillStyle = '#e0523f';
+    ctx.fillRect(x, y, 1, 5);
+  }
+
+  // The restless bookcase (library_m): its 5 by 4 compartments, as x, y of the bottom left
+  // corner from the spot's top left (the case sits 2 pixels right and 1 up from its spot).
+  const CASE_COLS = [6, 17, 28, 39, 50];
+  const CASE_ROWS = [15, 24, 33, 42];
+  const BOOK_COLOURS = ['#e0523f', '#3f7fe0', '#4cb86b', '#f2c14e', '#9a63d4', '#f08a3a'];
+
   // Experiments (spot field fx): play(spot) starts a short animation drawn over the room, at the
   // spot's tiles. Each kind is a function of t, from 0 at the start to 1 at the end.
   // Spots marked fx also show a small idle sign of life (the beakers bubble gently).
@@ -626,6 +661,80 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
         if (k > 0.3 && k < 0.7) { ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); }
       }
       ctx.globalAlpha = 1;
+    } },
+    // Verbshire: the magnetic letters fly off the wall, whirl round and land back in place.
+    letters: { ms: 2800, draw(e, t) {
+      const bx = e.x;
+      const by = e.y + 4;
+      ctx.fillStyle = '#f7f9fc';
+      ctx.fillRect(bx + 2, by + 2, 28, 23);
+      const k = Math.sin(Math.min(1, t / 0.9) * Math.PI);
+      LETTER_WALL.forEach(([l, x, y, c], i) => {
+        const a = t * 9 + i * 0.57;
+        const lx = Math.round(x + (16 - x + Math.cos(a) * (6 + (i % 3) * 3) - 2) * k);
+        const ly = Math.round(y + (11 - y + Math.sin(a) * (5 + (i % 2) * 3) - 2) * k - Math.sin(t * 20 + i) * 2 * k);
+        ctx.fillStyle = c;
+        LETTERS[l].forEach((row, j) => [...row].forEach((ch, n) => { if (ch === '#') ctx.fillRect(bx + lx + n, by + ly + j, 1, 1); }));
+      });
+    } },
+    // Verbshire: the book on the stand flaps up, flies a loop round the stand and lands again.
+    book: { ms: 3600, draw(e, t) {
+      const sx = e.x + 15;
+      const sy = e.y + 4;
+      let x;
+      let y;
+      if (t < 0.15) { x = sx; y = sy - (t / 0.15) * 14; }
+      else if (t < 0.85) {
+        const a = ((t - 0.15) / 0.7) * Math.PI * 2;
+        x = sx + Math.sin(a) * 26;
+        y = sy - 14 - (1 - Math.cos(a)) * 10;
+      } else { x = sx; y = sy - 14 + ((t - 0.85) / 0.15) * 14; }
+      const flap = t > 0.97 ? 0 : (Math.sin(t * 60) + 1) / 2;
+      ctx.globalAlpha = 0.25;
+      ctx.fillStyle = '#2b2230';
+      ctx.fillRect(Math.round(x) - 5, sy + 20, 11, 2);
+      ctx.globalAlpha = 1;
+      drawBook(Math.round(x), Math.round(y), flap);
+    } },
+    // Verbshire: the typewriter's keys clatter and the paper rolls up with lines of typing.
+    typewriter: { ms: 3000, draw(e, t) {
+      const x = e.x;
+      const y = e.y + 1;
+      const rise = Math.round(Math.min(1, t / 0.85) * 8);
+      ctx.fillStyle = '#2b2230';
+      ctx.fillRect(x + 9, y - rise, 14, rise + 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x + 10, y + 1 - rise, 12, rise + 1);
+      ctx.fillStyle = '#9a94a8';
+      const lines = Math.floor(rise / 2);
+      for (let i = 0; i < lines; i++) ctx.fillRect(x + 11, y + 2 - rise + i * 2, i === lines - 1 ? Math.round(3 + ((t * 40) % 7)) : 9 - (i % 3), 1);
+      if (t < 0.9) {
+        const n = Math.floor(t * 30);
+        const key = (n * 5) % 14;
+        ctx.fillStyle = '#2b2230';
+        ctx.fillRect(x + 6 + (key % 7) * 3, y + 12 + Math.floor(key / 7) * 3, 2, 2);
+      }
+      if (t > 0.9) {
+        ctx.fillStyle = '#ffd34d';
+        ctx.fillRect(x + 28, y + 3, 2, 2); ctx.fillRect(x + 30, y + 1, 1, 1); ctx.fillRect(x + 30, y + 5, 1, 1);
+      }
+    } },
+    // Verbshire: books hop out of the restless bookcase and land in other places.
+    bookcase: { ms: 3200, draw(e, t) {
+      for (let i = 0; i < 6; i++) {
+        const k = (t - i * 0.1) / 0.4;
+        if (k <= 0 || k >= 1) continue;
+        const from = [CASE_COLS[(i * 2) % 5], CASE_ROWS[i % 4]];
+        const to = [CASE_COLS[(i * 3 + 1) % 5], CASE_ROWS[(i + 2) % 4]];
+        const bx = e.x + Math.round(from[0] + (to[0] - from[0]) * k);
+        const by = e.y + Math.round(from[1] + (to[1] - from[1]) * k - Math.sin(k * Math.PI) * 12);
+        ctx.fillStyle = '#2b2230';
+        ctx.fillRect(bx - 1, by - 8, 5, 9);
+        ctx.fillStyle = BOOK_COLOURS[i];
+        ctx.fillRect(bx, by - 7, 3, 7);
+        ctx.fillStyle = '#f6f3ea';
+        ctx.fillRect(bx, by - 5, 3, 1);
+      }
     } },
     // Plant machine: the lights blink and a plant grows in the dome: shoot, leaves, then a flower.
     plant: { ms: 4200, draw(e, t) {

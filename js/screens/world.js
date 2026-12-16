@@ -26,7 +26,7 @@ import { dailyState, starsWaiting, collectTasks, handInLost, carrying, setCarryi
 import { localDay } from '../data/progress.js';
 import { bloomCount, lastSeenBloom, setSeenBloom } from '../data/bloom.js';
 import { canSpeak, speak } from '../engine/voice.js';
-import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, playRumble, playClink, playTwinkle, playGrow, playTrickle, playSplash, playBell, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
+import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, playRumble, playClink, playTwinkle, playGrow, playGloop, playJumble, playFlap, playClack, playShuffle, playTrickle, playSplash, playBell, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
 
 // Which fact each object shows next (kept while the app is open, so tapping again moves on).
 const factTurn = new Map();
@@ -149,7 +149,9 @@ export async function showWorld(child, { onBack, at = null }) {
   }
 
   // An experiment (spot.fx): the room plays its animation and sound alongside the fun fact.
-  const FX_SOUND = { fish: playPlop, beakers: playBubbles, volcano: playRumble, magnets: playClink, telescope: playTwinkle, plant: playGrow };
+  const FX_SOUND = { fish: playPlop, beakers: playBubbles, volcano: playRumble, magnets: playClink, telescope: playTwinkle, plant: playGrow, letters: playJumble, book: playFlap, typewriter: playClack, bookcase: playShuffle };
+  // How each room resident sounds when they speak.
+  const VOICE = { owl: playHoot, axel: playBlub, inkwell: playGloop };
   function experiment(spot) {
     if (!spot.fx || !current) return;
     current.play(spot);
@@ -161,7 +163,7 @@ export async function showWorld(child, { onBack, at = null }) {
   function owlSays(spot, auto) {
     const { name, id, text } = residentGreeting(spot.talk, child.nickname, new Date(), owlTurn++);
     showCard(spot, name, id, text, auto);
-    if (spot.talk === 'axel') playBlub(); else playHoot();
+    (VOICE[spot.talk] || playHoot)();
   }
 
   function showCard(spot, title, id, text, auto, pic) {

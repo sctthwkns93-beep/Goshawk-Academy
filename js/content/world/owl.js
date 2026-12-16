@@ -1,4 +1,5 @@
-// What the room residents say: the owl teacher in Sumerset and Dr Axel in Fossil Falls.
+// What the room residents say: the owl teacher in Sumerset, Dr Axel in Fossil Falls and
+// Mr Inkwell in Verbshire.
 // The owl teacher: She greets the child by name with good morning,
 // good afternoon or good evening, by the time on the device. Each line has a stable id for a
 // recorded voice later (the name is said separately). UK spelling, no em dashes.
@@ -32,10 +33,18 @@ const AXEL_AFTER = [
   ['world.axel.after.3', 'Did you know axolotls can grow back a lost leg? Science is amazing!'],
 ];
 
+// Mr Inkwell, the octopus English teacher in Verbshire (spot talk: 'inkwell').
+const INKWELL_AFTER = [
+  ['world.inkwell.after.1', 'Welcome to Verbshire! Everything you need is on the English board.'],
+  ['world.inkwell.after.2', 'Fancy a story? Curl up on a beanbag in the reading nook.'],
+  ['world.inkwell.after.3', 'Did you know an octopus has three hearts? I use all three to love words!'],
+];
+
 // Each resident: name shown on the card, and the lines after the greeting. spot.talk picks one.
 export const RESIDENTS = {
   owl: { name: OWL_NAME, after: AFTER },
   axel: { name: 'Dr Axel', after: AXEL_AFTER },
+  inkwell: { name: 'Mr Inkwell', after: INKWELL_AFTER },
 };
 
 export function residentGreeting(who, name, date = new Date(), turn = 0) {

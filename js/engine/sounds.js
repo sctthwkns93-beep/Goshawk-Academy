@@ -218,6 +218,48 @@ export function playGrow() {
   [392, 440, 523.3, 587.3, 659.3, 784].forEach((f, i) => note(a, f, 0.3 + i * 0.45, 0.25, { volume: 0.06 }));
 }
 
+// Mr Inkwell speaks: a cheerful, wobbly little tune.
+export function playGloop() {
+  const a = worldAudio();
+  if (!a) return;
+  note(a, 262, 0, 0.14, { type: 'triangle', volume: 0.1, slideTo: 330 });
+  note(a, 330, 0.16, 0.14, { type: 'triangle', volume: 0.1, slideTo: 262 });
+  note(a, 392, 0.32, 0.22, { type: 'triangle', volume: 0.09, slideTo: 523 });
+}
+
+// Magnetic letters: a rattle of little clicks, then a bright chord as they land.
+export function playJumble() {
+  const a = worldAudio();
+  if (!a) return;
+  for (let i = 0; i < 14; i++) noise(a, i * 0.13 + Math.random() * 0.05, 0.03, { volume: 0.04, freq: 1800 + Math.random() * 2400, q: 5 });
+  [523.3, 659.3, 784].forEach((f) => note(a, f, 2.2, 0.35, { volume: 0.05 }));
+}
+
+// The flying book: soft page flaps.
+export function playFlap() {
+  const a = worldAudio();
+  if (!a) return;
+  for (let i = 0; i < 9; i++) noise(a, 0.2 + i * 0.3, 0.12, { volume: 0.05, freq: 900, q: 0.8 });
+}
+
+// The typewriter: fast clacks, then a ding at the end of the line.
+export function playClack() {
+  const a = worldAudio();
+  if (!a) return;
+  for (let i = 0; i < 18; i++) noise(a, i * 0.14 + Math.random() * 0.04, 0.025, { volume: 0.07, freq: 2600, q: 4 });
+  note(a, 1760, 2.7, 0.5, { volume: 0.06 });
+}
+
+// The restless bookcase: books thumping down one after another.
+export function playShuffle() {
+  const a = worldAudio();
+  if (!a) return;
+  for (let i = 0; i < 6; i++) {
+    noise(a, 0.2 + i * 0.32, 0.08, { volume: 0.05, freq: 500, q: 1 });
+    note(a, 140 - i * 6, 0.2 + i * 0.32, 0.1, { type: 'triangle', volume: 0.06 });
+  }
+}
+
 // A fact card popping up: a little two-note ding.
 export function playPop() {
   const a = worldAudio();

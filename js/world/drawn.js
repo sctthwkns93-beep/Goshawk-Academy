@@ -75,13 +75,17 @@ function beanbag(g, c, light, dark) {
   px(g, dark, 3, 14, 18, 1); px(g, dark, 3, 15, 18, 1); px(g, dark, 4, 16, 16, 1);
 }
 
-const LETTERS = {
+export const LETTERS = {
   A: ['.##.', '#..#', '####', '#..#', '#..#'], B: ['###.', '#..#', '###.', '#..#', '###.'],
   C: ['.###', '#...', '#...', '#...', '.###'], W: ['#...#', '#...#', '#.#.#', '##.##', '#...#'],
   O: ['.##.', '#..#', '#..#', '#..#', '.##.'], R: ['###.', '#..#', '###.', '#.#.', '#..#'],
   D: ['###.', '#..#', '#..#', '#..#', '###.'], S: ['.###', '#...', '.##.', '...#', '###.'],
   Z: ['####', '...#', '.##.', '#...', '####'], E: ['####', '#...', '###.', '#...', '####'],
 };
+
+// The letters on the magnetic letter wall: letter, x, y, colour. The engine jumbles these.
+export const LETTER_WALL = [['W', 3, 4, BLUE], ['O', 10, 5, RED], ['R', 16, 4, GREEN], ['D', 22, 5, ORANGE], ['S', 25, 12, PURPLE],
+  ['Z', 4, 12, YELLOW], ['A', 12, 13, TEAL], ['E', 18, 12, RED], ['B', 7, 19, PURPLE], ['C', 15, 20, BLUE], ['A', 22, 19, GREEN]];
 
 export const DRAWN = [
   // The Maths board: a wide class blackboard with the four operation signs, the one place that
@@ -459,9 +463,7 @@ export const DRAWN = [
     name: 'letter_wall', w: 32, h: 28,
     draw(g) {
       box(g, 0, 0, 32, 28, '#8f8a9c'); px(g, '#f7f9fc', 2, 2, 28, 24); px(g, '#dfe6f0', 2, 25, 28, 1);
-      [['W', 3, 4, BLUE], ['O', 10, 5, RED], ['R', 16, 4, GREEN], ['D', 22, 5, ORANGE], ['S', 25, 12, PURPLE],
-        ['Z', 4, 12, YELLOW], ['A', 12, 13, TEAL], ['E', 18, 12, RED], ['B', 7, 19, PURPLE], ['C', 15, 20, BLUE], ['A', 22, 19, GREEN]]
-        .forEach(([l, x, y, c]) => glyph(g, LETTERS[l], x, y, 1, c));
+      LETTER_WALL.forEach(([l, x, y, c]) => glyph(g, LETTERS[l], x, y, 1, c));
     },
   },
   // The reading nook's big window: sky, clouds and treetops.

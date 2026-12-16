@@ -3,6 +3,56 @@
 // Tapping the same object again shows the next fact. UK spelling, no em dashes.
 
 export const LOOK = {
+  // Verbshire, the English library (spots with look and fx).
+  letters: {
+    title: 'Magnetic letters',
+    facts: [
+      ['world.fact.letters.1', 'Kerfuffle means a fuss or a commotion. There was a big kerfuffle when the class hamster escaped!'],
+      ['world.fact.letters.2', 'Flabbergasted means completely amazed. I was flabbergasted when my brother tidied his room.'],
+      ['world.fact.letters.3', 'Hullabaloo means lots of noise and excitement. The crowd made a hullabaloo when the goal went in.'],
+      ['world.fact.letters.4', 'Collywobbles are a nervous, fluttery feeling in your tummy. I had the collywobbles before the swimming gala.'],
+      ['world.fact.letters.5', 'To lollygag means to dawdle and waste time. Stop lollygagging and put your shoes on!'],
+      ['world.fact.letters.6', 'Discombobulated means confused and in a muddle. The maze left me completely discombobulated.'],
+      ['world.fact.letters.7', 'Gobbledygook is talk that sounds clever but makes no sense. The robot\'s instructions were pure gobbledygook.'],
+      ['world.fact.letters.8', 'To skedaddle means to run away quickly. The cat skedaddled when the dog barked.'],
+    ],
+  },
+  book: {
+    title: 'The flying book',
+    facts: [
+      ['world.fact.book.1', 'The word library comes from liber, the Latin word for book.'],
+      ['world.fact.book.2', 'The oldest printed book with a date in it is the Diamond Sutra. It was printed in China in the year 868.'],
+      ['world.fact.book.3', 'Around 1450, Johannes Gutenberg built a printing press in Germany. Books could then be made far faster than copying them by hand.'],
+      ['world.fact.book.4', 'The British Library in London holds more than 150 million items, including books, maps and newspapers.'],
+      ['world.fact.book.5', 'Someone who loves books can be called a bibliophile.'],
+      ['world.fact.book.6', 'World Book Day in the UK is usually on the first Thursday in March. Lots of children dress up as their favourite characters.'],
+    ],
+  },
+  typewriter: {
+    title: 'The giant typewriter',
+    facts: [
+      ['world.fact.typewriter.1', 'Seven slippery snails slid slowly sideways. Words that start with the same sound like this are called alliteration.'],
+      ['world.fact.typewriter.2', 'The grumpy giraffe wore purple wellies to the disco. Grumpy and purple are adjectives: they describe nouns.'],
+      ['world.fact.typewriter.3', 'Splat! Crash! Boing! The jelly bounced off the ceiling. Words that sound like their meaning are called onomatopoeia.'],
+      ['world.fact.typewriter.4', 'My pet dragon sneezed and toasted all my homework. It was a very good excuse, but nobody believed it.'],
+      ['world.fact.typewriter.5', 'Quickly and quietly, the hedgehog tiptoed past the sleeping lion. Quickly and quietly are adverbs: they tell you how it moved.'],
+      ['world.fact.typewriter.6', 'The quick brown fox jumps over the lazy dog. This sentence uses every letter of the alphabet!'],
+      ['world.fact.typewriter.7', 'Gran knitted a scarf so long that it reached the bus stop.'],
+    ],
+  },
+  bookcase: {
+    title: 'The restless bookcase',
+    facts: [
+      ['world.fact.bookcase.1', 'Roald Dahl wrote his stories in a little hut at the bottom of his garden, sitting in an old armchair with a board on his lap.'],
+      ['world.fact.bookcase.2', 'Lewis Carroll, who wrote Alice\'s Adventures in Wonderland, was really called Charles Dodgson. He taught maths at Oxford University.'],
+      ['world.fact.bookcase.3', 'Beatrix Potter\'s story of Peter Rabbit began as a picture letter she sent to a little boy who was ill in bed.'],
+      ['world.fact.bookcase.4', 'Dr Seuss wrote Green Eggs and Ham using only 50 different words, to win a bet.'],
+      ['world.fact.bookcase.5', 'Winnie-the-Pooh was named after a real black bear called Winnipeg, who lived at London Zoo.'],
+      ['world.fact.bookcase.6', 'J.K. Rowling had the idea for Harry Potter on a delayed train from Manchester to London in 1990.'],
+      ['world.fact.bookcase.7', 'Michael Morpurgo, who wrote War Horse, was the Children\'s Laureate from 2003 to 2005.'],
+    ],
+  },
+
   // Fossil Falls experiments (spots with look and fx: tapping also plays an animation).
   fish: {
     title: 'The fish tank',
