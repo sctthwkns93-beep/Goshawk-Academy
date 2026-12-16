@@ -185,7 +185,6 @@ const DRAWN_BEHAVIOUR = {
   lamp_floor: { block: [1, 1], light: { x: 5, y: 6, r: 38 } },
   lamp_wall: { block: [0, 0], layer: 'wall', light: { x: 5, y: 8, r: 30 } },
   notice_board: { block: [0, 0], layer: 'wall' },
-  crest: { block: [0, 0], layer: 'floor' },
 };
 
 // Where each drawn prop sits on the custom sheet (the cone takes the top left corner).

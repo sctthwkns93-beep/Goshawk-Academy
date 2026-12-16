@@ -2,7 +2,8 @@
 # A modern glass academy with green roofs, trees and two ponds, seen from the front.
 # Run from the repo root: python3 tools/draw-school.py
 # Saves into img/intro/: sky.png, clouds.png, school.png (see-through sky, doors shut), door.png (one left door leaf),
-# fountain.png (8 looping frames, one fountain, drawn at the centre of each pond).
+# fountain.png (8 looping frames, one fountain, drawn at the centre of each pond), and an
+# evening copy of each ending in _night.png, with the lights on.
 # The picture is 480 x 480. Keep the middle third clear and important: phones crop the sides.
 import math, random
 from pathlib import Path
@@ -36,6 +37,9 @@ GRASS = [c('5c9c4c'), c('6fb056'), c('84c163')]
 WATER = [c('3f7fa8'), c('5597bb'), c('74b3cf'), c('a5d6e4')]
 STONE, STONE_D, STONE_L = c('cdbda3'), c('a8957c'), c('e2d5bd')
 GOLD, NAVY = c('f5c542'), c('17315e')
+
+
+NIGHT = False                    # True while drawing the evening version: windows, lamps and doorway light up
 
 
 class Pic:
@@ -156,7 +160,11 @@ def glazing(p, x, y, w, h, nx, ny, glow=0.0):
     u, v = (X[sl] - x) / w, (Y[sl] - y) / h
     ref = .75 - .55 * v + .22 * (np.floor((X[sl] + Y[sl] * .7) / 19) % 3 == 0)
     img = steps(np.pad(np.clip(ref, 0, 1), ((y + 1, H - y - h + 1), (x + 1, W - x - w + 1))), GLASS)[sl]
-    if glow:
+    if NIGHT:                                                        # lit rooms: warm, brighter low down, a few left dark
+        on = glow > 0
+        img = steps(np.pad(np.clip(.25 + .75 * v, 0, 1) if on else np.zeros(u.shape), ((y + 1, H - y - h + 1), (x + 1, W - x - w + 1))),
+                    [c('e89b4c'), c('f6bf62'), c('ffdc8c'), c('ffedb8')] if on else [c('3d5f86'), c('3d5f86')])[sl]
+    elif glow:
         g = np.clip((v - .35) * 1.5, 0, 1) * glow
         warm = np.array([255, 226, 160, 255])
         k = (np.floor(g * 5 + DITHER[sl]) / 5)[..., None]
@@ -284,9 +292,9 @@ def hall(p):
     # Doorway: the foyer seen through the open doors.
     dx, dy, dw, dh = DOOR
     p.box(dx - 2, dy - 2, dw * 2 + 4, dh + 2, K)
-    p.box(dx, dy, dw * 2, dh, c('f3e6cb'))
-    p.box(dx, dy, dw * 2, 12, c('fff3d0'))
-    p.box(dx, dy + 34, dw * 2, 20, c('dccbb0'))
+    p.box(dx, dy, dw * 2, dh, c('f7e6c0' if NIGHT else 'f3e6cb'))
+    p.box(dx, dy, dw * 2, 12, c('fff6d8' if NIGHT else 'fff3d0'))
+    p.box(dx, dy + 34, dw * 2, 20, c('e6cf9f' if NIGHT else 'dccbb0'))
     p.box(C - 9, dy + 22, 18, 12, K); p.box(C - 8, dy + 23, 16, 10, WOOD); p.box(C - 8, dy + 23, 16, 2, WOOD_L)      # reception desk
     p.box(C - 10, dy + 40, 20, 14, c('5d8fcf')); p.box(C - 8, dy + 42, 16, 12, c('cfae55'))                        # rug
     for q in (dx + 5, dx + dw * 2 - 6):
@@ -388,7 +396,7 @@ def pond(p, cx, cy, rx, ry, flip):
 
 def lamp(p, x, y):
     p.box(x - 1, y - 30, 3, 30, K); p.box(x, y - 29, 1, 28, FRAME_L)
-    p.frame(x - 4, y - 40, 9, 11, c('fff0b8')); p.box(x - 5, y - 41, 11, 2, K); p.box(x - 3, y - 2, 7, 3, K)
+    p.frame(x - 4, y - 40, 9, 11, c('fffbe0' if NIGHT else 'fff0b8')); p.box(x - 5, y - 41, 11, 2, K); p.box(x - 3, y - 2, 7, 3, K)
 
 
 def bench(p, x, y):
@@ -399,6 +407,7 @@ def bench(p, x, y):
 
 
 def school():
+    rnd.seed(7)                                                      # the same planting every time, day or evening
     p = Pic()
     # Far trees behind the school.
     for x in range(-6, 490, 22):
@@ -496,9 +505,73 @@ def fountain():
 
 OUT = Path('img/intro')
 OUT.mkdir(parents=True, exist_ok=True)
+
+
+def dusk(a):
+    """Evening colours: darker and bluer."""
+    a = a.copy()
+    rgb = a[..., :3].astype(float)
+    grey = rgb.mean(-1, keepdims=True)
+    a[..., :3] = np.clip((rgb * .75 + grey * .25) * (.40, .44, .68) + (10, 10, 30), 0, 255)
+    return a
+
+
+def evening():
+    """The evening set: the same pictures in dusk colours, with the lights on."""
+    global NIGHT
+    day = school().a
+    NIGHT = True
+    lit = school().a
+    glowing = (day != lit).any(-1)                                   # whatever changed is a light
+    x, y, w, h = DOOR
+    glowing[y:y + h, x:x + w * 2] = True
+    out = dusk(day)
+    out[glowing] = lit[glowing]
+    # Pools of warm light round the lamps, and spilling from the doors down the path.
+    pool = np.zeros((H, W))
+    for lx, ly in ((196, 302), (284, 302)):
+        pool = np.maximum(pool, .75 * np.clip(1 - np.hypot(X - lx, Y - ly) / 40, 0, 1))
+        pool = np.maximum(pool, .6 * np.clip(1 - np.hypot((X - lx) / 34, (Y - 338) / 12), 0, 1))
+    spill = np.clip(1 - (Y - GROUND) / 110, 0, 1) * np.clip(1.4 - np.abs(X - C) / path_half(Y), 0, 1) * (Y >= GROUND)
+    pool = np.maximum(pool, .6 * spill)
+    pool = np.maximum(pool, .35 * np.clip(1 - np.abs(Y - 304) / 16, 0, 1) * (np.abs(X - C) < 180) * (Y >= GROUND))
+    # The crest and the sign are floodlit. The crest's own outline keeps the light off the glass.
+    crest = np.zeros((H, W), bool); crest[149:221, C - 32:C + 32] = np.array(Image.open('img/brand/crest.png'))[::2, ::2, 3] > 0
+    sign = (Y >= 226) & (Y < 241) & (X >= 188) & (X < 292)
+    pool = np.where(crest | sign, .85, pool)
+    k = (np.floor(pool * 8 + DITHER) / 8)[..., None] * ~glowing[..., None]
+    warm = np.clip(day[..., :3] * (1.02, .86, .60), 0, 255)
+    on = day[..., 3] > 0
+    out[on, :3] = (out[..., :3] * (1 - k) + warm * k).astype(np.uint8)[on]
+    Image.fromarray(out).save(OUT / 'school_night.png')
+
+    p = Pic()
+    p.a[:] = steps(np.clip(Y / 262, 0, 1), [c('1a2350'), c('2a2f68'), c('47407f'), c('73538f'), c('a9688f'), c('dd8a80'), c('f6b878')])
+    for i in range(70):                                              # stars, thinning out towards the horizon
+        sx, sy = rnd.randrange(W), int(rnd.random() ** 1.6 * 170)
+        p.box(sx, sy, 1, 1, c('fff6e0'))
+        if i % 9 == 0:
+            for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                p.box(sx + dx, sy + dy, 1, 1, c('8f86b8'))
+    p.save('sky_night.png')
+    cl = clouds().a
+    v = cl[..., :3].astype(float) / 255
+    cl[..., :3] = np.clip(v ** 2.2 * (182, 136, 172) + (30, 24, 44), 0, 255)
+    Image.fromarray(cl).save(OUT / 'clouds_night.png')
+    f = np.array(Image.open(OUT / 'fountain.png'))
+    f[..., :3] = np.clip(f[..., :3] * (.74, .74, .86) + (6, 4, 12), 0, 255)    # kept brighter, so the water still sparkles
+    Image.fromarray(f).save(OUT / 'fountain_night.png')
+    d = np.array(Image.open(OUT / 'door.png'))
+    glass = np.zeros(d.shape[:2], bool); glass[5:h - 9, 4:w - 4] = True
+    frame_ = dusk(d); frame_[..., :3] = np.clip(frame_[..., :3] * 1.25, 0, 255)
+    pane = d.copy(); pane[..., :3] = np.clip(d[..., :3].mean(-1, keepdims=True) * (1.14, 1.0, .68), 0, 255)
+    Image.fromarray(np.where(glass[..., None], pane, frame_).astype(np.uint8)).save(OUT / 'door_night.png')
+
+
 if __name__ == '__main__':
     sky().save('sky.png'); clouds().save('clouds.png'); school().save('school.png')
     fountain()
     d = door()
     x, y, w, h = DOOR
     Image.fromarray(d.a[y:y + h, x:x + w]).save(OUT / 'door.png')
+    evening()

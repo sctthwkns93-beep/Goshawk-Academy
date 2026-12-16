@@ -617,56 +617,6 @@ export const DRAWN = [
       }
     },
   },
-  // Atrium: the school crest on the foyer rug. A small head only version of img/brand/crest.png
-  // (navy and gold shield, goshawk, open book). Only the left half is listed; the right is its mirror.
-  {
-    name: 'crest', w: 28, h: 33,
-    draw(g) {
-      const colours = {
-        K, G: '#f5c542', g: '#cf8f23', N: '#17315e', D: '#6f645d', R: '#a39485', C: '#fff6e0',
-        O: '#f2a52b', Y: '#f5c542', B: '#5d6472', W: '#8f7460', P: '#fff6e0', p: '#b9a68c',
-      };
-      const half = [
-        'KK..........KK',
-        'KGKKK....KKKGG',
-        'KGGGGKKKKGGGGG',
-        'KGgggGGGGGgggg',
-        'KGNNNggggNNNNN',
-        'KGNNNNNNNNKKKK',
-        'KGNNNNNNKKDDDD',
-        'KGNNNNNKDDDDDD',
-        'KGNNNNKDDDDDDD',
-        'KGNNNNKRCCRDDD',
-        'KGNNNNKCCCCCRD',
-        'KGNNNNKRKKCCCR',
-        'KGNNNNKRKOKKCY',
-        'KGNNNNKRKOOKYY',
-        'KGNNNNKRRKKRYY',
-        'KGNNNNKRRCCCYB',
-        'KGNNNNKWRCCCKB',
-        'KGNNNKWWCCCCKB',
-        'KGNNNKWKCCCCCK',
-        'KGNNNNKKKCWCCC',
-        'KGNNNNNNNKCKCW',
-        'KGNNNNNNNNKNKC',
-        'KGNKKKKKKNNNNK',
-        'KGNKPPPPPKKNNK',
-        '.KGKPPPPPPPKKK',
-        '.KGKPppppPPPPK',
-        '.KGKgPPPPPPPPK',
-        '..KGKKggPPPPPK',
-        '..KGGNKKKggggK',
-        '...KGGNNNKKKKK',
-        '....KKGGGNNNNN',
-        '......KKKGGGGG',
-        '.........KKKKK',
-      ];
-      half.forEach((row, y) => [...row].forEach((c, x) => {
-        if (c === '.') return;
-        px(g, colours[c], x, y); px(g, colours[c], 27 - x, y);
-      }));
-    },
-  },
   // Atrium: a floor lamp. It glows in the evening (see light in sprites.js).
   {
     name: 'lamp_floor', w: 10, h: 30,

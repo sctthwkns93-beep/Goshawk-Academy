@@ -2,6 +2,8 @@
 // doors, which slide open, and into the foyer. Plays every time; a tap, a key or Back skips it.
 // Pictures come from img/intro/ (tools/draw-school.py) and img/brand/crest.png.
 import { el, openPopup } from '../ui.js';
+import { playWhoosh, playDoors } from '../engine/sounds.js';
+import { dayState, worldHour } from '../world/daylight.js';
 
 const SIZE = 480;                                  // the school picture is square
 const DOOR = { x: 214, y: 246, w: 26, h: 54 };     // left door leaf; the right one mirrors it at x 240
@@ -29,6 +31,8 @@ const FILES = {
   crest: 'img/brand/crest.png', sky: 'img/intro/sky.png', clouds: 'img/intro/clouds.png',
   school: 'img/intro/school.png', door: 'img/intro/door.png', fountain: 'img/intro/fountain.png',
 };
+// The evening pictures are laid over the day ones, more strongly as it gets dark outside.
+for (const key of ['sky', 'clouds', 'school', 'door', 'fountain']) FILES[`${key}_night`] = `img/intro/${key}_night.png`;
 let loading = null;
 
 // Fetch the pictures early (the launch screen calls this), so Play starts at once.
@@ -86,23 +90,35 @@ export async function playIntro({ openSchool, crestBox = null }) {
   fit();
   window.addEventListener('resize', fit);
 
+  // The same clock as the foyer: 0 in full day, 1 at night.
+  const dark = dayState(worldHour()).dark;
+  // Draws a picture as it looks at this time of day.
+  function paint(on, key, ...place) {
+    if (dark < 1) on.drawImage(art[key], ...place);
+    if (dark > 0) {
+      on.globalAlpha = dark;
+      on.drawImage(art[`${key}_night`], ...place);
+      on.globalAlpha = 1;
+    }
+  }
+
   let ready = null;
   const begin = () => { ready = ready || Promise.resolve().then(openSchool).catch(() => {}); return ready; };
 
   function drawScene(t) {
     sg.clearRect(0, 0, SIZE, SIZE);
-    sg.drawImage(art.sky, 0, 0);
+    paint(sg, 'sky', 0, 0);
     const drift = Math.round(t * 3);
-    sg.drawImage(art.clouds, drift, 0); sg.drawImage(art.clouds, drift - SIZE, 0);
-    sg.drawImage(art.school, 0, 0);
+    paint(sg, 'clouds', drift, 0); paint(sg, 'clouds', drift - SIZE, 0);
+    paint(sg, 'school', 0, 0);
     const f = Math.floor((t * 1000) / FOUNTAIN.ms) % FOUNTAIN.frames;
-    for (const [x, y] of PONDS) sg.drawImage(art.fountain, f * FOUNTAIN.w, 0, FOUNTAIN.w, FOUNTAIN.h, x, y, FOUNTAIN.w, FOUNTAIN.h);
+    for (const [x, y] of PONDS) paint(sg, 'fountain', f * FOUNTAIN.w, 0, FOUNTAIN.w, FOUNTAIN.h, x, y, FOUNTAIN.w, FOUNTAIN.h);
     // The leaves slide behind the glass either side, so only what is left in the doorway is drawn.
     const left = DOOR.w - Math.round(smooth(part(t, TIME.doors)) * (DOOR.w - 2));
-    sg.drawImage(art.door, DOOR.w - left, 0, left, DOOR.h, DOOR.x, DOOR.y, left, DOOR.h);
+    paint(sg, 'door', DOOR.w - left, 0, left, DOOR.h, DOOR.x, DOOR.y, left, DOOR.h);
     sg.save();
     sg.translate(DOOR.x + DOOR.w * 2, DOOR.y); sg.scale(-1, 1);
-    sg.drawImage(art.door, DOOR.w - left, 0, left, DOOR.h, 0, 0, left, DOOR.h);
+    paint(sg, 'door', DOOR.w - left, 0, left, DOOR.h, 0, 0, left, DOOR.h);
     sg.restore();
   }
 
@@ -132,7 +148,7 @@ export async function playIntro({ openSchool, crestBox = null }) {
         const away = 1 + go * 9;
         const px = w / 2 + (cx * away + Math.sign(cx) * go * 1.1) * Math.max(w, h) * 0.6;
         const py = h / 2 + cy * (1 + go * 2) * h * 0.9;
-        g.drawImage(art.clouds, CLOUD.x, CLOUD.y, CLOUD.w, CLOUD.h, px - (CLOUD.w * s) / 2, py - (CLOUD.h * s) / 2, CLOUD.w * s, CLOUD.h * s);
+        paint(g, 'clouds', CLOUD.x, CLOUD.y, CLOUD.w, CLOUD.h, px - (CLOUD.w * s) / 2, py - (CLOUD.h * s) / 2, CLOUD.w * s, CLOUD.h * s);
       }
     }
   }
@@ -184,6 +200,12 @@ export async function playIntro({ openSchool, crestBox = null }) {
     let t = 0;
     let last = null;
     let over = false;
+    // Sounds, each played once as its moment comes.
+    const sounds = [
+      [TIME.crest[0], () => playWhoosh()],
+      [TIME.swoop[0], () => playWhoosh({ length: 1.4, volume: 0.06 })],
+      [TIME.doors[0], () => playDoors()],
+    ];
     const forget = openPopup(() => finish());
 
     async function finish() {
@@ -211,6 +233,7 @@ export async function playIntro({ openSchool, crestBox = null }) {
       last = now;
       if (window.__introTest !== undefined) t = window.__introTest;
       draw(t);
+      while (sounds.length && t >= sounds[0][0]) sounds.shift()[1]();
       if (t >= TIME.school) begin();
       if (t >= TIME.glow[1]) { finish(); return; }
       requestAnimationFrame(frame);

@@ -14,7 +14,7 @@ import { playIntro } from './screens/intro.js';
 import { loadImages } from './world/sprites.js';
 import { showParentArea } from './screens/parent.js';
 import { hasPin, getSoundOn } from './data/family.js';
-import { setSoundEnabled } from './engine/sounds.js';
+import { setSoundEnabled, wakeSound } from './engine/sounds.js';
 import { flush } from './data/outbox.js';
 import { applyTheme } from './themes.js';
 import { DEFAULT_THEME } from './config.js';
@@ -42,6 +42,7 @@ function goPicker() {
 // checked first, so a child never watches it and then finds the school closed. Leaving the school opens Home, which stays
 // until the trophy room and the English room are built.
 function goSchool(child) {
+  wakeSound();
   clearSurface();
   guardPlay(child, () => {
     loadImages().catch(() => {});

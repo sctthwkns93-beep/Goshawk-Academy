@@ -56,6 +56,46 @@ export function playFinish() {
   [523.3, 659.3, 784, 1046.5].forEach((f, i) => note(a, f, i * 0.12, 0.3));
 }
 
+// Let sound start: call straight from a tap when the sounds themselves come a moment later.
+export function wakeSound() {
+  audio();
+}
+
+// ---------- Opening animation ----------
+// They follow the family sound setting only.
+
+// Rushing air: soft noise that swells, sweeps from low to high and back, and fades.
+export function playWhoosh({ length = 1.3, volume = 0.1 } = {}) {
+  const a = audio();
+  if (!a) return;
+  const buffer = a.createBuffer(1, Math.floor(a.sampleRate * length), a.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource();
+  src.buffer = buffer;
+  const filter = a.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.Q.value = 0.8;
+  const gain = a.createGain();
+  const t = a.currentTime;
+  filter.frequency.setValueAtTime(220, t);
+  filter.frequency.exponentialRampToValueAtTime(1500, t + length * 0.6);
+  filter.frequency.exponentialRampToValueAtTime(400, t + length);
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(volume, t + length * 0.55);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+  src.connect(filter).connect(gain).connect(a.destination);
+  src.start(t);
+}
+
+// The front doors: a soft slide, then a warm three note chime.
+export function playDoors() {
+  const a = audio();
+  if (!a) return;
+  noise(a, 0, 0.5, { volume: 0.025, freq: 900, q: 0.8 });
+  [659.3, 784, 1046.5].forEach((f, i) => note(a, f, 0.15 + i * 0.16, 0.7, { volume: 0.08 }));
+}
+
 // ---------- School world sounds ----------
 // Gentle room sounds in the walkable school. They follow the family sound setting above and
 // also have their own mute button in the world (kept on this device only).
