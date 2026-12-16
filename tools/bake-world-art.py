@@ -85,8 +85,11 @@ PROPS = {
     'glass_doors': ('glassdoor', 0, 0, 32, 48, {'trim': True}),
     'window_tall': ('gen', 8 * 16, 43 * 16, 48, 32, {'trim': True, 'largest': True}),
     'pillar': ('mus', 4 * 16, 29 * 16, 16, 64, {'trim': True}),
-    'hedge': ('mus', 8 * 16, 39 * 16, 48, 32, {'trim': True}),
-    'flower_bed': ('mus', 8 * 16, 42 * 16, 48, 48, {'trim': True}),
+    # Planters on the museum sheet start one column further left than they look (x 112),
+    # are 64 wide, and the flower ones have no base of their own, so the hedge's base is added.
+    'hedge': ('mus', 112, 39 * 16, 64, 43, {'trim': True}),
+    'flower_bed': ('stack', [('mus', 112, 42 * 16, 64, 32), ('mus', 112, 660, 64, 7)]),
+    'flower_bed_pink': ('stack', [('mus', 112, 44 * 16, 64, 32), ('mus', 112, 660, 64, 7)]),
     'tree_pot': ('gen', 6 * 16, 57 * 16, 32, 32, {'trim': True, 'largest': True}),
     'tree_pot_big': ('gen', 8 * 16, 56 * 16, 32, 48, {'trim': True, 'largest': True}),
     'palm_big': ('mus', 3, 720, 27, 27, {'trim': True}),
@@ -203,6 +206,13 @@ def fill_holes(im, colour):
     return im
 
 def cut(spec):
+    if spec[0] == 'stack':
+        # ('stack', [(sheet, x, y, w, h), ...]): pieces joined top to bottom (same width).
+        parts = [sheet(k).crop((x, y, x + w, y + h)) for (k, x, y, w, h) in spec[1]]
+        out = Image.new('RGBA', (parts[0].width, sum(p.height for p in parts)))
+        yy = 0
+        for p in parts: out.paste(p, (0, yy)); yy += p.height
+        return out
     k, x, y, w, h = spec[:5]; opt = spec[5] if len(spec) > 5 else {}
     im = sheet(k).crop((x, y, x + w, y + h))
     if opt.get('largest'): im = largest_component(im)
