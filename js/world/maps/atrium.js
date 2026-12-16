@@ -7,7 +7,7 @@
 // Spots are things the goshawk can use: standing on or next to one shows the Interact button.
 // beams: soft sunlight across the floor (see drawBeams in engine.js).
 
-import { POPPY_JOKES, RAVI_JOKES } from '../jokes.js';
+import { SCOTT_JOKES, KAREN_LINES } from '../jokes.js';
 
 export const ATRIUM = {
   id: 'atrium',
@@ -120,11 +120,11 @@ export const ATRIUM = {
   dust: true,
   // Two classmates on slow loops and the school cat (see npcs.js). Tiles must be floor.
   npcs: [
-    { id: 'poppy', kind: 'kid', name: 'Poppy', colour: '#e0523f', look: 0, jokes: POPPY_JOKES,
+    { id: 'scott', kind: 'kid', name: 'Scott', colour: '#e0523f', look: 0, jokes: SCOTT_JOKES,
       route: [{ x: 5, y: 7 }, { x: 8, y: 12 }, { x: 4, y: 16 }, { x: 12, y: 15 }, { x: 8, y: 10 }] },
-    { id: 'ravi', kind: 'kid', name: 'Ravi', colour: '#1a9488', look: 1, jokes: RAVI_JOKES,
+    { id: 'karen', kind: 'kid', name: 'Karen', colour: '#1a9488', look: 1, jokes: KAREN_LINES,
       route: [{ x: 28, y: 8 }, { x: 29, y: 12 }, { x: 29, y: 17 }, { x: 21, y: 15 }, { x: 25, y: 11 }] },
-    { id: 'biscuit', kind: 'cat', name: 'Biscuit', colour: '#8a6a00', bench: { x: 18, y: 16 }, drop: { x: 18, y: 17 },
+    { id: 'tammy', kind: 'cat', name: 'Tammy', colour: '#8a6a00', bench: { x: 18, y: 16 }, drop: { x: 18, y: 17 },
       wander: [{ x: 12, y: 17 }, { x: 16, y: 18 }, { x: 21, y: 19 }, { x: 24, y: 18 }, { x: 16, y: 15 }, { x: 11, y: 16 }] },
   ],
   beams: [

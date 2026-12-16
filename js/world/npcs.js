@@ -224,7 +224,7 @@ export function createNpcs(room, { image, walkable, findPath }) {
       } else if (n.jokes.length) {
         // First tap: the question. Tap again soon: the answer. Later: a new joke.
         const j = n.joke;
-        if (j.step === 0 && j.i >= 0 && now - j.at < BUBBLE_MS + 2000) {
+        if (j.step === 0 && j.i >= 0 && n.jokes[j.i][1] !== undefined && now - j.at < BUBBLE_MS + 2000) {
           j.step = 1;
         } else {
           j.i = (j.i + 1 + Math.floor(Math.random() * 3)) % n.jokes.length;

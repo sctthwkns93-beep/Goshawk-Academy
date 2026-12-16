@@ -1,28 +1,26 @@
-// Simple jokes for the classmates in the atrium. Each is [question, answer]: the first tap
-// shows the question, the next tap shows the answer. Add more to any list.
+// Jokes and chat for the classmates in the atrium. Each entry is [question, answer]: the first
+// tap shows the question, the next tap shows the answer. An entry with just one line ([line])
+// shows that line each tap. Add more to any list.
 
-export const POPPY_JOKES = [
-  ['What do you call a fish with no eyes?', 'A fsh!'],
-  ['Why did the teacher wear sunglasses?', 'Because her class was so bright!'],
-  ['What do you call a sleeping dinosaur?', 'A dino-snore!'],
-  ['Why was the maths book sad?', 'It had too many problems.'],
-  ['What is a cat\'s favourite colour?', 'Purr-ple!'],
-  ['Why did the cookie go to the doctor?', 'It felt crummy.'],
-  ['What did the ocean say to the beach?', 'Nothing, it just waved.'],
+export const SCOTT_JOKES = [
   ['What do you call a bear with no teeth?', 'A gummy bear!'],
-  ['What is a frog\'s favourite drink?', 'Croak-a-cola!'],
-  ['What building has the most stories?', 'The library!'],
+  ['What do you call a bear with no ears?', 'B!'],
+  ['Why did the bear dissolve in water?', 'Because it was polar!'],
+  ['Why don\'t bears wear shoes?', 'They prefer bear feet!'],
+  ['What do you call a bear in the rain?', 'A drizzly bear!'],
+  ['What do you call a polar bear in the desert?', 'Lost!'],
+  ['How do you know a bear has been in your fridge?', 'Footprints in the butter!'],
+  ['Why do bears have fur coats?', 'They would look silly in denim jackets!'],
+  ['What time is it when a bear sits on your fence?', 'Time to get a new fence!'],
 ];
 
-export const RAVI_JOKES = [
-  ['Why was six afraid of seven?', 'Because seven eight nine!'],
-  ['What did the zero say to the eight?', 'Nice belt!'],
-  ['How does the moon cut his hair?', 'Eclipse it!'],
-  ['Why can\'t a bike stand up by itself?', 'It is two tired.'],
-  ['What kind of tree fits in your hand?', 'A palm tree!'],
-  ['Why do bees have sticky hair?', 'They use honeycombs!'],
-  ['What do elves learn in school?', 'The elf-abet!'],
-  ['What do you call cheese that is not yours?', 'Nacho cheese!'],
-  ['Why did the pencil go to the doctor?', 'It was feeling dull.'],
-  ['What is a ghost\'s favourite pudding?', 'I scream! Sorry, ice cream.'],
+export const KAREN_LINES = [
+  ['I love Monster. The green one is my favourite!'],
+  ['Have you seen my Facebook? I posted 40 photos of my lunch.'],
+  ['I need a Monster before I can do any maths.'],
+  ['I am just going to check Facebook. Back in five minutes!'],
+  ['Facebook says it is my birthday again. It is not.'],
+  ['I have 900 friends on Facebook and I like all of them.'],
+  ['Monster and Facebook. That is all I need.'],
+  ['I posted about this hall on Facebook. Five stars!'],
 ];
