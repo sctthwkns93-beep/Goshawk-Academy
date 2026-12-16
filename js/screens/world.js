@@ -221,7 +221,7 @@ export async function showWorld(child, { onBack, at = null }) {
     const back = () => showWorld(child, { onBack, at: { room: room.id, entry } });
     if ((spot.surface || 'blackboard') === 'blackboard') playChalk();
     if (spot.surface === 'arcade') playBlips(4);
-    setSurface(spot.surface || 'blackboard', snapshot);
+    setSurface(spot.surface || 'blackboard', snapshot, room.subject || null);
     open(child, { onBack: back, area: spot.area || null, title: spot.title || null, subject: room.subject || 'maths' });
   }
 

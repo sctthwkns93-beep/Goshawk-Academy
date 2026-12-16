@@ -16,7 +16,9 @@ function app() {
 }
 
 // kind: 'blackboard', 'workbook', 'laptop' or 'arcade'. backdrop: an image URL (a snapshot of the room canvas) or null.
-export function setSurface(kind, backdrop = null) {
+// room: the room's subject ('english'), set as #app[data-room] so a subject can size its own
+// writing (English questions are words, Maths ones are mostly numbers).
+export function setSurface(kind, backdrop = null, room = null) {
   if (!KINDS.includes(kind)) return;
   clearSurface();
   if (backdrop) {
@@ -29,6 +31,7 @@ export function setSurface(kind, backdrop = null) {
   document.body.classList.add('has-surface');
   const a = app();
   a.dataset.surface = kind;
+  if (room) a.dataset.room = room;
   // Zoom in from the room. The class is removed once the animation has run.
   a.classList.add('surface-enter');
   a.addEventListener('animationend', () => a.classList.remove('surface-enter'), { once: true });
@@ -38,6 +41,7 @@ export function clearSurface() {
   const a = app();
   if (a) {
     delete a.dataset.surface;
+    delete a.dataset.room;
     a.classList.remove('surface-enter');
   }
   document.body.classList.remove('has-surface');

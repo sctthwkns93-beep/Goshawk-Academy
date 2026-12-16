@@ -267,3 +267,20 @@
 #app[data-surface] .feedback-answer,
 #app[data-surface] .feedback-text { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
 #app[data-surface] .feedback-line > * { min-width: 0; }
+/* English questions are words, not numbers: word-sized prompts (the big number size made short
+   instructions wrap to three lines on phones), a question card that never shrinks, bigger tap
+   words on tablets, and sentence choices that keep a readable height. Only in Verbshire
+   (#app[data-room="english"], set by js/surface.js). */
+#app[data-surface][data-room="english"] .question-card { flex-shrink: 0; }
+#app[data-surface][data-room="english"] .question-prompt,
+#app[data-surface][data-room="english"] .question-long { font-size: clamp(22px, 4.4dvh, 38px) !important; line-height: 1.25; letter-spacing: 0.5px; }
+#app[data-surface][data-room="english"] .tap-sentence { flex-shrink: 0; padding: clamp(8px, 1.6dvh, 18px) 12px; gap: clamp(6px, 1.2dvh, 12px) 8px; }
+#app[data-surface][data-room="english"] .tap-sentence-gaps { gap: clamp(6px, 1.2dvh, 12px) 0; }
+#app[data-surface][data-room="english"] .tap-word,
+#app[data-surface][data-room="english"] .tap-text { font-size: clamp(20px, 4.2dvh, 38px); font-weight: 400; }
+#app[data-surface][data-room="english"] .tap-word { min-height: clamp(40px, 7dvh, 66px); padding: 2px 12px; }
+#app[data-surface][data-room="english"] .tap-gap { min-height: clamp(40px, 7dvh, 66px); width: clamp(20px, 2.6dvh, 30px); }
+#app[data-surface="blackboard"][data-room="english"] .tap-word,
+#app[data-surface="blackboard"][data-room="english"] .tap-text { -webkit-text-stroke: 0.8px var(--chalk); }
+#app[data-surface][data-room="english"] .answer-grid-long { flex: 0 0 auto; max-height: none; grid-auto-rows: auto; }
+#app[data-surface][data-room="english"] .answer-grid-long .answer-btn { min-height: clamp(40px, 6.4dvh, 60px); padding: 4px 14px; font-size: clamp(18px, 3.2dvh, 28px); }
