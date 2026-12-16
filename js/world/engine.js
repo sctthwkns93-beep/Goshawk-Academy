@@ -3,6 +3,7 @@
 import { createLife, swayOffset } from './life.js';
 import { createNpcs } from './npcs.js';
 import { paintGround } from './ground.js';
+import { dayState, worldHour } from './daylight.js';
 import { TILE, FLOORS, WALLS, PROPS, WALKER } from './sprites.js';
 
 const SPEED = 72; // pixels per second (about 4.5 tiles)
@@ -33,7 +34,7 @@ const TAG_COLOURS = {
 function tilesOf(px) { return Math.ceil(px / TILE); }
 const isFloor = (c) => c === '.' || c === 'D';
 
-export function createWorld(canvas, images, room, { onTap, onNear, entry, onSplash, onWater } = {}) {
+export function createWorld(canvas, images, room, { onTap, onNear, entry, onSplash, onWater, quiet } = {}) {
   const W = room.grid[0].length;
   const H = room.grid.length;
   const ctx = canvas.getContext('2d');
@@ -70,7 +71,14 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
   // Classmates and the school cat (room.npcs, see npcs.js).
   const npcs = createNpcs(room, { image: images.npcs, walkable, findPath });
 
-  // The floor, walls and border never move, so draw them once.
+  // Time of day (rooms with room.daylight): a soft tint, lamps in the evening, fading sunbeams.
+  const skyNow = () => (room.daylight ? dayState(worldHour(), Boolean(quiet && quiet())) : null);
+  let sky = skyNow();
+  const beamAmount = () => (sky ? Math.max(0, 1 - Math.min(1, sky.dark * 1.2)) : 1);
+  let beams = Math.round(beamAmount() * 20) / 20;
+  let skyClock = 0;
+
+  // The floor, walls and border never move, so draw them once (again when the sunbeams change).
   const background = document.createElement('canvas');
   background.width = W * TILE;
   background.height = H * TILE;
@@ -139,8 +147,9 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
   // Each beam: x, y (top left, in tiles), w (width), len (length), slant (tiles it
   // shifts right by the far end; negative shifts left).
   function drawBeams(g) {
-    if (!room.beams || !room.beams.length) return;
+    if (!room.beams || !room.beams.length || beams <= 0) return;
     g.save();
+    g.globalAlpha = beams;
     g.beginPath();
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) if (isFloor(room.grid[y][x])) g.rect(x * TILE, y * TILE, TILE, TILE);
@@ -341,6 +350,14 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
   function update(dt) {
     walker.clock += dt * 1000;
     npcs.update(dt, walker);
+    // Follow the clock: check twice a second, redraw the still background only when the sunbeams visibly change.
+    skyClock += dt;
+    if (room.daylight && skyClock > 0.5) {
+      skyClock = 0;
+      sky = skyNow();
+      const next = Math.round(beamAmount() * 20) / 20;
+      if (next !== beams) { beams = next; drawBackground(background.getContext('2d')); }
+    }
     if (marker) {
       marker.t += dt;
       if (marker.t > 0.6) marker = null;
@@ -417,6 +434,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     drawDust(now);
     drawEffects(now);
     drawGlow(now);
+    drawNight(now);
     drawTags();
     drawBubble();
   }
@@ -491,10 +509,10 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     }
   }
   function drawDust(now) {
-    if (!motes.length) return;
+    if (!motes.length || beams <= 0) return;
     const t = now / 1000;
     for (const m of motes) {
-      const a = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * m.speed * 2 + m.phase));
+      const a = (0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * m.speed * 2 + m.phase))) * beams;
       ctx.fillStyle = `rgba(255, 250, 225, ${a.toFixed(2)})`;
       ctx.fillRect(Math.round(m.x + Math.sin(t * m.speed * 0.5 + m.phase) * 6), Math.round(m.y + Math.cos(t * m.speed * 0.4 + m.phase) * 4), 1, 1);
     }
@@ -729,6 +747,34 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     ctx.globalAlpha = 1;
   }
 
+  // The colour of the hour over everything, then a warm glow round each lit lamp.
+  function drawNight(now) {
+    if (!sky || (sky.a < 0.005 && sky.dark < 0.02)) return;
+    if (sky.a > 0) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = `rgba(${Math.round(sky.r)}, ${Math.round(sky.g)}, ${Math.round(sky.b)}, ${sky.a.toFixed(3)})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    if (sky.dark < 0.05) return;
+    ctx.setTransform(pixel, 0, 0, pixel, -cam.x * pixel, -cam.y * pixel);
+    ctx.globalCompositeOperation = 'lighter';
+    const flicker = 1 + Math.sin(now / 900) * 0.03;
+    for (const p of placed) {
+      const l = p.def.light;
+      if (!l) continue;
+      const cx = p.px + l.x;
+      const cy = p.py + l.y;
+      const r = l.r * flicker;
+      const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, r);
+      g.addColorStop(0, `rgba(255, 214, 140, ${(0.5 * sky.dark).toFixed(3)})`);
+      g.addColorStop(0.45, `rgba(255, 190, 110, ${(0.2 * sky.dark).toFixed(3)})`);
+      g.addColorStop(1, 'rgba(255, 170, 90, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
   // A speech bubble over a classmate or the cat. Drawn in screen pixels so the words stay sharp.
   function drawBubble() {
     const b = npcs.currentBubble();
@@ -858,6 +904,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     position: () => ({ x: Math.floor(walker.x / TILE), y: Math.floor(walker.y / TILE), moving: walker.moving }),
     isWalkable: walkable,
     npcs: () => npcs.debug(),
+    sky: () => sky && { ...sky, beams },
   };
 }
 

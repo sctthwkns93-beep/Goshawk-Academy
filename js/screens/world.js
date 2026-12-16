@@ -20,6 +20,7 @@ import { showNestStart } from './maths/games/nest.js';
 import { LOOK, FACT_PICS } from '../content/world/facts.js';
 import { residentGreeting } from '../content/world/owl.js';
 import { icon } from '../icons.js';
+import { inQuietHours } from '../data/usage.js';
 import { canSpeak, speak } from '../engine/voice.js';
 import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, playRumble, playClink, playTwinkle, playGrow, playTrickle, playSplash, playBell, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
 
@@ -218,6 +219,8 @@ export async function showWorld(child, { onBack, at = null }) {
     setNear(null);
     current = createWorld(canvas, images, room, {
       entry,
+      // Quiet hours show as dusk in rooms that follow the clock.
+      quiet: () => inQuietHours(child),
       onNear: setNear,
       // A fish landing back in the pond, heard only from nearby. Tapping the water: a plop.
       onSplash: (at) => { if (!busy && tilesFrom(current.position(), { x: at.x, y: at.y, w: 0, h: 0 }) <= 7) playSplash(); },

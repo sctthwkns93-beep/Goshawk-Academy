@@ -639,4 +639,24 @@ export const DRAWN = [
       px(g, YELLOW, 15, 17, 3, 2); px(g, '#9aa3ad', 16, 19, 1, 2); px(g, K, 16, 21, 1, 1);
     },
   },
+  // Atrium: a floor lamp. It glows in the evening (see light in sprites.js).
+  {
+    name: 'lamp_floor', w: 10, h: 30,
+    draw(g) {
+      // Shade, pole and round base.
+      px(g, K, 1, 1, 8, 9); px(g, '#f7e2a6', 2, 2, 6, 7); px(g, '#fff3c8', 2, 2, 2, 5); px(g, '#d9b96a', 6, 3, 2, 6);
+      px(g, K, 2, 0, 6, 1);
+      px(g, K, 4, 10, 2, 15); px(g, '#8a7f95', 4, 11, 1, 13);
+      px(g, K, 1, 25, 8, 5); px(g, '#6b5d78', 2, 26, 6, 3); px(g, '#8a7f95', 2, 26, 6, 1);
+    },
+  },
+  // Atrium: a lamp on a wall.
+  {
+    name: 'lamp_wall', w: 10, h: 14,
+    draw(g) {
+      px(g, K, 4, 0, 2, 4); px(g, '#8a7f95', 4, 1, 1, 3);
+      px(g, K, 1, 4, 8, 9); px(g, '#f7e2a6', 2, 5, 6, 7); px(g, '#fff3c8', 2, 5, 2, 5); px(g, '#d9b96a', 6, 6, 2, 6);
+      px(g, K, 2, 13, 6, 1);
+    },
+  },
 ];

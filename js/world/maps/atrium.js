@@ -102,6 +102,13 @@ export const ATRIUM = {
     { name: 'water_cooler', x: 30, y: 5 },
     // Reception desk by the entrance, with the pond behind it.
     { name: 'reception_desk', x: 15, y: 16 },
+    // Lamps (they glow from the evening): two beside the desk, one by each sofa, two flanking the doors.
+    { name: 'lamp_floor', x: 14, y: 17 },
+    { name: 'lamp_floor', x: 19, y: 17 },
+    { name: 'lamp_floor', x: 6, y: 17 },
+    { name: 'lamp_floor', x: 27, y: 17 },
+    { name: 'lamp_wall', x: 15, y: 23 },
+    { name: 'lamp_wall', x: 18, y: 23 },
     // Lounge corners of the hall.
     { name: 'sofa_grey', x: 3, y: 17 },
     { name: 'sofa_grey', x: 28, y: 17 },
@@ -129,6 +136,8 @@ export const ATRIUM = {
   // Rare far-off school bell, and soft water sounds near the pond (world.js).
   ambience: { bell: true, water: { x: 10, y: 9, w: 14, h: 6 } },
   dust: true,
+  // The light follows the real clock: a soft tint, lamps in the evening, quiet hours as dusk (daylight.js).
+  daylight: true,
   // A stone path round the garden and soft shadows under the furniture (see ground.js).
   // The stone is laid under the pond too, so no bare floor shows round the pond's edge.
   paths: [{ ring: { x: 7, y: 6, w: 20, h: 12 } }],
