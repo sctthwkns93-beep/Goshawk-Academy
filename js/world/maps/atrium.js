@@ -85,6 +85,10 @@ export const ATRIUM = {
     { name: 'pillar', x: 27, y: 13 },
     { name: 'bench', x: 14, y: 16 },
     { name: 'bench', x: 18, y: 16 },
+    // The fishing spot (hidden when the parent switches plaza games off): chair, bucket and rod.
+    { name: 'fishing_rod', x: 15, y: 7, plaza: true },
+    { name: 'fishing_chair', x: 16, y: 7, plaza: true },
+    { name: 'fishing_bucket', x: 17, y: 8, ox: 7, plaza: true },
     { name: 'tree_pot_big', x: 3, y: 6 },
     { name: 'tree_pot_big', x: 29, y: 6 },
     // Lounge corners of the hall.

@@ -126,6 +126,10 @@ const BEHAVIOUR = {
   // animations are added).
   ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`fish_tank_${i}`, { block: [2, 1] }])),
   ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [`frog_${i}`, { block: [1, 1] }])),
+  // The fishing spot: things to walk past, never blocking.
+  fishing_chair: { block: [0, 0] },
+  fishing_bucket: { block: [0, 0] },
+  fishing_rod: { block: [0, 0] },
 };
 
 // How each code drawn prop (drawn.js) behaves, same meaning as BEHAVIOUR.

@@ -55,7 +55,7 @@ export async function showWorld(child, { onBack, at = null }) {
   applyTheme(child.theme);
   let images = null;
   // Parents can switch plaza mini games off for a child: their spots are left out of the map.
-  const forChild = (r) => (child.plaza_games_on === false ? { ...r, spots: (r.spots || []).filter((s) => !s.plaza) } : r);
+  const forChild = (r) => (child.plaza_games_on === false ? { ...r, spots: (r.spots || []).filter((s) => !s.plaza), props: (r.props || []).filter((q) => !q.plaza) } : r);
   let room = forChild((at && ROOMS[at.room]) || ROOMS.atrium);
   let busy = false;
 

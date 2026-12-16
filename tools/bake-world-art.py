@@ -32,6 +32,7 @@ SHEET = {
     'tank': PACK + '/3_Animated_objects/16x16/spritesheets/animated_fishtank_orange.png',
     'frog': PACK + '/3_Animated_objects/16x16/spritesheets/animated_frog_idle.png',
     'scr': PACK + '/3_Animated_objects/16x16/spritesheets/animated_hospital_screen_color.png',
+    'fish': I16 + 'Theme_Sorter/9_Fishing_16x16.png',
     'glassdoor': PACK + '/3_Animated_objects/16x16/spritesheets/animated_door_glass_double.png',
 }
 _cache = {}
@@ -169,6 +170,11 @@ PROPS = {
     'frog_5': ('frog', 80, 0, 16, 16),
     'lily': ('mus', 12 * 16, 50 * 16, 16, 16, {'trim': True}),
     'lily_flower': ('mus', 10 * 16, 50 * 16, 16, 16, {'trim': True}),
+    # The fishing spot above the pond (fishing sheet). The rod is the blue one: its handle and
+    # reel are the only blue pixels, so a favourite-colour setting can swap them later.
+    'fishing_chair': ('fish', 108, 66, 24, 31, {'trim': True}),
+    'fishing_bucket': ('fish', 242, 25, 16, 19, {'trim': True}),
+    'fishing_rod': ('fish', 113, 25, 27, 37, {'trim': True}),
 }
 
 def largest_component(im):

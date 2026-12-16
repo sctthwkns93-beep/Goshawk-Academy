@@ -53,8 +53,9 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     return {
       ...p, def,
       // Pixel position: centred on its tiles, sitting on the bottom tile.
-      px: p.x * TILE + Math.floor((tw * TILE - def.w) / 2),
-      py: p.y * TILE + (th * TILE - def.h),
+      // ox and oy nudge a prop by pixels from its tile position (optional).
+      px: p.x * TILE + Math.floor((tw * TILE - def.w) / 2) + (p.ox || 0),
+      py: p.y * TILE + (th * TILE - def.h) + (p.oy || 0),
       sortY: (p.y + th) * TILE,
     };
   });
