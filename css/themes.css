@@ -30,6 +30,10 @@
   --science: #ffc94d;
   --science-text: #4a3200;
 
+  /* Launch screen: matches the school crest (same in every world) */
+  --crest-gold: #f5c542;
+  --crest-navy: #17315e;
+
   --card: #ffffff;
   /* Flight to the Nest: the nest, its twigs and the eggs (same in every world) */
   --nest: #8d5a2b;

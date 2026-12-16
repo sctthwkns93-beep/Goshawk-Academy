@@ -1,34 +1,51 @@
-// Profile picker: each child taps their own tile. Tiles show each child's chosen world.
+// Launch screen: the school crest, a button for each child, then Play. The cog opens the parent area.
 import { el, show, message } from '../ui.js';
 import { getChildren } from '../data/family.js';
-import { applyTheme, themeKey } from '../themes.js';
+import { applyTheme } from '../themes.js';
 import { DEFAULT_THEME } from '../config.js';
 import { icon } from '../icons.js';
+import { renderAvatar } from '../avatar.js';
 
-export async function showPicker({ onPick, onParent }) {
+// onPlay(child) runs when Play is tapped. onParent opens the parent area (PIN first).
+export async function showPicker({ onPlay, onParent }) {
   applyTheme(DEFAULT_THEME);
-  const grid = el('div', { class: 'picker-grid' }, el('p', { class: 'muted' }, 'Loading'));
-  show(el('div', { class: 'screen' },
-    el('h1', { class: 'picker-title' }, 'Who is learning today?'),
-    el('main', { class: 'screen-body' }, grid),
-    el('button', { class: 'corner-btn', 'aria-label': 'Parent area', onclick: onParent }, icon('lock'), 'Parents'),
+  const row = el('div', { class: 'launch-children' }, el('p', { class: 'launch-note' }, 'Loading'));
+  const playSlot = el('div', { class: 'launch-play' });
+  show(el('div', { class: 'launch' },
+    el('header', { class: 'launch-brand' },
+      el('img', { class: 'launch-crest', src: 'img/brand/crest.png', width: '128', height: '144', alt: '', draggable: 'false' }),
+      el('h1', { class: 'launch-title' }, 'Goshawk Academy')),
+    el('main', { class: 'launch-pick' }, row, playSlot),
+    el('button', { class: 'corner-btn launch-settings', 'aria-label': 'Parent area', onclick: onParent }, icon('settings')),
   ));
 
+  let children;
   try {
-    const children = await getChildren();
-    if (!children.length) {
-      grid.replaceChildren(el('div', { class: 'card picker-empty' },
-        el('p', {}, 'No children yet. A parent can add them in the parent area.'),
-        el('button', { class: 'btn', onclick: onParent }, 'Open parent area')));
-      return;
-    }
-    grid.replaceChildren(...children.map((child) => el('button', {
-      class: 'picker-tile', 'data-theme': themeKey(child.theme), onclick: () => onPick(child),
-    },
-      el('span', { class: 'picker-initial', 'aria-hidden': 'true' }, child.nickname.charAt(0).toUpperCase()),
-      el('span', { class: 'picker-name' }, child.nickname),
-      el('span', { class: 'picker-year' }, `Year ${child.year_group}`))));
+    children = await getChildren();
   } catch {
-    grid.replaceChildren(message('Could not load profiles. Check the internet connection.'));
+    row.replaceChildren(message('Could not load profiles. Check the internet connection.'));
+    return;
   }
+  if (!children.length) {
+    row.replaceChildren(el('div', { class: 'card picker-empty' },
+      el('p', {}, 'No children yet. A parent can add them in the parent area.'),
+      el('button', { class: 'btn', onclick: onParent }, 'Open parent area')));
+    return;
+  }
+
+  const select = (child, button) => {
+    for (const other of row.children) other.setAttribute('aria-pressed', String(other === button));
+    playSlot.replaceChildren(el('button', {
+      class: 'launch-play-btn', 'aria-label': `Play as ${child.nickname}`,
+      onclick: (event) => { event.currentTarget.disabled = true; onPlay(child); },
+    }, el('span', { class: 'launch-play-icon', 'aria-hidden': 'true' }), 'Play'));
+  };
+  row.classList.toggle('many', children.length > 3);
+  row.replaceChildren(...children.map((child) => {
+    const button = el('button', {
+      class: 'launch-child', 'aria-pressed': 'false', 'aria-label': child.nickname,
+      onclick: () => select(child, button),
+    }, renderAvatar(child.avatar), el('span', { class: 'launch-name' }, child.nickname));
+    return button;
+  }));
 }

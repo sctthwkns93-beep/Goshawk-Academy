@@ -33,7 +33,14 @@ function goParent(onBack) {
 
 function goPicker() {
   clearSurface();
-  showPicker({ onPick: goHome, onParent: () => goParent(goPicker) });
+  showPicker({ onPlay: goSchool, onParent: () => goParent(goPicker) });
+}
+
+// Play on the launch screen goes straight into the school. Leaving the school opens Home, which stays
+// until the trophy room and the English room are built.
+function goSchool(child) {
+  clearSurface();
+  guardPlay(child, () => showWorld(child, { onBack: () => goHome(child) }), { onBack: goPicker });
 }
 
 function goHome(child) {

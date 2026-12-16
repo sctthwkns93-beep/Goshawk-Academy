@@ -1,0 +1,60 @@
+/* Launch screen: crest, school name, a button for each child, Play, and the settings cog.
+   The crest is 128 x 144 pixel art, so its widths are steps of 64 to keep the pixels even. */
+.launch {
+  min-height: 100vh; min-height: 100dvh; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+  padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
+}
+.launch-brand { display: flex; flex-direction: column; align-items: center; }
+.launch-crest { width: 256px; height: auto; image-rendering: pixelated; user-select: none; -webkit-user-select: none; }
+.launch-title { margin: 12px 0 0; color: var(--text-on-bg); font-size: 32px; font-weight: 600; line-height: 1.2; text-align: center; }
+.launch-pick { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; }
+.launch-children { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; max-width: 760px; }
+.launch-note { color: var(--text-on-bg); }
+.launch-child {
+  flex: 1 1 0; min-width: 72px; max-width: 112px; box-sizing: border-box; padding: 10px 2px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  border: 4px solid transparent; border-radius: 24px; background: var(--card); color: var(--text); font: inherit; cursor: pointer;
+  transition: transform 0.15s;
+}
+.launch-child[aria-pressed="true"] { border-color: var(--crest-gold); transform: translateY(-6px); }
+.launch-child .avatar-stage { height: 92px; }
+.launch-name { max-width: 100%; font-size: 17px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+/* Four or more children on a phone: smaller buttons, still one row. */
+.launch-children.many .avatar-stage { height: 78px; }
+.launch-children.many .launch-name { font-size: 13px; }
+/* The space for Play is always kept, so nothing jumps when it appears. */
+.launch-play { min-height: 56px; }
+.launch-play-btn {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 28px 8px 24px;
+  border: none; border-radius: 999px; background: var(--crest-gold); color: var(--crest-navy);
+  font: inherit; font-size: 22px; font-weight: 600; cursor: pointer; animation: launch-pop 0.25s ease-out;
+}
+.launch-play-icon { width: 0; height: 0; border-left: 16px solid currentColor; border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
+@keyframes launch-pop { from { transform: scale(0.6); opacity: 0; } }
+.launch-settings { width: 52px; height: 52px; padding: 0; justify-content: center; }
+
+/* Tablets */
+@media (min-width: 700px) and (min-height: 760px) {
+  .launch-crest { width: 320px; }
+  .launch-title { font-size: 44px; }
+  .launch-children { gap: 20px; }
+  .launch-child { max-width: 140px; padding: 10px 8px 12px; }
+  .launch-child .avatar-stage, .launch-children.many .avatar-stage { height: 112px; }
+  .launch-name, .launch-children.many .launch-name { font-size: 22px; }
+}
+@media (min-width: 700px) and (min-height: 1000px) {
+  .launch { gap: 40px; }
+  .launch-crest { width: 448px; }
+  .launch-title { font-size: 56px; margin-top: 20px; }
+  .launch-child { max-width: 164px; }
+  .launch-child .avatar-stage, .launch-children.many .avatar-stage { height: 150px; }
+}
+/* Small phones, and tablets with browser bars showing */
+@media (max-height: 699px) { .launch { gap: 14px; } .launch-crest { width: 192px; } .launch-title { font-size: 28px; margin-top: 8px; } }
+/* Phones on their side: crest on the left, children on the right */
+@media (max-height: 500px) and (orientation: landscape) {
+  .launch { flex-direction: row; gap: 32px; }
+  .launch-brand { flex: none; }
+  .launch-pick { width: 400px; flex: 0 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) { .launch-child { transition: none; } .launch-play-btn { animation: none; } }
