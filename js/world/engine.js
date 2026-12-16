@@ -214,6 +214,14 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     clock: 0,
   };
   let marker = null; // where the child last tapped
+  // Feel (Phase G): a hop on arrival, little dust puffs behind the feet, sparkles when something is used.
+  // All skipped when the device asks for reduced motion.
+  const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const arrivedAt = performance.now();
+  let puffs = [];
+  let puffClock = 0;
+  let puffCount = 0;
+  let sparkles = [];
   const spots = room.spots || [];
   let near = null; // the spot the walker is next to, if any
 
@@ -362,8 +370,22 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
       marker.t += dt;
       if (marker.t > 0.6) marker = null;
     }
+    for (const p of puffs) p.t += dt;
+    puffs = puffs.filter((p) => p.t < 0.45);
+    for (const sp of sparkles) sp.t += dt;
+    sparkles = sparkles.filter((sp) => sp.t < sp.life);
     let move = SPEED * dt;
     walker.moving = walker.path.length > 0;
+    if (walker.moving && !calm) {
+      puffClock += dt;
+      if (puffClock > 0.17) {
+        puffClock = 0;
+        puffCount++;
+        const back = { left: [1, 0], right: [-1, 0], up: [0, 1], down: [0, -1] }[walker.dir] || [0, 0];
+        const jitter = ((puffCount * 7) % 5) - 2;
+        puffs.push({ x: walker.x + back[0] * 4 + (back[0] ? 0 : jitter), y: walker.y + 7 + back[1] * 2 + (back[1] ? 0 : jitter * 0.4), t: 0 });
+      }
+    } else puffClock = 0.17;
     while (move > 0 && walker.path.length) {
       const next = walker.path[0];
       const dx = next.x - walker.x;
@@ -405,6 +427,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     }
 
     life.drawWater(ctx, now);
+    drawPuffs();
 
     // Things further down the screen are drawn last, so they sit in front.
     const items = standing.map((p) => ({ y: p.sortY, draw: () => {
@@ -433,6 +456,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     drawClocks(now);
     drawDust(now);
     drawEffects(now);
+    drawSparkles();
     drawGlow(now);
     drawNight(now);
     drawTags();
@@ -833,6 +857,53 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     ctx.fill();
   }
 
+  function drawPuffs() {
+    for (const p of puffs) {
+      const k = p.t / 0.45;
+      ctx.globalAlpha = 0.5 * (1 - k);
+      ctx.fillStyle = '#f4efe6';
+      const r = 1 + k * 2;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y - k * 3, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // A few twinkling four point stars rise from a spot that has just been used.
+  function sparkle(spot) {
+    if (calm || !spot) return;
+    const x0 = spot.x * TILE;
+    const y0 = spot.y * TILE;
+    const w = (spot.w || 1) * TILE;
+    const h = (spot.h || 1) * TILE;
+    for (let i = 0; i < 9; i++) {
+      sparkles.push({
+        x: x0 + ((i * 37) % 97) / 97 * w,
+        y: y0 + ((i * 53) % 89) / 89 * h,
+        vy: -6 - (i % 3) * 3,
+        life: 0.6 + (i % 4) * 0.12,
+        gold: i % 2 === 0,
+        t: -(i % 5) * 0.05,
+      });
+    }
+  }
+
+  function drawSparkles() {
+    for (const sp of sparkles) {
+      if (sp.t < 0) continue;
+      const k = sp.t / sp.life;
+      const size = Math.sin(Math.PI * k) > 0.5 ? 2 : 1;
+      const x = Math.round(sp.x);
+      const y = Math.round(sp.y + sp.vy * sp.t);
+      ctx.globalAlpha = Math.min(1, 1.6 * (1 - k));
+      ctx.fillStyle = sp.gold ? '#ffd84a' : '#ffffff';
+      ctx.fillRect(x - size, y, size * 2 + 1, 1);
+      ctx.fillRect(x, y - size, 1, size * 2 + 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function drawWalker() {
     const row = WALKER.order.indexOf(walker.dir);
     const sheet = walker.moving ? images.run : images.idle;
@@ -845,7 +916,10 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     ctx.beginPath();
     ctx.ellipse(walker.x, walker.y + 6, 5, 2, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.drawImage(sheet, sx, 0, WALKER.w, WALKER.h, x, y, WALKER.w, WALKER.h);
+    // A little hop or two when the goshawk arrives in a room.
+    const since = (performance.now() - arrivedAt) / 1000;
+    const hop = !calm && since < 0.55 ? Math.abs(Math.sin(Math.PI * since / 0.275)) * 4 * (1 - since / 0.55) : 0;
+    ctx.drawImage(sheet, sx, 0, WALKER.w, WALKER.h, x, Math.round(y - hop), WALKER.w, WALKER.h);
   }
 
   function frame(now) {
@@ -897,6 +971,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
       effects.push({ kind: spot.fx, spot, x: spot.x * TILE, y: spot.y * TILE, start: performance.now() });
     },
     stop,
+    sparkle,
     walkTo,
     near: () => near,
     setPins,

@@ -156,7 +156,7 @@ export const ATRIUM = {
   desk: { x: 15, y: 17, w: 4, h: 2 },
   // A stone path round the garden and soft shadows under the furniture (see ground.js).
   // The stone is laid under the pond too, so no bare floor shows round the pond's edge.
-  paths: [{ ring: { x: 7, y: 6, w: 20, h: 12 } }],
+  paths: [{ ring: { x: 8, y: 7, w: 18, h: 10 } }],
   shadows: true,
   // Two classmates on slow loops and the school cat (see npcs.js). Tiles must be floor.
   npcs: [

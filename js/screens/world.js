@@ -117,6 +117,7 @@ export async function showWorld(child, { onBack, at = null }) {
 
   function use(spot) {
     if (!spot || busy) return;
+    if (!spot.go && current && current.sparkle) current.sparkle(spot);
     if (spot.daily) return useDaily(spot);
     if (spot.soon) return comingSoon(spot);
     if (spot.look) { showFact(spot); experiment(spot); return; }
