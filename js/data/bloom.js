@@ -1,0 +1,37 @@
+// How much the school has bloomed (Phase F). One step for every unit the child has mastered,
+// counted as the certificates earned in Maths (six areas) and Science (five units), as shown on
+// the work boards. English joins when it has certificates. The last known number is kept on the
+// device so the hall looks the same offline.
+import { certificateState } from '../screens/maths/certificates.js';
+
+const key = (childId) => `goshawk.bloom.${childId}`;
+const seenKey = (childId) => `goshawk.bloomSeen.${childId}`;
+
+export function cachedBloom(childId) {
+  try { return Number(localStorage.getItem(key(childId))) || 0; } catch { return 0; }
+}
+
+// The number of units mastered. Test hook: window.__worldBloom.
+export async function bloomCount(child) {
+  if (typeof window !== 'undefined' && window.__worldBloom != null) return Number(window.__worldBloom);
+  try {
+    let n = 0;
+    for (const subject of ['maths', 'science']) {
+      const areas = await certificateState(child, subject);
+      if (areas) n += areas.filter((a) => a.earned).length;
+      else return cachedBloom(child.id);
+    }
+    try { localStorage.setItem(key(child.id), String(n)); } catch { /* not important */ }
+    return n;
+  } catch {
+    return cachedBloom(child.id);
+  }
+}
+
+// The number last shown to this child (null the first time), and remember a new one.
+export function lastSeenBloom(childId) {
+  try { const v = localStorage.getItem(seenKey(childId)); return v == null ? null : Number(v); } catch { return null; }
+}
+export function setSeenBloom(childId, n) {
+  try { localStorage.setItem(seenKey(childId), String(n)); } catch { /* not important */ }
+}

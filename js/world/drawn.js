@@ -696,4 +696,31 @@ export const DRAWN = [
       px(g, K, 1, 3, 12, 1); px(g, YELLOW, 12, 2, 1, 3);
     },
   },
+  // Atrium (Phase F): a school banner that hangs on a wall.
+  {
+    name: 'banner', w: 12, h: 28,
+    draw(g) {
+      px(g, K, 0, 0, 12, 3); px(g, WOOD_L, 1, 1, 10, 1);
+      px(g, K, 1, 3, 10, 22); px(g, '#2a5b8f', 2, 3, 8, 21); px(g, '#4a7fbf', 2, 3, 2, 21);
+      px(g, K, 1, 25, 4, 3); px(g, K, 7, 25, 4, 3); px(g, '#2a5b8f', 2, 25, 2, 2); px(g, '#2a5b8f', 8, 25, 2, 2);
+      px(g, '#e2b13c', 2, 5, 8, 1); px(g, '#e2b13c', 2, 22, 8, 1);
+      // A gold diamond with a pale goshawk head.
+      for (let i = 0; i < 4; i++) { px(g, '#e2b13c', 6 - i - 1, 10 + i, (i + 1) * 2, 1); px(g, '#e2b13c', 6 - i - 1, 17 - i, (i + 1) * 2, 1); }
+      px(g, CREAM, 5, 12, 2, 4); px(g, '#8a93a5', 5, 12, 2, 1); px(g, ORANGE, 5, 13, 1, 1);
+    },
+  },
+  // Atrium (Phase F): a wooden tub of mixed flowers.
+  {
+    name: 'flower_tub', w: 16, h: 20,
+    draw(g) {
+      // Leaves and blooms.
+      px(g, K, 2, 2, 12, 9); px(g, '#3f9b58', 3, 3, 10, 8);
+      px(g, '#6fd08a', 3, 3, 4, 2); px(g, '#6fd08a', 9, 5, 3, 2);
+      for (const [x, y, c] of [[3, 2, RED], [7, 1, YELLOW], [11, 2, '#f4a6c0'], [5, 5, '#ffffff'], [9, 4, ORANGE], [12, 6, PURPLE], [4, 8, '#f4a6c0'], [8, 8, RED]]) {
+        px(g, K, x - 1, y - 1, 4, 4); px(g, c, x, y, 2, 2);
+      }
+      // The tub.
+      px(g, K, 1, 10, 14, 10); px(g, WOOD, 2, 11, 12, 8); px(g, WOOD_L, 2, 11, 12, 1); px(g, WOOD_D, 2, 15, 12, 1); px(g, WOOD_D, 10, 12, 4, 7);
+    },
+  },
 ];

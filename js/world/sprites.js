@@ -171,6 +171,9 @@ const DRAWN_BEHAVIOUR = {
   pitcher_plant: { block: [1, 1] },
   // The atrium.
   water_cooler: { block: [1, 1] },
+  // Phase F: things that appear as the child masters units.
+  banner: { block: [0, 0], layer: 'wall' },
+  flower_tub: { block: [1, 1] },
   // Lost property: small, nothing blocks walking.
   lost_lunchbox: { block: [0, 0] },
   lost_bottle: { block: [0, 0] },

@@ -23,6 +23,7 @@ import { icon } from '../icons.js';
 import { inQuietHours } from '../data/usage.js';
 import { dailyState, starsWaiting, collectTasks, handInLost, carrying, setCarrying, lostFor, DAILY_STARS } from '../data/daily.js';
 import { localDay } from '../data/progress.js';
+import { bloomCount, lastSeenBloom, setSeenBloom } from '../data/bloom.js';
 import { canSpeak, speak } from '../engine/voice.js';
 import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, playRumble, playClink, playTwinkle, playGrow, playTrickle, playSplash, playBell, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
 
@@ -63,6 +64,8 @@ export async function showWorld(child, { onBack, at = null }) {
   let busy = false;
   // Today's notice board tasks and lost property (rooms with daily: true, see js/data/daily.js).
   let daily = null;
+  // How many units the child has mastered: the school blooms with it (js/data/bloom.js).
+  let bloom = 0;
 
   const leave = () => { if (current) current.stop(); current = null; onBack(); };
 
@@ -262,7 +265,15 @@ export async function showWorld(child, { onBack, at = null }) {
   // The room as this child sees it today: the lost item where it is waiting, the reception desk
   // when it is being carried, a "!" on the board when there is something new. All of it is
   // hidden in quiet hours.
-  function dress(r) {
+  function dress(r0) {
+    let r = r0;
+    if (r.bloom) {
+      const steps = r.bloom.filter((b) => b.at <= bloom);
+      const life = steps.some((b) => b.butterflies)
+        ? { ...r.life, butterflies: [...((r.life && r.life.butterflies) || []), ...steps.flatMap((b) => b.butterflies || [])] }
+        : r.life;
+      r = { ...r, props: [...r.props, ...steps.flatMap((b) => b.props || [])], life };
+    }
     if (!r.daily) return r;
     const board = (r.spots || []).filter((s) => s.daily === 'board');
     const others = (r.spots || []).filter((s) => !s.daily);
@@ -377,9 +388,13 @@ export async function showWorld(child, { onBack, at = null }) {
   }
 
   try {
-    [images, daily] = await Promise.all([loadImages(), dailyState(child.id).catch(() => null)]);
+    [images, daily, bloom] = await Promise.all([loadImages(), dailyState(child.id).catch(() => null), bloomCount(child)]);
     if (!canvas.isConnected) return;
     start((at && at.entry) || room.start);
+    // New decorations since last time: say so once.
+    const seen = lastSeenBloom(child.id);
+    if (seen !== null && bloom > seen && room.bloom) popup('The school is blooming!', 'You have mastered more units, so new plants, flowers and banners have appeared in the hall.');
+    setSeenBloom(child.id, bloom);
     if (window.__worldTest) window.__enter = (id) => enter(id, room.id);
   } catch {
     hud.append(message('Could not load the school pictures. Check the internet connection.'));

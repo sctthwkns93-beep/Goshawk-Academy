@@ -140,6 +140,19 @@ export const ATRIUM = {
   daylight: true,
   // Notice board tasks and lost property (js/data/daily.js). desk: where lost things are handed in.
   daily: true,
+  // The school blooms as units are mastered (js/data/bloom.js): what appears at each step.
+  bloom: [
+    { at: 1, props: [{ name: 'banner', x: 14, y: 23 }] },
+    { at: 2, props: [{ name: 'banner', x: 19, y: 23 }] },
+    { at: 3, props: [{ name: 'flower_tub', x: 4, y: 10 }] },
+    { at: 4, props: [{ name: 'flower_tub', x: 29, y: 11 }] },
+    { at: 5, props: [{ name: 'tree_pot', x: 3, y: 15 }] },
+    { at: 6, props: [{ name: 'tree_pot', x: 30, y: 15 }], butterflies: [{ x: 3, y: 10, w: 5, h: 4 }] },
+    { at: 7, props: [{ name: 'flower_tub', x: 12, y: 17 }] },
+    { at: 8, props: [{ name: 'flower_tub', x: 21, y: 17 }] },
+    { at: 9, props: [{ name: 'flower_tub', x: 4, y: 13 }] },
+    { at: 10, props: [{ name: 'flower_tub', x: 29, y: 14 }], butterflies: [{ x: 26, y: 10, w: 5, h: 4 }] },
+  ],
   desk: { x: 15, y: 17, w: 4, h: 2 },
   // A stone path round the garden and soft shadows under the furniture (see ground.js).
   // The stone is laid under the pond too, so no bare floor shows round the pond's edge.
