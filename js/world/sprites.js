@@ -9,6 +9,7 @@ import { FLOOR_AT, WALL_AT, PROP_AT } from './atlas.js';
 // Read as a namespace so an older cached atlas.js without SHEET_FILES still loads.
 import * as ATLAS from './atlas.js';
 import { DRAWN } from './drawn.js';
+import { NPC_SHEET } from './npc-art.js';
 
 export const TILE = 16;
 
@@ -21,6 +22,8 @@ export const SHEETS = {
   props: BASE + ((ATLAS.SHEET_FILES && ATLAS.SHEET_FILES.props) || 'props.png'),
   run: BASE + 'walker-run.png',
   idle: BASE + 'walker-idle.png',
+  // Classmates and the school cat (see npcs.js).
+  npcs: BASE + NPC_SHEET,
 };
 
 // Floors: a block of tiles on the room sheet, repeated across the room.

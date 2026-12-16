@@ -1,6 +1,7 @@
 // School world engine: draws a room on a canvas and walks the character
 // to wherever the child taps. Plain canvas 2D, no libraries.
 import { createLife, swayOffset } from './life.js';
+import { createNpcs } from './npcs.js';
 import { TILE, FLOORS, WALLS, PROPS, WALKER } from './sprites.js';
 
 const SPEED = 72; // pixels per second (about 4.5 tiles)
@@ -64,6 +65,9 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
   const life = createLife(room, { onSplash });
 
   const walkable = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !solid[y][x];
+
+  // Classmates and the school cat (room.npcs, see npcs.js).
+  const npcs = createNpcs(room, { image: images.npcs, walkable, findPath });
 
   // The floor, walls and border never move, so draw them once.
   const background = document.createElement('canvas');
@@ -333,6 +337,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
 
   function update(dt) {
     walker.clock += dt * 1000;
+    npcs.update(dt, walker);
     if (marker) {
       marker.t += dt;
       if (marker.t > 0.6) marker = null;
@@ -400,6 +405,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
       if (p.name === 'dr_axel') drawAxelBlink(p, now);
     } }));
     items.push({ y: walker.y + TILE / 2, draw: drawWalker });
+    for (const n of npcs.drawables()) items.push({ y: n.y, draw: () => n.draw(ctx, now) });
     items.sort((a, b) => a.y - b.y);
     for (const it of items) it.draw();
     life.drawAir(ctx, now);
@@ -409,6 +415,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     drawEffects(now);
     drawGlow(now);
     drawTags();
+    drawBubble();
   }
 
   // Certificates pinned on the pupils' work board: setPins(['#e0523f', ...]) gives one colour per
@@ -719,6 +726,58 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     ctx.globalAlpha = 1;
   }
 
+  // A speech bubble over a classmate or the cat. Drawn in screen pixels so the words stay sharp.
+  function drawBubble() {
+    const b = npcs.currentBubble();
+    if (!b) return;
+    const dpr = canvas.width / canvas.getBoundingClientRect().width || 1;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const size = Math.round(14 * dpr);
+    const lineH = Math.round(size * 1.3);
+    const maxW = Math.min(230 * dpr, canvas.width - 24 * dpr);
+    ctx.font = `600 ${size}px Lexend, system-ui, sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    // Wrap the words to fit.
+    const lines = [];
+    for (const text of b.lines) {
+      let line = '';
+      for (const word of text.split(' ')) {
+        const tryLine = line ? line + ' ' + word : word;
+        if (line && ctx.measureText(tryLine).width > maxW - 20 * dpr) { lines.push(line); line = word; } else line = tryLine;
+      }
+      lines.push(line);
+    }
+    const nameH = b.name ? lineH : 0;
+    const w = Math.min(maxW, Math.max(...lines.map((l) => ctx.measureText(l).width), b.name ? ctx.measureText(b.name).width : 0) + 20 * dpr);
+    const h = lines.length * lineH + nameH + 14 * dpr;
+    const tipX = (b.x - cam.x) * pixel;
+    const tipY = (b.y - cam.y) * pixel;
+    const x = Math.max(w / 2 + 6 * dpr, Math.min(canvas.width - w / 2 - 6 * dpr, tipX));
+    const top = Math.max(tipY - 8 * dpr - h, 56 * dpr);
+    ctx.globalAlpha = clamp(b.left / 400, 0, 1);
+    ctx.fillStyle = 'rgba(29,27,42,0.85)';
+    roundRect(x - w / 2, top + 2 * dpr, w, h, 10 * dpr);
+    ctx.fillStyle = '#ffffff';
+    roundRect(x - w / 2, top, w, h, 10 * dpr);
+    ctx.beginPath();
+    ctx.moveTo(Math.max(x - w / 2 + 12 * dpr, Math.min(x + w / 2 - 12 * dpr, tipX)) - 6 * dpr, top + h - 1);
+    ctx.lineTo(Math.max(x - w / 2 + 12 * dpr, Math.min(x + w / 2 - 12 * dpr, tipX)) + 6 * dpr, top + h - 1);
+    ctx.lineTo(Math.max(x - w / 2 + 12 * dpr, Math.min(x + w / 2 - 12 * dpr, tipX)), Math.min(tipY, top + h + 10 * dpr));
+    ctx.fill();
+    let ty = top + 7 * dpr + lineH / 2;
+    if (b.name) {
+      ctx.fillStyle = b.colour || '#1d1b2a';
+      ctx.font = `800 ${size}px Lexend, system-ui, sans-serif`;
+      ctx.fillText(b.name, x - w / 2 + 10 * dpr, ty);
+      ctx.font = `600 ${size}px Lexend, system-ui, sans-serif`;
+      ty += lineH;
+    }
+    ctx.fillStyle = '#1d1b2a';
+    for (const l of lines) { ctx.fillText(l, x - w / 2 + 10 * dpr, ty); ty += lineH; }
+    ctx.globalAlpha = 1;
+  }
+
   function roundRect(x, y, w, h, r) {
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, r);
@@ -763,6 +822,8 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     const rect = canvas.getBoundingClientRect();
     const dpr = canvas.width / rect.width;
     if (life.tapWater(((e.clientX - rect.left) * dpr) / pixel + cam.x, ((e.clientY - rect.top) * dpr) / pixel + cam.y) && onWater) onWater();
+    // Tapping a classmate or the cat: a joke or a meow, and the goshawk stays put.
+    if (npcs.tap(((e.clientX - rect.left) * dpr) / pixel + cam.x, ((e.clientY - rect.top) * dpr) / pixel + cam.y, walker)) return;
     if (onTap && onTap(t) === false) return;
     walkTo(t);
   }
@@ -793,6 +854,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     // For tests: where the walker is, in tiles.
     position: () => ({ x: Math.floor(walker.x / TILE), y: Math.floor(walker.y / TILE), moving: walker.moving }),
     isWalkable: walkable,
+    npcs: () => npcs.debug(),
   };
 }
 
