@@ -49,12 +49,15 @@ export const ATRIUM = {
     { name: 'plant', x: 14, y: 2 },
     { name: 'plant', x: 19, y: 2 },
     // Back wall of the hall: tall windows and the two coming soon doors.
-    { name: 'window_tall', x: 3, y: 4 },
+    // Left of the back wall: the school notice board and a locker row on the right.
+    { name: 'notice_board', x: 3, y: 4 },
+    { name: 'hang_plant_wall', x: 11, y: 4 },
+    { name: 'hang_plant_wall', x: 13, y: 4 },
+    { name: 'hang_plant_wall', x: 22, y: 4 },
     { name: 'door', x: 12, y: 4 },
     { name: 'cone', x: 12, y: 6 },
     { name: 'door', x: 21, y: 4 },
     { name: 'cone', x: 21, y: 6 },
-    { name: 'window_tall', x: 29, y: 4 },
     // Mini game alcoves (top two): a window, a pair of arcade cabinets and a potted tree each.
     { name: 'window_tall', x: 6, y: 2 },
     { name: 'arcade_front_a', x: 8, y: 2 },
@@ -92,7 +95,14 @@ export const ATRIUM = {
     { name: 'fishing_chair', x: 16, y: 7, plaza: true },
     { name: 'fishing_bucket', x: 17, y: 8, ox: 7, plaza: true },
     { name: 'tree_pot_big', x: 3, y: 6 },
-    { name: 'tree_pot_big', x: 29, y: 6 },
+    // Lockers and a water cooler against the right hand wall (the left side has the notice board).
+    { name: 'locker', x: 28, y: 5, ox: -7 },
+    { name: 'locker', x: 29, y: 5, ox: -7 },
+    { name: 'water_cooler', x: 30, y: 5 },
+    // Reception desk in the left wing.
+    { name: 'reception_desk', x: 3, y: 10 },
+    // The school crest set into the floor between the garden and the foyer.
+    { name: 'crest', x: 16, y: 17 },
     // Lounge corners of the hall.
     { name: 'sofa_grey', x: 3, y: 17 },
     { name: 'sofa_grey', x: 28, y: 17 },
@@ -118,6 +128,9 @@ export const ATRIUM = {
   // Rare far-off school bell, and soft water sounds near the pond (world.js).
   ambience: { bell: true, water: { x: 10, y: 9, w: 14, h: 6 } },
   dust: true,
+  // A stone path round the garden and soft shadows under the furniture (see ground.js).
+  paths: [{ ring: { x: 8, y: 7, w: 18, h: 9, hole: { x: 10, y: 9, w: 14, h: 6 } } }],
+  shadows: true,
   // Two classmates on slow loops and the school cat (see npcs.js). Tiles must be floor.
   npcs: [
     { id: 'scott', kind: 'kid', name: 'Scott', colour: '#e0523f', look: 0, jokes: SCOTT_JOKES,
@@ -128,8 +141,6 @@ export const ATRIUM = {
       wander: [{ x: 12, y: 17 }, { x: 16, y: 18 }, { x: 21, y: 19 }, { x: 24, y: 18 }, { x: 16, y: 15 }, { x: 11, y: 16 }] },
   ],
   beams: [
-    { x: 3, y: 6, w: 2, len: 8, slant: 3 },
-    { x: 29, y: 6, w: 2, len: 8, slant: 3 },
     { x: 6, y: 4, w: 2, len: 9, slant: 3 },
     { x: 26, y: 4, w: 2, len: 9, slant: 3 },
     // Light through the glass roof over the garden.

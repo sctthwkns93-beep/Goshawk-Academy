@@ -2,6 +2,7 @@
 // to wherever the child taps. Plain canvas 2D, no libraries.
 import { createLife, swayOffset } from './life.js';
 import { createNpcs } from './npcs.js';
+import { paintGround } from './ground.js';
 import { TILE, FLOORS, WALLS, PROPS, WALKER } from './sprites.js';
 
 const SPEED = 72; // pixels per second (about 4.5 tiles)
@@ -123,6 +124,8 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
         if (edge(-1, 0)) g.fillRect(X + 1, Y, 4, TILE);
       }
     }
+    // Stone paths and soft shadows (see ground.js).
+    paintGround(g, room, placed, (x, y) => x >= 0 && y >= 0 && x < W && y < H && isFloor(room.grid[y][x]));
     // Rugs and pictures on walls never overlap the character in front.
     for (const p of placed) {
       if (p.def.layer === 'floor' || p.def.layer === 'wall') {

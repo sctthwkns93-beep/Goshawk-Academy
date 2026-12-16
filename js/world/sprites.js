@@ -123,6 +123,7 @@ const BEHAVIOUR = {
   pot_blue: { block: [1, 1] },
   pot_purple: { block: [1, 1] },
   hang_plant: { block: [1, 1] },
+  reception_desk: { block: [4, 2] },
   plant_shelf: { block: [2, 1] },
   palm_small: { block: [1, 1] },
   // The fish tank's eight frames and the frog's six (only frame 0 shows until the
@@ -168,6 +169,10 @@ const DRAWN_BEHAVIOUR = {
   flytrap: { block: [1, 1] },
   mushroom: { block: [1, 1] },
   pitcher_plant: { block: [1, 1] },
+  // The atrium.
+  water_cooler: { block: [1, 1] },
+  notice_board: { block: [0, 0], layer: 'wall' },
+  crest: { block: [0, 0], layer: 'floor' },
 };
 
 // Where each drawn prop sits on the custom sheet (the cone takes the top left corner).
@@ -190,6 +195,8 @@ let sheetH = 64;
 export const PROPS = {
   ...Object.fromEntries(Object.entries(BEHAVIOUR).map(([name, b]) => [name, { ...PROP_AT[name], ...b }])),
   ...Object.fromEntries(Object.entries(DRAWN_BEHAVIOUR).map(([name, b]) => [name, { sheet: 'custom', ...DRAWN_AT[name], ...b }])),
+  // A small hanging plant on a wall (the same picture as hang_plant).
+  hang_plant_wall: { ...PROP_AT.hang_plant, block: [0, 0], layer: 'wall' },
   // Drawn in code (see CUSTOM below), not from the pack.
   cone: { sheet: 'custom', sx: 0, sy: 0, w: 12, h: 14, block: [1, 1] },
 };

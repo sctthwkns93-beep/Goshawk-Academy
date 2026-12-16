@@ -583,4 +583,60 @@ export const DRAWN = [
       px(g, '#4c9a52', 16, 11, 1, 2); px(g, '#7cc26f', 15, 10, 1, 1); px(g, '#7cc26f', 17, 10, 1, 1);
     },
   },
+  // Atrium: a water cooler with a blue jug.
+  {
+    name: 'water_cooler', w: 14, h: 26,
+    draw(g) {
+      // Jug.
+      px(g, K, 3, 0, 8, 10); px(g, '#8fd0ee', 4, 1, 6, 8); px(g, '#d6f1fb', 4, 1, 2, 7); px(g, '#5fb0d8', 4, 7, 6, 2);
+      px(g, K, 5, 9, 4, 1);
+      // Body.
+      px(g, K, 1, 9, 12, 15); px(g, '#e8edf2', 2, 10, 10, 13); px(g, '#c6cfd8', 9, 10, 3, 13);
+      // Taps (cold and hot) and a cup under them.
+      px(g, '#3f7fe0', 3, 12, 2, 2); px(g, '#e0523f', 7, 12, 2, 2);
+      px(g, K, 3, 17, 8, 3); px(g, '#8a94a0', 4, 18, 6, 1);
+      px(g, '#ffffff', 6, 15, 3, 3); px(g, K, 6, 18, 3, 1);
+      // Feet.
+      px(g, K, 2, 24, 3, 2); px(g, K, 9, 24, 3, 2);
+    },
+  },
+  // Atrium: a cork notice board with pinned notes, hung on a wall.
+  {
+    name: 'notice_board', w: 40, h: 24,
+    draw(g) {
+      px(g, K, 0, 0, 40, 24); px(g, WOOD, 1, 1, 38, 22); px(g, WOOD_L, 1, 1, 38, 1);
+      px(g, K, 3, 3, 34, 18); px(g, '#d9a566', 4, 4, 32, 16);
+      // Cork speckles.
+      for (const [x, y] of [[6, 6], [12, 17], [19, 7], [25, 18], [31, 6], [9, 12], [28, 12], [16, 14]]) px(g, '#b98749', x, y, 1, 1);
+      // Notes with a red pin each.
+      const notes = [[6, 5, '#ffffff'], [14, 6, YELLOW], [22, 5, '#f4a6c0'], [29, 7, '#a9d8f2'], [8, 13, GREEN], [18, 13, '#ffffff'], [26, 14, YELLOW]];
+      for (const [x, y, c] of notes) {
+        px(g, K, x - 1, y - 1, 8, 9); px(g, c, x, y, 6, 7);
+        px(g, '#8d8798', x + 1, y + 2, 4, 1); px(g, '#8d8798', x + 1, y + 4, 3, 1);
+        px(g, RED, x + 2, y, 2, 1);
+      }
+    },
+  },
+  // Atrium: the school crest set into the floor, a goshawk on a blue shield ring.
+  {
+    name: 'crest', w: 32, h: 32,
+    draw(g) {
+      disc(g, 16, 16, 15, '#1f3a5f', K);
+      disc(g, 16, 16, 13, '#e2b13c', null);
+      disc(g, 16, 16, 11, '#2a5b8f', null);
+      // Wings.
+      for (let i = 0; i < 9; i++) {
+        px(g, CREAM, 6 + i, 11 + i, 2, 2);
+        px(g, CREAM, 24 - i, 11 + i, 2, 2);
+      }
+      px(g, '#c9c2b0', 8, 12, 2, 1); px(g, '#c9c2b0', 22, 12, 2, 1);
+      // Head: grey cap, pale face, a dark brow and orange eyes.
+      disc(g, 16, 14, 5, '#8a93a5', K);
+      px(g, CREAM, 12, 15, 9, 4); px(g, '#8a93a5', 13, 11, 7, 3);
+      px(g, K, 12, 14, 3, 1); px(g, K, 18, 14, 3, 1);
+      px(g, ORANGE, 13, 15, 2, 2); px(g, ORANGE, 18, 15, 2, 2); px(g, K, 14, 16, 1, 1); px(g, K, 18, 16, 1, 1);
+      // Beak.
+      px(g, YELLOW, 15, 17, 3, 2); px(g, '#9aa3ad', 16, 19, 1, 2); px(g, K, 16, 21, 1, 1);
+    },
+  },
 ];

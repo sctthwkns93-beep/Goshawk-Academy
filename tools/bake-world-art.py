@@ -106,6 +106,8 @@ PROPS = {
     'arcade_side_l1': ('bas', 104, 41 * 16 + 4, 32, 60, {'trim': True, 'largest': True}),
     'arcade_side_r2': ('bas', 142, 41 * 16 + 4, 32, 60, {'trim': True, 'largest': True}),
     'arcade_side_r3': ('bas', 32, 41 * 16 + 8, 24, 72, {'trim': True, 'largest': True}),
+    # Reception desk (hospital sheet: the wooden counter with a computer, without its side pieces).
+    'reception_desk': ('hos', 80, 8, 64, 38, {'trim': True}),
     # Sumerset classroom (Classroom and library sheet, Birthday party bunting, Art frames).
     'desk_a': ('cls', 34, 48, 30, 24, {'trim': True}),
     'desk_b': ('cls', 66, 48, 16, 24, {'trim': True}),
