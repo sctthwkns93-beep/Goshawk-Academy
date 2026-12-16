@@ -1,0 +1,225 @@
+// The fly-through played after Play: through the crest, past the clouds to the school, down to the
+// doors, which slide open, and into the foyer. Plays every time; a tap, a key or Back skips it.
+// Pictures come from img/intro/ (tools/draw-school.py) and img/brand/crest.png.
+import { el, openPopup } from '../ui.js';
+
+const SIZE = 480;                                  // the school picture is square
+const DOOR = { x: 214, y: 246, w: 26, h: 54 };     // left door leaf; the right one mirrors it at x 240
+const PONDS = [[58, 330], [350, 330]];             // top left of each fountain frame
+const FOUNTAIN = { w: 72, h: 64, frames: 8, ms: 90 };
+const VIEW = { x: 240, y: 265 };                   // what the wide shot looks at
+const CLOUD = { x: 284, y: 16, w: 136, h: 52 };    // one cloud in clouds.png, reused close to the camera
+const LIGHT = '#fff3d0';                           // the warm light in the doorway
+
+// When each part happens, in seconds. Change these to speed parts up or slow them down.
+const TIME = {
+  cover: [0, 0.35],        // the launch screen gives way to sky
+  crest: [0.15, 1.5],      // the crest rushes past
+  hole: [0.45, 1.25],      // it opens in the middle
+  clouds: [0.8, 2.4],      // near clouds part
+  tilt: [1.0, 2.5],        // the view drops from the sky to the school
+  school: 1.9,             // the real school starts loading behind, during the calm wide shot
+  swoop: [3.1, 4.7],       // down the path to the doors
+  doors: [3.3, 4.0],       // the doors slide apart
+  glow: [4.0, 4.5],        // into the light
+};
+const FADE_MS = 450;
+
+const FILES = {
+  crest: 'img/brand/crest.png', sky: 'img/intro/sky.png', clouds: 'img/intro/clouds.png',
+  school: 'img/intro/school.png', door: 'img/intro/door.png', fountain: 'img/intro/fountain.png',
+};
+let loading = null;
+
+// Fetch the pictures early (the launch screen calls this), so Play starts at once.
+export function loadIntro() {
+  loading = loading || Promise.all(Object.entries(FILES).map(([key, src]) => new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve([key, img]);
+    img.onerror = () => reject(new Error('Could not load ' + src));
+    img.src = src;
+  }))).then(Object.fromEntries).catch((e) => { loading = null; throw e; });
+  return loading;
+}
+
+const clamp = (v) => Math.min(1, Math.max(0, v));
+const part = (t, [a, b]) => clamp((t - a) / (b - a));
+const smooth = (v) => v * v * (3 - 2 * v);
+const mix = (a, b, v) => a + (b - a) * v;
+
+function picture(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  return [c, g];
+}
+
+// openSchool() shows the school and resolves once it is ready. crestBox is where the crest sits on
+// the launch screen, so the animation picks up from exactly there.
+export async function playIntro({ openSchool, crestBox = null }) {
+  let art;
+  // A slow connection never holds the child up: after a moment, go straight in.
+  try { art = await Promise.race([loadIntro(), new Promise((_, no) => { setTimeout(no, 2500); })]); } catch { openSchool(); return; }
+
+  const canvas = el('canvas', { class: 'intro-canvas', 'aria-hidden': 'true' });
+  const hint = el('p', { class: 'intro-hint' }, 'Tap to skip');
+  const box = el('div', { class: 'intro', role: 'button', tabindex: '0', 'aria-label': 'Skip the opening' }, canvas, hint);
+  document.body.append(box);
+  box.focus({ preventScroll: true });
+
+  const g = canvas.getContext('2d');
+  const [scene, sg] = picture(SIZE, SIZE);
+  const [shield, hg] = picture(art.crest.width, art.crest.height);   // the crest with a growing hole
+  const [shape, pg] = picture(art.crest.width, art.crest.height);    // the hole: the shield's own outline
+  pg.drawImage(art.crest, 0, 0);
+
+  let w = 0;
+  let h = 0;
+  function fit() {
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
+    g.setTransform(ratio, 0, 0, ratio, 0, 0);
+    g.imageSmoothingEnabled = false;
+  }
+  fit();
+  window.addEventListener('resize', fit);
+
+  let ready = null;
+  const begin = () => { ready = ready || Promise.resolve().then(openSchool).catch(() => {}); return ready; };
+
+  function drawScene(t) {
+    sg.clearRect(0, 0, SIZE, SIZE);
+    sg.drawImage(art.sky, 0, 0);
+    const drift = Math.round(t * 3);
+    sg.drawImage(art.clouds, drift, 0); sg.drawImage(art.clouds, drift - SIZE, 0);
+    sg.drawImage(art.school, 0, 0);
+    const f = Math.floor((t * 1000) / FOUNTAIN.ms) % FOUNTAIN.frames;
+    for (const [x, y] of PONDS) sg.drawImage(art.fountain, f * FOUNTAIN.w, 0, FOUNTAIN.w, FOUNTAIN.h, x, y, FOUNTAIN.w, FOUNTAIN.h);
+    // The leaves slide behind the glass either side, so only what is left in the doorway is drawn.
+    const left = DOOR.w - Math.round(smooth(part(t, TIME.doors)) * (DOOR.w - 2));
+    sg.drawImage(art.door, DOOR.w - left, 0, left, DOOR.h, DOOR.x, DOOR.y, left, DOOR.h);
+    sg.save();
+    sg.translate(DOOR.x + DOOR.w * 2, DOOR.y); sg.scale(-1, 1);
+    sg.drawImage(art.door, DOOR.w - left, 0, left, DOOR.h, 0, 0, left, DOOR.h);
+    sg.restore();
+  }
+
+  function drawView(t) {
+    drawScene(t);
+    const cover = Math.max(w, h) / SIZE;
+    const down = smooth(part(t, TIME.tilt));
+    const swoop = part(t, TIME.swoop) ** 2 * (3 - 2 * part(t, TIME.swoop));
+    const wide = cover * mix(1.3, 1, down);
+    const close = Math.max(w, h) / 44;                               // the doorway fills the screen
+    const scale = wide * (close / wide) ** swoop;
+    let x = VIEW.x;
+    let y = mix(mix(120, VIEW.y, down), DOOR.y + 28, 1 - (1 - swoop) ** 2);
+    // Never look past the edge of the picture.
+    const halfW = w / 2 / scale;
+    const halfH = h / 2 / scale;
+    x = Math.min(SIZE - halfW, Math.max(halfW, x));
+    y = Math.min(SIZE - halfH, Math.max(halfH, y));
+    g.drawImage(scene, w / 2 - x * scale, h / 2 - y * scale, SIZE * scale, SIZE * scale);
+
+    // Near clouds: they fill the view, then slide outwards as the camera passes between them.
+    const c = part(t, TIME.clouds);
+    if (c < 1) {
+      const go = c * c;
+      for (const [cx, cy, size] of [[-0.1, -0.3, 3.4], [0.12, 0.02, 3.8], [-0.14, 0.26, 4.2], [0.1, 0.5, 4.4], [-0.45, 0, 3.4], [0.5, 0.3, 3.6]]) {
+        const s = cover * size * (0.75 + go * 1.6);
+        const away = 1 + go * 9;
+        const px = w / 2 + (cx * away + Math.sign(cx) * go * 1.1) * Math.max(w, h) * 0.6;
+        const py = h / 2 + cy * (1 + go * 2) * h * 0.9;
+        g.drawImage(art.clouds, CLOUD.x, CLOUD.y, CLOUD.w, CLOUD.h, px - (CLOUD.w * s) / 2, py - (CLOUD.h * s) / 2, CLOUD.w * s, CLOUD.h * s);
+      }
+    }
+  }
+
+  function draw(t) {
+    g.clearRect(0, 0, w, h);
+    const past = part(t, TIME.crest);
+    if (past < 1) {
+      // Sky blue fades in over the launch screen; the school view shows through the hole in the crest.
+      g.globalAlpha = part(t, TIME.cover);
+      g.fillStyle = '#0b3d5c'; g.fillRect(0, 0, w, h);
+      g.globalAlpha = 1;
+      const from = crestBox || { x: w / 2 - 160, y: h / 2 - 180, width: 320, height: 360 };
+      const start = from.width / art.crest.width;
+      const end = (Math.max(w, h) / art.crest.width) * 3.2;
+      const ease = past ** 2.2;
+      const lean = 1 - 0.06 * Math.sin(Math.PI * clamp(t / 0.3));    // a tiny breath in before it goes
+      const scale = start * (end / start) ** ease * lean;
+      const mid = smooth(clamp(past * 1.8));
+      const cx = mix(from.x + from.width / 2, w / 2, mid);
+      const cy = mix(from.y + from.height / 2, h / 2, mid);
+      const cw = art.crest.width * scale;
+      const ch = art.crest.height * scale;
+      const hole = smooth(part(t, TIME.hole)) * 0.86;
+      hg.globalCompositeOperation = 'copy';
+      hg.drawImage(art.crest, 0, 0);
+      if (hole > 0) {
+        // Everything inside the hole: the view, cut to the shield's shape.
+        const hw = shape.width * hole;
+        const hh = shape.height * hole;
+        hg.globalCompositeOperation = 'destination-out';
+        hg.drawImage(shape, (shape.width - hw) / 2, (shape.height - hh) / 2, hw, hh);
+        drawView(t);
+        g.globalCompositeOperation = 'destination-in';
+        g.drawImage(shape, cx - (cw * hole) / 2, cy - (ch * hole) / 2, cw * hole, ch * hole);
+        g.globalCompositeOperation = 'destination-over';
+        g.fillStyle = '#0b3d5c'; g.fillRect(0, 0, w, h);
+        g.globalCompositeOperation = 'source-over';
+      }
+      g.drawImage(shield, cx - cw / 2, cy - ch / 2, cw, ch);
+    } else {
+      drawView(t);
+    }
+    const glow = part(t, TIME.glow);
+    if (glow > 0) { g.globalAlpha = smooth(glow); g.fillStyle = LIGHT; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
+  }
+
+  return new Promise((resolve) => {
+    let t = 0;
+    let last = null;
+    let over = false;
+    const forget = openPopup(() => finish());
+
+    async function finish() {
+      if (over) return;
+      over = true;
+      forget();
+      hint.remove();
+      // Hold on the warm light until the school is ready, then fade into the foyer.
+      box.style.background = LIGHT;
+      canvas.classList.add('gone');
+      await Promise.race([begin(), new Promise((go) => { setTimeout(go, 8000); })]);
+      await new Promise((go) => { setTimeout(go, 150); });
+      box.classList.add('leaving');
+      setTimeout(() => {
+        window.removeEventListener('resize', fit);
+        box.remove();
+        resolve();
+      }, FADE_MS);
+    }
+
+    function frame(now) {
+      if (over) return;
+      // A slow frame pauses the animation for a moment instead of making it jump.
+      if (last !== null) t += Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (window.__introTest !== undefined) t = window.__introTest;
+      draw(t);
+      if (t >= TIME.school) begin();
+      if (t >= TIME.glow[1]) { finish(); return; }
+      requestAnimationFrame(frame);
+    }
+
+    box.addEventListener('pointerdown', (e) => { e.preventDefault(); finish(); });
+    box.addEventListener('click', finish);
+    box.addEventListener('keydown', finish);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
+    else requestAnimationFrame(frame);
+  });
+}

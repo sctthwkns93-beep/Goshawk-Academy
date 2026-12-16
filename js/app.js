@@ -10,6 +10,8 @@ import { showSettings } from './screens/settings.js';
 import { showAvatar } from './screens/avatar.js';
 import { showBadges } from './screens/badges.js';
 import { showWorld } from './screens/world.js';
+import { playIntro } from './screens/intro.js';
+import { loadImages } from './world/sprites.js';
 import { showParentArea } from './screens/parent.js';
 import { hasPin, getSoundOn } from './data/family.js';
 import { setSoundEnabled } from './engine/sounds.js';
@@ -36,11 +38,19 @@ function goPicker() {
   showPicker({ onPlay: goSchool, onParent: () => goParent(goPicker) });
 }
 
-// Play on the launch screen goes straight into the school. Leaving the school opens Home, which stays
+// Play on the launch screen plays the fly-through into the school. Time limit and quiet hours are
+// checked first, so a child never watches it and then finds the school closed. Leaving the school opens Home, which stays
 // until the trophy room and the English room are built.
 function goSchool(child) {
   clearSurface();
-  guardPlay(child, () => showWorld(child, { onBack: () => goHome(child) }), { onBack: goPicker });
+  guardPlay(child, () => {
+    loadImages().catch(() => {});
+    const crest = document.querySelector('.launch-crest');
+    playIntro({
+      crestBox: crest ? crest.getBoundingClientRect() : null,
+      openSchool: () => showWorld(child, { onBack: () => goHome(child) }),
+    });
+  }, { onBack: goPicker });
 }
 
 function goHome(child) {

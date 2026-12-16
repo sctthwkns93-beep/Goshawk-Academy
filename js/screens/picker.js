@@ -5,6 +5,7 @@ import { applyTheme } from '../themes.js';
 import { DEFAULT_THEME } from '../config.js';
 import { icon } from '../icons.js';
 import { renderAvatar } from '../avatar.js';
+import { loadIntro } from './intro.js';
 
 // onPlay(child) runs when Play is tapped. onParent opens the parent area (PIN first).
 export async function showPicker({ onPlay, onParent }) {
@@ -18,6 +19,8 @@ export async function showPicker({ onPlay, onParent }) {
     el('main', { class: 'launch-pick' }, row, playSlot),
     el('button', { class: 'corner-btn launch-settings', 'aria-label': 'Parent area', onclick: onParent }, icon('settings')),
   ));
+
+  loadIntro().catch(() => {});
 
   let children;
   try {
