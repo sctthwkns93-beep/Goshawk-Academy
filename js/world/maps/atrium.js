@@ -130,7 +130,8 @@ export const ATRIUM = {
   ambience: { bell: true, water: { x: 10, y: 9, w: 14, h: 6 } },
   dust: true,
   // A stone path round the garden and soft shadows under the furniture (see ground.js).
-  paths: [{ ring: { x: 7, y: 6, w: 20, h: 12, hole: { x: 10, y: 9, w: 14, h: 6 } } }],
+  // The stone is laid under the pond too, so no bare floor shows round the pond's edge.
+  paths: [{ ring: { x: 7, y: 6, w: 20, h: 12 } }],
   shadows: true,
   // Two classmates on slow loops and the school cat (see npcs.js). Tiles must be floor.
   npcs: [
