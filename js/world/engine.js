@@ -1,5 +1,5 @@
 // School world engine: draws a room on a canvas and walks the character
-// to wherever the child taps. Plain canvas 2D, no libraries.
+// to wherever the child taps, or after their finger as they drag. Plain canvas 2D, no libraries.
 import { createLife, swayOffset } from './life.js';
 import { createNpcs } from './npcs.js';
 import { paintGround } from './ground.js';
@@ -18,6 +18,18 @@ const BEAM = 'rgba(255, 246, 214, '; // sunlight colour; the see-through amount 
 // Tiles across and down the view should show at least this many.
 const MIN_TILES_W = 14;
 const MIN_TILES_H = 12;
+// Then pull the camera back a little to show more of the surroundings. Smaller shows more;
+// 1 is the original close view. Never so far that the character gets too small to see.
+const ZOOM_OUT = 0.8;
+const MIN_SCALE = 1.6;
+
+// Finger controls. A quick touch is a tap (walk there, or use the thing). Moving the finger this
+// many screen pixels, or holding it this long, makes the character follow it until it lifts.
+const DRAG_PIXELS = 10;
+const HOLD_MS = 180;
+const TAP_MS = 400;
+const REACHED = 7; // world pixels: close enough to the finger to stand still
+const BODY = 5; // half the width of the character's feet, for brushing past furniture
 
 // Door name tags show within TAG_NEAR tiles and fade out by TAG_FAR tiles.
 const TAG_NEAR = 2.5;
@@ -257,7 +269,11 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     // A room can ask to show more of its height (room.viewTiles), so that its board is in view
     // from the door. Never smaller than 3 on a tablet.
     if (room.viewTiles && scale > 3) scale = Math.max(3, Math.min(scale, Math.floor(rect.height / (room.viewTiles * TILE))));
-    pixel = Math.max(1, Math.round(scale * dpr));
+    // Pull back, but no further than it takes to see the whole room. Steps are whole device pixels,
+    // so the pixel art stays crisp.
+    const whole = Math.min(rect.width / (W * TILE), rect.height / (H * TILE));
+    const back = Math.max(scale * ZOOM_OUT, Math.min(scale, whole));
+    pixel = Math.max(1, Math.ceil(MIN_SCALE * dpr - 0.01), Math.round(back * dpr));
     canvas.width = Math.round(rect.width * dpr);
     canvas.height = Math.round(rect.height * dpr);
     viewW = canvas.width / pixel;
@@ -274,12 +290,82 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     cam.y = Math.round(cam.y);
   }
 
-  function tileAt(clientX, clientY) {
+  // A place on the screen, in world pixels.
+  function worldAt(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     const dpr = canvas.width / rect.width;
-    const wx = ((clientX - rect.left) * dpr) / pixel + cam.x;
-    const wy = ((clientY - rect.top) * dpr) / pixel + cam.y;
-    return { x: Math.floor(wx / TILE), y: Math.floor(wy / TILE) };
+    return { x: ((clientX - rect.left) * dpr) / pixel + cam.x, y: ((clientY - rect.top) * dpr) / pixel + cam.y };
+  }
+
+  // ---------- Following a finger ----------
+  let touch = null; // the finger that is down: { id, x, y, startX, startY, at, moved, follow }
+  let slide = null; // a direction to push in when there is no sensible way to the finger
+  let replan = 0;
+
+  function fits(x, y) {
+    for (const dx of [-BODY, BODY]) for (const dy of [-BODY, BODY]) if (!walkable(Math.floor((x + dx) / TILE), Math.floor((y + dy) / TILE))) return false;
+    return true;
+  }
+
+  // Can the character walk straight from one place to another?
+  function clearWay(a, b) {
+    const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 4);
+    for (let i = 1; i <= n; i++) if (!fits(a.x + ((b.x - a.x) * i) / n, a.y + ((b.y - a.y) * i) / n)) return false;
+    return true;
+  }
+
+  function follow(dt) {
+    slide = null;
+    if (!touch) return;
+    if (!touch.follow) {
+      if (performance.now() - touch.at < HOLD_MS) return;
+      touch.follow = true;
+    }
+    // Worked out afresh every time, because the camera moves under the finger.
+    const to = worldAt(touch.x, touch.y);
+    const dx = to.x - walker.x;
+    const dy = to.y - walker.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < (walker.moving ? REACHED : REACHED + 4)) { walker.path = []; return; }
+    if (clearWay(walker, to)) { walker.path = [to]; replan = 0; return; }
+    // Something is in the way: go round it, unless that would be a long detour. Then just push
+    // towards the finger and slide along whatever is there.
+    replan -= dt;
+    if (replan > 0 && walker.path.length) return;
+    replan = 0.12;
+    const from = { x: Math.floor(walker.x / TILE), y: Math.floor(walker.y / TILE) };
+    const tile = { x: Math.floor(to.x / TILE), y: Math.floor(to.y / TILE) };
+    const path = walkable(tile.x, tile.y) ? findPath(from, tile) : null;
+    if (path && path.length && path.length <= dist / TILE + 6) {
+      const points = path.map((t) => ({ x: t.x * TILE + TILE / 2, y: t.y * TILE + TILE / 2 }));
+      while (points.length > 1 && clearWay(walker, points[1])) points.shift();
+      walker.path = points;
+      return;
+    }
+    walker.path = [];
+    replan = 0;
+    slide = { x: dx / dist, y: dy / dist };
+  }
+
+  // Push one way, sliding along walls. True if the character got anywhere.
+  function push(move) {
+    const x = walker.x + slide.x * move;
+    const y = walker.y + slide.y * move;
+    const goX = Math.abs(slide.x) > 0.2 && fits(x, walker.y);
+    if (goX) walker.x = x;
+    const goY = Math.abs(slide.y) > 0.2 && fits(walker.x, y);
+    if (goY) walker.y = y;
+    if (goX || goY) face(goX ? slide.x : 0, goY ? slide.y : 0);
+    else face(slide.x, slide.y);
+    return goX || goY;
+  }
+
+  // Turn to face the way it is going. It keeps facing the same way on near diagonals, so it does not flicker.
+  function face(dx, dy) {
+    if (!dx && !dy) return;
+    const sideways = walker.dir === 'left' || walker.dir === 'right';
+    if (Math.abs(dx) * (sideways ? 1.3 : 1) > Math.abs(dy) * (sideways ? 1 : 1.3)) walker.dir = dx > 0 ? 'right' : 'left';
+    else walker.dir = dy > 0 ? 'down' : 'up';
   }
 
   function walkTo(target) {
@@ -379,7 +465,9 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     for (const sp of sparkles) sp.t += dt;
     sparkles = sparkles.filter((sp) => sp.t < sp.life);
     let move = SPEED * dt;
-    walker.moving = walker.path.length > 0;
+    follow(dt);
+    const pushed = slide ? push(move) : false;
+    walker.moving = walker.path.length > 0 || pushed;
     if (walker.moving && !calm) {
       puffClock += dt;
       if (puffClock > 0.17) {
@@ -395,8 +483,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
       const dx = next.x - walker.x;
       const dy = next.y - walker.y;
       const dist = Math.hypot(dx, dy);
-      if (Math.abs(dx) > Math.abs(dy)) walker.dir = dx > 0 ? 'right' : 'left';
-      else if (dy) walker.dir = dy > 0 ? 'down' : 'up';
+      face(dx, dy);
       if (dist <= move) {
         walker.x = next.x;
         walker.y = next.y;
@@ -1051,28 +1138,58 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     requestAnimationFrame(frame);
   }
 
-  function onPointer(e) {
-    e.preventDefault();
-    const t = tileAt(e.clientX, e.clientY);
-    const rect = canvas.getBoundingClientRect();
-    const dpr = canvas.width / rect.width;
-    if (life.tapWater(((e.clientX - rect.left) * dpr) / pixel + cam.x, ((e.clientY - rect.top) * dpr) / pixel + cam.y) && onWater) onWater();
+  function tap(clientX, clientY) {
+    const at = worldAt(clientX, clientY);
+    const t = { x: Math.floor(at.x / TILE), y: Math.floor(at.y / TILE) };
+    if (life.tapWater(at.x, at.y) && onWater) onWater();
     // Tapping a classmate or the cat: a joke or a meow, and the goshawk stays put.
-    if (npcs.tap(((e.clientX - rect.left) * dpr) / pixel + cam.x, ((e.clientY - rect.top) * dpr) / pixel + cam.y, walker)) return;
+    if (npcs.tap(at.x, at.y, walker)) return;
     if (onTap && onTap(t) === false) return;
     walkTo(t);
   }
 
+  function onDown(e) {
+    e.preventDefault();
+    if (touch || e.button > 0) return; // one finger at a time
+    touch = { id: e.pointerId, x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, at: performance.now(), moved: false, follow: false };
+    replan = 0;
+    // Keep hearing from this finger even when it passes over a button.
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* not supported: fine */ }
+  }
+
+  function onMove(e) {
+    if (!touch || e.pointerId !== touch.id) return;
+    touch.x = e.clientX;
+    touch.y = e.clientY;
+    if (!touch.moved && Math.hypot(touch.x - touch.startX, touch.y - touch.startY) > DRAG_PIXELS) {
+      touch.moved = true;
+      touch.follow = true;
+    }
+  }
+
+  function onUp(e) {
+    if (!touch || e.pointerId !== touch.id) return;
+    const was = touch;
+    touch = null;
+    slide = null;
+    if (was.follow) walker.path = []; // the finger lifted: stop here
+    if (e.type === 'pointerup' && !was.moved && performance.now() - was.at < TAP_MS) tap(was.x, was.y);
+  }
+
+  // Stops iPads sending a second, pretend click, which could close a card the tap has just opened.
+  const noGhost = (e) => e.preventDefault();
+  const listeners = [['pointerdown', onDown], ['pointermove', onMove], ['pointerup', onUp], ['pointercancel', onUp], ['touchend', noGhost]];
+
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
-  canvas.addEventListener('pointerdown', onPointer);
+  for (const [type, fn] of listeners) canvas.addEventListener(type, fn, { passive: false });
   resize();
   requestAnimationFrame((t) => { last = t; frame(t); });
 
   function stop() {
     running = false;
     observer.disconnect();
-    canvas.removeEventListener('pointerdown', onPointer);
+    for (const [type, fn] of listeners) canvas.removeEventListener(type, fn);
   }
 
   return {
@@ -1088,7 +1205,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     near: () => near,
     setPins,
     // For tests: where the walker is, in tiles.
-    position: () => ({ x: Math.floor(walker.x / TILE), y: Math.floor(walker.y / TILE), moving: walker.moving }),
+    position: () => ({ x: Math.floor(walker.x / TILE), y: Math.floor(walker.y / TILE), moving: walker.moving, px: walker.x, py: walker.y, dir: walker.dir, scale: pixel / (window.devicePixelRatio || 1) }),
     isWalkable: walkable,
     npcs: () => npcs.debug(),
     sky: () => sky && { ...sky, beams },
