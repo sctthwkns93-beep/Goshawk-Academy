@@ -103,3 +103,19 @@
 @media (max-height: 800px) {
   #app[data-surface="arcade"] .nest-body:has(.feedback-hint, .feedback-wrong) .nest-board { display: none; }
 }
+/* The answer buttons size to their own height in the nest (the shared surface rule sizes them
+   from free space, which is zero when the board sits beside the question on a sideways tablet,
+   so the buttons piled up). The nest also fills the screen's width. */
+#app[data-surface="arcade"] .nest-body { width: 100%; }
+#app[data-surface="arcade"] .nest .answer-grid { flex: none; max-height: none; grid-auto-rows: auto; }
+/* Tablet on its side: board on the left, question on the right, as outside the cabinet. (The
+   shared surface rule makes every screen body a flex column, which had stacked them.) */
+@media (orientation: landscape) and (min-width: 900px) {
+  #app[data-surface="arcade"] .nest .nest-body {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: 1fr;
+    align-items: center; column-gap: clamp(16px, 3vw, 40px); max-width: 1100px; margin: 0 auto;
+  }
+  #app[data-surface="arcade"] .nest .nest-board { grid-column: 1; grid-row: 1; justify-self: center; width: 100%; max-width: min(460px, 100%, 62dvh); }
+  #app[data-surface="arcade"] .nest .nest-question { grid-column: 2; grid-row: 1; }
+  #app[data-surface="arcade"] .nest .nest-body:has(.feedback-hint, .feedback-wrong) .nest-board { display: block; }
+}

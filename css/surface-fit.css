@@ -284,3 +284,10 @@
 #app[data-surface="blackboard"][data-room="english"] .tap-text { -webkit-text-stroke: 0.8px var(--chalk); }
 #app[data-surface][data-room="english"] .answer-grid-long { flex: 0 0 auto; max-height: none; grid-auto-rows: auto; }
 #app[data-surface][data-room="english"] .answer-grid-long .answer-btn { min-height: clamp(40px, 6.4dvh, 60px); padding: 4px 14px; font-size: clamp(18px, 3.2dvh, 28px); }
+/* English in Flight to the Nest: keep the nest's own smaller question size, and smaller tap words. */
+#app[data-surface="arcade"][data-room="english"] .nest .question-prompt,
+#app[data-surface="arcade"][data-room="english"] .nest .question-long { font-size: clamp(16px, 3dvh, 26px) !important; line-height: 1.2; }
+#app[data-surface="arcade"][data-room="english"] .nest .tap-word,
+#app[data-surface="arcade"][data-room="english"] .nest .tap-text { font-size: clamp(17px, 3.2dvh, 28px); }
+#app[data-surface="arcade"][data-room="english"] .nest .tap-word,
+#app[data-surface="arcade"][data-room="english"] .nest .tap-gap { min-height: clamp(34px, 5.6dvh, 52px); }
