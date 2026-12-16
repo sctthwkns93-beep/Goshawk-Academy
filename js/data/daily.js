@@ -50,8 +50,8 @@ export const LOST_ITEMS = [
   { id: 'pencils', name: 'pencil case', prop: 'lost_pencils' },
 ];
 export const LOST_PLACES = [
-  { x: 4, y: 15 }, { x: 28, y: 15 }, { x: 3, y: 11 }, { x: 31, y: 13 }, { x: 12, y: 20 },
-  { x: 22, y: 20 }, { x: 13, y: 22 }, { x: 20, y: 22 }, { x: 5, y: 7 }, { x: 25, y: 9 },
+  { x: 4, y: 16 }, { x: 28, y: 16 }, { x: 3, y: 12 }, { x: 31, y: 14 }, { x: 12, y: 21 },
+  { x: 22, y: 21 }, { x: 13, y: 23 }, { x: 20, y: 23 }, { x: 5, y: 7 }, { x: 25, y: 10 },
 ];
 
 // A steady number from text, so everyone gets the same picks for the same day.
