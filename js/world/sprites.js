@@ -171,6 +171,12 @@ const DRAWN_BEHAVIOUR = {
   pitcher_plant: { block: [1, 1] },
   // The atrium.
   water_cooler: { block: [1, 1] },
+  // Lost property: small, nothing blocks walking.
+  lost_lunchbox: { block: [0, 0] },
+  lost_bottle: { block: [0, 0] },
+  lost_book: { block: [0, 0] },
+  lost_ball: { block: [0, 0] },
+  lost_pencils: { block: [0, 0] },
   // Lamps: light is where the glow is centred (x, y from the top left) and its radius, in pixels.
   lamp_floor: { block: [1, 1], light: { x: 5, y: 6, r: 38 } },
   lamp_wall: { block: [0, 0], layer: 'wall', light: { x: 5, y: 8, r: 30 } },

@@ -1,0 +1,187 @@
+// Daily hooks in the atrium (Phase E): three tasks on the notice board and a lost property item.
+// Rules agreed with Scott (16 Dec 2026): three tasks a day that each need a real learning
+// activity, 1 star each plus a small bonus for all three; one lost item a day to find and hand
+// in at the reception desk for a small fixed reward. Nothing here counts towards the daily time
+// limit, and the board tasks and the lost item are hidden in quiet hours.
+//
+// No extra database table is needed. A task is done when a session for it was saved today
+// (or is waiting in the outbox). Rewards are star_transactions with an id made from the child,
+// the day and the reward, so claiming twice (two devices, a retry) can never pay twice.
+import { supabase } from '../supabase.js';
+import { localDay } from './progress.js';
+import { addStarsLocally } from './rewards.js';
+
+// Edit freely.
+export const DAILY_STARS = {
+  task: 1, // each finished task
+  allTasks: 2, // bonus when all three are finished
+  lost: 3, // handing in the lost item
+};
+
+// Each day has one Maths, one English and one Science task, picked from these lists by date.
+// activities: which saved activity names count (leave out to count any activity in the subject).
+// go: the room to walk to for it ('home' means the classic Home screen).
+const POOLS = {
+  maths: [
+    { id: 'maths_any', text: 'Do any Maths activity', go: 'sumerset' },
+    { id: 'maths_tables', text: 'Practise your times tables', go: 'sumerset', activities: ['mtc', 'tables_practice'] },
+    { id: 'maths_quick', text: 'Play a Maths quick-fire round', go: 'sumerset', activities: ['quickfire'] },
+    { id: 'maths_topic', text: 'Practise a Maths topic', go: 'sumerset', activities: ['practice', 'mixed_practice', 'word_problems'] },
+  ],
+  english: [
+    { id: 'english_any', text: 'Do any English activity', go: 'home' },
+    { id: 'english_spell', text: 'Take a spelling test', go: 'home', activities: ['english_spelling_test'] },
+    { id: 'english_read', text: 'Read a story and answer the questions', go: 'home', activities: ['english_reading'] },
+    { id: 'english_topic', text: 'Practise some grammar or punctuation', go: 'home', activities: ['english_practice', 'english_mixed_practice', 'english_quickfire'] },
+  ],
+  science: [
+    { id: 'science_any', text: 'Do any Science activity', go: 'fossil_falls' },
+    { id: 'science_quick', text: 'Play a Science quick-fire round', go: 'fossil_falls', activities: ['science_quickfire'] },
+    { id: 'science_topic', text: 'Practise a Science topic', go: 'fossil_falls', activities: ['science_practice', 'science_mixed_practice'] },
+  ],
+};
+
+// Lost property: what turns up and where. Places must be open floor in the atrium.
+export const LOST_ITEMS = [
+  { id: 'lunchbox', name: 'lunchbox', prop: 'lost_lunchbox' },
+  { id: 'bottle', name: 'water bottle', prop: 'lost_bottle' },
+  { id: 'book', name: 'library book', prop: 'lost_book' },
+  { id: 'ball', name: 'football', prop: 'lost_ball' },
+  { id: 'pencils', name: 'pencil case', prop: 'lost_pencils' },
+];
+export const LOST_PLACES = [
+  { x: 4, y: 15 }, { x: 29, y: 15 }, { x: 3, y: 11 }, { x: 31, y: 13 }, { x: 12, y: 20 },
+  { x: 22, y: 20 }, { x: 13, y: 22 }, { x: 20, y: 22 }, { x: 5, y: 7 }, { x: 25, y: 9 },
+];
+
+// A steady number from text, so everyone gets the same picks for the same day.
+function hash(text, seed = 0) {
+  let h = 2166136261 ^ seed;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  h ^= h >>> 13;
+  h = Math.imul(h, 1274126177);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+// The same id every time for the same text, in UUID form (the star table needs a UUID).
+function fixedId(text) {
+  const hex = [0, 1, 2, 3].map((k) => hash(text, k * 7919).toString(16).padStart(8, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+}
+
+const pick = (list, day, salt) => list[hash(day + salt) % list.length];
+
+export function tasksFor(day) {
+  return ['maths', 'english', 'science'].map((subject) => ({ subject, ...pick(POOLS[subject], day, subject) }));
+}
+
+export function lostFor(day) {
+  return { item: pick(LOST_ITEMS, day, 'item'), place: pick(LOST_PLACES, day, 'place') };
+}
+
+const ref = (day, what) => `daily:${day}:${what}`;
+
+// ---------- Carrying the lost item (this device only, until it is handed in) ----------
+
+const carryKey = (childId, day) => `goshawk.lost.${childId}.${day}`;
+
+export function carrying(childId, day = localDay()) {
+  try { return localStorage.getItem(carryKey(childId, day)) === 'carrying'; } catch { return false; }
+}
+
+export function setCarrying(childId, on, day = localDay()) {
+  try {
+    if (on) localStorage.setItem(carryKey(childId, day), 'carrying');
+    else localStorage.removeItem(carryKey(childId, day));
+  } catch { /* not important */ }
+}
+
+// ---------- Today's state ----------
+
+// Sessions kept on this device that have not reached the server yet.
+function pendingSessions(childId, day) {
+  try {
+    return JSON.parse(localStorage.getItem('goshawk.outbox') || '[]')
+      .filter((p) => p.childId === childId && p.day === day && p.results && p.results.length)
+      .map((p) => ({ subject: p.subject, activity: p.activity }));
+  } catch { return []; }
+}
+
+// Everything the notice board and the lost item need for today. Never throws: offline, it
+// shows today's tasks as not yet checked.
+export async function dailyState(childId, now = new Date()) {
+  const day = localDay(now);
+  const tasks = tasksFor(day).map((t) => ({ ...t, done: false, claimed: false }));
+  const lost = lostFor(day);
+  const state = { day, tasks, lost, lostReturned: false, bonusClaimed: false, offline: false };
+  try {
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const [sessions, stars] = await Promise.all([
+      supabase.from('sessions').select('subject, activity, questions, duration_seconds')
+        .eq('child_id', childId).gte('started_at', midnight.toISOString()),
+      supabase.from('star_transactions').select('ref').eq('child_id', childId).like('ref', `daily:${day}:%`),
+    ]);
+    if (sessions.error) throw sessions.error;
+    if (stars.error) throw stars.error;
+    const done = sessions.data.filter((s) => s.questions > 0 || s.duration_seconds >= 30)
+      .concat(pendingSessions(childId, day));
+    const claimed = new Set(stars.data.map((r) => r.ref));
+    for (const t of tasks) {
+      t.done = done.some((s) => s.subject === t.subject && (!t.activities || t.activities.includes(s.activity)));
+      t.claimed = claimed.has(ref(day, t.id));
+    }
+    state.bonusClaimed = claimed.has(ref(day, 'all'));
+    state.lostReturned = claimed.has(ref(day, 'lost'));
+    if (state.lostReturned) setCarrying(childId, false, day);
+  } catch {
+    state.offline = true;
+  }
+  return state;
+}
+
+// True when the board has stars waiting to be collected.
+export function starsWaiting(state) {
+  if (state.offline) return false;
+  const tasks = state.tasks.some((t) => t.done && !t.claimed);
+  return tasks || (state.tasks.every((t) => t.done) && !state.bonusClaimed);
+}
+
+async function pay(childId, day, what, amount) {
+  const r = ref(day, what);
+  const { error } = await supabase.from('star_transactions').upsert(
+    { id: fixedId(`${childId}|${r}`), child_id: childId, amount, reason: 'bonus', ref: r },
+    { onConflict: 'id', ignoreDuplicates: true });
+  if (error) throw error;
+  addStarsLocally(childId, amount);
+}
+
+// Collect the stars for finished tasks (and the bonus). Returns how many stars were added.
+// Needs a connection: throws if the stars could not be saved.
+export async function collectTasks(childId, state) {
+  let added = 0;
+  for (const t of state.tasks) {
+    if (t.done && !t.claimed) {
+      await pay(childId, state.day, t.id, DAILY_STARS.task);
+      t.claimed = true;
+      added += DAILY_STARS.task;
+    }
+  }
+  if (state.tasks.every((t) => t.done) && !state.bonusClaimed) {
+    await pay(childId, state.day, 'all', DAILY_STARS.allTasks);
+    state.bonusClaimed = true;
+    added += DAILY_STARS.allTasks;
+  }
+  return added;
+}
+
+// Hand in today's lost item. Returns the stars added. Throws if it could not be saved.
+export async function handInLost(childId, state) {
+  if (state.lostReturned) return 0;
+  await pay(childId, state.day, 'lost', DAILY_STARS.lost);
+  state.lostReturned = true;
+  setCarrying(childId, false, state.day);
+  return DAILY_STARS.lost;
+}

@@ -827,3 +827,13 @@ button.star-chip { cursor: pointer; }
 .fishing-cast { position: absolute; right: 14px; bottom: calc(env(safe-area-inset-bottom) + 14px); min-width: 150px; font-size: 22px; padding: 14px 26px; }
 .fishing-intro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92%, 440px); }
 .fishing-find { display: block; margin: 8px auto; width: 160px; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
+
+/* Atrium notice board: today's tasks (Phase E). */
+.notice-list { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; }
+.notice-task { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--card) 85%, #000 15%); }
+.notice-tick { width: 30px; height: 30px; flex: none; border-radius: 50%; border: 3px solid currentColor; display: grid; place-items: center; font-weight: 800; opacity: 0.5; }
+.notice-task.is-done .notice-tick { opacity: 1; background: #4cb86b; border-color: #4cb86b; color: #fff; }
+.notice-text { flex: 1; font-weight: 600; }
+.notice-task.is-done .notice-text { opacity: 0.75; }
+.notice-star { font-weight: 800; color: #b8860b; }
+.notice-bonus { font-weight: 600; margin-bottom: 0; }

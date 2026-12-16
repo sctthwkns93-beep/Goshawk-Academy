@@ -21,6 +21,8 @@ import { LOOK, FACT_PICS } from '../content/world/facts.js';
 import { residentGreeting } from '../content/world/owl.js';
 import { icon } from '../icons.js';
 import { inQuietHours } from '../data/usage.js';
+import { dailyState, starsWaiting, collectTasks, handInLost, carrying, setCarrying, lostFor, DAILY_STARS } from '../data/daily.js';
+import { localDay } from '../data/progress.js';
 import { canSpeak, speak } from '../engine/voice.js';
 import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, playRumble, playClink, playTwinkle, playGrow, playTrickle, playSplash, playBell, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
 
@@ -59,6 +61,8 @@ export async function showWorld(child, { onBack, at = null }) {
   const forChild = (r) => (child.plaza_games_on === false ? { ...r, spots: (r.spots || []).filter((s) => !s.plaza), props: (r.props || []).filter((q) => !q.plaza) } : r);
   let room = forChild((at && ROOMS[at.room]) || ROOMS.atrium);
   let busy = false;
+  // Today's notice board tasks and lost property (rooms with daily: true, see js/data/daily.js).
+  let daily = null;
 
   const leave = () => { if (current) current.stop(); current = null; onBack(); };
 
@@ -110,6 +114,7 @@ export async function showWorld(child, { onBack, at = null }) {
 
   function use(spot) {
     if (!spot || busy) return;
+    if (spot.daily) return useDaily(spot);
     if (spot.soon) return comingSoon(spot);
     if (spot.look) { showFact(spot); experiment(spot); return; }
     if (spot.talk) return owlSays(spot, false);
@@ -217,7 +222,7 @@ export async function showWorld(child, { onBack, at = null }) {
   function start(entry) {
     if (current) current.stop();
     setNear(null);
-    current = createWorld(canvas, images, room, {
+    current = createWorld(canvas, images, dress(room), {
       entry,
       // Quiet hours show as dusk in rooms that follow the clock.
       quiet: () => inQuietHours(child),
@@ -250,6 +255,108 @@ export async function showWorld(child, { onBack, at = null }) {
     }
   }
 
+  // ---------- Daily hooks (Phase E) ----------
+  const readKey = () => `goshawk.board.${child.id}.${localDay()}`;
+  const boardRead = () => { try { return localStorage.getItem(readKey()) === '1'; } catch { return true; } };
+
+  // The room as this child sees it today: the lost item where it is waiting, the reception desk
+  // when it is being carried, a "!" on the board when there is something new. All of it is
+  // hidden in quiet hours.
+  function dress(r) {
+    if (!r.daily) return r;
+    const board = (r.spots || []).filter((s) => s.daily === 'board');
+    const others = (r.spots || []).filter((s) => !s.daily);
+    if (inQuietHours(child)) return { ...r, spots: others };
+    const state = daily || { lost: lostFor(localDay()), lostReturned: false, tasks: [], offline: true };
+    const spots = [...others, ...board.map((s) => ({ ...s, glow: !boardRead() || (daily && starsWaiting(daily)) }))];
+    const props = [...r.props];
+    const { item, place } = state.lost;
+    if (!state.lostReturned && !carrying(child.id)) {
+      props.push({ name: item.prop, x: place.x, y: place.y });
+      spots.push({ id: 'lost', x: place.x, y: place.y, w: 1, h: 1, label: `Pick up the ${item.name}`, daily: 'lost' });
+    }
+    if (!state.lostReturned && carrying(child.id) && r.desk) {
+      spots.push({ ...r.desk, id: 'desk', label: `Hand in the ${item.name}`, daily: 'desk', glow: true });
+    }
+    return { ...r, spots, props };
+  }
+
+  // Rebuild the room where the goshawk stands (after the room changes, such as picking something up).
+  function restartHere() {
+    if (!current) return;
+    const at = current.position();
+    start({ x: at.x, y: at.y, dir: 'down' });
+  }
+
+  function useDaily(spot) {
+    if (spot.daily === 'board') return openBoard();
+    const item = (daily || { lost: lostFor(localDay()) }).lost.item;
+    if (spot.daily === 'lost') {
+      setCarrying(child.id, true);
+      playPop();
+      restartHere();
+      return popup('You found something!', `Someone has lost their ${item.name}. Take it to the reception desk at the front of the hall.`);
+    }
+    if (spot.daily === 'desk') {
+      if (!daily || daily.offline) return popup('Hand it in later', 'The desk cannot take it right now. Check the internet connection and try again.');
+      busy = true;
+      handInLost(child.id, daily).then((stars) => {
+        busy = false;
+        playTwinkle();
+        restartHere();
+        popup('Thank you!', `The ${item.name} is back where it belongs. You earned ${stars} stars for being so helpful.`);
+      }).catch(() => {
+        busy = false;
+        popup('Hand it in later', 'The desk cannot take it right now. Check the internet connection and try again.');
+      });
+    }
+  }
+
+  // The notice board: today's three tasks, collecting any stars waiting.
+  async function openBoard() {
+    if (busy) return;
+    busy = true;
+    let note = '';
+    try {
+      daily = await dailyState(child.id);
+      if (daily.offline) note = 'Could not check your tasks. Check the internet connection.';
+      else if (starsWaiting(daily)) {
+        const stars = await collectTasks(child.id, daily);
+        if (stars) { note = `Well done! You collected ${stars} ${stars === 1 ? 'star' : 'stars'}.`; playTwinkle(); }
+      }
+    } catch {
+      note = 'Could not collect your stars just now. Try again later.';
+    }
+    busy = false;
+    try { localStorage.setItem(readKey(), '1'); } catch { /* not important */ }
+    restartHere();
+    const all = daily && daily.tasks.length && daily.tasks.every((t) => t.done);
+    let close = () => {};
+    const rows = (daily ? daily.tasks : []).map((t) => el('li', { class: `notice-task${t.done ? ' is-done' : ''}` },
+      el('span', { class: 'notice-tick', 'aria-hidden': 'true' }, t.done ? '✓' : ''),
+      el('span', { class: 'notice-text' }, t.text),
+      t.done ? el('span', { class: 'notice-star' }, `+${DAILY_STARS.task}`) :
+        el('button', { class: 'btn btn-small', onclick: () => { close(); if (t.go === 'home') leave(); else if (t.go !== room.id) enter(t.go, room.id); } }, 'Go')));
+    close = popup('Today\'s tasks', note,
+      el('ul', { class: 'notice-list' }, ...rows),
+      el('p', { class: 'notice-bonus' }, all ? `All done! Bonus: +${DAILY_STARS.allTasks} stars.` : `Finish all three for a bonus of ${DAILY_STARS.allTasks} stars.`));
+  }
+
+  // A simple popup with an OK button. Returns a function that closes it.
+  function popup(heading, text, ...extra) {
+    let done = false;
+    const close = () => { if (done) return; done = true; forget(); overlay.remove(); };
+    const forget = openPopup(close);
+    const overlay = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', onclick: (e) => { if (e.target === overlay) close(); } },
+      el('div', { class: 'dialog' },
+        el('h2', {}, heading),
+        text ? el('p', {}, text) : null,
+        ...extra,
+        el('div', { class: 'row' }, el('button', { class: 'btn', onclick: close }, 'OK'))));
+    document.body.append(overlay);
+    return close;
+  }
+
   const POPUPS = {
     door: ['Coming soon!', 'A new classroom is being built here. Check back later.'],
     game: ['Coming soon!', 'This arcade machine is being set up. A new game is on its way.'],
@@ -270,7 +377,7 @@ export async function showWorld(child, { onBack, at = null }) {
   }
 
   try {
-    images = await loadImages();
+    [images, daily] = await Promise.all([loadImages(), dailyState(child.id).catch(() => null)]);
     if (!canvas.isConnected) return;
     start((at && at.entry) || room.start);
     if (window.__worldTest) window.__enter = (id) => enter(id, room.id);

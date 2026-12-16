@@ -659,4 +659,41 @@ export const DRAWN = [
       px(g, K, 2, 13, 6, 1);
     },
   },
+  // Lost property (Phase E): one of these turns up somewhere in the atrium each day.
+  {
+    name: 'lost_lunchbox', w: 12, h: 10,
+    draw(g) {
+      px(g, K, 4, 0, 4, 1); px(g, K, 3, 1, 1, 2); px(g, K, 8, 1, 1, 2);
+      px(g, K, 0, 2, 12, 8); px(g, RED, 1, 3, 10, 6); px(g, '#ff8a78', 1, 3, 10, 1); px(g, '#b8382a', 1, 6, 10, 1);
+      px(g, YELLOW, 5, 4, 2, 2);
+    },
+  },
+  {
+    name: 'lost_bottle', w: 6, h: 14,
+    draw(g) {
+      px(g, K, 1, 0, 4, 3); px(g, '#3f7fe0', 2, 1, 2, 1);
+      px(g, K, 0, 3, 6, 11); px(g, '#8fd0ee', 1, 4, 4, 9); px(g, '#d6f1fb', 1, 4, 1, 7); px(g, '#3f7fe0', 1, 8, 4, 2);
+    },
+  },
+  {
+    name: 'lost_book', w: 13, h: 9,
+    draw(g) {
+      px(g, K, 0, 0, 13, 9); px(g, '#2a5b8f', 1, 1, 11, 7); px(g, '#4a7fbf', 1, 1, 11, 1);
+      px(g, CREAM, 1, 7, 11, 1); px(g, YELLOW, 4, 3, 5, 1); px(g, YELLOW, 5, 5, 3, 1);
+    },
+  },
+  {
+    name: 'lost_ball', w: 10, h: 10,
+    draw(g) {
+      disc(g, 5, 5, 4, '#ffffff', K);
+      px(g, K, 4, 4, 2, 2); px(g, K, 2, 2, 1, 1); px(g, K, 7, 2, 1, 1); px(g, K, 2, 7, 1, 1); px(g, K, 7, 7, 1, 1);
+    },
+  },
+  {
+    name: 'lost_pencils', w: 14, h: 7,
+    draw(g) {
+      px(g, K, 0, 0, 14, 7); px(g, GREEN, 1, 1, 12, 5); px(g, '#9be07a', 1, 1, 12, 1);
+      px(g, K, 1, 3, 12, 1); px(g, YELLOW, 12, 2, 1, 3);
+    },
+  },
 ];

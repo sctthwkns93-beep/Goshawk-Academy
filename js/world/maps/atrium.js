@@ -138,6 +138,9 @@ export const ATRIUM = {
   dust: true,
   // The light follows the real clock: a soft tint, lamps in the evening, quiet hours as dusk (daylight.js).
   daylight: true,
+  // Notice board tasks and lost property (js/data/daily.js). desk: where lost things are handed in.
+  daily: true,
+  desk: { x: 15, y: 17, w: 4, h: 2 },
   // A stone path round the garden and soft shadows under the furniture (see ground.js).
   // The stone is laid under the pond too, so no bare floor shows round the pond's edge.
   paths: [{ ring: { x: 7, y: 6, w: 20, h: 12 } }],
@@ -159,6 +162,7 @@ export const ATRIUM = {
     { x: 18, y: 6, w: 3, len: 12, slant: 2 },
   ],
   spots: [
+    { id: 'notice', x: 3, y: 5, w: 3, h: 1, label: 'Read the notice board', daily: 'board' },
     { id: 'to_sumerset', x: 0, y: 12, w: 1, h: 2, go: 'sumerset', label: 'Go into Sumerset', tag: 'Sumerset', colour: 'maths' },
     { id: 'to_verbshire', x: 16, y: 0, w: 2, h: 2, go: 'verbshire', label: 'Go into Verbshire', tag: 'Verbshire', colour: 'english' },
     { id: 'to_fossil_falls', x: 33, y: 12, w: 1, h: 2, go: 'fossil_falls', label: 'Go into Fossil Falls', tag: 'Fossil Falls', colour: 'science' },
