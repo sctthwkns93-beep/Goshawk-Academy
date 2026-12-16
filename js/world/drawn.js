@@ -617,26 +617,54 @@ export const DRAWN = [
       }
     },
   },
-  // Atrium: the school crest set into the floor, a goshawk on a blue shield ring.
+  // Atrium: the school crest on the foyer rug. A small head only version of img/brand/crest.png
+  // (navy and gold shield, goshawk, open book). Only the left half is listed; the right is its mirror.
   {
-    name: 'crest', w: 32, h: 32,
+    name: 'crest', w: 28, h: 33,
     draw(g) {
-      disc(g, 16, 16, 15, '#1f3a5f', K);
-      disc(g, 16, 16, 13, '#e2b13c', null);
-      disc(g, 16, 16, 11, '#2a5b8f', null);
-      // Wings.
-      for (let i = 0; i < 9; i++) {
-        px(g, CREAM, 6 + i, 11 + i, 2, 2);
-        px(g, CREAM, 24 - i, 11 + i, 2, 2);
-      }
-      px(g, '#c9c2b0', 8, 12, 2, 1); px(g, '#c9c2b0', 22, 12, 2, 1);
-      // Head: grey cap, pale face, a dark brow and orange eyes.
-      disc(g, 16, 14, 5, '#8a93a5', K);
-      px(g, CREAM, 12, 15, 9, 4); px(g, '#8a93a5', 13, 11, 7, 3);
-      px(g, K, 12, 14, 3, 1); px(g, K, 18, 14, 3, 1);
-      px(g, ORANGE, 13, 15, 2, 2); px(g, ORANGE, 18, 15, 2, 2); px(g, K, 14, 16, 1, 1); px(g, K, 18, 16, 1, 1);
-      // Beak.
-      px(g, YELLOW, 15, 17, 3, 2); px(g, '#9aa3ad', 16, 19, 1, 2); px(g, K, 16, 21, 1, 1);
+      const colours = {
+        K, G: '#f5c542', g: '#cf8f23', N: '#17315e', D: '#6f645d', R: '#a39485', C: '#fff6e0',
+        O: '#f2a52b', Y: '#f5c542', B: '#5d6472', W: '#8f7460', P: '#fff6e0', p: '#b9a68c',
+      };
+      const half = [
+        'KK..........KK',
+        'KGKKK....KKKGG',
+        'KGGGGKKKKGGGGG',
+        'KGgggGGGGGgggg',
+        'KGNNNggggNNNNN',
+        'KGNNNNNNNNKKKK',
+        'KGNNNNNNKKDDDD',
+        'KGNNNNNKDDDDDD',
+        'KGNNNNKDDDDDDD',
+        'KGNNNNKRCCRDDD',
+        'KGNNNNKCCCCCRD',
+        'KGNNNNKRKKCCCR',
+        'KGNNNNKRKOKKCY',
+        'KGNNNNKRKOOKYY',
+        'KGNNNNKRRKKRYY',
+        'KGNNNNKRRCCCYB',
+        'KGNNNNKWRCCCKB',
+        'KGNNNKWWCCCCKB',
+        'KGNNNKWKCCCCCK',
+        'KGNNNNKKKCWCCC',
+        'KGNNNNNNNKCKCW',
+        'KGNNNNNNNNKNKC',
+        'KGNKKKKKKNNNNK',
+        'KGNKPPPPPKKNNK',
+        '.KGKPPPPPPPKKK',
+        '.KGKPppppPPPPK',
+        '.KGKgPPPPPPPPK',
+        '..KGKKggPPPPPK',
+        '..KGGNKKKggggK',
+        '...KGGNNNKKKKK',
+        '....KKGGGNNNNN',
+        '......KKKGGGGG',
+        '.........KKKKK',
+      ];
+      half.forEach((row, y) => [...row].forEach((c, x) => {
+        if (c === '.') return;
+        px(g, colours[c], x, y); px(g, colours[c], 27 - x, y);
+      }));
     },
   },
   // Atrium: a floor lamp. It glows in the evening (see light in sprites.js).

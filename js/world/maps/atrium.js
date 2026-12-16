@@ -122,7 +122,7 @@ export const ATRIUM = {
     // Entrance foyer.
     { name: 'rug_gold', x: 15, y: 19 },
     // The school crest in the middle of the rug (nudged by pixels to sit centred).
-    { name: 'crest', x: 16, y: 19, ox: 8, oy: 8 },
+    { name: 'crest', x: 16, y: 19, oy: -4 },
     { name: 'sofa_grey_r', x: 11, y: 19 },
     { name: 'sofa_grey_l', x: 21, y: 19 },
     { name: 'plant', x: 11, y: 22 },
