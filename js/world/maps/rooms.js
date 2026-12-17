@@ -11,7 +11,7 @@ const BACK = { label: 'Back to the hall', tag: 'Hall', colour: 'hall', go: 'atri
 const STATION = { popup: 'station', soon: true, colour: 'maths' };
 export const SUMERSET = {
   id: 'sumerset',
-  name: 'Sumerset',
+  name: 'Maths',
   subject: 'maths',
   floor: 'light_wood',
   wall: 'yellow',
@@ -116,7 +116,7 @@ export const SUMERSET = {
 // is at the bottom, straight in front of the board.
 export const VERBSHIRE = {
   id: 'verbshire',
-  name: 'Verbshire',
+  name: 'English',
   subject: 'english',
   floor: 'pale_wood',
   wall: 'sky',
@@ -210,7 +210,7 @@ export const VERBSHIRE = {
 // (16,3), and game cabinets later (2 to 4, 13 to 15).
 export const FOSSIL_FALLS = {
   id: 'fossil_falls',
-  name: 'Fossil Falls',
+  name: 'Science',
   subject: 'science',
   floor: 'teal_tiles',
   wall: 'grey',

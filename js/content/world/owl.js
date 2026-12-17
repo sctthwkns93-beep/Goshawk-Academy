@@ -13,7 +13,7 @@ const GREET = {
 };
 
 const AFTER = [
-  ['world.owl.after.1', 'Welcome to Sumerset. The Maths board is ready for you.'],
+  ['world.owl.after.1', 'Welcome to Maths. The Maths board is ready for you.'],
   ['world.owl.after.2', 'Fancy some maths? Pick something on the board.'],
   ['world.owl.after.3', 'Lovely to see you. Try a game in the corner when you have done some practice.'],
 ];
@@ -35,7 +35,7 @@ const AXEL_AFTER = [
 
 // Mr Inkwell, the octopus English teacher in Verbshire (spot talk: 'inkwell').
 const INKWELL_AFTER = [
-  ['world.inkwell.after.1', 'Welcome to Verbshire! Everything you need is on the English board.'],
+  ['world.inkwell.after.1', 'Welcome to English! Everything you need is on the English board.'],
   ['world.inkwell.after.2', 'Fancy a story? Curl up on a beanbag in the reading nook.'],
   ['world.inkwell.after.3', 'Did you know an octopus has three hearts? I use all three to love words!'],
 ];
