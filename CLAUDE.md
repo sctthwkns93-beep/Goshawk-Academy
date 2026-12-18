@@ -13,7 +13,7 @@ Home learning app for children aged 7 to 11 (UK National Curriculum KS2: Maths, 
 - Plain HTML, CSS and JavaScript (ES modules), no build step. Hosted on GitHub Pages.
 - Supabase for auth (email and password) and data. Schema in `supabase/schema.sql`.
 - PWA, tablet first (iPads), also iPhone and laptop.
-- Font: Lexend. Themes: ocean_reef (default), ancient_forest, space_station, dino_valley, arctic_expedition, castle_quest.
+- Font: Lexend. One fixed look, Ocean Reef (the six old themes were retired 18 Dec 2026). A child's own colour only tints a few items in the school world (chosen in the Wardrobe).
 
 ## Structure principles
 

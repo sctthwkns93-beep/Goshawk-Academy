@@ -1,7 +1,9 @@
-/* Goshawk Academy themes.
-   Every colour in the app comes from this file, so editing a world only means changing it here.
-   Each world also has a background image in img/themes/. To use your own artwork later,
-   put the new file in img/themes/ and change that world's --bg-image line.
+/* Goshawk Academy colours.
+   Every colour in the app comes from this file, so editing the look only means changing it here.
+   The app has one fixed look, Ocean Reef (the six old worlds were retired on 18 Dec 2026; a
+   child's own colour now only tints a few items in the school, see js/world/ and the Wardrobe).
+   The background image is img/themes/ocean_reef.svg. To use your own artwork later,
+   put the new file in img/themes/ and change the --bg-image line.
 
    What each setting controls:
    --bg / --bg-2      main background and a slightly lighter shade (bars, chips)
@@ -16,7 +18,7 @@
    --accent-2         second highlight colour (profile circles, focus outlines)
    --theme-color      browser and status bar colour on phones and tablets
    --nest...          Flight to the Nest nest colours (top of the file, same in every world)
-   --swoop-...        Goshawk Swoop answer shapes (fish, leaves, stars, eggs, ice, shields):
+   --swoop-...        Goshawk Swoop answer shapes (fish):
                       -fill shape colour, -edge outline, -text the number, -detail eyes and spots,
                       -sky the play area tint
 */
@@ -44,6 +46,7 @@
   --bg-size: 80px 80px;
 }
 
+:root,
 [data-theme="ocean_reef"] {
   --bg: #0b3d5c;
   --bg-2: #0f4f75;
@@ -62,110 +65,5 @@
   --swoop-edge: #e07b00;
   --swoop-text: #3a1e00;
   --swoop-detail: #3a1e00;
-  --swoop-sky: rgba(255, 255, 255, 0.08);
-}
-
-[data-theme="ancient_forest"] {
-  --bg: #1f4a2e;
-  --bg-2: #2a6140;
-  --bg-image: url("../img/themes/ancient_forest.svg");
-  --text-on-bg: #ffffff;
-  --chip: rgba(255, 255, 255, 0.15);
-  --text: #16301f;
-  --muted: #5a7563;
-  --line: #d7e6db;
-  --link: #2a6140;
-  --accent: #f2a541;
-  --accent-text: #3d2600;
-  --accent-2: #8bc34a;
-  --theme-color: #1f4a2e;
-  --swoop-fill: #9ccc65;
-  --swoop-edge: #558b2f;
-  --swoop-text: #16301f;
-  --swoop-detail: #33691e;
-  --swoop-sky: rgba(255, 255, 255, 0.08);
-}
-
-[data-theme="space_station"] {
-  --bg: #1b1640;
-  --bg-2: #2a2360;
-  --bg-image: url("../img/themes/space_station.svg");
-  --text-on-bg: #ffffff;
-  --chip: rgba(255, 255, 255, 0.15);
-  --text: #1b1640;
-  --muted: #625c86;
-  --line: #e0ddf0;
-  --link: #3b3290;
-  --accent: #4dd0e1;
-  --accent-text: #05343a;
-  --accent-2: #b388ff;
-  --theme-color: #1b1640;
-  --swoop-fill: #ffe082;
-  --swoop-edge: #ffb300;
-  --swoop-text: #3d2e00;
-  --swoop-detail: #ffb300;
-  --swoop-sky: rgba(255, 255, 255, 0.08);
-}
-
-[data-theme="dino_valley"] {
-  --bg: #7a3b12;
-  --bg-2: #94491a;
-  --bg-image: url("../img/themes/dino_valley.svg");
-  --text-on-bg: #ffffff;
-  --chip: rgba(255, 255, 255, 0.15);
-  --text: #3a1e08;
-  --muted: #7d6150;
-  --line: #efe0d4;
-  --link: #94491a;
-  --accent: #ffd23f;
-  --accent-text: #3d3000;
-  --accent-2: #6cc551;
-  --theme-color: #7a3b12;
-  --swoop-fill: #fff3e0;
-  --swoop-edge: #c8a27a;
-  --swoop-text: #3a1e08;
-  --swoop-detail: #6cc551;
-  --swoop-sky: rgba(255, 255, 255, 0.08);
-}
-
-[data-theme="arctic_expedition"] {
-  --bg: #dff1fb;
-  --bg-2: #c4e4f5;
-  --bg-image: url("../img/themes/arctic_expedition.svg");
-  --text-on-bg: #0d3550;
-  --chip: rgba(13, 53, 80, 0.1);
-  --text: #0d3550;
-  --muted: #4f6d80;
-  --line: #d3e6f1;
-  --link: #1565c0;
-  --accent: #1565c0;
-  --accent-text: #ffffff;
-  --accent-2: #00796b;
-  --theme-color: #dff1fb;
-  --swoop-fill: #ffffff;
-  --swoop-edge: #64b5f6;
-  --swoop-text: #0d3550;
-  --swoop-detail: #90caf9;
-  --swoop-sky: rgba(13, 53, 80, 0.07);
-}
-
-[data-theme="castle_quest"] {
-  --bg: #4a1d4f;
-  --bg-2: #5e2766;
-  --bg-image: url("../img/themes/castle_quest.svg");
-  --text-on-bg: #ffffff;
-  --chip: rgba(255, 255, 255, 0.15);
-  --text: #2e1231;
-  --muted: #74597a;
-  --line: #eadcec;
-  --link: #5e2766;
-  --accent: #ffc107;
-  --accent-text: #3d2e00;
-  --accent-2: #e53950;
-  --theme-color: #4a1d4f;
-  --swoop-fill: #c62840;
-  --swoop-edge: #ffc107;
-  --swoop-text: #ffffff;
-  --swoop-detail: #ffc107;
   --swoop-sky: rgba(255, 255, 255, 0.08);
 }

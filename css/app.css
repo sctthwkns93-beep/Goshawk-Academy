@@ -177,24 +177,6 @@ button, input { font: inherit; }
 .bar .icon-btn { color: var(--text-on-bg); }
 
 /* Settings: world picker */
-.world-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
-.world-card {
-  display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 20px; cursor: pointer;
-  background: var(--card); border: 3px solid var(--line); color: var(--text); font-size: 17px; font-weight: 500;
-}
-.world-card[aria-pressed="true"] { border-color: var(--accent); }
-.world-preview {
-  position: relative; display: flex; gap: 8px; align-items: center; justify-content: center; height: 84px; border-radius: 14px;
-  background-color: var(--bg); background-image: var(--bg-image); background-size: 48px 48px;
-}
-.world-dot { width: 26px; height: 26px; border-radius: 8px; }
-.world-tick {
-  position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; border-radius: 50%;
-  display: none; align-items: center; justify-content: center; background: var(--accent); color: var(--accent-text);
-}
-.world-tick svg { width: 18px; height: 18px; }
-.world-card[aria-pressed="true"] .world-tick { display: flex; }
-.world-name { text-align: center; padding-bottom: 4px; }
 .btn .icon svg { width: 22px; height: 22px; margin-right: 8px; }
 
 @media (prefers-reduced-motion: reduce) { .bubble-msg, .subject-tile { transition: none; } }
