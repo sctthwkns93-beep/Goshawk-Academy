@@ -748,6 +748,9 @@ button.star-chip { cursor: pointer; }
 .swoop-words .swoop-num { font-size: 17px !important; letter-spacing: 0; max-width: 100%; padding: 0 6px; text-align: center; line-height: 1.1; overflow-wrap: anywhere; }
 .swoop-words .swoop-len-6 .swoop-num { font-size: 13.5px !important; }
 @media (min-width: 700px) { .swoop-words .swoop-num { font-size: 24px !important; } .swoop-words .swoop-len-6 .swoop-num { font-size: 20px !important; } }
+/* Science Swoop: keep answers inside the shape. Two word answers wrap onto two lines; single words never break. */
+.swoop-science .swoop-num { padding: 0 16px; overflow-wrap: normal; }
+@media (min-width: 700px) { .swoop-science .swoop-num { padding: 0 24px; } }
 
 /* Parent Progress: subject switch and tricky spelling words */
 .report-subjects { justify-content: center; margin-bottom: 12px; }

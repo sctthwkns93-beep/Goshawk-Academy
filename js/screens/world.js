@@ -23,6 +23,7 @@ import { showScienceBoard } from './science/board.js';
 import { showEnglishBoard } from './english/board.js';
 import { showReading } from './english/reading.js';
 import { ENGLISH_SWOOP, ENGLISH_PAIRS, ENGLISH_NEST } from './english/games.js';
+import { SCIENCE_GAMES } from './science/games.js';
 import { showCertificates, certificateState } from './maths/certificates.js';
 import { showSwoopStart } from './maths/games/swoop.js';
 import { showPairsStart } from './maths/games/pairs.js';
@@ -51,11 +52,18 @@ const GAMES = { fishing: playFishing };
 
 // Classroom stations a spot can open (the spot's `open` field names one) inside a learning
 // surface (`surface`). Each gets the child and { onBack, area } and shows the normal screens.
+const ENGLISH_GAMES = { game_swoop: ENGLISH_SWOOP, game_pairs: ENGLISH_PAIRS, game_nest: ENGLISH_NEST };
+// The game settings for a cabinet in a room of this subject ({} means the Maths game).
+function roomGame(key, subject) {
+  const games = subject === 'english' ? ENGLISH_GAMES : subject === 'science' ? SCIENCE_GAMES : null;
+  return games ? { game: games[key] } : {};
+}
+
 const STATIONS = {
-  // The game cabinets play the room's subject: English rooms pass the English game settings.
-  game_swoop: (child, opts) => showSwoopStart(child, { ...opts, ...(opts.subject === 'english' ? { game: ENGLISH_SWOOP } : {}) }),
-  game_pairs: (child, opts) => showPairsStart(child, { ...opts, ...(opts.subject === 'english' ? { game: ENGLISH_PAIRS } : {}) }),
-  game_nest: (child, opts) => showNestStart(child, { ...opts, ...(opts.subject === 'english' ? { game: ENGLISH_NEST } : {}) }),
+  // The game cabinets play the room's subject: English and Science rooms pass their own game settings.
+  game_swoop: (child, opts) => showSwoopStart(child, { ...opts, ...roomGame('game_swoop', opts.subject) }),
+  game_pairs: (child, opts) => showPairsStart(child, { ...opts, ...roomGame('game_pairs', opts.subject) }),
+  game_nest: (child, opts) => showNestStart(child, { ...opts, ...roomGame('game_nest', opts.subject) }),
   maths_board: (child, opts) => showMathsBoard(child, opts),
   science_board: (child, opts) => showScienceBoard(child, opts),
   english_board: (child, opts) => showEnglishBoard(child, opts),

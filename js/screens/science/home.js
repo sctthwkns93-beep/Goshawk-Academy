@@ -1,10 +1,11 @@
-// Science home page: one big tile per activity. Activities still to come are shown greyed out.
+// Science home page: one big tile per activity.
 import { el, show, screen } from '../../ui.js';
 import { icon } from '../../icons.js';
 import { applyTheme } from '../../themes.js';
 import { showScienceQuickfire } from './quickfire.js';
 import { showScienceTopics } from './topics.js';
 import { showSortUnits } from './sort.js';
+import { showScienceGames } from './games.js';
 
 export function showScienceHome(child, { onBack }) {
   applyTheme(child.theme);
@@ -14,7 +15,7 @@ export function showScienceHome(child, { onBack }) {
     { key: 'practice', name: 'Topic practice', about: 'Learn step by step', icon: 'book', open: () => showScienceTopics(child, { onBack: reopen }) },
     { key: 'quickfire', name: 'Quick-fire', about: 'Beat the clock', icon: 'bolt', open: () => showScienceQuickfire(child, { onBack: reopen }) },
     { key: 'sort', name: 'Sort it', about: 'Group them up', icon: 'target', open: () => showSortUnits(child, { onBack: reopen }) },
-    { key: 'games', name: 'Mini games', about: 'Coming soon', icon: 'rocket', open: null },
+    { key: 'games', name: 'Mini games', about: 'Play and learn', icon: 'rocket', open: () => showScienceGames(child, { onBack: reopen }) },
   ];
 
   show(screen({ title: 'Science', onBack },

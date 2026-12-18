@@ -3,6 +3,7 @@
 import { supabase } from '../supabase.js';
 import { findTopic } from '../content/maths/topics/index.js';
 import { findTopic as findEnglishTopic } from '../content/english/topics.js';
+import { SCIENCE_PAIRS_PACKS } from '../content/science/games.js';
 import { findTopic as findScienceTopic, UNITS as SCIENCE_UNITS } from '../content/science/topics.js';
 import { findPassage } from '../content/english/reading.js';
 import { WORD_PAIRS_PACKS } from '../content/english/games.js';
@@ -87,6 +88,9 @@ const NAMES = {
   science_practice: 'Science topic practice',
   science_mixed_practice: 'Science mixed practice',
   science_sort: 'Science Sort it',
+  science_game_swoop: 'Science Swoop',
+  science_game_pairs: 'Science Pairs',
+  science_game_nest: 'Flight to the Nest (Science)',
   english_practice: 'English topic practice',
   english_mixed_practice: 'English mixed practice',
   english_reading: 'Reading',
@@ -135,6 +139,10 @@ export function activityName(s) {
     const pack = WORD_PAIRS_PACKS.find((p) => p.key === s.pack);
     return pack ? `${base}: ${pack.name.toLowerCase()}` : base;
   }
+  if (s.activity === 'science_game_pairs' && s.pack) {
+    const pack = SCIENCE_PAIRS_PACKS.find((p) => p.key === s.pack);
+    return pack ? `${base}: ${pack.name.toLowerCase()}` : base;
+  }
   if (s.activity === 'game_pairs' && s.pack) {
     const pack = PAIRS_PACKS.find((p) => p.key === s.pack);
     return pack ? `${base}: ${pack.name.toLowerCase()}` : base;
@@ -158,7 +166,7 @@ function clock(seconds) {
 // The result for one session, in the way that suits that activity.
 export function scoreText(s) {
   // English games use the same wording as the Maths ones.
-  const a = String(s.activity).replace(/^english_/, '');
+  const a = String(s.activity).replace(/^(english|science)_(?=game_)/, '').replace(/^english_/, '');
   if (a === 'game_swoop' || a === 'quickfire' || a === 'english_quickfire' || a === 'science_quickfire') return `${s.correct} right`;
   if (a === 'game_pairs') return s.finished ? `${s.turns} turns` : `${s.correct} of 6 pairs`;
   if (a === 'game_fishing') return `${s.fish || 0} fish${Number(s.supplies) > 0 ? `, ${s.supplies} new ${Number(s.supplies) === 1 ? 'supply' : 'supplies'}` : ''}`;

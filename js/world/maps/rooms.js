@@ -208,7 +208,7 @@ export const VERBSHIRE = {
 // for the Science learning (js/screens/science/board.js, on the blackboard surface). Its way out is on the left.
 // Two rows of pupil desks face the board. Spaces kept free for the experiments added in the next
 // step: volcano (14,7), magnets (14,10), telescope (20,6), plant growing machine (20,11), Dr Axel
-// (16,3), and game cabinets later (2 to 4, 13 to 15).
+// (16,3), and the three game cabinets (2 to 4, 12 to 14; Science Part D).
 export const FOSSIL_FALLS = {
   id: 'fossil_falls',
   name: 'Science',
@@ -264,6 +264,10 @@ export const FOSSIL_FALLS = {
     { name: 'skeleton', x: 1, y: 10 },
     { name: 'flytrap', x: 1, y: 13 },
     { name: 'pot_sunflower', x: 1, y: 15 },
+    // Games corner, bottom left: three arcade cabinets for the Science games.
+    { name: 'arcade_front_a', x: 2, y: 12 },
+    { name: 'arcade_front_b', x: 3, y: 12 },
+    { name: 'arcade_front_a', x: 4, y: 12 },
     // Right side: the bubbling beakers bench by the board.
     { name: 'lab_bottles', x: 14, y: 4 },
     // Bottom: a lab desk with flasks, the dinosaur fossil and fossil cases (it is Fossil Falls).
@@ -315,6 +319,9 @@ export const FOSSIL_FALLS = {
     { id: 'fx_magnets', x: 14, y: 10, w: 2, h: 2, label: 'Try the magnet', look: 'magnets', fx: 'magnets' },
     { id: 'fx_telescope', x: 20, y: 6, w: 2, h: 2, label: 'Look through the telescope', look: 'telescope', fx: 'telescope' },
     { id: 'fx_plant', x: 20, y: 11, w: 2, h: 2, label: 'Start the plant machine', look: 'plant', fx: 'plant' },
+    { id: 'game_swoop', x: 2, y: 12, w: 1, h: 3, label: 'Science Swoop', tag: 'Games', colour: 'science', open: 'game_swoop', surface: 'arcade' },
+    { id: 'game_pairs', x: 3, y: 12, w: 1, h: 3, label: 'Science Pairs', colour: 'science', open: 'game_pairs', surface: 'arcade' },
+    { id: 'game_nest', x: 4, y: 12, w: 1, h: 3, label: 'Flight to the Nest', colour: 'science', open: 'game_nest', surface: 'arcade' },
   ],
   start: { x: 1, y: 7, dir: 'right' },
 };
