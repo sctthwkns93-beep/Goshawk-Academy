@@ -9,6 +9,8 @@ import { wordStatus } from './spelling.js';
 
 // English topics that count towards the mastery badges: topic practice topics and reading.
 export const ENGLISH_MASTERY_TOPIC = /^english\.(y\d\.[a-z0-9]+|reading\.y\d)$/;
+// Science topics that count towards the mastery badges: topic practice topics only.
+export const SCIENCE_MASTERY_TOPIC = /^science\.y\d\.[a-z0-9]+$/;
 
 function check({ data, error }) {
   if (error) throw error;
@@ -29,7 +31,7 @@ export async function childStats(child) {
     supabase.from('activity_days').select('day').eq('child_id', child.id),
     supabase.from('star_transactions').select('amount').eq('child_id', child.id).gt('amount', 0),
     supabase.from('owned_items').select('item_id').eq('child_id', child.id),
-    supabase.from('topic_progress').select('topic_id, level, recent').eq('child_id', child.id).in('subject', ['maths', 'english']),
+    supabase.from('topic_progress').select('topic_id, level, recent').eq('child_id', child.id).in('subject', ['maths', 'english', 'science']),
   ].map((q) => q.then(check)));
 
   const done = sessions.filter((s) => String(s.finished) === 'true');
@@ -53,14 +55,17 @@ export async function childStats(child) {
     bestSwoop: best('game_swoop'),
     bestPairsTurns: Math.min(Infinity, ...done.filter((s) => s.activity === 'game_pairs' && Number(s.turns) > 0).map((s) => Number(s.turns))),
     nestFinished: done.filter((s) => s.activity === 'game_nest').length,
-    // Maths games are game_*, English games english_game_*. Each badge checks its own names.
-    gamesFinished: new Set(done.filter((s) => s.activity.startsWith('game_') || s.activity.startsWith('english_game_')).map((s) => s.activity)),
+    // Maths games are game_*, English games english_game_*, Science games science_game_*. Each badge checks its own names.
+    gamesFinished: new Set(done.filter((s) => /^(english_|science_)?game_/.test(s.activity)).map((s) => s.activity)),
     englishMastered: topics.filter((t) => ENGLISH_MASTERY_TOPIC.test(t.topic_id) && isMastered(t.recent, Number(t.level), TOPIC_EXPECTED_LEVEL)).length,
     perfectSpelling: done.filter((s) => s.activity === 'english_spelling_test' && s.questions >= 10 && s.correct === s.questions).length,
     wordsLearnt: topics.filter((t) => t.topic_id.startsWith('english.spelling.word.') && wordStatus(t).learnt).length,
     perfectReading: done.some((s) => s.activity === 'english_reading' && s.questions > 0 && s.correct === s.questions),
     passagesRead: new Set(done.filter((s) => s.activity === 'english_reading' && s.passage).map((s) => s.passage)).size,
     bestEnglishQuickfire: best('english_quickfire'),
+    scienceMastered: topics.filter((t) => SCIENCE_MASTERY_TOPIC.test(t.topic_id) && isMastered(t.recent, Number(t.level), TOPIC_EXPECTED_LEVEL)).length,
+    bestScienceQuickfire: best('science_quickfire'),
+    perfectSort: done.some((s) => s.activity === 'science_sort' && s.correct >= 10),
   };
 }
 

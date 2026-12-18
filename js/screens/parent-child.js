@@ -6,6 +6,8 @@ import { AREAS, TOPICS, TOPIC_YEARS, TOPIC_EXPECTED_LEVEL } from '../content/mat
 import * as EN from '../content/english/topics.js';
 import { PASSAGES, readingTopicId } from '../content/english/reading.js';
 import { SPELLING_LISTS } from '../content/english/spelling-words.js';
+import * as SC from '../content/science/topics.js';
+import { SORT_SETS } from '../content/science/sort.js';
 import { groupWords } from '../data/spelling.js';
 import { getAllTopicProgress, localDay } from '../data/progress.js';
 import { getSessions, hasOlderSessions, getHighlights, activityName, minutesText, scoreText } from '../data/reports.js';
@@ -30,6 +32,7 @@ function clockText(nest) {
 
 // What the Progress tab shows for each subject: its topics by year and areas, and best-score tiles.
 // English adds a "Reading comprehension" topic for each year (saved under english.reading.y4 and so on).
+// areas can be a list, or a function of the year (Science units differ between years).
 const REPORTS = {
   maths: {
     name: 'Maths',
@@ -59,7 +62,22 @@ const REPORTS = {
       ['Flight to the Nest best', clockText(best.english.nest)],
     ],
   },
+  science: {
+    name: 'Science',
+    years: SC.TOPIC_YEARS,
+    areas: (year) => SC.unitsFor(year).map((u) => ({ key: u.key, name: u.short })),
+    topics: SC.TOPICS,
+    tiles: (best) => [
+      ['Quick-fire best', best.science.quickfire],
+      ['Sort it units perfect', `${best.science.sortPerfect} of ${SORT_UNITS}`],
+      ['Science Swoop best', best.science.swoop],
+      ['Science Pairs fewest turns', best.science.pairs],
+      ['Flight to the Nest best', clockText(best.science.nest)],
+    ],
+  },
 };
+// Sort it units across both years (one tick each).
+const SORT_UNITS = new Set(SORT_SETS.map((s) => `${s.year}.${s.unit}`)).size;
 const MAX_TRICKY = 30;
 
 // Status of one topic from its saved progress row.
@@ -178,7 +196,7 @@ async function loadProgress(child, body, { subject, report, year, changeYear, ch
     subject === 'english' ? spellingCard(progress) : null,
     el('section', { class: 'card' },
       el('h2', {}, `All Year ${year} ${subjectWord} topics`),
-      ...report.areas.map((area) => {
+      ...(typeof report.areas === 'function' ? report.areas(year) : report.areas).map((area) => {
         const list = rows.filter((r) => r.topic.area === area.key);
         if (!list.length) return null;
         return el('div', { class: 'report-area' },
@@ -189,9 +207,6 @@ async function loadProgress(child, body, { subject, report, year, changeYear, ch
               r.answers ? el('span', { class: 'muted' }, pct(r.share)) : null,
               el('span', { class: `status ${STATUS[r.status].cls}` }, STATUS[r.status].text))))));
       }).filter(Boolean)),
-    el('section', { class: 'card' },
-      el('h2', {}, 'Science'),
-      el('p', { class: 'muted' }, 'Progress for Science will show here once it is built.')),
   ].filter(Boolean));
 }
 

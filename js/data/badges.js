@@ -54,7 +54,12 @@ export const BADGES = [
   { id: 'english.reading_5', section: 'english', name: 'Bookworm', how: 'Finish 5 different reading texts', icon: 'compass', when: (s) => s.passagesRead >= 5 },
   { id: 'english.quickfire_15', section: 'english', name: 'Quick wit', how: 'Get 15 or more right in one English quick-fire round', icon: 'bolt', when: (s) => s.bestEnglishQuickfire >= 15 },
   { id: 'english.games_all', section: 'english', name: 'Wordplay winner', how: 'Finish all three English mini games', icon: 'rocket', when: (s) => ['english_game_swoop', 'english_game_pairs', 'english_game_nest'].every((k) => s.gamesFinished.has(k)) },
-  // Science (rules arrive in Phase 11)
+  // Science (Phase 11). Mastery counts Science topic practice topics only (not quick-fire, Sort it or game rows).
   { id: 'science.first_activity', section: 'science', name: 'Curious mind', how: 'Finish your first science activity', icon: 'medal', when: (s) => s.subjects.has('science') },
-  { id: 'science.topic_master', section: 'science', name: 'Science star', how: 'Master a science topic', icon: 'star', when: () => false },
+  { id: 'science.topic_master', section: 'science', name: 'Science star', how: 'Master a science topic', icon: 'star', when: (s) => s.scienceMastered >= 1 },
+  { id: 'science.topic_master_5', section: 'science', name: 'Lab whizz', how: 'Master 5 science topics', icon: 'flask', when: (s) => s.scienceMastered >= 5 },
+  { id: 'science.topic_master_10', section: 'science', name: 'Science expert', how: 'Master 10 science topics', icon: 'crown', when: (s) => s.scienceMastered >= 10 },
+  { id: 'science.quickfire_15', section: 'science', name: 'Quick thinker', how: 'Get 15 or more right in one science quick-fire round', icon: 'bolt', when: (s) => s.bestScienceQuickfire >= 15 },
+  { id: 'science.sort_perfect', section: 'science', name: 'Sorting star', how: 'Sort all 10 right in a Sort it round', icon: 'target', when: (s) => s.perfectSort },
+  { id: 'science.games_all', section: 'science', name: 'Experiment explorer', how: 'Finish all three science mini games', icon: 'rocket', when: (s) => ['science_game_swoop', 'science_game_pairs', 'science_game_nest'].every((k) => s.gamesFinished.has(k)) },
 ];
