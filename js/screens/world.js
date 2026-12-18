@@ -3,6 +3,7 @@
 import { el, show, backTo, message, openPopup } from '../ui.js';
 import { applyTheme } from '../themes.js';
 import { loadImages } from '../world/sprites.js';
+import { characterOf, characterSheets } from '../world/character.js';
 import { createWorld } from '../world/engine.js';
 import { ROOMS } from '../world/maps/rooms.js';
 import { CASES, trophyProps, museumProps, trophyGlintAt } from '../world/maps/trophy.js';
@@ -637,7 +638,11 @@ export async function showWorld(child, { onBack, at = null }) {
   }
 
   try {
-    [images, daily, bloom] = await Promise.all([loadImages(), dailyState(child.id).catch(() => null), bloomCount(child)]);
+    let look;
+    [images, daily, bloom, look] = await Promise.all([loadImages(), dailyState(child.id).catch(() => null), bloomCount(child),
+      characterSheets(characterOf(child)).catch(() => null)]);
+    // The child's own character walks the school (the stand-in walker if their layers fail to load).
+    if (look) images = { ...images, idle: look.idle, run: look.run };
     if (!canvas.isConnected) return;
     start((at && at.entry) || room.start);
     // New decorations since last time: say so once.

@@ -5,6 +5,7 @@
 import { el, show, backTo, confirmBox, openPopup } from '../ui.js';
 import { icon } from '../icons.js';
 import { loadImages, WALKER } from '../world/sprites.js';
+import { characterOf, characterSheets } from '../world/character.js';
 import { playCorrect } from '../engine/sounds.js';
 import { guarded, showGameEnd, showLoading, newId } from './maths/games/kit.js';
 import { saveOrKeep } from '../data/outbox.js';
@@ -52,7 +53,10 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
   let images, pack;
   try {
     let saved;
-    [images, pack, saved] = await Promise.all([loadImages(), loadImage(PACK_SHEET), getFishingFinds(child.id)]);
+    let look;
+    [images, pack, saved, look] = await Promise.all([loadImages(), loadImage(PACK_SHEET), getFishingFinds(child.id),
+      characterSheets(characterOf(child)).catch(() => null)]);
+    if (look) images = { ...images, idle: look.idle, run: look.run };
     saved.forEach((_, id) => found.add(id)); // supplies found on earlier visits
   } catch {
     if (document.body.contains(loading)) loading.querySelector('.bar-note').textContent = 'Could not load the pond. Check the internet connection.';
