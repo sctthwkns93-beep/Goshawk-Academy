@@ -853,4 +853,100 @@ export const DRAWN = [
       disc(g, 28, 9, 3, GREEN, K);
     },
   },
+  // ---------- Trophy room (museum) ----------
+  // A glass display case on a wooden base, 4 tiles wide. Four empty stands inside: the trophies
+  // themselves are drawn on top by the engine as they are earned.
+  {
+    name: 'trophy_case', w: 64, h: 32,
+    draw(g) {
+      box(g, 0, 0, 64, 32, '#7a4a2c');
+      // Glass front with a bright top edge and a soft reflection.
+      px(g, '#cfe3ee', 1, 1, 62, 17);
+      px(g, '#ffffff', 1, 1, 62, 2);
+      px(g, '#e6f1f7', 6, 4, 2, 12); px(g, '#e6f1f7', 9, 4, 1, 12);
+      px(g, K, 0, 18, 64, 1);
+      // Shelf the stands sit on.
+      px(g, '#b9cdd8', 1, 15, 62, 3);
+      for (let i = 0; i < 4; i++) {
+        px(g, K, 5 + i * 15, 12, 9, 4); px(g, '#8ea3b3', 6 + i * 15, 13, 7, 2);
+        // Name plate under each stand.
+        px(g, '#5b3520', 6 + i * 15, 24, 8, 4);
+      }
+      px(g, WOOD_D, 1, 19, 62, 1);
+      px(g, '#8f5a36', 1, 30, 62, 1);
+    },
+  },
+  // The school supplies cabinet from the fishing game: three wooden shelves, four cubbies each.
+  {
+    name: 'supply_cabinet', w: 64, h: 56,
+    draw(g) {
+      box(g, 0, 0, 64, 54, WOOD_D);
+      px(g, WOOD, 1, 1, 62, 3);
+      px(g, '#5b3a24', 3, 5, 58, 43);
+      for (let r = 0; r < 3; r++) {
+        px(g, WOOD_L, 3, 18 + r * 14, 58, 2);
+        for (let c = 0; c < 4; c++) px(g, '#43291a', 6 + c * 14, 13 + r * 14, 9, 3);
+      }
+      px(g, WOOD, 1, 49, 62, 4);
+      px(g, 'rgba(0,0,0,0.18)', 2, 54, 62, 2);
+    },
+  },
+  // A tall white plinth for the big star in the middle of the room.
+  {
+    name: 'star_plinth', w: 36, h: 28,
+    draw(g) {
+      px(g, 'rgba(0,0,0,0.18)', 2, 25, 34, 3);
+      box(g, 0, 4, 36, 22, '#ded7ea');
+      px(g, '#ffffff', 1, 5, 34, 2);
+      box(g, 9, 13, 18, 7, YELLOW);
+      // Empty star outline on top until the first stars come in.
+      px(g, '#b8b0c8', 12, 2, 12, 3);
+    },
+  },
+  // Three small plinths for the subject mastery cups (Maths, English, Science colour bands).
+  {
+    name: 'cup_plinths', w: 64, h: 20,
+    draw(g) {
+      [[2, TEAL], [24, '#ff7a59'], [46, '#ffc94d']].forEach(([x, c]) => {
+        px(g, 'rgba(0,0,0,0.18)', x + 1, 17, 16, 3);
+        box(g, x, 2, 16, 16, '#ded7ea');
+        px(g, c, x + 1, 3, 14, 3);
+        px(g, '#b8b0c8', x + 4, 0, 8, 2);
+      });
+    },
+  },
+  // A red museum carpet runner with a gold edge, 4 tiles wide (drawn on the floor).
+  {
+    name: 'carpet_runner', w: 64, h: 272,
+    draw(g) {
+      px(g, '#8f2f3c', 0, 0, 64, 272);
+      px(g, YELLOW, 3, 0, 1, 272); px(g, YELLOW, 60, 0, 1, 272);
+      px(g, '#7a2532', 0, 0, 2, 272); px(g, '#7a2532', 62, 0, 2, 272);
+      for (let y = 8; y < 272; y += 16) px(g, '#a33a48', 30, y, 4, 4);
+    },
+  },
+  // A certificate board for the wall, 4 tiles wide. Six empty frames; earned certificates are
+  // pinned on top by the engine. band: the subject colour along the top.
+  ...[['cert_board_maths', TEAL], ['cert_board_english', '#ff7a59'], ['cert_board_science', '#ffc94d']].map(([name, band]) => ({
+    name, w: 60, h: 28,
+    draw(g) {
+      box(g, 0, 0, 60, 28, WOOD_D);
+      px(g, '#c99a5e', 1, 1, 58, 26);
+      px(g, band, 1, 1, 58, 3);
+      for (let i = 0; i < 6; i++) {
+        const x = 4 + (i % 3) * 18;
+        const y = 7 + Math.floor(i / 3) * 10;
+        px(g, '#8a6236', x, y, 16, 9); px(g, '#c99a5e', x + 1, y + 1, 14, 7);
+      }
+    },
+  })),
+  // Best scores board: a dark noticeboard with gold lines, ready for the top scores.
+  {
+    name: 'score_board', w: 60, h: 28,
+    draw(g) {
+      box(g, 0, 0, 60, 28, '#20344f');
+      px(g, YELLOW, 1, 1, 58, 2);
+      for (let i = 0; i < 3; i++) { px(g, '#4a6488', 5, 8 + i * 6, 30, 2); px(g, '#6a5a2a', 44, 7 + i * 6, 11, 4); }
+    },
+  },
 ];

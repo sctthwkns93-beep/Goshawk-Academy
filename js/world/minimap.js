@@ -3,8 +3,8 @@
 import { el, openPopup } from '../ui.js';
 import { PROPS, TILE } from './sprites.js';
 
-const FILL = { maths: '#2ec4b6', english: '#ff7a59', science: '#ffc94d', soon: '#8f8a9c', hall: '#ffffff' };
-const INK = { maths: '#06302c', english: '#3a1004', science: '#4a3200', soon: '#ffffff', hall: '#1d1b2a' };
+const FILL = { maths: '#2ec4b6', english: '#ff7a59', science: '#ffc94d', soon: '#8f8a9c', hall: '#ffffff', trophy: '#f2c14e' };
+const INK = { maths: '#06302c', english: '#3a1004', science: '#4a3200', soon: '#ffffff', hall: '#1d1b2a', trophy: '#3a2a00' };
 
 // at: the tile the goshawk is standing on. Returns a function that closes the map.
 export function openMap(room, at) {

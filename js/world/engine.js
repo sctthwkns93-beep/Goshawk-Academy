@@ -42,6 +42,7 @@ const TAG_COLOURS = {
   science: ['#ffc94d', '#4a3200'],
   soon: ['#8f8a9c', '#ffffff'],
   hall: ['#ffffff', '#1d1b2a'],
+  trophy: ['#f2c14e', '#3a2a00'],
 };
 
 function tilesOf(px) { return Math.ceil(px / TILE); }

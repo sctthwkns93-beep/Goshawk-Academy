@@ -1,6 +1,7 @@
 // The three subject rooms. Sumerset (Maths) is a classroom; the others are still empty
 // (exhibits: app/world-exhibits.md). Same grid key as the atrium.
 import { ATRIUM } from './atrium.js';
+import { TROPHY_ROOM } from './trophy.js';
 
 const BACK = { label: 'Back to the hall', tag: 'Hall', colour: 'hall', go: 'atrium' };
 
@@ -323,4 +324,5 @@ export const ROOMS = {
   sumerset: SUMERSET,
   verbshire: VERBSHIRE,
   fossil_falls: FOSSIL_FALLS,
+  trophy: TROPHY_ROOM,
 };

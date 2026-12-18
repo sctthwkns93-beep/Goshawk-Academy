@@ -203,6 +203,16 @@ const DRAWN_BEHAVIOUR = {
   lamp_floor: { block: [1, 1], light: { x: 5, y: 6, r: 38 } },
   lamp_wall: { block: [0, 0], layer: 'wall', light: { x: 5, y: 8, r: 30 } },
   notice_board: { block: [0, 0], layer: 'wall' },
+  // The trophy room.
+  trophy_case: { block: [4, 2] },
+  supply_cabinet: { block: [4, 1] },
+  star_plinth: { block: [2, 1] },
+  cup_plinths: { block: [4, 1] },
+  carpet_runner: { block: [0, 0], layer: 'floor' },
+  cert_board_maths: { block: [0, 0], layer: 'wall' },
+  cert_board_english: { block: [0, 0], layer: 'wall' },
+  cert_board_science: { block: [0, 0], layer: 'wall' },
+  score_board: { block: [0, 0], layer: 'wall' },
 };
 
 // Where each drawn prop sits on the custom sheet (the cone takes the top left corner).

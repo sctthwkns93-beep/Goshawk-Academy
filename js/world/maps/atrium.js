@@ -49,14 +49,14 @@ export const ATRIUM = {
     { name: 'window_tall', x: 18, y: 0 },
     { name: 'plant', x: 14, y: 2 },
     { name: 'plant', x: 19, y: 2 },
-    // Back wall of the hall: tall windows and the two coming soon doors.
+    // Back wall of the hall: tall windows, the trophy room door (left) and a coming soon door (right).
     // Left of the back wall: the school notice board and a locker row on the right.
     { name: 'notice_board', x: 3, y: 4 },
     { name: 'hang_plant_wall', x: 11, y: 4 },
     { name: 'hang_plant_wall', x: 13, y: 4 },
     { name: 'hang_plant_wall', x: 22, y: 4 },
+    // The left back door leads to the trophy room.
     { name: 'door', x: 12, y: 4 },
-    { name: 'cone', x: 12, y: 6 },
     { name: 'door', x: 21, y: 4 },
     { name: 'cone', x: 21, y: 6 },
     // Mini game alcoves (top two): a window, a pair of arcade cabinets and a potted tree each.
@@ -184,7 +184,7 @@ export const ATRIUM = {
     { id: 'to_sumerset', x: 0, y: 13, w: 1, h: 2, go: 'sumerset', label: 'Go into Maths', tag: 'Maths', colour: 'maths' },
     { id: 'to_verbshire', x: 16, y: 0, w: 2, h: 2, go: 'verbshire', label: 'Go into English', tag: 'English', colour: 'english' },
     { id: 'to_fossil_falls', x: 33, y: 13, w: 1, h: 2, go: 'fossil_falls', label: 'Go into Science', tag: 'Science', colour: 'science' },
-    { id: 'soon_1', x: 12, y: 4, w: 1, h: 2, soon: true, label: 'Look at the door', tag: 'Coming soon', colour: 'soon' },
+    { id: 'to_trophy', x: 12, y: 4, w: 1, h: 2, go: 'trophy', label: 'Go into the Trophy room', tag: 'Trophy room', colour: 'trophy' },
     { id: 'soon_2', x: 21, y: 4, w: 1, h: 2, soon: true, label: 'Look at the door', tag: 'Coming soon', colour: 'soon' },
     // Arcade cabinets: each pair is a spot ready to be wired to a mini game later.
     { id: 'game_1', x: 8, y: 4, w: 2, h: 1, soon: true, label: 'Look at the arcade machines', popup: 'game' },
@@ -202,5 +202,6 @@ export const ATRIUM = {
     sumerset: { x: 1, y: 13, dir: 'right' },
     verbshire: { x: 16, y: 2, dir: 'down' },
     fossil_falls: { x: 32, y: 13, dir: 'left' },
+    trophy: { x: 12, y: 6, dir: 'down' },
   },
 };
