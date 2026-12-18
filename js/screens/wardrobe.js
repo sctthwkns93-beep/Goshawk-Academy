@@ -8,6 +8,8 @@
 // sparkles and a ta-da when something is equipped; stars fly into a bought item with a coin
 // jingle; tiles pop when tapped; the mirror shows a faint reflection with light sweeping across;
 // steam drifts over the frosted room. All of it is skipped when the device asks for less motion.
+// Colour tab (E2): the theme colour, saved as avatar.accent. On that tab the character holds a
+// fishing rod whose handle shows the colour being tried.
 import { el, show, backTo, confirmBox, message } from '../ui.js';
 import { icon } from '../icons.js';
 import { applyTheme } from '../themes.js';
@@ -16,15 +18,44 @@ import { cachedStars, getStarBalance, buyItem } from '../data/rewards.js';
 import { CATEGORIES, FREE_OUTFIT, price, isOwned, isRare, shopItem, styleName } from '../data/wardrobe.js';
 import { playTada, playCoins } from '../engine/sounds.js';
 import { characterOf, characterSheets, characterPreview, partColour } from '../world/character.js';
+import { accentOf, accentShades, drawRod } from '../data/accent.js';
 
 const BACKDROP = 'img/world/bathroom-backdrop.jpg';
+
+// Where the fishing rod sits for each way the character faces (index = turn: right, up, left,
+// down), in the 32 x 32 mirror canvas. hx, hy is the hand; tx, ty the rod tip. Facing away, the
+// rod is drawn behind the character.
+const ROD_POSE = [
+  { hx: 20, hy: 25, tx: 28, ty: 7 },
+  { hx: 10, hy: 24, tx: 4, ty: 4, behind: true },
+  { hx: 11, hy: 25, tx: 3, ty: 7 },
+  { hx: 23, hy: 24, tx: 28, ty: 4 },
+];
+
+// A Colour tab tile: a round pixel blob of the colour (warm wood for Original).
+function colourThumb(canvas, key) {
+  const x = canvas.getContext('2d');
+  const s = accentShades(key);
+  for (let y = 0; y < 32; y++) {
+    for (let i = 0; i < 16; i++) {
+      const d = Math.hypot(i - 7.5, y - 17.5);
+      if (d < 7.5) {
+        x.fillStyle = s ? (d < 5.5 ? s.base : s.dark) : (d < 5.5 ? '#c98f4f' : '#8a5e36');
+        x.fillRect(i, y, 1, 1);
+      }
+    }
+  }
+  if (s) { x.fillStyle = s.light; x.fillRect(4, 13, 2, 2); }
+  else { x.fillStyle = '#e0aa64'; x.fillRect(4, 13, 2, 2); }
+}
 
 export function showWardrobe(child, { first = false, backdrop = null, onDone, onBack }) {
   applyTheme(child.theme);
   let owned = new Set();
   let stars = cachedStars(child.id);
   // wearing: what the child has on (saved by Let's go!). trying: what the mirror shows.
-  let wearing = characterOf(child);
+  // The look also carries the theme colour (look.accent), saved separately as avatar.accent.
+  let wearing = { ...characterOf(child), accent: accentOf(child) };
   if (first && wearing.outfit[0] !== FREE_OUTFIT) wearing = { ...wearing, outfit: [FREE_OUTFIT, wearing.outfit[1] || 1] };
   let trying = wearing;
   let cat = CATEGORIES[0];
@@ -42,7 +73,8 @@ export function showWardrobe(child, { first = false, backdrop = null, onDone, on
   };
 
   // ---------- The mirror ----------
-  const stage = el('canvas', { class: 'wd-char', width: 16, height: 32, role: 'img', 'aria-label': 'Your character. Tap to turn round.' });
+  // 32 pixels wide: the character in the middle 16, room either side for the fishing rod.
+  const stage = el('canvas', { class: 'wd-char', width: 32, height: 32, role: 'img', 'aria-label': 'Your character. Tap to turn round.' });
   const g = stage.getContext('2d');
   const trialBadge = el('div', { class: 'wd-trying', hidden: true }, 'Trying on');
   const dots = el('div', { class: 'wd-dots' });
@@ -102,8 +134,11 @@ export function showWardrobe(child, { first = false, backdrop = null, onDone, on
   const loop = (t) => {
     if (!stage.isConnected && drawn > 0) return;
     if (sheets) {
-      g.clearRect(0, 0, 16, 32);
-      g.drawImage(sheets.idle, (turn * 6 + (Math.floor(t / 160) % 6)) * 16, 0, 16, 32, 0, 0, 16, 32);
+      g.clearRect(0, 0, 32, 32);
+      const rod = cat.key === 'colour' ? ROD_POSE[turn] : null;
+      if (rod && rod.behind) drawRod(g, { ...rod, key: trying.accent, line: 8, grip: 6 });
+      g.drawImage(sheets.idle, (turn * 6 + (Math.floor(t / 160) % 6)) * 16, 0, 16, 32, 8, 0, 16, 32);
+      if (rod && !rod.behind) drawRod(g, { ...rod, key: trying.accent, line: 8, grip: 6 });
     }
     requestAnimationFrame(loop);
   };
@@ -128,7 +163,7 @@ export function showWardrobe(child, { first = false, backdrop = null, onDone, on
   function drawTabs() {
     tabs.replaceChildren(...CATEGORIES.map((c) => el('button', {
       class: 'wd-tab', role: 'tab', 'aria-selected': String(c === cat),
-      onclick: () => { cat = c; drawTabs(); drawGrid(); drawSide(); },
+      onclick: () => { cat = c; if (c.key === 'colour') turn = 3; drawTabs(); drawGrid(); drawSide(); },
     }, el('b', {}, c.icon), c.label)));
   }
 
@@ -150,7 +185,8 @@ export function showWardrobe(child, { first = false, backdrop = null, onDone, on
     const on = cat.get(trying);
     grid.replaceChildren(...cat.styles.map((style) => {
       const thumb = el('canvas', { class: 'wd-thumb', width: 16, height: 32 });
-      characterPreview(cat.set(trying, style)).then((pic) => thumb.getContext('2d').drawImage(pic, 0, 0)).catch(() => {});
+      if (cat.key === 'colour') colourThumb(thumb, style);
+      else characterPreview(cat.set(trying, style)).then((pic) => thumb.getContext('2d').drawImage(pic, 0, 0)).catch(() => {});
       const p = price(cat.key, style);
       const mine = isOwned(owned, cat.key, style);
       return el('button', {
@@ -160,7 +196,7 @@ export function showWardrobe(child, { first = false, backdrop = null, onDone, on
       },
         p > 0 ? el('span', { class: `wd-corner ${mine ? 'wd-tick' : 'wd-lock'}` }, mine ? '✓' : '🔒') : null,
         isRare(cat.key, style) ? el('span', { class: 'wd-ribbon' }, 'Rare') : null,
-        thumb, label(style));
+        thumb, cat.key === 'colour' ? el('span', { class: 'wd-cname' }, styleName('colour', style)) : null, label(style));
     }));
   }
 
@@ -218,8 +254,8 @@ export function showWardrobe(child, { first = false, backdrop = null, onDone, on
   async function finish() {
     go.disabled = true;
     note.replaceChildren();
-    const look = keepable(trying);
-    const avatar = { ...(child.avatar || {}), character: look };
+    const { accent, ...look } = keepable(trying);
+    const avatar = { ...(child.avatar || {}), character: look, accent };
     try {
       await saveAvatar(child.id, avatar);
       child.avatar = avatar;

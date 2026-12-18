@@ -1,9 +1,10 @@
 // What the Wardrobe offers and what each thing costs. Skin, eyes and hair are always free.
 // One outfit is free (in all its colours); every other outfit and every extra costs stars, in
 // bands of 50, 100 and 200. Buying a style buys all its colours. Bought items are saved in
-// owned_items as 'cg_outfit_16' or 'cg_acc_4'.
+// owned_items as 'cg_outfit_16' or 'cg_acc_4' (theme colours as 'cg_colour_red').
 // PRICES ARE PROPOSALS (18 Dec 2026): Scott to confirm.
 import { BODY, EYES, HAIR, OUTFIT, ACC, ACC_NAMES } from '../world/character-parts.js';
+import { ACCENT_KEYS, accentKey, accentName, accentPrice } from './accent.js';
 
 export const FREE_OUTFIT = 1;
 
@@ -43,11 +44,16 @@ export const CATEGORIES = [
   { key: 'acc', label: 'Extras', icon: '🎩', styles: [0, ...nums(ACC)], colours: (s) => (s ? ACC[s] : null),
     get: (c) => (c.acc ? c.acc[0] : 0), colourOf: (c) => (c.acc ? c.acc[1] : null),
     set: (c, s, col) => ({ ...c, acc: s ? [s, col || (c.acc && c.acc[0] === s ? c.acc[1] : ACC[s][0])] : null }) },
+  // The theme colour (js/data/accent.js). In the Wardrobe the look carries it as look.accent;
+  // it is saved separately as avatar.accent. Styles here are colour keys, not numbers.
+  { key: 'colour', label: 'Colour', icon: '🎨', styles: ACCENT_KEYS, colours: () => null,
+    get: (c) => accentKey(c.accent), set: (c, s) => ({ ...c, accent: s }) },
 ];
 
 export function price(cat, style) {
   if (cat === 'outfit') return style === FREE_OUTFIT ? 0 : OUTFIT_PRICE[style] || 100;
   if (cat === 'acc') return style ? ACC_PRICE[style] || 100 : 0;
+  if (cat === 'colour') return accentPrice(style);
   return 0;
 }
 
@@ -63,5 +69,6 @@ export const isOwned = (owned, cat, style) => price(cat, style) === 0 || owned.h
 
 export function styleName(cat, style) {
   if (cat === 'acc') return style ? ACC_NAMES[style] : 'Nothing';
+  if (cat === 'colour') return accentName(style);
   return `${CATEGORIES.find((c) => c.key === cat).label} ${style}`;
 }

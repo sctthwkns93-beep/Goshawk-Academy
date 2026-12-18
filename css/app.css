@@ -929,3 +929,6 @@ button.star-chip { cursor: pointer; }
   .wd-char, .wd-sweep, .wd-spark, .wd-rare::after, .wd-steam span { animation: none; }
   .wd-steam { display: none; }
 }
+/* Wardrobe Colour tab (E2): the mirror canvas is square so the fishing rod fits beside the character. */
+.wd-char { aspect-ratio: 1 / 1; flex-shrink: 0; }
+.wd-cname { display: block; text-align: center; font-size: 12px; font-weight: 700; color: #fff; padding-top: 2px; }
