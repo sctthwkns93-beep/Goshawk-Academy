@@ -1,0 +1,89 @@
+// Everything the trophy room shows apart from the badges (js/world/maps/trophy.js):
+// the big star (stars earned), the three subject cups, certificates, school supplies found
+// while fishing, and the child's own best scores. All read from data that already exists.
+// The whole room will be redesigned later (Scott, 18 Dec 2026), so the rules live here in one place.
+import { supabase } from '../supabase.js';
+import { certificateState } from '../screens/maths/certificates.js';
+import { getFishingFinds } from './fishing.js';
+import { getHighlights } from './reports.js';
+
+// The big star grows as the child earns stars (all stars ever earned, so shopping never shrinks it).
+export const STAR_STEPS = [
+  { at: 100, size: 'small', prop: 'museum_star_s' },
+  { at: 500, size: 'medium', prop: 'museum_star_m' },
+  { at: 1000, size: 'large', prop: 'museum_star_l' },
+];
+
+// Subject cups: share of this year's topics mastered (the same counting as the certificates).
+// Once won, a cup is kept (saved in badges_earned as 'cup.maths.y4.silver' and so on).
+export const CUP_SUBJECTS = [
+  { key: 'maths', name: 'Maths' },
+  { key: 'english', name: 'English' },
+  { key: 'science', name: 'Science' },
+];
+export const CUP_TIERS = [
+  { key: 'bronze', name: 'Bronze', share: 0.25 },
+  { key: 'silver', name: 'Silver', share: 0.5 },
+  { key: 'gold', name: 'Gold', share: 1 },
+];
+const TIER_RANK = { bronze: 1, silver: 2, gold: 3 };
+
+function check({ data, error }) {
+  if (error) throw error;
+  return data;
+}
+
+async function starsEarned(childId) {
+  const rows = check(await supabase.from('star_transactions').select('amount').eq('child_id', childId).gt('amount', 0));
+  return rows.reduce((n, r) => n + r.amount, 0);
+}
+
+async function savedCups(childId) {
+  try {
+    const rows = check(await supabase.from('badges_earned').select('badge_id').eq('child_id', childId).like('badge_id', 'cup.%'));
+    return rows.map((r) => r.badge_id);
+  } catch { return []; }
+}
+
+// One subject's cup from its certificate areas, keeping the best cup saved before.
+function cupFor(subject, areas, saved, childId, toSave) {
+  const done = areas.reduce((n, a) => n + (a.done || 0), 0);
+  const total = areas.reduce((n, a) => n + (a.total || 0), 0);
+  const year = areas.length ? areas[0].year : null;
+  const share = total ? done / total : 0;
+  let now = null;
+  for (const t of CUP_TIERS) if (total && share >= t.share) now = t.key;
+  let best = now;
+  for (const id of saved) {
+    const m = /^cup\.([a-z]+)\.y\d\.([a-z]+)$/.exec(id);
+    if (m && m[1] === subject && (!best || TIER_RANK[m[2]] > TIER_RANK[best])) best = m[2];
+  }
+  if (now && year && !saved.includes(`cup.${subject}.y${year}.${now}`)) toSave.push({ child_id: childId, badge_id: `cup.${subject}.y${year}.${now}` });
+  const next = CUP_TIERS.find((t) => !best || TIER_RANK[t.key] > TIER_RANK[best]);
+  return { subject, done, total, year, tier: best, next: next ? { ...next, need: Math.ceil(next.share * total) } : null };
+}
+
+// Everything at once. Parts that cannot load are left null, so the rest still shows.
+export async function museumState(child) {
+  const safe = (p) => p.catch(() => null);
+  const [stars, maths, english, science, finds, bests, saved] = await Promise.all([
+    safe(starsEarned(child.id)),
+    safe(certificateState(child, 'maths')),
+    safe(certificateState(child, 'english')),
+    safe(certificateState(child, 'science')),
+    getFishingFinds(child.id),
+    safe(getHighlights(child.id)),
+    savedCups(child.id),
+  ]);
+  const certs = { maths, english, science };
+  const toSave = [];
+  const cups = CUP_SUBJECTS.map((s) => (certs[s.key] ? cupFor(s.key, certs[s.key], saved, child.id, toSave) : null));
+  if (toSave.length) {
+    try { await supabase.from('badges_earned').upsert(toSave, { onConflict: 'child_id,badge_id', ignoreDuplicates: true }); } catch { /* saved next visit */ }
+  }
+  return { stars, star: stars == null ? null : starStep(stars), certs, cups, finds, bests };
+}
+
+export function starStep(stars) {
+  return [...STAR_STEPS].reverse().find((s) => stars >= s.at) || null;
+}

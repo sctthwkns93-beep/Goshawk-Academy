@@ -5,7 +5,9 @@ import { applyTheme } from '../themes.js';
 import { loadImages } from '../world/sprites.js';
 import { createWorld } from '../world/engine.js';
 import { ROOMS } from '../world/maps/rooms.js';
-import { CASES, trophyProps } from '../world/maps/trophy.js';
+import { CASES, trophyProps, museumProps } from '../world/maps/trophy.js';
+import { museumState, starStep, STAR_STEPS, CUP_SUBJECTS } from '../data/trophies.js';
+import { SUPPLIES, supplySprite, spriteUrl } from '../content/fishing-art.js';
 import { getEarnedBadges } from '../data/rewards.js';
 import { checkBadges } from '../data/badge-check.js';
 import { badgeMedal } from './badge-popup.js';
@@ -80,6 +82,8 @@ export async function showWorld(child, { onBack, at = null }) {
   // Trophy room: the badges this child has earned (Map of id to date), null until loaded or if offline.
   let earned = null;
   let trophyLoad = null;
+  // Trophy room: stars, cups, certificates, supplies and best scores (js/data/trophies.js).
+  let museum = null;
 
   const leave = () => { if (current) current.stop(); current = null; onBack(); };
 
@@ -136,6 +140,7 @@ export async function showWorld(child, { onBack, at = null }) {
     if (!spot.go && current && current.sparkle) current.sparkle(spot);
     if (spot.daily) return useDaily(spot);
     if (spot.trophyCase) return openCase(spot);
+    if (spot.museum) return openMuseum(spot.museum);
     if (spot.soon) return comingSoon(spot);
     if (spot.look) {
       experiment(spot);
@@ -232,8 +237,8 @@ export async function showWorld(child, { onBack, at = null }) {
     if ((spot.surface || 'blackboard') === 'blackboard') playChalk();
     if (spot.surface === 'arcade') playBlips(4);
     if (spot.surface === 'book') playPage();
-    setSurface(spot.surface || 'blackboard', snapshot, room.subject || null);
-    open(child, { onBack: back, area: spot.area || null, title: spot.title || null, subject: room.subject || 'maths' });
+    setSurface(spot.surface || 'blackboard', snapshot, spot.subject || room.subject || null);
+    open(child, { onBack: back, area: spot.area || null, title: spot.title || null, subject: spot.subject || room.subject || 'maths' });
   }
 
   // Swap rooms behind a quick fade. from: the room we came out of.
@@ -301,7 +306,7 @@ export async function showWorld(child, { onBack, at = null }) {
   // hidden in quiet hours.
   function dress(r0) {
     let r = r0;
-    if (r.id === 'trophy' && earned) r = { ...r, props: [...r.props, ...trophyProps(earned)] };
+    if (r.id === 'trophy') r = { ...r, props: [...r.props, ...(earned ? trophyProps(earned) : []), ...museumProps(museum)] };
     if (r.bloom) {
       const steps = r.bloom.filter((b) => b.at <= bloom);
       const life = steps.some((b) => b.butterflies)
@@ -419,8 +424,12 @@ export async function showWorld(child, { onBack, at = null }) {
   function loadTrophies() {
     if (trophyLoad) return;
     const world = current;
-    trophyLoad = checkBadges(child).catch(() => []).then(() => getEarnedBadges(child.id)).then((map) => {
+    trophyLoad = Promise.all([
+      checkBadges(child).catch(() => []).then(() => getEarnedBadges(child.id)).catch(() => null),
+      museumState(child).catch(() => null),
+    ]).then(([map, state]) => {
       earned = map;
+      museum = state;
       if (world === current && room.id === 'trophy') restartHere();
     }).catch(() => { /* offline: the cases stay empty and say so when opened */ });
   }
@@ -466,6 +475,61 @@ export async function showWorld(child, { onBack, at = null }) {
     const box = document.querySelector('.overlay:last-of-type .dialog');
     if (box) box.classList.add('trophy-dialog');
     return close;
+  }
+
+  // The star, the cups, the supplies cabinet and the best scores board: a close look at each.
+  function openMuseum(kind) {
+    const m = museum;
+    const offline = () => { trophyLoad = null; loadTrophies(); return popup('Not just now', 'Could not check this just now. Check the internet connection and try again.'); };
+    if (!m) return offline();
+    playPop();
+    const row = (label, value) => el('li', { class: 'museum-row' }, el('span', {}, label), el('strong', {}, value));
+    if (kind === 'star') {
+      if (m.stars == null) return offline();
+      const step = starStep(m.stars);
+      const next = STAR_STEPS.find((s) => m.stars < s.at);
+      const words = step ? `Your star is ${step.size}.` : 'Your star appears at 100 stars.';
+      return popup('Stars earned', `You have earned ${m.stars.toLocaleString('en-GB')} stars altogether. ${words}`,
+        next ? el('p', {}, `It grows again at ${next.at.toLocaleString('en-GB')} stars.`) : el('p', {}, 'Your star is as big as it gets. Superstar!'));
+    }
+    if (kind === 'cups') {
+      return popup('Mastery cups', 'Master this year\'s topics to win a cup for each subject: bronze at a quarter, silver at half, gold for all of them.',
+        el('ul', { class: 'museum-list' }, ...CUP_SUBJECTS.map((s, i) => {
+          const c = m.cups && m.cups[i];
+          if (!c) return row(s.name, 'Could not check');
+          const have = c.tier ? `${c.tier[0].toUpperCase()}${c.tier.slice(1)} cup` : 'No cup yet';
+          const next = c.next ? `. ${c.next.name} at ${c.next.need} of ${c.total}` : '';
+          return row(s.name, `${have} (${c.done} of ${c.total} mastered${next})`);
+        })));
+    }
+    if (kind === 'supplies') {
+      const finds = m.finds || new Map();
+      return popup('School supplies', `Found while fishing at the pond: ${finds.size} of ${SUPPLIES.length}.`,
+        el('div', { class: 'supply-grid' }, ...SUPPLIES.map((sp) => {
+          const at = finds.get(sp.id);
+          return el('div', { class: `supply-tile${at ? '' : ' is-hidden'}` },
+            el('img', { src: spriteUrl(supplySprite(sp.id), 4), alt: '' }),
+            el('span', {}, at ? sp.name[0].toUpperCase() + sp.name.slice(1) : '???'));
+        })));
+    }
+    if (kind === 'scores') {
+      const b = m.bests;
+      if (!b) return offline();
+      const num = (v, unit = 'right') => (v ? `${v} ${unit}` : 'Not yet');
+      const nest = (n) => (n ? `${n.q} questions` : 'Not yet');
+      return popup('My best scores', null, el('ul', { class: 'museum-list' },
+        row('Maths quick-fire', num(b.quickfire)),
+        row('Times tables check', b.mtc ? `${b.mtc} of 25` : 'Not yet'),
+        row('Goshawk Swoop', num(b.swoop)),
+        row('Memory Pairs', num(b.pairs, 'turns')),
+        row('Flight to the Nest', nest(b.nest)),
+        row('English quick-fire', num(b.english.quickfire)),
+        row('Spelling test', b.english.spellingTest ? `${b.english.spellingTest} of 10` : 'Not yet'),
+        row('Word Swoop', num(b.english.swoop)),
+        row('Word Pairs', num(b.english.pairs, 'turns')),
+        row('Science quick-fire', num(b.science && b.science.quickfire))));
+    }
+    return null;
   }
 
   const POPUPS = {

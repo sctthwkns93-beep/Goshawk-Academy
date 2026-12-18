@@ -846,3 +846,12 @@ button.star-chip { cursor: pointer; }
 .trophy-grid .badge-name { font-size: 16px; }
 .trophy-new { display: inline-block; margin-top: 2px; padding: 1px 8px; border-radius: 999px; background: #f2c14e; color: #3a2a00; font-size: 13px; font-weight: 700; }
 @media (max-height: 640px) { .trophy-grid .badge-medal { width: 56px; height: 56px; } .trophy-grid .badge-medal svg { width: 28px; height: 28px; } }
+.museum-list { list-style: none; padding: 0; margin: 8px 0 16px; display: grid; gap: 6px; }
+.museum-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.museum-row strong { text-align: right; }
+.supply-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 8px 0 16px; }
+.supply-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; text-align: center; }
+.supply-tile img { width: 48px; height: 48px; image-rendering: pixelated; }
+.supply-tile.is-hidden img { filter: brightness(0); opacity: 0.25; }
+.supply-tile.is-hidden span { color: var(--muted); }
+@media (max-width: 400px) { .supply-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

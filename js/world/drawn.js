@@ -3,6 +3,8 @@
 // canvas context with its top left at (0, 0). sprites.js packs them all into one sheet
 // so they work like pack props. Keep the pack style: a dark outline, flat colours.
 
+import { SUPPLIES, supplySprite } from '../content/fishing-art.js';
+
 const K = '#2b2230';
 const WOOD = '#c98f4f';
 const WOOD_L = '#e0aa64';
@@ -999,4 +1001,52 @@ export const DRAWN = [
       px(g, '#c98a1e', 1, 9, 8, 2);
     },
   },
+  // The big star on the trophy room plinth, in three sizes (it grows with stars earned).
+  ...[['museum_star_s', 12], ['museum_star_m', 18], ['museum_star_l', 24]].map(([name, n]) => ({
+    name, w: n, h: n,
+    draw(g) {
+      const c = (n - 1) / 2;
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const dx = x - c; const dy = y - c * 1.08;
+        const a = Math.atan2(dx, -dy); const r = Math.hypot(dx, dy);
+        const k = Math.cos(5 * a) * 0.5 + 0.5;
+        const edge = c * (0.45 + 0.55 * Math.pow(k, 1.6));
+        if (r <= edge) px(g, r > edge - 1.2 ? '#c98a1e' : (dx < 0 && dy < 0 && r < edge * 0.6 ? '#fff0b8' : YELLOW), x, y);
+      }
+    },
+  })),
+  // Subject cups on the trophy room's three plinths.
+  ...[['cup_bronze', '#cd8b4e', '#a0612f'], ['cup_silver', '#c0c6d4', '#8a92a4'], ['cup_gold', YELLOW, '#c98a1e']].map(([name, c, d]) => ({
+    name, w: 12, h: 14,
+    draw(g) {
+      px(g, K, 1, 0, 10, 7); px(g, c, 2, 1, 8, 5); px(g, '#ffffff', 3, 1, 1, 3);
+      px(g, K, 0, 1, 1, 4); px(g, K, 11, 1, 1, 4); px(g, c, 0, 2, 1, 2); px(g, c, 11, 2, 1, 2);
+      px(g, K, 3, 7, 6, 1); px(g, d, 4, 7, 4, 1);
+      px(g, K, 5, 8, 2, 3); px(g, d, 5, 8, 2, 3);
+      px(g, K, 2, 11, 8, 3); px(g, d, 3, 11, 6, 2);
+    },
+  })),
+  // A certificate pinned on a trophy room board: one per seal colour.
+  ...['#3f7fe0', '#4cb86b', '#e0523f', '#9a63d4', '#f08a3a', '#2ec4b6', '#e0a93a', '#4a5fc4'].map((colour) => ({
+    name: `cert_pin_${colour.slice(1)}`, w: 16, h: 9,
+    draw(g) {
+      box(g, 0, 0, 16, 9, '#fbf6e6');
+      px(g, '#c9c1aa', 2, 2, 9, 1); px(g, '#c9c1aa', 2, 4, 6, 1);
+      px(g, colour, 11, 4, 3, 3);
+      px(g, RED, 7, 0, 2, 1);
+    },
+  })),
+  // A lit line on the best scores board (one for each subject's quick-fire best).
+  {
+    name: 'score_lit', w: 11, h: 4,
+    draw(g) { px(g, YELLOW, 0, 0, 11, 4); px(g, '#fff0b8', 1, 1, 4, 1); },
+  },
+  // The school supplies found while fishing, small enough for the cabinet's cubbies.
+  ...SUPPLIES.map((sp) => ({
+    name: `supply_${sp.id}`, w: 11, h: 11,
+    draw(g) {
+      g.imageSmoothingEnabled = false;
+      g.drawImage(supplySprite(sp.id), 0, 0, 18, 18, 0, 0, 11, 11);
+    },
+  })),
 ];

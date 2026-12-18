@@ -219,6 +219,15 @@ const DRAWN_BEHAVIOUR = {
   trophy_flame: { block: [0, 0] },
   trophy_book: { block: [0, 0] },
   trophy_crown: { block: [0, 0] },
+  museum_star_s: { block: [0, 0] },
+  museum_star_m: { block: [0, 0] },
+  museum_star_l: { block: [0, 0] },
+  cup_bronze: { block: [0, 0] },
+  cup_silver: { block: [0, 0] },
+  cup_gold: { block: [0, 0] },
+  ...Object.fromEntries(['3f7fe0', '4cb86b', 'e0523f', '9a63d4', 'f08a3a', '2ec4b6', 'e0a93a', '4a5fc4'].map((c) => [`cert_pin_${c}`, { block: [0, 0], layer: 'wall' }])),
+  score_lit: { block: [0, 0], layer: 'wall' },
+  ...Object.fromEntries(['calculator', 'ruler', 'pencil', 'rubber', 'sharpener', 'scissors', 'glue_stick', 'protractor', 'compass', 'pencil_case', 'highlighter', 'stapler'].map((id) => [`supply_${id}`, { block: [0, 0] }])),
 };
 
 // Where each drawn prop sits on the custom sheet (the cone takes the top left corner).

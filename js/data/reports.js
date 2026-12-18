@@ -60,6 +60,9 @@ export async function getHighlights(childId) {
       pairs: turnsOf('english_game_pairs'),
       nest: nestOf('english_game_nest'),
     },
+    science: {
+      quickfire: most(of('science_quickfire')),
+    },
   };
 }
 

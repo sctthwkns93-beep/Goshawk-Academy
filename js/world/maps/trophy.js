@@ -9,6 +9,7 @@
 // Every display starts empty and fills as the child earns things (filled in by world.js,
 // trophyDress: a trophy prop stands on the case for each badge earned).
 import { BADGES } from '../../data/badges.js';
+import { SUPPLIES } from '../../content/fishing-art.js';
 
 const W = 28;
 const FLOOR_ROW = '#' + '.'.repeat(W - 2) + '#';
@@ -32,8 +33,6 @@ export const CASES = AREAS.flatMap((a) => {
     badges: list.slice(i * PER_CASE, (i + 1) * PER_CASE),
   }));
 });
-
-const TROPHY_SOON = { soon: true, popup: 'trophy' };
 
 export const TROPHY_ROOM = {
   id: 'trophy',
@@ -77,13 +76,14 @@ export const TROPHY_ROOM = {
       id: c.id, x: c.x, y: c.y, w: 4, h: 2, label: 'Look in the case', colour: c.area.colour, trophyCase: c.id,
       ...(c.id.endsWith('_1') ? { tag: c.area.name } : {}),
     })),
-    { id: 'supplies', x: 12, y: 2, w: 4, h: 2, label: 'Look at the school supplies', tag: 'School supplies', colour: 'trophy', ...TROPHY_SOON },
-    { id: 'star', x: 13, y: 9, w: 2, h: 2, label: 'Look at the star', tag: 'Stars', colour: 'trophy', ...TROPHY_SOON },
-    { id: 'cups', x: 12, y: 14, w: 4, h: 2, label: 'Look at the cups', tag: 'Mastery cups', colour: 'trophy', ...TROPHY_SOON },
-    { id: 'certs_maths', x: 2, y: 1, w: 4, h: 2, label: 'Look at the Maths certificates', colour: 'maths', ...TROPHY_SOON },
-    { id: 'certs_english', x: 7, y: 1, w: 4, h: 2, label: 'Look at the English certificates', colour: 'english', ...TROPHY_SOON },
-    { id: 'certs_science', x: 17, y: 1, w: 4, h: 2, label: 'Look at the Science certificates', colour: 'science', ...TROPHY_SOON },
-    { id: 'scores', x: 22, y: 1, w: 4, h: 2, label: 'Look at the best scores', tag: 'Best scores', colour: 'trophy', ...TROPHY_SOON },
+    { id: 'supplies', x: 12, y: 2, w: 4, h: 2, label: 'Look at the school supplies', tag: 'School supplies', colour: 'trophy', museum: 'supplies' },
+    { id: 'star', x: 13, y: 9, w: 2, h: 2, label: 'Look at the star', tag: 'Stars', colour: 'trophy', museum: 'star' },
+    { id: 'cups', x: 12, y: 14, w: 4, h: 2, label: 'Look at the cups', tag: 'Mastery cups', colour: 'trophy', museum: 'cups' },
+    // The certificate boards open the same certificates page as the classrooms' work boards.
+    { id: 'certs_maths', x: 2, y: 1, w: 4, h: 2, label: 'Look at the Maths certificates', colour: 'maths', open: 'certificates', surface: 'workbook', subject: 'maths' },
+    { id: 'certs_english', x: 7, y: 1, w: 4, h: 2, label: 'Look at the English certificates', colour: 'english', open: 'certificates', surface: 'workbook', subject: 'english' },
+    { id: 'certs_science', x: 17, y: 1, w: 4, h: 2, label: 'Look at the Science certificates', colour: 'science', open: 'certificates', surface: 'workbook', subject: 'science' },
+    { id: 'scores', x: 22, y: 1, w: 4, h: 2, label: 'Look at my best scores', tag: 'Best scores', colour: 'trophy', museum: 'scores' },
   ],
   start: { x: 13, y: 21, dir: 'up' },
 };
@@ -101,4 +101,43 @@ export function trophyProps(earned) {
   return CASES.flatMap((c) => c.badges.map((b, i) => (earned.has(b.id)
     ? { name: TROPHY_FOR_ICON[b.icon] || 'trophy_cup', x: c.x, y: c.y, ox: 1 + i * 15, oy: -4, sort: 17 }
     : null)).filter(Boolean));
+}
+
+// Where the certificate boards hang (left tile on the back wall) for each subject.
+const CERT_BOARDS = { maths: 2, english: 7, science: 17 };
+
+// Everything else on show, from museumState() in js/data/trophies.js. Pixel nudges (ox, oy) line
+// each piece up with the plinth, board or cubby it sits on; sort draws it just after that furniture.
+export function museumProps(state) {
+  if (!state) return [];
+  const out = [];
+  // The big star stands on its plinth, centred on the carpet (x 224 in pixels).
+  const step = state.star;
+  if (step) {
+    const n = { museum_star_s: 12, museum_star_m: 18, museum_star_l: 24 }[step.prop];
+    const th = Math.ceil(n / 16);
+    const tw = th;
+    out.push({ name: step.prop, x: 13, y: 8, ox: 224 - n / 2 - (13 * 16 + Math.floor((tw * 16 - n) / 2)), oy: 27 - th * 16, sort: 17 });
+  }
+  // Cups on the three plinths: Maths, English, Science.
+  (state.cups || []).forEach((cup, i) => {
+    if (cup && cup.tier) out.push({ name: `cup_${cup.tier}`, x: 12, y: 13, ox: 2 + i * 22, oy: 15, sort: 33 });
+  });
+  // Earned certificates pinned on their board, up to six (3 across, 2 down).
+  for (const [subject, bx] of Object.entries(CERT_BOARDS)) {
+    const areas = (state.certs && state.certs[subject]) || [];
+    areas.filter((a) => a.earned).slice(0, 6).forEach((a, i) => {
+      out.push({ name: `cert_pin_${(a.colour || '#3f7fe0').slice(1)}`, x: bx, y: 1, ox: 6 + (i % 3) * 18, oy: 4 + Math.floor(i / 3) * 10 });
+    });
+  }
+  // School supplies in the cabinet's cubbies (4 across, 3 shelves), in the fishing game's order.
+  SUPPLIES.forEach((sp, i) => {
+    if (state.finds && state.finds.has(sp.id)) out.push({ name: `supply_${sp.id}`, x: 12, y: 0, ox: 4 + (i % 4) * 14, oy: 10 + Math.floor(i / 4) * 14, sort: 49 });
+  });
+  // Best scores board: a line lights up for each subject's quick-fire best.
+  const b = state.bests;
+  if (b) [b.quickfire, b.english && b.english.quickfire, b.science && b.science.quickfire].forEach((v, i) => {
+    if (v) out.push({ name: 'score_lit', x: 22, y: 1, ox: 46, oy: 3 + i * 6 });
+  });
+  return out;
 }
