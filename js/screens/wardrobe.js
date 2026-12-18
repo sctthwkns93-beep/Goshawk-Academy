@@ -4,12 +4,17 @@
 // Wardrobe at the bathroom mirror. Tapping a style tries it on; Equip keeps a free or owned one;
 // Buy (after a confirm box) spends stars. Let's go! saves, putting back anything tried on but
 // not bought. Saved in the child's avatar as avatar.character. Prices: js/data/wardrobe.js.
+// The fun (D3): the character breathes, turns to face you when trying something on, spins with
+// sparkles and a ta-da when something is equipped; stars fly into a bought item with a coin
+// jingle; tiles pop when tapped; the mirror shows a faint reflection with light sweeping across;
+// steam drifts over the frosted room. All of it is skipped when the device asks for less motion.
 import { el, show, backTo, confirmBox, message } from '../ui.js';
 import { icon } from '../icons.js';
 import { applyTheme } from '../themes.js';
 import { saveAvatar, getOwnedItemIds } from '../data/avatar.js';
 import { cachedStars, getStarBalance, buyItem } from '../data/rewards.js';
-import { CATEGORIES, FREE_OUTFIT, price, isOwned, shopItem, styleName } from '../data/wardrobe.js';
+import { CATEGORIES, FREE_OUTFIT, price, isOwned, isRare, shopItem, styleName } from '../data/wardrobe.js';
+import { playTada, playCoins } from '../engine/sounds.js';
 import { characterOf, characterSheets, characterPreview, partColour } from '../world/character.js';
 
 const BACKDROP = 'img/world/bathroom-backdrop.jpg';
@@ -42,8 +47,58 @@ export function showWardrobe(child, { first = false, backdrop = null, onDone, on
   const trialBadge = el('div', { class: 'wd-trying', hidden: true }, 'Trying on');
   const dots = el('div', { class: 'wd-dots' });
   const mirror = el('button', { class: 'wd-mirror', 'aria-label': 'Turn round', onclick: () => { turn = (turn + 1) % 4; } },
-    el('span', { class: 'wd-glass' }), stage,
+    el('span', { class: 'wd-reflect', style: `background-image:url(${backdrop || BACKDROP})` }),
+    el('span', { class: 'wd-sweep' }), el('span', { class: 'wd-glass' }), stage,
     el('span', { class: 'wd-spark s1' }, '✦'), el('span', { class: 'wd-spark s2' }, '✦'), el('span', { class: 'wd-spark s3' }, '✦'));
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Turn to face the child for a moment and hop (a new thing tried on).
+  function peek() {
+    turn = 3;
+    if (still) return;
+    stage.classList.remove('wd-peek');
+    void stage.offsetWidth;
+    stage.classList.add('wd-peek');
+  }
+
+  // Equip moment: a quick spin, a burst of sparkles and a ta-da.
+  function celebrate() {
+    playTada();
+    if (still) return;
+    [0, 1, 2, 3, 0, 1, 2, 3].forEach((d, i) => setTimeout(() => { turn = d; }, i * 70));
+    setTimeout(() => { turn = 3; }, 600);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const s = el('span', { class: 'wd-burst', style: `--dx:${Math.round(Math.cos(a) * 120)}px;--dy:${Math.round(Math.sin(a) * 140)}px;animation-delay:${(i % 3) * 40}ms` }, i % 2 ? '✦' : '★');
+      mirror.append(s);
+      setTimeout(() => s.remove(), 1000);
+    }
+  }
+
+  // Buy moment: stars fly from the star counter into the item while the counter ticks down.
+  function flyStars(target, from, to) {
+    playCoins();
+    const steps = 12;
+    for (let i = 1; i <= steps; i++) setTimeout(() => { starChip.lastChild.textContent = String(Math.round(from + ((to - from) * i) / steps)); }, i * 50);
+    if (still || !target) return;
+    const a = starChip.getBoundingClientRect();
+    const b = target.getBoundingClientRect();
+    for (let i = 0; i < 7; i++) {
+      const s = el('span', { class: 'wd-fly' }, icon('star'));
+      s.style.left = `${a.left + a.width / 2 - 12}px`;
+      s.style.top = `${a.top + a.height / 2 - 12}px`;
+      document.body.append(s);
+      const dx = b.left + b.width / 2 - (a.left + a.width / 2);
+      const dy = b.top + b.height / 2 - (a.top + a.height / 2);
+      const bend = (i - 3) * 18;
+      s.animate([
+        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+        { transform: `translate(${dx / 2 + bend}px, ${dy / 2 - 60}px) scale(1.3)`, opacity: 1 },
+        { transform: `translate(${dx}px, ${dy}px) scale(0.5)`, opacity: 0.2 },
+      ], { duration: 650, delay: i * 60, easing: 'ease-in', fill: 'forwards' }).onfinish = () => s.remove();
+    }
+  }
+
   const loop = (t) => {
     if (!stage.isConnected && drawn > 0) return;
     if (sheets) {
@@ -84,6 +139,13 @@ export function showWardrobe(child, { first = false, backdrop = null, onDone, on
     return el('span', { class: `wd-price${stars < p ? ' wd-dear' : ''}` }, icon('star'), String(p));
   }
 
+  // The newly chosen tile does a small gold bounce.
+  function pop() {
+    if (still) return;
+    const on = grid.querySelector('.wd-on');
+    if (on) on.classList.add('wd-pop');
+  }
+
   function drawGrid() {
     const on = cat.get(trying);
     grid.replaceChildren(...cat.styles.map((style) => {
@@ -92,11 +154,12 @@ export function showWardrobe(child, { first = false, backdrop = null, onDone, on
       const p = price(cat.key, style);
       const mine = isOwned(owned, cat.key, style);
       return el('button', {
-        class: `wd-cell${style === on ? ' wd-on' : ''}`, 'aria-pressed': String(style === on),
+        class: `wd-cell${style === on ? ' wd-on' : ''}${isRare(cat.key, style) ? ' wd-rare' : ''}`, 'aria-pressed': String(style === on),
         'aria-label': `${styleName(cat.key, style)}${p && !mine ? `, ${p} stars` : ''}`,
-        onclick: () => { trying = cat.set(trying, style); redraw(); drawGrid(); drawSide(); },
+        onclick: () => { trying = cat.set(trying, style); peek(); redraw(); drawGrid(); drawSide(); pop(); },
       },
         p > 0 ? el('span', { class: `wd-corner ${mine ? 'wd-tick' : 'wd-lock'}` }, mine ? '✓' : '🔒') : null,
+        isRare(cat.key, style) ? el('span', { class: 'wd-ribbon' }, 'Rare') : null,
         thumb, label(style));
     }));
   }
@@ -108,7 +171,7 @@ export function showWardrobe(child, { first = false, backdrop = null, onDone, on
     dots.replaceChildren(...(cols && cols.length > 1 ? cols.map((col) => {
       const dot = el('button', {
         class: `wd-dot${cat.colourOf(trying) === col ? ' wd-on' : ''}`, 'aria-label': `Colour ${col}`,
-        onclick: () => { trying = cat.set(trying, style, col); redraw(); drawGrid(); drawSide(); },
+        onclick: () => { trying = cat.set(trying, style, col); peek(); redraw(); drawGrid(); drawSide(); pop(); },
       });
       partColour(cat.key, style, col).then((c) => { dot.style.background = c; });
       return dot;
@@ -120,7 +183,7 @@ export function showWardrobe(child, { first = false, backdrop = null, onDone, on
     if (mine) {
       action.textContent = same ? 'Equipped ✓' : 'Equip';
       action.classList.add(same ? 'wd-done' : 'wd-equip');
-      action.onclick = () => { wearing = keepable(trying); drawSide(); };
+      action.onclick = () => { if (!same) celebrate(); wearing = keepable(trying); drawSide(); };
     } else {
       const p = price(cat.key, style);
       if (stars < p) {
@@ -141,12 +204,12 @@ export function showWardrobe(child, { first = false, backdrop = null, onDone, on
     if (!yes) return;
     note.replaceChildren();
     try {
+      const before = stars;
       stars = await buyItem(child.id, shopItem(cat.key, style));
       owned.add(shopItem(cat.key, style).id);
       wearing = keepable(trying);
-      drawStars();
-      drawGrid();
-      drawSide();
+      flyStars(grid.querySelector('.wd-on'), before, stars);
+      setTimeout(() => { drawGrid(); drawSide(); celebrate(); }, still ? 0 : 800);
     } catch (e) {
       note.replaceChildren(message(e && e.message === 'not_enough' ? 'Not enough stars yet.' : 'Could not buy it. Check the internet connection.'));
     }
@@ -170,6 +233,7 @@ export function showWardrobe(child, { first = false, backdrop = null, onDone, on
   const name = (child.nickname || '').trim();
   show(backTo(el('div', { class: 'wd' },
     el('div', { class: 'wd-backdrop', style: `background-image:url(${backdrop || BACKDROP})` }),
+    el('div', { class: 'wd-steam', 'aria-hidden': 'true' }, ...[1, 2, 3, 4, 5, 6, 7].map((i) => el('span', { class: `p${i}` }))),
     onBack ? el('button', { class: 'icon-btn wd-back', 'aria-label': 'Back', onclick: onBack }, '‹') : null,
     el('div', { class: 'wd-wrap' },
       el('div', { class: 'wd-left' }, trialBadge, mirror, dots,

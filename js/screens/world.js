@@ -83,7 +83,8 @@ let current = null;
 export async function showWorld(child, { onBack, at = null }) {
   // First Play: the child makes their character before arriving in the hall.
   if (needsCharacter(child)) {
-    showWardrobe(child, { first: true, onBack, onDone: () => showWorld(child, { onBack, at }) });
+    // After making the character, the child arrives at the hall's entrance (its normal start).
+    showWardrobe(child, { first: true, onBack, onDone: () => showWorld(child, { onBack }) });
     return;
   }
   clearSurface();
@@ -250,10 +251,10 @@ export async function showWorld(child, { onBack, at = null }) {
     busy = true;
     let snapshot = null;
     try { snapshot = canvas.toDataURL('image/jpeg', 0.7); } catch { snapshot = null; }
-    const at = current.position();
     current.stop();
     current = null;
-    const back = () => showWorld(child, { onBack, at: { room: room.id, entry: { x: at.x, y: at.y, dir: 'up' } } });
+    // Back on the mat in front of the mirror, facing the room.
+    const back = () => showWorld(child, { onBack, at: { room: room.id, entry: room.mat || { x: 9, y: 4, dir: 'down' } } });
     showWardrobe(child, { backdrop: snapshot, onBack: back, onDone: back });
   }
 

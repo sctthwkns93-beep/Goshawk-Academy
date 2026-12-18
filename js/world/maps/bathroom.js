@@ -75,4 +75,6 @@ export const BATHROOM = {
     { id: 'mirror', x: 9, y: 3, w: 3, h: 1, label: 'Look in the mirror', tag: 'Wardrobe', colour: 'bathroom', wardrobe: true },
   ],
   start: { x: 9, y: 12, dir: 'up' },
+  // Where the character stands after leaving the Wardrobe: the mat in front of the mirror.
+  mat: { x: 9, y: 4, dir: 'down' },
 };

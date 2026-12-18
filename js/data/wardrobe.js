@@ -12,13 +12,17 @@ const band = (list, price) => Object.fromEntries(list.map((n) => [n, price]));
 const OUTFIT_PRICE = {
   ...band([2, 3, 4, 5, 10, 11, 12, 13, 14], 50),
   ...band([6, 7, 8, 9, 15, 16, 17, 18, 19, 20, 21, 22, 23], 100),
-  ...band([24, 25, 26, 27, 28, 29, 30, 31, 32, 33], 200),
+  ...band([24, 25, 26, 27, 28, 29, 31, 32, 33], 200),
+  // The rarest outfit (Scott, 18 Dec 2026: one 500 star item in each menu).
+  30: 500,
 };
 // Extras: glasses and caps 50, hats and backpacks 100, the silly ones 200.
 const ACC_PRICE = {
   ...band([4, 11, 15, 16], 50),
   ...band([3, 5, 6, 8, 12, 13, 14, 17, 18], 100),
-  ...band([1, 2, 7, 9, 10, 19], 200),
+  ...band([1, 7, 9, 10, 19], 200),
+  // The rarest extra: the bee.
+  2: 500,
 };
 
 const nums = (o) => Object.keys(o).map(Number).sort((a, b) => a - b);
@@ -46,6 +50,9 @@ export function price(cat, style) {
   if (cat === 'acc') return style ? ACC_PRICE[style] || 100 : 0;
   return 0;
 }
+
+// The one rarest item in a menu (it gets a gold shimmer).
+export const isRare = (cat, style) => price(cat, style) >= 500;
 
 export const itemId = (cat, style) => `cg_${cat}_${style}`;
 

@@ -320,3 +320,20 @@ export function playFanfare() {
   [[523.3, 0], [523.3, 0.18], [523.3, 0.36], [659.3, 0.54], [784, 0.9], [659.3, 1.2], [784, 1.38], [1046.5, 1.6]]
     .forEach(([f, t], i) => note(a, f, t, i === 7 ? 0.7 : 0.22, { type: 'triangle', volume: 0.07 }));
 }
+
+// Wardrobe: a soft "ta-da" when something is equipped.
+export function playTada() {
+  const a = audio();
+  if (!a) return;
+  note(a, 784, 0, 0.12, { type: 'triangle', volume: 0.12 });
+  note(a, 1046.5, 0.1, 0.35, { type: 'triangle', volume: 0.14 });
+  note(a, 1318.5, 0.1, 0.35, { volume: 0.06 });
+}
+
+// Wardrobe: a coin jingle when something is bought.
+export function playCoins(count = 5) {
+  const a = audio();
+  if (!a) return;
+  for (let i = 0; i < count; i++) note(a, 1900 + (i % 2) * 500, i * 0.07, 0.09, { type: 'square', volume: 0.03 });
+  note(a, 2637, count * 0.07, 0.3, { volume: 0.05 });
+}
