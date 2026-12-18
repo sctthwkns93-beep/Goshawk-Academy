@@ -57,7 +57,8 @@ export const TROPHY_ROOM = {
     { name: 'cert_board_science', x: 17, y: 1 },
     { name: 'score_board', x: 22, y: 1 },
     // Down the middle of the carpet.
-    { name: 'star_plinth', x: 13, y: 9 },
+    // The plinth is 36 pixels wide, so it is nudged back to sit on the middle of the carpet.
+    { name: 'star_plinth', x: 13, y: 9, ox: -8 },
     { name: 'cup_plinths', x: 12, y: 14 },
     ...CASES.map((c) => ({ name: 'trophy_case', x: c.x, y: c.y })),
     // Plants: one in each corner and one either side of the door.
