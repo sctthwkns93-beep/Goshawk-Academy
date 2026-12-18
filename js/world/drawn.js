@@ -1001,7 +1001,17 @@ export const DRAWN = [
       px(g, '#c98a1e', 1, 9, 8, 2);
     },
   },
-  // The big star on the trophy room plinth, in three sizes (it grows with stars earned).
+  // A soft golden glow behind the big star once it shines (500 stars).
+  {
+    name: 'museum_star_glow', w: 32, h: 32,
+    draw(g) {
+      for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+        const r = Math.hypot(x - 15.5, y - 15.5);
+        if (r < 16) px(g, `rgba(255, 226, 120, ${(0.55 * (1 - r / 16)).toFixed(2)})`, x, y);
+      }
+    },
+  },
+  // The big star on the trophy room plinth (small and medium sizes kept for later use).
   ...[['museum_star_s', 12], ['museum_star_m', 18], ['museum_star_l', 24]].map(([name, n]) => ({
     name, w: n, h: n,
     draw(g) {

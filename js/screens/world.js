@@ -437,7 +437,10 @@ export async function showWorld(child, { onBack, at = null }) {
   // New trophies twinkle now and then until their case has been looked at.
   const twinkle = setInterval(() => {
     if (!canvas.isConnected) { clearInterval(twinkle); return; }
-    if (!current || busy || room.id !== 'trophy' || !earned) return;
+    if (!current || busy || room.id !== 'trophy') return;
+    // A sparkling star at 1,000 stars.
+    if (museum && museum.star && museum.star.look === 'sparkling' && Math.random() < 0.6) current.sparkle({ x: 13, y: 8, w: 2, h: 1 });
+    if (!earned) return;
     const seen = seenTrophies();
     const fresh = CASES.filter((c) => c.badges.some((b) => earned.has(b.id) && !seen.has(b.id)));
     if (!fresh.length) return;
@@ -488,9 +491,9 @@ export async function showWorld(child, { onBack, at = null }) {
       if (m.stars == null) return offline();
       const step = starStep(m.stars);
       const next = STAR_STEPS.find((s) => m.stars < s.at);
-      const words = step ? `Your star is ${step.size}.` : 'Your star appears at 100 stars.';
+      const words = step ? step.words : 'Your star appears at 100 stars.';
       return popup('Stars earned', `You have earned ${m.stars.toLocaleString('en-GB')} stars altogether. ${words}`,
-        next ? el('p', {}, `It grows again at ${next.at.toLocaleString('en-GB')} stars.`) : el('p', {}, 'Your star is as big as it gets. Superstar!'));
+        next ? el('p', {}, `At ${next.at.toLocaleString('en-GB')} stars it ${next.look === 'plain' ? 'goes up on its plinth' : next.look === 'shining' ? 'starts to shine' : 'starts to sparkle'}.`) : null);
     }
     if (kind === 'cups') {
       return popup('Mastery cups', 'Master this year\'s topics to win a cup for each subject: bronze at a quarter, silver at half, gold for all of them.',

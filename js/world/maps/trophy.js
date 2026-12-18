@@ -77,7 +77,7 @@ export const TROPHY_ROOM = {
       ...(c.id.endsWith('_1') ? { tag: c.area.name } : {}),
     })),
     { id: 'supplies', x: 12, y: 2, w: 4, h: 2, label: 'Look at the school supplies', tag: 'School supplies', colour: 'trophy', museum: 'supplies' },
-    { id: 'star', x: 13, y: 9, w: 2, h: 2, label: 'Look at the star', tag: 'Stars', colour: 'trophy', museum: 'star' },
+    { id: 'star', x: 13, y: 8, w: 2, h: 3, label: 'Look at the star', tag: 'Stars', colour: 'trophy', museum: 'star' },
     { id: 'cups', x: 12, y: 14, w: 4, h: 2, label: 'Look at the cups', tag: 'Mastery cups', colour: 'trophy', museum: 'cups' },
     // The certificate boards open the same certificates page as the classrooms' work boards.
     { id: 'certs_maths', x: 2, y: 1, w: 4, h: 2, label: 'Look at the Maths certificates', colour: 'maths', open: 'certificates', surface: 'workbook', subject: 'maths' },
@@ -111,13 +111,11 @@ const CERT_BOARDS = { maths: 2, english: 7, science: 17 };
 export function museumProps(state) {
   if (!state) return [];
   const out = [];
-  // The big star stands on its plinth, centred on the carpet (x 224 in pixels).
-  const step = state.star;
-  if (step) {
-    const n = { museum_star_s: 12, museum_star_m: 18, museum_star_l: 24 }[step.prop];
-    const th = Math.ceil(n / 16);
-    const tw = th;
-    out.push({ name: step.prop, x: 13, y: 8, ox: 224 - n / 2 - (13 * 16 + Math.floor((tw * 16 - n) / 2)), oy: 27 - th * 16, sort: 17 });
+  // The big star stands on its plinth, centred on the carpet, with a glow behind it once it shines.
+  // Sparkles at 1,000 stars come from world.js.
+  if (state.star) {
+    if (state.star.look !== 'plain') out.push({ name: 'museum_star_glow', x: 13, y: 8, oy: -1, sort: 16 });
+    out.push({ name: 'museum_star_l', x: 13, y: 8, ox: 0, oy: -5, sort: 17 });
   }
   // Cups on the three plinths: Maths, English, Science.
   (state.cups || []).forEach((cup, i) => {

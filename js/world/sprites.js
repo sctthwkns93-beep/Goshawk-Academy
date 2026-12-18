@@ -219,6 +219,7 @@ const DRAWN_BEHAVIOUR = {
   trophy_flame: { block: [0, 0] },
   trophy_book: { block: [0, 0] },
   trophy_crown: { block: [0, 0] },
+  museum_star_glow: { block: [0, 0] },
   museum_star_s: { block: [0, 0] },
   museum_star_m: { block: [0, 0] },
   museum_star_l: { block: [0, 0] },

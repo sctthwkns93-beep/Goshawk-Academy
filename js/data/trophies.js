@@ -7,11 +7,12 @@ import { certificateState } from '../screens/maths/certificates.js';
 import { getFishingFinds } from './fishing.js';
 import { getHighlights } from './reports.js';
 
-// The big star grows as the child earns stars (all stars ever earned, so shopping never shrinks it).
+// The big star (all stars ever earned, so shopping never dims it). Always the same large size
+// (Scott, 18 Dec 2026): it appears at 100 stars, shines at 500 and sparkles at 1,000.
 export const STAR_STEPS = [
-  { at: 100, size: 'small', prop: 'museum_star_s' },
-  { at: 500, size: 'medium', prop: 'museum_star_m' },
-  { at: 1000, size: 'large', prop: 'museum_star_l' },
+  { at: 100, look: 'plain', words: 'Your star is up on its plinth.' },
+  { at: 500, look: 'shining', words: 'Your star is shining.' },
+  { at: 1000, look: 'sparkling', words: 'Your star is sparkling. Superstar!' },
 ];
 
 // Subject cups: share of this year's topics mastered (the same counting as the certificates).
