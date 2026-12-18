@@ -917,12 +917,12 @@ export const DRAWN = [
   },
   // A red museum carpet runner with a gold edge, 4 tiles wide (drawn on the floor).
   {
-    name: 'carpet_runner', w: 64, h: 272,
+    name: 'carpet_runner', w: 64, h: 304,
     draw(g) {
-      px(g, '#8f2f3c', 0, 0, 64, 272);
-      px(g, YELLOW, 3, 0, 1, 272); px(g, YELLOW, 60, 0, 1, 272);
-      px(g, '#7a2532', 0, 0, 2, 272); px(g, '#7a2532', 62, 0, 2, 272);
-      for (let y = 8; y < 272; y += 16) px(g, '#a33a48', 30, y, 4, 4);
+      px(g, '#8f2f3c', 0, 0, 64, 304);
+      px(g, YELLOW, 3, 0, 1, 304); px(g, YELLOW, 60, 0, 1, 304);
+      px(g, '#7a2532', 0, 0, 2, 304); px(g, '#7a2532', 62, 0, 2, 304);
+      for (let y = 8; y < 304; y += 16) px(g, '#a33a48', 30, y, 4, 4);
     },
   },
   // A certificate board for the wall, 4 tiles wide. Six empty frames; earned certificates are
