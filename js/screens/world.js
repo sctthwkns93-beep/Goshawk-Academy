@@ -35,7 +35,7 @@ import { dailyState, starsWaiting, collectTasks, handInLost, carrying, setCarryi
 import { localDay } from '../data/progress.js';
 import { bloomCount, lastSeenBloom, setSeenBloom } from '../data/bloom.js';
 import { canSpeak, speak } from '../engine/voice.js';
-import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, playRumble, playClink, playTwinkle, playGrow, playGloop, playPage, playJumble, playFlap, playClack, playShuffle, playTrickle, playSplash, playBell, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
+import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, playRumble, playClink, playTwinkle, playGrow, playGloop, playPage, playJumble, playFlap, playClack, playShuffle, playChatter, playFanfare, playTrickle, playSplash, playBell, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
 
 // The Map button's picture: a pixel pin over a map tile (16 x 16, drawn in code).
 const MAP_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="7" width="14" height="8" fill="#1d1b2a"/><rect x="2" y="8" width="12" height="6" fill="#6bbf59"/><rect x="2" y="10" width="12" height="1" fill="#4a9a45"/><rect x="6" y="8" width="1" height="6" fill="#4a9a45"/><rect x="10" y="8" width="1" height="6" fill="#4a9a45"/><rect x="10" y="12" width="4" height="2" fill="#6fc3e8"/><rect x="5" y="1" width="6" height="1" fill="#1d1b2a"/><rect x="4" y="2" width="8" height="5" fill="#1d1b2a"/><rect x="5" y="7" width="6" height="1" fill="#1d1b2a"/><rect x="6" y="8" width="4" height="1" fill="#1d1b2a"/><rect x="7" y="9" width="2" height="1" fill="#1d1b2a"/><rect x="5" y="2" width="6" height="1" fill="#e0523f"/><rect x="5" y="3" width="6" height="3" fill="#e0523f"/><rect x="6" y="6" width="4" height="1" fill="#e0523f"/><rect x="7" y="7" width="2" height="1" fill="#e0523f"/><rect x="6" y="3" width="2" height="2" fill="#ffffff"/></svg>';
@@ -181,9 +181,9 @@ export async function showWorld(child, { onBack, at = null }) {
   }
 
   // An experiment (spot.fx): the room plays its animation and sound alongside the fun fact.
-  const FX_SOUND = { fish: playPlop, beakers: playBubbles, volcano: playRumble, magnets: playClink, telescope: playTwinkle, plant: playGrow, letters: playJumble, book: playFlap, typewriter: playClack, bookcase: playShuffle };
+  const FX_SOUND = { fish: playPlop, beakers: playBubbles, volcano: playRumble, magnets: playClink, telescope: playTwinkle, plant: playGrow, letters: playJumble, book: playFlap, typewriter: playClack, bookcase: playShuffle, statue: playFlap, musicbox: playFanfare };
   // How each room resident sounds when they speak.
-  const VOICE = { owl: playHoot, axel: playBlub, inkwell: playGloop };
+  const VOICE = { owl: playHoot, axel: playBlub, inkwell: playGloop, magpie: playChatter };
   function experiment(spot) {
     if (!spot.fx || !current) return;
     current.play(spot);
@@ -193,6 +193,13 @@ export async function showWorld(child, { onBack, at = null }) {
   // The owl teacher says hello with the child's name. auto: shown on coming into the room, so
   // it stays until closed or for a few seconds, even when the goshawk is not next to her.
   function owlSays(spot, auto) {
+    // Maggie the Magpie: when tapped, a tip about the nearest goal (once the trophy room has loaded).
+    const tip = spot.talk === 'magpie' && !auto ? magpieTip() : null;
+    if (tip) {
+      showCard(spot, 'Maggie the Magpie', tip.id, tip.text, false);
+      playChatter();
+      return;
+    }
     const { name, id, text } = residentGreeting(spot.talk, child.nickname, new Date(), owlTurn++);
     showCard(spot, name, id, text, auto);
     (VOICE[spot.talk] || playHoot)();
@@ -491,6 +498,39 @@ export async function showWorld(child, { onBack, at = null }) {
     const box = document.querySelector('.overlay:last-of-type .dialog');
     if (box) box.classList.add('trophy-dialog');
     return close;
+  }
+
+  // Maggie the Magpie's tips: the goals the child is closest to, one per tap in turn.
+  let tipTurn = 0;
+  function magpieTip() {
+    const m = museum;
+    if (!m) return null;
+    const tips = [];
+    if (m.stars != null) {
+      const next = STAR_STEPS.find((s) => m.stars < s.at);
+      if (next) {
+        const left = next.at - m.stars;
+        const what = next.look === 'plain' ? 'your star goes up on its plinth' : next.look === 'shining' ? 'your star starts to shine' : 'your star starts to sparkle';
+        tips.push({ id: 'world.magpie.tip.stars', text: `Only ${left.toLocaleString('en-GB')} more ${left === 1 ? 'star' : 'stars'} until ${what}!` });
+      }
+    }
+    const cups = (m.cups || []).filter((c) => c && c.next && c.total).map((c) => ({ ...c, gap: c.next.need - c.done })).filter((c) => c.gap > 0).sort((a, b) => a.gap - b.gap);
+    if (cups.length) {
+      const c = cups[0];
+      const subject = CUP_SUBJECTS.find((s) => s.key === c.subject).name;
+      tips.push({ id: 'world.magpie.tip.cup', text: `Master ${c.gap} more ${subject} ${c.gap === 1 ? 'topic' : 'topics'} and you win the ${c.next.name.toLowerCase()} ${subject} cup.` });
+    }
+    const near = Object.values(m.certs || {}).flat().filter((a) => a && !a.earned && a.total && a.done < a.total).sort((a, b) => (b.done / b.total) - (a.done / a.total))[0];
+    if (near && near.done > 0) {
+      const left = near.total - near.done;
+      tips.push({ id: 'world.magpie.tip.cert', text: `You are ${left} away from the ${near.name} certificate. ${left === 1 ? 'So close!' : 'Keep going!'}` });
+    }
+    if (m.finds && m.finds.size < SUPPLIES.length) {
+      const left = SUPPLIES.length - m.finds.size;
+      tips.push({ id: 'world.magpie.tip.supplies', text: `There ${left === 1 ? 'is still 1 school supply' : `are still ${left} school supplies`} lost in the pond. Shiny things! Go fishing and find them.` });
+    }
+    if (!tips.length) tips.push({ id: 'world.magpie.tip.all', text: 'You have filled my museum with treasures. I could not be prouder!' });
+    return tips[tipTurn++ % tips.length];
   }
 
   // The star, the cups, the supplies cabinet and the best scores board: a close look at each.

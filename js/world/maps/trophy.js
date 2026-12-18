@@ -65,13 +65,17 @@ export const TROPHY_ROOM = {
     { name: 'window_side', x: 0, y: 15 },
     { name: 'window_side_r', x: 27, y: 6 },
     { name: 'window_side_r', x: 27, y: 15 },
-    // Plants: one in each corner and one either side of the door.
+    // Maggie the Magpie, the curator, beside the supplies cabinet (a small plant on the other side).
+    { name: 'magpie_curator', x: 16, y: 2 },
+    { name: 'pot_plant_b', x: 11, y: 3 },
+    // Either side of the door: the golden goshawk statue and the music box.
+    { name: 'goshawk_statue', x: 10, y: 19 },
+    { name: 'music_box', x: 16, y: 19 },
+    // Plants in each corner.
     { name: 'plant', x: 1, y: 3 },
     { name: 'plant', x: 26, y: 3 },
     { name: 'plant', x: 1, y: 20 },
     { name: 'plant', x: 26, y: 20 },
-    { name: 'plant', x: 10, y: 20 },
-    { name: 'plant', x: 16, y: 20 },
   ],
   // Tall windows in both side walls, with sunlight across the floor and dust floating in it.
   // The light follows the real clock like the hall, and the cases glow in the evening.
@@ -90,6 +94,9 @@ export const TROPHY_ROOM = {
       id: c.id, x: c.x, y: c.y, w: 4, h: 2, label: 'Look in the case', colour: c.area.colour, trophyCase: c.id,
       ...(c.id.endsWith('_1') ? { tag: c.area.name } : {}),
     })),
+    { id: 'magpie', x: 16, y: 3, w: 1, h: 1, label: 'Talk to Maggie the Magpie', talk: 'magpie' },
+    { id: 'fx_statue', x: 10, y: 19, w: 2, h: 2, label: 'Polish the statue', look: 'statue', fx: 'statue' },
+    { id: 'fx_musicbox', x: 16, y: 19, w: 2, h: 2, label: 'Wind up the music box', look: 'musicbox', fx: 'musicbox', factDelay: 2400 },
     { id: 'supplies', x: 12, y: 2, w: 4, h: 2, label: 'Look at the school supplies', tag: 'School supplies', colour: 'trophy', museum: 'supplies' },
     { id: 'star', x: 13, y: 8, w: 2, h: 3, label: 'Look at the star', tag: 'Stars', colour: 'trophy', museum: 'star' },
     { id: 'cups', x: 12, y: 14, w: 4, h: 2, label: 'Look at the cups', tag: 'Mastery cups', colour: 'trophy', museum: 'cups' },

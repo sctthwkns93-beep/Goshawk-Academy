@@ -40,11 +40,20 @@ const INKWELL_AFTER = [
   ['world.inkwell.after.3', 'Did you know an octopus has three hearts? I use all three to love words!'],
 ];
 
+// Maggie the Magpie, curator of the trophy room (spot talk: 'magpie'). Magpies love shiny things!
+// When tapped (not on arrival) she gives a tip about the child's nearest goal instead (world.js).
+const MAGPIE_AFTER = [
+  ['world.magpie.after.1', 'Welcome to the Trophy room! Everything you earn is kept safe here, polished and shining.'],
+  ['world.magpie.after.2', 'I do love a shiny trophy. Come and tell me when you win another one!'],
+  ['world.magpie.after.3', 'Have a good look round. The cases fill up as you earn badges.'],
+];
+
 // Each resident: name shown on the card, and the lines after the greeting. spot.talk picks one.
 export const RESIDENTS = {
   owl: { name: OWL_NAME, after: AFTER },
   axel: { name: 'Dr Axel', after: AXEL_AFTER },
   inkwell: { name: 'Mr Inkwell', after: INKWELL_AFTER },
+  magpie: { name: 'Maggie the Magpie', after: MAGPIE_AFTER },
 };
 
 export function residentGreeting(who, name, date = new Date(), turn = 0) {

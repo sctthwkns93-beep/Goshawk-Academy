@@ -3,6 +3,25 @@
 // Tapping the same object again shows the next fact. UK spelling, no em dashes.
 
 export const LOOK = {
+  // The trophy room.
+  statue: {
+    title: 'The golden goshawk',
+    facts: [
+      ['world.fact.statue.1', 'A goshawk can weave between trees at top speed. Its short, wide wings and long tail help it steer.'],
+      ['world.fact.statue.2', 'Goshawks have bright orange or red eyes. Young goshawks have yellow eyes, which darken as they grow up.'],
+      ['world.fact.statue.3', 'A female goshawk is bigger than a male, sometimes almost twice as heavy.'],
+      ['world.fact.statue.4', 'Goshawks build big nests of sticks high in tall trees, and often use the same nest year after year.'],
+    ],
+  },
+  musicbox: {
+    title: 'The music box',
+    facts: [
+      ['world.fact.musicbox.1', 'A fanfare is a short, loud tune, usually played on trumpets, to celebrate something special. Ta-da!'],
+      ['world.fact.musicbox.2', 'Inside a music box, a turning drum covered in tiny pins plucks a row of thin metal teeth to play the tune.'],
+      ['world.fact.musicbox.3', 'The very first music boxes were made in Switzerland more than 200 years ago.'],
+      ['world.fact.musicbox.4', 'The highest note this music box plays is called top C. It is eight notes above the first note of the fanfare.'],
+    ],
+  },
   // Verbshire, the English library (spots with look and fx).
   letters: {
     title: 'Magnetic letters',

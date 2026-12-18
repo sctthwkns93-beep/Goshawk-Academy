@@ -544,6 +544,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
       if (p.name === 'owl_teacher') drawOwlBlink(p, now);
       if (p.name === 'dr_axel') drawAxelBlink(p, now);
       if (p.name === 'mr_inkwell') drawInkwellBlink(p, now);
+      if (p.name === 'magpie_curator') drawMagpieBlink(p, now);
     } }));
     items.push({ y: walker.y + TILE / 2, draw: drawWalker });
     for (const n of npcs.drawables()) items.push({ y: n.y, draw: () => n.draw(ctx, now) });
@@ -663,6 +664,15 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     ctx.fillRect(p.px + 9, p.py + 7, 2, 1);
   }
 
+  // Maggie the Magpie blinks behind her monocle, and now and then tilts her head.
+  function drawMagpieBlink(p, now) {
+    if ((now + 2300) % 4300 > 160) return;
+    ctx.fillStyle = '#1c1a22';
+    ctx.fillRect(p.px + 5, p.py + 3, 2, 2);
+    ctx.fillStyle = '#2b2230';
+    ctx.fillRect(p.px + 5, p.py + 4, 2, 1);
+  }
+
   // Mr Inkwell blinks behind his round glasses.
   function drawInkwellBlink(p, now) {
     if ((now + 900) % 5100 > 170) return;
@@ -701,6 +711,45 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
   // Spots marked fx also show a small idle sign of life (the beakers bubble gently).
   let effects = [];
   const FX = {
+    // Trophy room: the golden goshawk statue spreads its wings and flaps them three times.
+    statue: { ms: 2400, draw(e, t) {
+      const cx = e.x + 16;
+      const cy = e.y + 6;
+      const open = Math.sin(Math.min(1, t * 4) * Math.PI / 2) * (t > 0.85 ? (1 - t) / 0.15 : 1);
+      const flap = Math.sin(t * Math.PI * 6) * 3 * open;
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 9; i++) {
+          const len = Math.round(open * (10 - i * 0.6));
+          const x = side < 0 ? cx - 5 - len : cx + 5;
+          const y = Math.round(cy + i - flap * (1 - i / 9));
+          ctx.fillStyle = '#2b2230';
+          ctx.fillRect(x - 1, y, len + 2, 1);
+          ctx.fillStyle = i < 3 ? '#fff0b8' : i % 3 === 2 ? '#c98a1e' : '#f2c14e';
+          if (len > 0) ctx.fillRect(x, y, len, 1);
+        }
+      }
+    } },
+    // Trophy room: the music box lid opens and notes float up while the fanfare plays.
+    musicbox: { ms: 2600, draw(e, t) {
+      const bx = e.x + 8;
+      const by = e.y + 13;
+      const lid = Math.min(1, t * 6) * (t > 0.9 ? (1 - t) / 0.1 : 1);
+      ctx.fillStyle = '#2b2230';
+      ctx.fillRect(bx + 3, by - 3 - Math.round(lid * 6), 18, 3);
+      ctx.fillStyle = '#8a4a30';
+      ctx.fillRect(bx + 4, by - 2 - Math.round(lid * 6), 16, 1);
+      if (lid > 0.5) { ctx.fillStyle = '#5b3520'; ctx.fillRect(bx + 4, by - 2, 16, 2); }
+      for (let i = 0; i < 6; i++) {
+        const k = (t * 1.6 - i * 0.13);
+        if (k <= 0 || k >= 1) continue;
+        const x = Math.round(bx + 8 + Math.sin(k * 6 + i) * 6 + (i % 3) * 3 - 3);
+        const y = Math.round(by - 6 - k * 26);
+        ctx.globalAlpha = Math.sin(k * Math.PI);
+        ctx.fillStyle = ['#e0523f', '#3f7fe0', '#4cb86b', '#9a63d4', '#f08a3a', '#2ec4b6'][i];
+        ctx.fillRect(x, y, 2, 2); ctx.fillRect(x + 1, y - 4, 1, 4); ctx.fillRect(x + 2, y - 4, 2, 1);
+      }
+      ctx.globalAlpha = 1;
+    } },
     // Fish food: flakes drift down into the water. The tank's fish swim faster meanwhile.
     fish: { ms: 2600, draw(e, t) {
       for (let i = 0; i < 7; i++) {
