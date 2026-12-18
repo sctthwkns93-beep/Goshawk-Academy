@@ -62,7 +62,9 @@ function playSortNow(child, { year, unit, onExit }) {
   applyTheme(child.theme);
   const round = sortRound(year, unit);
   if (!round) { onExit(); return; }
-  const { set, items } = round;
+  const { set } = round;
+  // Copies, so marking a card as placed never changes the shared word list for the next round.
+  const items = round.items.map((it) => ({ ...it }));
   const topicId = sortTopicId(year, unit);
   const session = gameSession({ child, activity: 'science_sort', topicId, subject: 'science' });
   const groupNames = set.groups.map((g) => g.name.toLowerCase());
@@ -89,7 +91,7 @@ function playSortNow(child, { year, unit, onExit }) {
   });
 
   const cards = items.map((it) => {
-    const btn = el('button', { class: 'answer-btn sort-card', 'aria-pressed': 'false', onclick: () => choose(it) }, it.word);
+    const btn = el('button', { class: `answer-btn sort-card${it.word.length > 24 ? ' sort-card-long' : ''}`, 'aria-pressed': 'false', onclick: () => choose(it) }, it.word);
     it.btn = btn;
     return btn;
   });

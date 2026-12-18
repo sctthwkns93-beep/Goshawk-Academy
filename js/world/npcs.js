@@ -1,7 +1,7 @@
 // Classmates and the school cat for a room (room.npcs, see maps/atrium.js).
 // They are only for fun: they never block the goshawk, give no rewards and save nothing.
-// Classmates walk a slow loop and tell a two part joke when tapped. The cat naps on a bench,
-// wanders now and then, and sometimes follows the goshawk for a while.
+// Classmates walk a slow loop and tell a two part joke when tapped. The cat naps on the floor
+// (room.npcs spot, or on a bench if a bench is given), wanders now and then, and sometimes follows the goshawk for a while.
 // A robot vacuum (kind 'robot', trophy room) trundles round its route like a classmate, drawn in code.
 import { TILE } from './sprites.js';
 
@@ -20,6 +20,7 @@ const CAT_WALK_Y = { right: 128, left: 144 };
 const CAT_NAP_Y = 160;
 const NAP_FRAMES = 12;
 // Where the napping cat sits on a bench, from the bench's top left tile.
+// On the floor (spot) the 16 high nap frame sits on the bottom of its tile.
 const NAP_DX = -8; // the bench is 2 tiles wide, so its centre is 16 across; minus half the 48 wide frame
 const NAP_DY = -7;
 
@@ -43,7 +44,8 @@ export function createNpcs(room, { image, walkable, findPath }) {
 
   function makeCat(d) {
     return {
-      kind: 'cat', id: d.id, name: d.name, colour: d.colour, bench: d.bench, drop: d.drop || { x: d.bench.x, y: d.bench.y + 1 },
+      kind: 'cat', id: d.id, name: d.name, colour: d.colour, bench: d.bench, spot: d.spot || null,
+      drop: d.drop || d.spot || { x: d.bench.x, y: d.bench.y + 1 },
       wander: (d.wander || []).filter((t) => walkable(t.x, t.y)),
       state: 'nap', timer: rand(25000, 50000), wanders: 0, x: 0, y: 0, dir: 'right', path: [], wait: 0,
       clock: 0, moving: false, hold: 0, followFor: 0, retarget: 0,
@@ -102,7 +104,7 @@ export function createNpcs(room, { image, walkable, findPath }) {
     else n.wait = n.kind === 'robot' ? rand(800, 2500) : rand(3000, 8000); // the pause once it arrives
   }
 
-  function sitOnBench(n) {
+  function sitDown(n) {
     n.state = 'nap'; n.timer = rand(40000, 80000); n.wanders = 0; n.path = []; n.moving = false;
   }
 
@@ -112,7 +114,7 @@ export function createNpcs(room, { image, walkable, findPath }) {
     if (n.state === 'nap') {
       n.timer -= dt * 1000;
       if (n.timer <= 0) {
-        // Hop down from the bench and have a wander.
+        // Get up and have a wander.
         const c = centre(n.drop);
         n.x = c.x; n.y = c.y; n.state = 'wander'; n.wait = rand(800, 2000); n.wanders = 0;
       }
@@ -146,10 +148,10 @@ export function createNpcs(room, { image, walkable, findPath }) {
     if (n.wait > 0) return;
     const dToPlayer = Math.hypot(p.x - tileOf(n).x, p.y - tileOf(n).y);
     if (n.homing) {
-      // Arrived back under the bench: hop up and nap.
+      // Arrived back at the nap spot: curl up and nap.
       const at = tileOf(n);
-      if (at.x === n.drop.x && at.y === n.drop.y) { n.homing = false; sitOnBench(n); return; }
-      if (!goTo(n, n.drop)) { n.homing = false; sitOnBench(n); }
+      if (at.x === n.drop.x && at.y === n.drop.y) { n.homing = false; sitDown(n); return; }
+      if (!goTo(n, n.drop)) { n.homing = false; sitDown(n); }
       return;
     }
     if (dToPlayer < 8 && Math.random() < 0.3) {
@@ -168,6 +170,7 @@ export function createNpcs(room, { image, walkable, findPath }) {
 
   // Where a napping cat is drawn (top left of its 48 x 16 frame).
   const napAt = (n) => {
+    if (n.spot) return { x: n.spot.x * TILE + TILE / 2 - 24, y: (n.spot.y + 1) * TILE - 15 };
     const w = n.bench.w || 2;
     const h = n.bench.h || 1;
     // Centred along the seat; on a two tile tall bench the cat lies across the middle of the seat.
@@ -229,7 +232,7 @@ export function createNpcs(room, { image, walkable, findPath }) {
   // Things to draw among the props, sorted by the feet.
   function drawables() {
     return list.map((n) => ({
-      y: n.kind === 'cat' && n.state === 'nap' ? (n.bench.y + (n.bench.h || 1)) * TILE + 1 : n.y + TILE / 2,
+      y: n.kind === 'cat' && n.state === 'nap' ? (n.spot ? n.spot.y + 1 : n.bench.y + (n.bench.h || 1)) * TILE + 1 : n.y + TILE / 2,
       draw: (ctx, now) => (n.kind === 'cat' ? drawCat(n, ctx, now) : n.kind === 'robot' ? drawRobot(n, ctx, now) : drawKid(n, ctx)),
     }));
   }

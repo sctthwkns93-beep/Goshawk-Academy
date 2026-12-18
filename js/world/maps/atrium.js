@@ -85,7 +85,7 @@ export const ATRIUM = {
     { name: 'hedge', x: 23, y: 6 },
     { name: 'flower_bed', x: 7, y: 16 },
     { name: 'flower_bed_pink', x: 23, y: 16 },
-    // One bench on each side path of the garden (the cat naps on the right hand one).
+    // One bench on each side path of the garden (the cat naps on the floor beside the right hand one).
     { name: 'bench_side_r', x: 8, y: 12 },
     { name: 'bench_side_l', x: 25, y: 12 },
     // The fishing spot (hidden when the parent switches plaza games off): chair, bucket and rod.
@@ -169,7 +169,7 @@ export const ATRIUM = {
       route: [{ x: 5, y: 7 }, { x: 9, y: 14 }, { x: 4, y: 17 }, { x: 12, y: 16 }, { x: 8, y: 11 }] },
     { id: 'karen', kind: 'kid', name: 'Karen', colour: '#1a9488', look: 1, jokes: KAREN_LINES,
       route: [{ x: 28, y: 8 }, { x: 28, y: 13 }, { x: 29, y: 18 }, { x: 21, y: 16 }, { x: 24, y: 11 }] },
-    { id: 'tammy', kind: 'cat', name: 'Tammy', colour: '#8a6a00', bench: { x: 25, y: 12, w: 1, h: 2 }, drop: { x: 25, y: 14 },
+    { id: 'tammy', kind: 'cat', name: 'Tammy', colour: '#8a6a00', spot: { x: 27, y: 13 },
       wander: [{ x: 12, y: 18 }, { x: 16, y: 20 }, { x: 21, y: 20 }, { x: 24, y: 19 }, { x: 16, y: 16 }, { x: 11, y: 17 }] },
   ],
   beams: [

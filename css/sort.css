@@ -8,7 +8,7 @@
 .sort-heading { flex: 1; min-width: 0; }
 .sort-prompt { margin: 0; }
 .sort-note { margin: 4px 0 0; font-size: 18px; color: var(--muted); }
-.sort-feedback:empty { display: none; }
+.sort-feedback { min-height: 64px; display: flex; flex-direction: column; justify-content: center; } /* fixed height so cards never jump when a reason appears */
 .sort-hint { margin: 0; font-size: 18px; font-weight: 600; text-align: center; }
 .sort-why { justify-content: flex-start; text-align: left; border-radius: 16px; padding: 10px 12px; border: 3px solid var(--english); }
 .sort-why p { margin: 0; font-size: 18px; flex: 1; }
@@ -17,7 +17,7 @@
 .sort-groups-2 { grid-template-columns: 1fr 1fr; }
 .sort-groups-3 { grid-template-columns: 1fr 1fr 1fr; }
 .sort-group {
-  display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-height: 120px; min-width: 0;
+  display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-height: 100px; min-width: 0;
   padding: 12px 10px; border-radius: 22px; border: 3px dashed var(--line); cursor: pointer;
   background: var(--card); color: var(--text); font: inherit; text-align: center;
   transition: transform 0.1s, border-color 0.2s;
@@ -37,20 +37,36 @@
 .sort-flash { animation: sort-flash 0.4s ease-out; }
 @keyframes sort-flash { 0% { transform: scale(1.04); } 100% { transform: scale(1); } }
 
-.sort-pool { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.sort-card { min-height: 64px; padding: 8px 18px; font-size: 24px; }
+.sort-pool { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; align-content: start; }
+.sort-card { min-height: 56px; padding: 6px 12px; font-size: 22px; line-height: 1.15; text-align: center; }
+.sort-card-long { font-size: 19px; }
 .sort-card[aria-pressed="true"] { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18); }
 .sort-done { min-width: 220px; }
 
 @media (max-width: 560px) {
-  .sort-group { min-height: 96px; padding: 10px 6px; }
+  .sort-group { min-height: 88px; padding: 10px 6px; }
   .sort-group-name { font-size: 18px; }
   .sort-chip { font-size: 14px; padding: 3px 8px; }
-  .sort-card { min-height: 52px; font-size: 20px; padding: 6px 14px; }
+  .sort-pool { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sort-card { min-height: 52px; font-size: 18px; padding: 6px 8px; }
+  .sort-card-long { font-size: 15px; }
+  .sort-feedback { min-height: 56px; }
   .sort-note, .sort-why p { font-size: 16px; }
 }
 
 /* Blackboard: chalk outlines like the other board pieces. */
 #app[data-surface="blackboard"] .sort-group-name,
 #app[data-surface="blackboard"] .sort-chip { filter: url(#chalk); }
-#app[data-surface="blackboard"] .sort-card { font-size: 26px; }
+
+/* Sizes that must beat the blackboard and fit rules (css/chalk.css, css/surface-fit.css) for every
+   surface. This file is linked after them in index.html. Sizes follow the screen height so ten
+   cards, the groups and a reason always fit without scrolling. */
+#app[data-surface] .sort-prompt { font-size: clamp(22px, 4dvh, 32px); line-height: 1.15; margin: 0; }
+#app[data-surface] .sort-card { min-height: 0; font-size: clamp(18px, 3.4dvh, 27px); line-height: 1.15; padding: 6px 10px; }
+#app[data-surface] .sort-card-long { font-size: clamp(15px, 2.8dvh, 22px); }
+#app[data-surface] .sort-note { font-size: clamp(14px, 2.3dvh, 18px); }
+@media (max-width: 560px) {
+  #app[data-surface] .sort-prompt { font-size: clamp(20px, 6vw, 26px); }
+  #app[data-surface] .sort-card { font-size: clamp(14px, 4.1vw, 18px); padding: 6px 6px; }
+  #app[data-surface] .sort-card-long { font-size: clamp(13px, 3.6vw, 16px); }
+}

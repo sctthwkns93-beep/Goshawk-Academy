@@ -9,34 +9,13 @@
 // Every item must belong in exactly one group. Leave out anything a child could fairly argue
 // belongs in another group (for example sand, which pours but is a solid).
 
+import { SORT_Y4 } from './sort-y4.js';
+
 export const SORT_ROUND = 10;
 export const SORT_MIN_PER_GROUP = 2;
 
-const SETS = [
-  {
-    id: 'y4.states.sgl', year: 4, unit: 'states',
-    title: 'Solid, liquid or gas?',
-    groups: [{ key: 'solid', name: 'Solid' }, { key: 'liquid', name: 'Liquid' }, { key: 'gas', name: 'Gas' }],
-    data: `
-ice cube|solid|An ice cube keeps its own shape, so it is a solid.
-wooden spoon|solid|A wooden spoon keeps its own shape, so it is a solid.
-coin|solid|A coin keeps its own shape, so it is a solid.
-brick|solid|A brick keeps its own shape, so it is a solid.
-pencil|solid|A pencil keeps its own shape, so it is a solid.
-rock|solid|A rock keeps its own shape, so it is a solid.
-milk|liquid|Milk flows and takes the shape of its container, so it is a liquid.
-orange juice|liquid|Orange juice flows and takes the shape of its container, so it is a liquid.
-cooking oil|liquid|Cooking oil flows and takes the shape of its container, so it is a liquid.
-honey|liquid|Honey flows slowly, but it still takes the shape of its jar, so it is a liquid.
-vinegar|liquid|Vinegar flows and takes the shape of its bottle, so it is a liquid.
-air|gas|Air spreads out to fill any space, so it is a gas.
-oxygen|gas|Oxygen spreads out to fill any space, so it is a gas.
-carbon dioxide|gas|Carbon dioxide makes the bubbles in fizzy drinks. It is a gas.
-helium|gas|Helium fills party balloons and spreads out to fill any space, so it is a gas.
-water vapour|gas|Water vapour is water as a gas. You cannot see it in the air.
-`,
-  },
-];
+// Sets are kept in one file per year (sort-y4.js, and sort-y5.js when Year 5 is added).
+const SETS = [...SORT_Y4];
 
 // Shuffle with an optional random source (tests pass a seeded one).
 function shuffle(list, rng = Math.random) {
