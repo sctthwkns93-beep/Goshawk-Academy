@@ -71,8 +71,8 @@ export const BATHROOM = {
   twinkle: { x: 8.6, y: 0.4, w: 3, h: 3.4 },
   spots: [
     { id: 'to_hall', x: 9, y: 13, w: 2, h: 1, label: 'Back to the hall', tag: 'Hall', colour: 'hall', go: 'atrium' },
-    // The Wardrobe opens here in Part D; until then a coming soon note.
-    { id: 'mirror', x: 9, y: 3, w: 3, h: 1, label: 'Look in the mirror', tag: 'Wardrobe', colour: 'bathroom', soon: true, popup: 'wardrobe' },
+    // The Wardrobe (js/screens/wardrobe.js).
+    { id: 'mirror', x: 9, y: 3, w: 3, h: 1, label: 'Look in the mirror', tag: 'Wardrobe', colour: 'bathroom', wardrobe: true },
   ],
   start: { x: 9, y: 12, dir: 'up' },
 };

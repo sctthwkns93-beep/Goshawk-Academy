@@ -863,19 +863,58 @@ button.star-chip { cursor: pointer; }
 .world-map-icon { display: block; width: 36px; height: 36px; }
 .world-map-icon svg { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 
-/* Make your character (first Play): the character on one side, the choices on the other. */
-.maker-intro { text-align: center; margin: 0; font-size: 15px; }
-.maker-layout { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr; gap: 16px; align-items: start; }
-.maker-side { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: none; position: sticky; top: 12px; }
-.maker-stage { height: min(44vh, 320px); width: auto; aspect-ratio: 1 / 2; image-rendering: pixelated; cursor: pointer; }
-.maker-hint { margin: 0; font-size: 14px; color: var(--muted); }
-.maker-panel { max-width: none; }
-.maker-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
-.maker-grid .item-tile { padding: 8px 4px; }
-.maker-thumb { height: 84px; width: auto; aspect-ratio: 1 / 2; image-rendering: pixelated; }
-.maker-done { width: 100%; margin-top: 8px; }
-@media (max-width: 700px) {
-  .maker-layout { grid-template-columns: 1fr; }
-  .maker-side { position: static; }
-  .maker-stage { height: min(30vh, 220px); }
+/* The Wardrobe and "Make your character": a gold mirror on the left, a game menu on the right,
+   over a frosted picture of the bathroom (js/screens/wardrobe.js). */
+.wd { position: fixed; inset: 0; overflow: hidden; font-family: inherit; color: #fff; background: #1d1b2a; }
+.wd-backdrop { position: absolute; inset: -30px; background-size: cover; background-position: center; filter: blur(9px) saturate(1.1) brightness(0.85); image-rendering: auto; }
+.wd-back { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; z-index: 3; }
+.wd-wrap { position: relative; z-index: 1; height: 100%; display: grid; grid-template-columns: 1fr 1.25fr; gap: 24px; padding: max(24px, env(safe-area-inset-top)) 28px max(24px, env(safe-area-inset-bottom)); }
+.wd-left { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 0; }
+.wd-mirror { position: relative; height: min(64vh, 560px); aspect-ratio: 0.72; padding: 0; cursor: pointer; overflow: hidden;
+  border-radius: 999px 999px 36px 36px / 50% 50% 36px 36px; border: 18px solid #d6a03a; background: linear-gradient(#e2f2fa, #a9c9de);
+  box-shadow: inset 0 0 0 5px #7a4e1e, 0 0 0 5px #7a4e1e, 0 0 46px rgba(255, 220, 120, 0.65); display: flex; align-items: flex-end; justify-content: center; }
+.wd-glass { position: absolute; left: 16%; top: 8%; width: 9%; height: 42%; background: rgba(255, 255, 255, 0.4); transform: rotate(25deg); }
+.wd-char { position: relative; height: 72%; width: auto; aspect-ratio: 1 / 2; margin-bottom: 7%; image-rendering: pixelated; }
+.wd-spark { position: absolute; color: #fff6c0; font-size: 26px; text-shadow: 0 0 10px #ffd34d; animation: wd-twinkle 2.4s ease-in-out infinite; }
+.wd-spark.s1 { left: 10%; top: 12%; } .wd-spark.s2 { right: 9%; top: 30%; animation-delay: 0.8s; } .wd-spark.s3 { left: 14%; bottom: 18%; font-size: 18px; animation-delay: 1.6s; }
+@keyframes wd-twinkle { 0%, 100% { opacity: 0.2; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.1); } }
+.wd-trying { position: absolute; top: 2%; z-index: 2; background: #f2c14e; color: #1d1b2a; font-weight: 700; padding: 6px 16px; border: 3px solid #1d1b2a; }
+.wd-dots { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; min-height: 36px; }
+.wd-dot { width: 36px; height: 36px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 3px #1d1b2a; background: #888; cursor: pointer; padding: 0; }
+.wd-dot.wd-on { box-shadow: 0 0 0 3px #1d1b2a, 0 0 0 7px #f2c14e; }
+.wd-plate { background: linear-gradient(#f3d27a, #c9952f); color: #4a2e08; font-weight: 700; padding: 5px 22px; border: 3px solid #7a4e1e; border-radius: 6px; letter-spacing: 1px; box-shadow: 0 3px 0 #7a4e1e; }
+.wd-hint { margin: 0; font-size: 14px; background: rgba(20, 22, 48, 0.7); padding: 4px 14px; border-radius: 20px; }
+.wd-panel { min-height: 0; display: flex; flex-direction: column; background: rgba(20, 22, 48, 0.93); border: 6px solid #f2c14e; box-shadow: 0 0 0 6px #1d1b2a, inset 0 0 0 4px #3a3e6a; border-radius: 4px; padding: 20px; }
+.wd-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.wd-head h1 { margin: 0; font-size: 24px; letter-spacing: 1px; color: #f2c14e; text-transform: uppercase; }
+.wd-stars { display: inline-flex; align-items: center; gap: 6px; font-size: 19px; font-weight: 700; background: #2b2f5a; border: 3px solid #f2c14e; padding: 4px 12px; }
+.wd-stars svg, .wd-price svg, .wd-btn svg { width: 1em; height: 1em; fill: #f2c14e; }
+.wd-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.wd-tab { flex: 1; min-height: 58px; background: #2b2f5a; border: 3px solid #5b60a0; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font: inherit; font-size: 13px; cursor: pointer; }
+.wd-tab b { font-size: 21px; line-height: 1.1; }
+.wd-tab[aria-selected="true"] { background: #f2c14e; color: #1d1b2a; border-color: #fff; }
+.wd-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 10px; align-content: start; padding: 10px 10px 4px 2px; }
+.wd-cell { position: relative; background: #2b2f5a; border: 3px solid #5b60a0; padding: 4px 4px 0; cursor: pointer; color: #fff; font: inherit; }
+.wd-cell.wd-on { border-color: #f2c14e; background: #3d4280; }
+.wd-thumb { display: block; width: 100%; height: auto; aspect-ratio: 1 / 2; image-rendering: pixelated; }
+.wd-price { display: flex; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-weight: 700; padding: 2px 0 4px; color: #f2c14e; }
+.wd-free { color: #9fe0b0; } .wd-own { color: #cfd3ff; } .wd-price.wd-dear { color: #ff8a7a; } .wd-price.wd-dear svg { fill: #ff8a7a; }
+.wd-corner { position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; border: 2px solid #1d1b2a; }
+.wd-tick { background: #4cb86b; color: #fff; font-weight: 700; } .wd-lock { background: #2b2f5a; }
+.wd-note:empty { display: none; }
+.wd-foot { display: flex; gap: 12px; margin-top: 14px; }
+.wd-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 58px; font: inherit; font-size: 20px; font-weight: 700; border: 3px solid #fff; color: #fff; cursor: pointer; box-shadow: 0 5px 0 #0c0b16; }
+.wd-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #0c0b16; }
+.wd-buy { background: #f2c14e; color: #1d1b2a; } .wd-buy svg { fill: #1d1b2a; }
+.wd-equip { background: #5b60a0; } .wd-done { background: #2f6b45; } .wd-need { background: #7a3a3a; font-size: 17px; cursor: default; }
+.wd-go { background: #4cb86b; }
+@media (max-width: 760px), (max-height: 560px) and (max-width: 900px) {
+  .wd { overflow-y: auto; }
+  .wd-wrap { display: flex; flex-direction: column; height: auto; min-height: 100%; padding-top: max(56px, env(safe-area-inset-top)); }
+  .wd-left { position: sticky; top: 0; z-index: 2; padding: 6px 0 8px; gap: 6px; background: rgba(29, 27, 42, 0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .wd-mirror { height: 26vh; border-width: 10px; }
+  .wd-hint, .wd-plate { display: none; }
+  .wd-dot { width: 28px; height: 28px; }
+  .wd-panel { min-height: 60vh; }
+  .wd-tab { font-size: 11px; }
 }

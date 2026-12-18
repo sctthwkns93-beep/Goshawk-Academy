@@ -81,3 +81,30 @@ export async function characterPreview(character, dir = 'down') {
   for (const img of layers) g.drawImage(img, sx, 0, 16, 32, 0, 0, 16, 32);
   return c;
 }
+
+// The main colour of one part (for the Wardrobe's colour dots): the commonest bright colour in
+// its front facing frame. kind: 'hair', 'outfit' or 'acc'.
+const colourCache = new Map();
+export function partColour(kind, style, colour) {
+  const key = `${kind}${style}_${colour}`;
+  if (!colourCache.has(key)) {
+    const file = { hair: `hair/h${style}_${colour}`, outfit: `outfit/o${style}_${colour}`, acc: `acc/a${style}_${colour}` }[kind];
+    colourCache.set(key, load(`${BASE}${file}.png`).then((img) => {
+      const c = document.createElement('canvas');
+      c.width = 16;
+      c.height = 32;
+      const g = c.getContext('2d');
+      g.drawImage(img, 48, 0, 16, 32, 0, 0, 16, 32);
+      const d = g.getImageData(0, 0, 16, 32).data;
+      const count = new Map();
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 200 || d[i] + d[i + 1] + d[i + 2] < 150) continue;
+        const k = `${d[i]},${d[i + 1]},${d[i + 2]}`;
+        count.set(k, (count.get(k) || 0) + 1);
+      }
+      const best = [...count.entries()].sort((a, b) => b[1] - a[1])[0];
+      return best ? `rgb(${best[0]})` : '#888';
+    }));
+  }
+  return colourCache.get(key);
+}

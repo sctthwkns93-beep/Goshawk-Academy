@@ -1,0 +1,189 @@
+// The Wardrobe: the big gold mirror on the left showing the character, a game style menu on the
+// right (tabs, a grid of styles, Equip or Buy, Let's go!), over a frosted picture of the bathroom.
+// Used twice: the first time "Make your character" (before the school, first Play) and the
+// Wardrobe at the bathroom mirror. Tapping a style tries it on; Equip keeps a free or owned one;
+// Buy (after a confirm box) spends stars. Let's go! saves, putting back anything tried on but
+// not bought. Saved in the child's avatar as avatar.character. Prices: js/data/wardrobe.js.
+import { el, show, backTo, confirmBox, message } from '../ui.js';
+import { icon } from '../icons.js';
+import { applyTheme } from '../themes.js';
+import { saveAvatar, getOwnedItemIds } from '../data/avatar.js';
+import { cachedStars, getStarBalance, buyItem } from '../data/rewards.js';
+import { CATEGORIES, FREE_OUTFIT, price, isOwned, shopItem, styleName } from '../data/wardrobe.js';
+import { characterOf, characterSheets, characterPreview, partColour } from '../world/character.js';
+
+const BACKDROP = 'img/world/bathroom-backdrop.jpg';
+
+export function showWardrobe(child, { first = false, backdrop = null, onDone, onBack }) {
+  applyTheme(child.theme);
+  let owned = new Set();
+  let stars = cachedStars(child.id);
+  // wearing: what the child has on (saved by Let's go!). trying: what the mirror shows.
+  let wearing = characterOf(child);
+  if (first && wearing.outfit[0] !== FREE_OUTFIT) wearing = { ...wearing, outfit: [FREE_OUTFIT, wearing.outfit[1] || 1] };
+  let trying = wearing;
+  let cat = CATEGORIES[0];
+  let turn = 3; // facing down
+  let sheets = null;
+  let drawn = 0;
+
+  // Anything tried on but not owned goes back to what the child is wearing.
+  const keepable = (look) => {
+    let out = look;
+    for (const c of CATEGORIES) {
+      if (!isOwned(owned, c.key, c.get(look))) out = c.set(out, c.get(wearing), c.colourOf && c.colourOf(wearing));
+    }
+    return out;
+  };
+
+  // ---------- The mirror ----------
+  const stage = el('canvas', { class: 'wd-char', width: 16, height: 32, role: 'img', 'aria-label': 'Your character. Tap to turn round.' });
+  const g = stage.getContext('2d');
+  const trialBadge = el('div', { class: 'wd-trying', hidden: true }, 'Trying on');
+  const dots = el('div', { class: 'wd-dots' });
+  const mirror = el('button', { class: 'wd-mirror', 'aria-label': 'Turn round', onclick: () => { turn = (turn + 1) % 4; } },
+    el('span', { class: 'wd-glass' }), stage,
+    el('span', { class: 'wd-spark s1' }, '✦'), el('span', { class: 'wd-spark s2' }, '✦'), el('span', { class: 'wd-spark s3' }, '✦'));
+  const loop = (t) => {
+    if (!stage.isConnected && drawn > 0) return;
+    if (sheets) {
+      g.clearRect(0, 0, 16, 32);
+      g.drawImage(sheets.idle, (turn * 6 + (Math.floor(t / 160) % 6)) * 16, 0, 16, 32, 0, 0, 16, 32);
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+
+  async function redraw() {
+    const n = ++drawn;
+    const s = await characterSheets(trying).catch(() => null);
+    if (n === drawn && s) sheets = s;
+  }
+
+  // ---------- The menu ----------
+  const starChip = el('span', { class: 'wd-stars', 'aria-label': 'Your stars' }, icon('star'), el('span', {}, String(stars)));
+  const tabs = el('div', { class: 'wd-tabs', role: 'tablist' });
+  const grid = el('div', { class: 'wd-grid' });
+  const action = el('button', { class: 'wd-btn wd-action' });
+  const go = el('button', { class: 'wd-btn wd-go', onclick: finish }, "Let's go!");
+  const note = el('div', { class: 'wd-note' });
+
+  function drawStars() { starChip.lastChild.textContent = String(stars); }
+
+  function drawTabs() {
+    tabs.replaceChildren(...CATEGORIES.map((c) => el('button', {
+      class: 'wd-tab', role: 'tab', 'aria-selected': String(c === cat),
+      onclick: () => { cat = c; drawTabs(); drawGrid(); drawSide(); },
+    }, el('b', {}, c.icon), c.label)));
+  }
+
+  function label(style) {
+    const p = price(cat.key, style);
+    if (p === 0) return el('span', { class: 'wd-price wd-free' }, 'Free');
+    if (owned.has(shopItem(cat.key, style).id)) return el('span', { class: 'wd-price wd-own' }, 'Owned');
+    return el('span', { class: `wd-price${stars < p ? ' wd-dear' : ''}` }, icon('star'), String(p));
+  }
+
+  function drawGrid() {
+    const on = cat.get(trying);
+    grid.replaceChildren(...cat.styles.map((style) => {
+      const thumb = el('canvas', { class: 'wd-thumb', width: 16, height: 32 });
+      characterPreview(cat.set(trying, style)).then((pic) => thumb.getContext('2d').drawImage(pic, 0, 0)).catch(() => {});
+      const p = price(cat.key, style);
+      const mine = isOwned(owned, cat.key, style);
+      return el('button', {
+        class: `wd-cell${style === on ? ' wd-on' : ''}`, 'aria-pressed': String(style === on),
+        'aria-label': `${styleName(cat.key, style)}${p && !mine ? `, ${p} stars` : ''}`,
+        onclick: () => { trying = cat.set(trying, style); redraw(); drawGrid(); drawSide(); },
+      },
+        p > 0 ? el('span', { class: `wd-corner ${mine ? 'wd-tick' : 'wd-lock'}` }, mine ? '✓' : '🔒') : null,
+        thumb, label(style));
+    }));
+  }
+
+  // Colour dots under the mirror, the Trying on badge and the action button.
+  function drawSide() {
+    const style = cat.get(trying);
+    const cols = cat.colours(style);
+    dots.replaceChildren(...(cols && cols.length > 1 ? cols.map((col) => {
+      const dot = el('button', {
+        class: `wd-dot${cat.colourOf(trying) === col ? ' wd-on' : ''}`, 'aria-label': `Colour ${col}`,
+        onclick: () => { trying = cat.set(trying, style, col); redraw(); drawGrid(); drawSide(); },
+      });
+      partColour(cat.key, style, col).then((c) => { dot.style.background = c; });
+      return dot;
+    }) : []));
+    const mine = isOwned(owned, cat.key, style);
+    trialBadge.hidden = mine;
+    const same = cat.get(wearing) === style && (!cat.colourOf || cat.colourOf(wearing) === cat.colourOf(trying));
+    action.className = 'wd-btn wd-action';
+    if (mine) {
+      action.textContent = same ? 'Equipped ✓' : 'Equip';
+      action.classList.add(same ? 'wd-done' : 'wd-equip');
+      action.onclick = () => { wearing = keepable(trying); drawSide(); };
+    } else {
+      const p = price(cat.key, style);
+      if (stars < p) {
+        action.replaceChildren(`Need ${p - stars} more `, icon('star'));
+        action.classList.add('wd-need');
+        action.onclick = () => {};
+      } else {
+        action.replaceChildren('Buy ', icon('star'), ` ${p}`);
+        action.classList.add('wd-buy');
+        action.onclick = () => buy(style);
+      }
+    }
+  }
+
+  async function buy(style) {
+    const p = price(cat.key, style);
+    const yes = await confirmBox({ title: `Buy ${styleName(cat.key, style)}?`, text: `This costs ${p} stars. You have ${stars}.`, confirmLabel: 'Buy', cancelLabel: 'Not now' });
+    if (!yes) return;
+    note.replaceChildren();
+    try {
+      stars = await buyItem(child.id, shopItem(cat.key, style));
+      owned.add(shopItem(cat.key, style).id);
+      wearing = keepable(trying);
+      drawStars();
+      drawGrid();
+      drawSide();
+    } catch (e) {
+      note.replaceChildren(message(e && e.message === 'not_enough' ? 'Not enough stars yet.' : 'Could not buy it. Check the internet connection.'));
+    }
+  }
+
+  async function finish() {
+    go.disabled = true;
+    note.replaceChildren();
+    const look = keepable(trying);
+    const avatar = { ...(child.avatar || {}), character: look };
+    try {
+      await saveAvatar(child.id, avatar);
+      child.avatar = avatar;
+      onDone(look);
+    } catch {
+      go.disabled = false;
+      note.replaceChildren(message('Could not save. Check the internet connection and try again.'));
+    }
+  }
+
+  const name = (child.nickname || '').trim();
+  show(backTo(el('div', { class: 'wd' },
+    el('div', { class: 'wd-backdrop', style: `background-image:url(${backdrop || BACKDROP})` }),
+    onBack ? el('button', { class: 'icon-btn wd-back', 'aria-label': 'Back', onclick: onBack }, '‹') : null,
+    el('div', { class: 'wd-wrap' },
+      el('div', { class: 'wd-left' }, trialBadge, mirror, dots,
+        name ? el('div', { class: 'wd-plate' }, name) : null,
+        el('p', { class: 'wd-hint' }, 'Tap me to turn round')),
+      el('div', { class: 'wd-panel' },
+        el('div', { class: 'wd-head' }, el('h1', {}, first ? 'Make your character' : 'Wardrobe'), starChip),
+        tabs, grid, note,
+        el('div', { class: 'wd-foot' }, action, go)))), onBack || null));
+
+  drawTabs();
+  drawGrid();
+  drawSide();
+  redraw();
+  getOwnedItemIds(child.id).then((ids) => { owned = ids; drawGrid(); drawSide(); }).catch(() => {});
+  getStarBalance(child.id).then((n) => { stars = n; drawStars(); drawGrid(); drawSide(); }).catch(() => {});
+}

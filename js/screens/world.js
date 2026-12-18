@@ -4,7 +4,7 @@ import { el, show, backTo, message, openPopup } from '../ui.js';
 import { applyTheme } from '../themes.js';
 import { loadImages } from '../world/sprites.js';
 import { characterOf, characterSheets, needsCharacter } from '../world/character.js';
-import { showCharacterMaker } from './character-maker.js';
+import { showWardrobe } from './wardrobe.js';
 import { createWorld } from '../world/engine.js';
 import { ROOMS } from '../world/maps/rooms.js';
 import { CASES, trophyProps, museumProps, trophyGlintAt } from '../world/maps/trophy.js';
@@ -83,7 +83,7 @@ let current = null;
 export async function showWorld(child, { onBack, at = null }) {
   // First Play: the child makes their character before arriving in the hall.
   if (needsCharacter(child)) {
-    showCharacterMaker(child, { onBack, onDone: () => showWorld(child, { onBack, at }) });
+    showWardrobe(child, { first: true, onBack, onDone: () => showWorld(child, { onBack, at }) });
     return;
   }
   clearSurface();
@@ -176,6 +176,7 @@ export async function showWorld(child, { onBack, at = null }) {
     }
     if (spot.talk) return owlSays(spot, false);
     if (spot.open) return openStation(spot);
+    if (spot.wardrobe) return openWardrobe();
     if (spot.go) enter(spot.go, room.id);
     if (spot.game) openGame(spot);
   }
@@ -240,6 +241,20 @@ export async function showWorld(child, { onBack, at = null }) {
     current = null;
     const entry = { x: spot.x + Math.floor(spot.w / 2), y: spot.y, dir: 'down' };
     play(child, { onExit: () => showWorld(child, { onBack, at: { room: room.id, entry } }) });
+  }
+
+  // The bathroom mirror: the Wardrobe, with a frosted picture of the room behind it. Leaving puts
+  // the character back on the mat in front of the mirror.
+  function openWardrobe() {
+    if (!current) return;
+    busy = true;
+    let snapshot = null;
+    try { snapshot = canvas.toDataURL('image/jpeg', 0.7); } catch { snapshot = null; }
+    const at = current.position();
+    current.stop();
+    current = null;
+    const back = () => showWorld(child, { onBack, at: { room: room.id, entry: { x: at.x, y: at.y, dir: 'up' } } });
+    showWardrobe(child, { backdrop: snapshot, onBack: back, onDone: back });
   }
 
   // A classroom station: zoom into its surface (a blackboard) showing the normal learning
@@ -627,7 +642,6 @@ export async function showWorld(child, { onBack, at = null }) {
     game: ['Coming soon!', 'This arcade machine is being set up. A new game is on its way.'],
     station: ['Coming soon!', 'This classroom station is being set up. Learning will open here soon.'],
     trophy: ['Coming soon!', 'This display is being set up. Your trophies will appear here soon.'],
-    wardrobe: ['Coming soon!', 'The Wardrobe is being made. Soon you can customise your character here.'],
   };
 
   function comingSoon(spot) {
