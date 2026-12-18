@@ -67,8 +67,8 @@ export const TROPHY_ROOM = {
     { name: 'window_side_r', x: 27, y: 7 },
     { name: 'window_side_r', x: 27, y: 16 },
     // A small plant either side of the supplies cabinet.
-    { name: 'pot_plant_b', x: 11, y: 4 },
-    { name: 'pot_plant_b', x: 16, y: 4 },
+    { name: 'pot_plant_b', x: 11, y: 3 },
+    { name: 'pot_plant_b', x: 16, y: 3 },
     // Either side of the door: the golden goshawk statue and the music box.
     { name: 'goshawk_statue', x: 10, y: 20 },
     { name: 'music_box', x: 16, y: 20 },
