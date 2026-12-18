@@ -1161,4 +1161,22 @@ export const DRAWN = [
       px(g, '#fff0b8', 3, 2, 1, 2); px(g, '#c98a1e', 4, 3, 1, 3);
     },
   },
+  // Atrium: side-on park benches that face the pond, in the colours of the pack's bench.
+  // bench_side_r has its back on the left and faces right; bench_side_l is the mirror image.
+  ...[['bench_side_r', false], ['bench_side_l', true]].map(([name, flip]) => ({
+    name, w: 16, h: 32,
+    draw(g) {
+      const X = (x, w = 1) => (flip ? 16 - x - w : x);
+      const r = (c, x, y, w, h) => px(g, c, X(x, w), y, w, h);
+      const EDGE = '#3a3a50', LIGHT = '#e0d0b2', WOODC = '#d0be9c', MID = '#b99e86', DARK = '#9c786b', SHADE = '#a79796';
+      r(SHADE, 3, 27, 12, 4);                    // shadow on the floor
+      r(EDGE, 0, 0, 5, 28); r(MID, 1, 1, 3, 26); r(WOODC, 1, 1, 1, 26); // backrest
+      r(EDGE, 4, 3, 11, 24); r(WOODC, 5, 4, 9, 22); // seat
+      r(MID, 8, 4, 1, 22); r(MID, 11, 4, 1, 22);    // gaps between the slats
+      r(LIGHT, 5, 4, 1, 22);
+      r(EDGE, 4, 26, 11, 3); r(DARK, 5, 27, 9, 1);  // front edge of the seat
+      r(EDGE, 5, 29, 3, 3); r(EDGE, 11, 29, 3, 3);  // legs
+      r(SHADE, 6, 29, 1, 2); r(SHADE, 12, 29, 1, 2);
+    },
+  })),
 ];

@@ -167,7 +167,12 @@ export function createNpcs(room, { image, walkable, findPath }) {
   }
 
   // Where a napping cat is drawn (top left of its 48 x 16 frame).
-  const napAt = (n) => ({ x: n.bench.x * TILE + NAP_DX, y: n.bench.y * TILE + NAP_DY });
+  const napAt = (n) => {
+    const w = n.bench.w || 2;
+    const h = n.bench.h || 1;
+    // Centred along the seat; on a two tile tall bench the cat lies across the middle of the seat.
+    return { x: n.bench.x * TILE + (w * TILE) / 2 - 24 + (w === 1 ? 2 : 0), y: n.bench.y * TILE + NAP_DY + (h - 1) * 12 + (h > 1 ? 3 : 0) };
+  };
 
   function drawKid(n, ctx) {
     const row = KID.order.indexOf(n.dir);
@@ -224,7 +229,7 @@ export function createNpcs(room, { image, walkable, findPath }) {
   // Things to draw among the props, sorted by the feet.
   function drawables() {
     return list.map((n) => ({
-      y: n.kind === 'cat' && n.state === 'nap' ? (n.bench.y + 1) * TILE + 1 : n.y + TILE / 2,
+      y: n.kind === 'cat' && n.state === 'nap' ? (n.bench.y + (n.bench.h || 1)) * TILE + 1 : n.y + TILE / 2,
       draw: (ctx, now) => (n.kind === 'cat' ? drawCat(n, ctx, now) : n.kind === 'robot' ? drawRobot(n, ctx, now) : drawKid(n, ctx)),
     }));
   }
