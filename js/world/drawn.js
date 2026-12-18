@@ -1126,4 +1126,12 @@ export const DRAWN = [
       px(g, YELLOW, 20, 5, 2, 1); px(g, YELLOW, 21, 4, 1, 3);
     },
   },
+  // The trophy room's hidden gold coin (one a day).
+  {
+    name: 'gold_coin', w: 8, h: 8,
+    draw(g) {
+      disc(g, 4, 4, 3, YELLOW, K);
+      px(g, '#fff0b8', 3, 2, 1, 2); px(g, '#c98a1e', 4, 3, 1, 3);
+    },
+  },
 ];

@@ -224,6 +224,7 @@ const DRAWN_BEHAVIOUR = {
   magpie_curator: { block: [1, 1] },
   goshawk_statue: { block: [2, 1] },
   music_box: { block: [2, 1] },
+  gold_coin: { block: [0, 0], layer: 'floor' },
   museum_star_s: { block: [0, 0] },
   museum_star_m: { block: [0, 0] },
   museum_star_l: { block: [0, 0] },

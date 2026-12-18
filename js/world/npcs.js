@@ -2,11 +2,13 @@
 // They are only for fun: they never block the goshawk, give no rewards and save nothing.
 // Classmates walk a slow loop and tell a two part joke when tapped. The cat naps on a bench,
 // wanders now and then, and sometimes follows the goshawk for a while.
+// A robot vacuum (kind 'robot', trophy room) trundles round its route like a classmate, drawn in code.
 import { TILE } from './sprites.js';
 
 const KID = { w: 16, h: 32, frames: 6, order: ['right', 'up', 'left', 'down'] };
 const KID_SPEED = 26; // pixels per second, slower than the goshawk
 const CAT_SPEED = 36;
+const ROBOT_SPEED = 18;
 const KID_STEP_MS = 150;
 const KID_IDLE_MS = 260;
 const CAT_STEP_MS = 140;
@@ -32,7 +34,7 @@ export function createNpcs(room, { image, walkable, findPath }) {
     const route = (d.route || []).filter((t) => walkable(t.x, t.y));
     const first = centre(route[(i * 2) % Math.max(route.length, 1)] || d.route[0]);
     return {
-      kind: 'kid', id: d.id, name: d.name, colour: d.colour, look: d.look || 0, jokes: d.jokes || [],
+      kind: d.kind === 'robot' ? 'robot' : 'kid', id: d.id, name: d.name, colour: d.colour, look: d.look || 0, jokes: d.jokes || [],
       route, stop: route.length ? (i * 2) % route.length : 0,
       x: first.x, y: first.y, dir: 'down', path: [], wait: rand(500, 3000), clock: 0, moving: false,
       hold: 0, joke: { i: -1, step: 0, at: 0 },
@@ -91,13 +93,13 @@ export function createNpcs(room, { image, walkable, findPath }) {
   function updateKid(n, dt, player) {
     n.clock += dt * 1000;
     if (n.hold > 0) { n.hold -= dt * 1000; n.moving = false; faceTowards(n, player); return; }
-    if (n.path.length) { step(n, dt, KID_SPEED); return; }
+    if (n.path.length) { step(n, dt, n.kind === 'robot' ? ROBOT_SPEED : KID_SPEED); return; }
     n.moving = false;
     n.wait -= dt * 1000;
     if (n.wait > 0 || n.route.length < 2) return;
     n.stop = (n.stop + 1) % n.route.length;
     if (!goTo(n, n.route[n.stop])) n.wait = 2000;
-    else n.wait = rand(3000, 8000); // the pause once it arrives
+    else n.wait = n.kind === 'robot' ? rand(800, 2500) : rand(3000, 8000); // the pause once it arrives
   }
 
   function sitOnBench(n) {
@@ -180,6 +182,30 @@ export function createNpcs(room, { image, walkable, findPath }) {
     ctx.drawImage(image, sx, KID_ROW(n.look, n.moving), KID.w, KID.h, x, y, KID.w, KID.h);
   }
 
+  // The robot vacuum: a round grey disc with a bumper, a blinking light and a spinning brush.
+  function drawRobot(n, ctx, now) {
+    const x = Math.round(n.x);
+    const y = Math.round(n.y + 3);
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.beginPath(); ctx.ellipse(x, y + 3, 7, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2b2230';
+    ctx.beginPath(); ctx.ellipse(x, y - 1, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#c9ced6';
+    ctx.beginPath(); ctx.ellipse(x, y - 2, 6, 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e8ebef';
+    ctx.fillRect(x - 3, y - 4, 4, 1);
+    ctx.fillStyle = '#5b6170';
+    ctx.fillRect(x - 6, y, 12, 1);
+    ctx.fillStyle = Math.floor(now / 500) % 2 ? '#4cd97b' : '#2e8a4c';
+    ctx.fillRect(x + 1, y - 3, 2, 1);
+    if (n.moving) {
+      const a = now / 60;
+      ctx.fillStyle = '#8a92a4';
+      ctx.fillRect(Math.round(x - 6 + Math.cos(a)), Math.round(y + 1 + Math.sin(a)), 2, 1);
+      ctx.fillRect(Math.round(x + 5 - Math.cos(a)), Math.round(y + 1 - Math.sin(a)), 2, 1);
+    }
+  }
+
   function drawCat(n, ctx, now) {
     if (n.state === 'nap') {
       const at = napAt(n);
@@ -199,7 +225,7 @@ export function createNpcs(room, { image, walkable, findPath }) {
   function drawables() {
     return list.map((n) => ({
       y: n.kind === 'cat' && n.state === 'nap' ? (n.bench.y + 1) * TILE + 1 : n.y + TILE / 2,
-      draw: (ctx, now) => (n.kind === 'cat' ? drawCat(n, ctx, now) : drawKid(n, ctx)),
+      draw: (ctx, now) => (n.kind === 'cat' ? drawCat(n, ctx, now) : n.kind === 'robot' ? drawRobot(n, ctx, now) : drawKid(n, ctx)),
     }));
   }
 
@@ -209,6 +235,7 @@ export function createNpcs(room, { image, walkable, findPath }) {
       if (n.state === 'nap') { const a = napAt(n); return { x: a.x + 8, y: a.y, w: 32, h: 16 }; }
       return { x: n.x - 9, y: n.y + TILE / 2 - 16, w: 18, h: 16 };
     }
+    if (n.kind === 'robot') return { x: n.x - 8, y: n.y - 4, w: 16, h: 12 };
     return { x: n.x - 9, y: n.y + TILE / 2 - 34, w: 18, h: 36 };
   }
 
@@ -235,7 +262,7 @@ export function createNpcs(room, { image, walkable, findPath }) {
         n.hold = BUBBLE_MS;
         faceTowards(n, player);
       } else continue;
-      const head = n.kind === 'cat' ? (n.state === 'nap' ? napAt(n).y : n.y + TILE / 2 - 16) : n.y + TILE / 2 - KID.h;
+      const head = n.kind === 'cat' ? (n.state === 'nap' ? napAt(n).y : n.y + TILE / 2 - 16) : n.kind === 'robot' ? n.y - 4 : n.y + TILE / 2 - KID.h;
       bubble = { npc: n, lines, name: n.name, colour: n.colour, until: now + BUBBLE_MS, headY: head };
       return true;
     }
@@ -247,7 +274,7 @@ export function createNpcs(room, { image, walkable, findPath }) {
     if (!bubble) return null;
     const n = bubble.npc;
     const x = n.kind === 'cat' && n.state === 'nap' ? napAt(n).x + 24 : n.x;
-    const headY = n.kind === 'cat' ? (n.state === 'nap' ? napAt(n).y : n.y + TILE / 2 - 16) : n.y + TILE / 2 - KID.h;
+    const headY = n.kind === 'cat' ? (n.state === 'nap' ? napAt(n).y : n.y + TILE / 2 - 16) : n.kind === 'robot' ? n.y - 4 : n.y + TILE / 2 - KID.h;
     return { x, y: headY - 2, lines: bubble.lines, name: bubble.name, colour: bubble.colour, left: bubble.until - performance.now() };
   }
 

@@ -87,6 +87,12 @@ export const TROPHY_ROOM = {
     { dir: 'left', x: 27, y: 6, w: 2, len: 10, slant: 2 },
     { dir: 'left', x: 27, y: 15, w: 2, len: 10, slant: 2 },
   ],
+  // Robo, the polishing robot vacuum, trundles round the walkways (js/world/npcs.js, kind 'robot').
+  npcs: [
+    { id: 'robo', kind: 'robot', name: 'Robo', colour: '#5b6170',
+      jokes: [['Beep boop! Just polishing the trophies.'], ['Do not mind me. I am hoovering up the glitter.'], ['Bzzz... Who left fingerprints on the glass?'], ['Beep! Trophy room clean and shiny. Mission complete!']],
+      route: [{ x: 1, y: 12 }, { x: 11, y: 12 }, { x: 11, y: 16 }, { x: 16, y: 16 }, { x: 16, y: 12 }, { x: 26, y: 12 }, { x: 25, y: 4 }, { x: 16, y: 4 }, { x: 12, y: 4 }, { x: 3, y: 4 }] },
+  ],
   spots: [
     { id: 'to_hall', x: 13, y: 22, w: 2, h: 1, label: 'Back to the hall', tag: 'Hall', colour: 'hall', go: 'atrium' },
     // One name tag per badge area (on its first case), so the map names each area once.

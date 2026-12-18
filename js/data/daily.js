@@ -16,6 +16,7 @@ export const DAILY_STARS = {
   task: 1, // each finished task
   allTasks: 2, // bonus when all three are finished
   lost: 3, // handing in the lost item
+  coin: 1, // the gold coin hidden in the trophy room
 };
 
 // Each day has one Maths, one English and one Science task, picked from these lists by date.
@@ -184,4 +185,33 @@ export async function handInLost(childId, state) {
   state.lostReturned = true;
   setCarrying(childId, false, state.day);
   return DAILY_STARS.lost;
+}
+
+// ---------- The trophy room's hidden gold coin ----------
+// One a day, in a different place (the same for every child), worth DAILY_STARS.coin.
+// Places are floor tiles in js/world/maps/trophy.js that nothing stands on.
+export const COIN_PLACES = [
+  { x: 1, y: 8 }, { x: 26, y: 8 }, { x: 6, y: 12 }, { x: 21, y: 12 }, { x: 6, y: 16 },
+  { x: 21, y: 16 }, { x: 1, y: 17 }, { x: 26, y: 17 }, { x: 13, y: 6 }, { x: 14, y: 18 },
+];
+
+export function coinFor(day = localDay()) {
+  return pick(COIN_PLACES, day, 'coin');
+}
+
+const coinKey = (childId, day) => `goshawk.coin.${childId}.${day}`;
+
+// Whether today's coin has been found: the device remembers straight away, the server is checked too.
+export async function coinFound(childId, day = localDay()) {
+  try { if (localStorage.getItem(coinKey(childId, day)) === '1') return true; } catch { /* not important */ }
+  const { data, error } = await supabase.from('star_transactions').select('ref').eq('child_id', childId).eq('ref', ref(day, 'coin'));
+  if (error) throw error;
+  return data.length > 0;
+}
+
+// Pick up today's coin. Needs a connection; paying twice is impossible (fixed id).
+export async function collectCoin(childId, day = localDay()) {
+  await pay(childId, day, 'coin', DAILY_STARS.coin);
+  try { localStorage.setItem(coinKey(childId, day), '1'); } catch { /* not important */ }
+  return DAILY_STARS.coin;
 }

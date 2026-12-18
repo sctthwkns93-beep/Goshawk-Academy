@@ -31,7 +31,7 @@ import { LOOK, FACT_PICS } from '../content/world/facts.js';
 import { residentGreeting } from '../content/world/owl.js';
 import { icon } from '../icons.js';
 import { inQuietHours } from '../data/usage.js';
-import { dailyState, starsWaiting, collectTasks, handInLost, carrying, setCarrying, lostFor, DAILY_STARS } from '../data/daily.js';
+import { dailyState, starsWaiting, collectTasks, handInLost, carrying, setCarrying, lostFor, DAILY_STARS, coinFor, coinFound, collectCoin } from '../data/daily.js';
 import { localDay } from '../data/progress.js';
 import { bloomCount, lastSeenBloom, setSeenBloom } from '../data/bloom.js';
 import { canSpeak, speak } from '../engine/voice.js';
@@ -87,6 +87,8 @@ export async function showWorld(child, { onBack, at = null }) {
   let trophyLoad = null;
   // Trophy room: stars, cups, certificates, supplies and best scores (js/data/trophies.js).
   let museum = null;
+  // Trophy room: whether today's gold coin is still hidden (false until checked, so it never shows offline).
+  let coinHidden = false;
 
   const leave = () => { if (current) current.stop(); current = null; onBack(); };
 
@@ -144,6 +146,7 @@ export async function showWorld(child, { onBack, at = null }) {
     if (spot.daily) return useDaily(spot);
     if (spot.trophyCase) return openCase(spot);
     if (spot.museum) return openMuseum(spot.museum);
+    if (spot.coin) return pickUpCoin();
     if (spot.soon) return comingSoon(spot);
     if (spot.look) {
       experiment(spot);
@@ -316,7 +319,14 @@ export async function showWorld(child, { onBack, at = null }) {
   // hidden in quiet hours.
   function dress(r0) {
     let r = r0;
-    if (r.id === 'trophy') r = { ...r, props: [...r.props, ...(earned ? trophyProps(earned) : []), ...museumProps(museum)] };
+    if (r.id === 'trophy') {
+      r = { ...r, props: [...r.props, ...(earned ? trophyProps(earned) : []), ...museumProps(museum)] };
+      // Today's gold coin, if not found yet (hidden in quiet hours, like the other daily things).
+      if (coinHidden && !inQuietHours(child)) {
+        const at = coinFor(localDay());
+        r = { ...r, props: [...r.props, { name: 'gold_coin', x: at.x, y: at.y, ox: 0, oy: -4 }], spots: [...r.spots, { id: 'coin', x: at.x, y: at.y, w: 1, h: 1, label: 'Pick up the gold coin', coin: true }] };
+      }
+    }
     if (r.bloom) {
       const steps = r.bloom.filter((b) => b.at <= bloom);
       const life = steps.some((b) => b.butterflies)
@@ -437,11 +447,55 @@ export async function showWorld(child, { onBack, at = null }) {
     trophyLoad = Promise.all([
       checkBadges(child).catch(() => []).then(() => getEarnedBadges(child.id)).catch(() => null),
       museumState(child).catch(() => null),
-    ]).then(([map, state]) => {
+      coinFound(child.id).then((found) => !found).catch(() => false),
+    ]).then(([map, state, hidden]) => {
       earned = map;
       museum = state;
+      coinHidden = hidden;
+      celebrate();
       if (world === current && room.id === 'trophy') restartHere();
     }).catch(() => { /* offline: the cases stay empty and say so when opened */ });
+  }
+
+  // Something new since the last visit (a trophy, cup, certificate or supply): a fanfare and
+  // confetti over what changed. The count is remembered on the device.
+  function celebrate() {
+    if (!earned || !current) return;
+    const key = `goshawk.trophyCount.${child.id}`;
+    const m = museum || {};
+    const count = CASES.reduce((n, c) => n + c.badges.filter((b) => earned.has(b.id)).length, 0)
+      + (m.cups || []).filter((c) => c && c.tier).length
+      + Object.values(m.certs || {}).flat().filter((a) => a && a.earned).length
+      + (m.finds ? m.finds.size : 0);
+    let before = 0;
+    try { before = Number(localStorage.getItem(key)) || 0; } catch { /* not important */ }
+    try { localStorage.setItem(key, String(count)); } catch { /* not important */ }
+    if (count <= before) return;
+    const seen = seenTrophies();
+    const fresh = CASES.filter((c) => c.badges.some((b) => earned.has(b.id) && !seen.has(b.id)));
+    setTimeout(() => {
+      if (!current || room.id !== 'trophy') return;
+      playFanfare();
+      // Over the cases that changed (or the star), and over the carpet by the door, where the goshawk comes in.
+      const places = [{ x: 12, y: 18, w: 4, h: 1 }, ...(fresh.length ? fresh.slice(0, 4).map((c) => ({ x: c.x, y: c.y, w: 4, h: 1 })) : [{ x: 13, y: 8, w: 2, h: 1 }])];
+      places.forEach((p, i) => setTimeout(() => current && current.burst && current.burst(p), i * 250));
+    }, 700);
+  }
+
+  // Today's gold coin: one star, once a day (js/data/daily.js).
+  function pickUpCoin() {
+    if (busy) return;
+    busy = true;
+    collectCoin(child.id).then((stars) => {
+      busy = false;
+      coinHidden = false;
+      playTwinkle();
+      restartHere();
+      popup('You found a gold coin!', `Shiny! Maggie the Magpie is very jealous. You earned ${stars} star. A new coin is hidden here every day.`);
+    }).catch(() => {
+      busy = false;
+      popup('Leave it for now', 'The coin cannot be picked up right now. Check the internet connection and try again.');
+    });
   }
 
   // New trophies twinkle now and then until their case has been looked at.
@@ -461,7 +515,10 @@ export async function showWorld(child, { onBack, at = null }) {
   // Earned trophies catch the light now and then.
   const glints = setInterval(() => {
     if (!canvas.isConnected) { clearInterval(glints); return; }
-    if (!current || busy || room.id !== 'trophy' || !earned || !current.glint) return;
+    if (!current || busy || room.id !== 'trophy' || !current.glint) return;
+    // The hidden coin glints every few seconds, so a sharp eye can spot it.
+    if (coinHidden && !inQuietHours(child) && Math.random() < 0.3) { const at = coinFor(localDay()); current.glint(at.x * 16 + 10, at.y * 16 + 6); }
+    if (!earned) return;
     const shown = CASES.flatMap((c) => c.badges.map((b, i) => (earned.has(b.id) ? trophyGlintAt(c, i) : null))).filter(Boolean);
     if (!shown.length) return;
     const at = shown[Math.floor(Math.random() * shown.length)];

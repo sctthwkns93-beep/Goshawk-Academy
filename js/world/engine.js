@@ -237,6 +237,8 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
   let puffClock = 0;
   let puffCount = 0;
   let sparkles = [];
+  // Confetti: coloured pieces bursting up and fluttering down (a celebration).
+  let confetti = [];
   // Glints: a quick four point twinkle at one spot (trophies catching the light).
   let glints = [];
   const spots = room.spots || [];
@@ -468,6 +470,8 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     puffs = puffs.filter((p) => p.t < 0.45);
     for (const sp of sparkles) sp.t += dt;
     sparkles = sparkles.filter((sp) => sp.t < sp.life);
+    for (const c of confetti) { c.t += dt; c.vy += 60 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.vx *= 0.98; }
+    confetti = confetti.filter((c) => c.t < c.life);
     for (const gl of glints) gl.t += dt;
     glints = glints.filter((gl) => gl.t < 0.55);
     let move = SPEED * dt;
@@ -557,6 +561,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     drawEffects(now);
     drawSparkles();
     drawGlints();
+    drawConfetti();
     drawGlow(now);
     drawNight(now);
     drawTags();
@@ -1144,6 +1149,30 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     }
   }
 
+  // A burst of confetti over a spot (x, y, w, h in tiles).
+  const CONFETTI = ['#e0523f', '#3f7fe0', '#4cb86b', '#f2c14e', '#9a63d4', '#f08a3a', '#2ec4b6', '#ffffff'];
+  function burst(spot) {
+    if (calm || !spot) return;
+    const cx = (spot.x + (spot.w || 1) / 2) * TILE;
+    const cy = spot.y * TILE;
+    for (let i = 0; i < 56; i++) {
+      confetti.push({
+        x: cx + (Math.random() - 0.5) * (spot.w || 1) * TILE, y: cy + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 70, vy: -40 - Math.random() * 50,
+        life: 1.6 + Math.random() * 0.8, t: 0, c: CONFETTI[i % CONFETTI.length], w: 2 + (i % 2),
+      });
+    }
+  }
+  function drawConfetti() {
+    for (const c of confetti) {
+      ctx.globalAlpha = Math.min(1, 2.5 * (1 - c.t / c.life));
+      ctx.fillStyle = c.c;
+      const flip = Math.floor(c.t * 12 + c.x) % 2;
+      ctx.fillRect(Math.round(c.x), Math.round(c.y), flip ? c.w : 2, flip ? 2 : c.w);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   // A glint at a pixel position in the room (x, y in world pixels).
   function glint(x, y) {
     if (calm) return;
@@ -1277,6 +1306,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     stop,
     sparkle,
     glint,
+    burst,
     walkTo,
     near: () => near,
     setPins,
