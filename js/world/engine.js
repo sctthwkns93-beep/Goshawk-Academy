@@ -73,7 +73,8 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
       // ox and oy nudge a prop by pixels from its tile position (optional).
       px: p.x * TILE + Math.floor((tw * TILE - def.w) / 2) + (p.ox || 0),
       py: p.y * TILE + (th * TILE - def.h) + (p.oy || 0),
-      sortY: (p.y + th) * TILE,
+      // sort: optional pixels to draw it later than its tile says (a trophy inside its glass case).
+      sortY: (p.y + th) * TILE + (p.sort || 0),
     };
   });
 

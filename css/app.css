@@ -837,3 +837,12 @@ button.star-chip { cursor: pointer; }
 /* Keep the school's top bar and Map button on one line when the phone uses large text. */
 .world-btn { white-space: nowrap; flex: none; font-size: min(1.05rem, 4.4vw); }
 .world-title { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: min(1rem, 4.4vw); }
+
+/* Trophy room: the close-up of one glass case (js/screens/world.js openCase). */
+.trophy-dialog { max-width: 560px; }
+.trophy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 8px 0 16px; }
+.trophy-grid .badge-medal { width: 72px; height: 72px; }
+.trophy-grid .badge-medal svg { width: 36px; height: 36px; }
+.trophy-grid .badge-name { font-size: 16px; }
+.trophy-new { display: inline-block; margin-top: 2px; padding: 1px 8px; border-radius: 999px; background: #f2c14e; color: #3a2a00; font-size: 13px; font-weight: 700; }
+@media (max-height: 640px) { .trophy-grid .badge-medal { width: 56px; height: 56px; } .trophy-grid .badge-medal svg { width: 28px; height: 28px; } }

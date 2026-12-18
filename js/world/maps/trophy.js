@@ -6,7 +6,8 @@
 // Maths (top left), English (top right), Science (bottom left), Academy badges (bottom right).
 // Each case holds four trophies, in the order of the badge list.
 // Certificate boards (Maths, English, Science) and the best scores board hang on the back wall.
-// Every display starts empty and fills as the child earns things (filled in by world.js).
+// Every display starts empty and fills as the child earns things (filled in by world.js,
+// trophyDress: a trophy prop stands on the case for each badge earned).
 import { BADGES } from '../../data/badges.js';
 
 const W = 28;
@@ -72,8 +73,8 @@ export const TROPHY_ROOM = {
     { id: 'to_hall', x: 13, y: 22, w: 2, h: 1, label: 'Back to the hall', tag: 'Hall', colour: 'hall', go: 'atrium' },
     // One name tag per badge area (on its first case), so the map names each area once.
     ...CASES.map((c) => ({
-      id: c.id, x: c.x, y: c.y, w: 4, h: 2, label: 'Look in the case', colour: c.area.colour,
-      ...(c.id.endsWith('_1') ? { tag: c.area.name } : {}), ...TROPHY_SOON,
+      id: c.id, x: c.x, y: c.y, w: 4, h: 2, label: 'Look in the case', colour: c.area.colour, trophyCase: c.id,
+      ...(c.id.endsWith('_1') ? { tag: c.area.name } : {}),
     })),
     { id: 'supplies', x: 12, y: 2, w: 4, h: 2, label: 'Look at the school supplies', tag: 'School supplies', colour: 'trophy', ...TROPHY_SOON },
     { id: 'star', x: 13, y: 9, w: 2, h: 2, label: 'Look at the star', tag: 'Stars', colour: 'trophy', ...TROPHY_SOON },
@@ -85,3 +86,18 @@ export const TROPHY_ROOM = {
   ],
   start: { x: 13, y: 21, dir: 'up' },
 };
+
+// Which trophy shape stands in the case for each badge icon.
+export const TROPHY_FOR_ICON = {
+  trophy: 'trophy_cup', crown: 'trophy_crown', medal: 'trophy_medal', target: 'trophy_medal', check: 'trophy_medal',
+  star: 'trophy_star', compass: 'trophy_star', flame: 'trophy_flame', bolt: 'trophy_flame', rocket: 'trophy_flame', book: 'trophy_book',
+};
+
+// The trophies a child has earned, as props standing on the cases' four stands.
+// earned: Map of badge id to date. Each trophy is drawn just after its case (sort), so the glass
+// frames it and the goshawk still walks in front of it.
+export function trophyProps(earned) {
+  return CASES.flatMap((c) => c.badges.map((b, i) => (earned.has(b.id)
+    ? { name: TROPHY_FOR_ICON[b.icon] || 'trophy_cup', x: c.x, y: c.y, ox: 1 + i * 15, oy: -4, sort: 17 }
+    : null)).filter(Boolean));
+}

@@ -5,6 +5,10 @@ import { applyTheme } from '../themes.js';
 import { loadImages } from '../world/sprites.js';
 import { createWorld } from '../world/engine.js';
 import { ROOMS } from '../world/maps/rooms.js';
+import { CASES, trophyProps } from '../world/maps/trophy.js';
+import { getEarnedBadges } from '../data/rewards.js';
+import { checkBadges } from '../data/badge-check.js';
+import { badgeMedal } from './badge-popup.js';
 import { openMap } from '../world/minimap.js';
 import { playFishing } from './fishing.js';
 import { setSurface, clearSurface } from '../surface.js';
@@ -73,6 +77,9 @@ export async function showWorld(child, { onBack, at = null }) {
   let daily = null;
   // How many units the child has mastered: the school blooms with it (js/data/bloom.js).
   let bloom = 0;
+  // Trophy room: the badges this child has earned (Map of id to date), null until loaded or if offline.
+  let earned = null;
+  let trophyLoad = null;
 
   const leave = () => { if (current) current.stop(); current = null; onBack(); };
 
@@ -128,6 +135,7 @@ export async function showWorld(child, { onBack, at = null }) {
     if (!spot || busy) return;
     if (!spot.go && current && current.sparkle) current.sparkle(spot);
     if (spot.daily) return useDaily(spot);
+    if (spot.trophyCase) return openCase(spot);
     if (spot.soon) return comingSoon(spot);
     if (spot.look) {
       experiment(spot);
@@ -232,6 +240,8 @@ export async function showWorld(child, { onBack, at = null }) {
   function enter(id, from) {
     const next = ROOMS[id] && forChild(ROOMS[id]);
     if (!next) return;
+    // Look again at the trophies each time the trophy room is entered.
+    if (id === 'trophy') trophyLoad = null;
     busy = true;
     fade.classList.add('on');
     setTimeout(() => {
@@ -267,6 +277,7 @@ export async function showWorld(child, { onBack, at = null }) {
       },
     });
     if (window.__worldTest) window.__world = current;
+    if (room.id === 'trophy') loadTrophies();
     // Pin up the child's certificates on the work board, if this room has one.
     if ((room.props || []).some((p) => p.name === 'work_board')) {
       const world = current;
@@ -290,6 +301,7 @@ export async function showWorld(child, { onBack, at = null }) {
   // hidden in quiet hours.
   function dress(r0) {
     let r = r0;
+    if (r.id === 'trophy' && earned) r = { ...r, props: [...r.props, ...trophyProps(earned)] };
     if (r.bloom) {
       const steps = r.bloom.filter((b) => b.at <= bloom);
       const life = steps.some((b) => b.butterflies)
@@ -388,6 +400,71 @@ export async function showWorld(child, { onBack, at = null }) {
         ...extra,
         el('div', { class: 'row' }, el('button', { class: 'btn', onclick: close }, 'OK'))));
     document.body.append(overlay);
+    return close;
+  }
+
+  // ---------- Trophy room ----------
+  // Badges the child has already looked at in the cases (this device). Earned ones not looked at
+  // yet sparkle until their case is opened.
+  const seenKey = () => `goshawk.trophySeen.${child.id}`;
+  function seenTrophies() { try { return new Set(JSON.parse(localStorage.getItem(seenKey())) || []); } catch { return new Set(); } }
+  function markSeen(ids) {
+    const seen = seenTrophies();
+    ids.forEach((id) => seen.add(id));
+    try { localStorage.setItem(seenKey(), JSON.stringify([...seen])); } catch { /* not important */ }
+  }
+
+  // Load (once per visit) the badges earned, catching up any not yet awarded, then stand the
+  // trophies in their cases where the goshawk is.
+  function loadTrophies() {
+    if (trophyLoad) return;
+    const world = current;
+    trophyLoad = checkBadges(child).catch(() => []).then(() => getEarnedBadges(child.id)).then((map) => {
+      earned = map;
+      if (world === current && room.id === 'trophy') restartHere();
+    }).catch(() => { /* offline: the cases stay empty and say so when opened */ });
+  }
+
+  // New trophies twinkle now and then until their case has been looked at.
+  const twinkle = setInterval(() => {
+    if (!canvas.isConnected) { clearInterval(twinkle); return; }
+    if (!current || busy || room.id !== 'trophy' || !earned) return;
+    const seen = seenTrophies();
+    const fresh = CASES.filter((c) => c.badges.some((b) => earned.has(b.id) && !seen.has(b.id)));
+    if (!fresh.length) return;
+    const c = fresh[Math.floor(Math.random() * fresh.length)];
+    current.sparkle({ x: c.x, y: c.y, w: 4, h: 1 });
+  }, 2500);
+
+  const dateText = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  // A close look inside one case: each badge with its name, and the date earned or how to earn it.
+  function openCase(spot) {
+    const c = CASES.find((k) => k.id === spot.trophyCase);
+    if (!c) return;
+    if (!earned) {
+      trophyLoad = null;
+      loadTrophies();
+      return popup(c.area.name, 'Could not open the case just now. Check the internet connection and try again.');
+    }
+    const seen = seenTrophies();
+    const tiles = c.badges.map((b) => {
+      const at = earned.get(b.id);
+      const medal = badgeMedal(b);
+      if (!at) medal.append(el('span', { class: 'badge-lock' }, icon('lock')));
+      return el('div', { class: `badge-tile badge-${b.section}${at ? '' : ' badge-locked'}` },
+        medal,
+        el('span', { class: 'badge-name' }, b.name),
+        el('span', { class: 'badge-how' }, at ? `Earned ${dateText.format(new Date(at))}` : b.how),
+        at && !seen.has(b.id) ? el('span', { class: 'trophy-new' }, 'New!') : null);
+    });
+    const got = c.badges.filter((b) => earned.has(b.id)).length;
+    const note = c.badges.length ? `${got} of ${c.badges.length} trophies in this case.` : 'This case is waiting for new badges. Keep learning!';
+    markSeen(c.badges.filter((b) => earned.has(b.id)).map((b) => b.id));
+    playPop();
+    const close = popup(c.area.name, note, tiles.length ? el('div', { class: 'trophy-grid' }, ...tiles) : null);
+    const box = document.querySelector('.overlay:last-of-type .dialog');
+    if (box) box.classList.add('trophy-dialog');
     return close;
   }
 

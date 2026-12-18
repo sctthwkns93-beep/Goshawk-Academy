@@ -949,4 +949,54 @@ export const DRAWN = [
       for (let i = 0; i < 3; i++) { px(g, '#4a6488', 5, 8 + i * 6, 30, 2); px(g, '#6a5a2a', 44, 7 + i * 6, 11, 4); }
     },
   },
+  // Trophies that stand inside the trophy room's glass cases, 10 x 11 each (one per badge kind).
+  {
+    name: 'trophy_cup', w: 10, h: 11,
+    draw(g) {
+      px(g, K, 0, 0, 10, 6); px(g, YELLOW, 1, 1, 8, 4); px(g, '#fff0b8', 2, 1, 2, 3);
+      px(g, K, 2, 6, 6, 1); px(g, '#c98a1e', 3, 6, 4, 1);
+      px(g, K, 4, 7, 2, 2); px(g, '#c98a1e', 4, 7, 2, 2);
+      px(g, K, 2, 9, 6, 2); px(g, '#c98a1e', 3, 9, 4, 1);
+    },
+  },
+  {
+    name: 'trophy_medal', w: 10, h: 11,
+    draw(g) {
+      px(g, RED, 2, 0, 2, 4); px(g, BLUE, 6, 0, 2, 4);
+      disc(g, 5, 7, 3, YELLOW, K); px(g, '#fff0b8', 4, 6, 1, 2);
+    },
+  },
+  {
+    name: 'trophy_star', w: 10, h: 11,
+    draw(g) {
+      const rows = ['....##....', '....##....', '...####...', '##########', '.########.', '..######..', '..######..', '.###..###.', '.##....##.', '..........', '.########.'];
+      rows.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') px(g, y === 10 ? '#c98a1e' : YELLOW, x, y); }));
+      px(g, '#fff0b8', 4, 3, 2, 2);
+    },
+  },
+  {
+    name: 'trophy_flame', w: 10, h: 11,
+    draw(g) {
+      const rows = ['....#.....', '...##.....', '...###....', '..####.#..', '..######..', '.########.', '.###..###.', '.##....##.', '..##..##..', '...####...', '.########.'];
+      rows.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') px(g, y === 10 ? '#c98a1e' : y > 5 ? ORANGE : RED, x, y); }));
+      px(g, YELLOW, 4, 7, 2, 2);
+    },
+  },
+  {
+    name: 'trophy_book', w: 10, h: 11,
+    draw(g) {
+      box(g, 0, 2, 10, 7, '#4a7fbf'); px(g, CREAM, 1, 3, 8, 5); px(g, K, 5, 3, 1, 5);
+      px(g, '#9696aa', 2, 4, 2, 1); px(g, '#9696aa', 6, 4, 2, 1); px(g, '#9696aa', 2, 6, 2, 1); px(g, '#9696aa', 6, 6, 2, 1);
+      px(g, '#c98a1e', 1, 9, 8, 2);
+    },
+  },
+  {
+    name: 'trophy_crown', w: 10, h: 11,
+    draw(g) {
+      const rows = ['#...##...#', '##..##..##', '##########', '##########', '##########'];
+      rows.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') px(g, YELLOW, x, y + 3); }));
+      px(g, RED, 4, 6, 2, 1); px(g, BLUE, 1, 7, 1, 1); px(g, GREEN, 8, 7, 1, 1);
+      px(g, '#c98a1e', 1, 9, 8, 2);
+    },
+  },
 ];

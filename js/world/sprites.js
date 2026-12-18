@@ -213,6 +213,12 @@ const DRAWN_BEHAVIOUR = {
   cert_board_english: { block: [0, 0], layer: 'wall' },
   cert_board_science: { block: [0, 0], layer: 'wall' },
   score_board: { block: [0, 0], layer: 'wall' },
+  trophy_cup: { block: [0, 0] },
+  trophy_medal: { block: [0, 0] },
+  trophy_star: { block: [0, 0] },
+  trophy_flame: { block: [0, 0] },
+  trophy_book: { block: [0, 0] },
+  trophy_crown: { block: [0, 0] },
 };
 
 // Where each drawn prop sits on the custom sheet (the cone takes the top left corner).
