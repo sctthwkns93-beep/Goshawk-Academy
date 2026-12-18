@@ -1,5 +1,6 @@
 // The trophy room: a small museum through the left of the two back doors in the hall.
-// Layout agreed with Scott on 18 Dec 2026 (design A2): 28 x 23 tiles, the same on both sides.
+// Layout agreed with Scott on 18 Dec 2026 (design A2): 28 x 24 tiles, the same on both sides.
+// A walkway of floor runs along the whole back wall (behind the plants and the cabinet).
 // A red carpet runs up the middle from the door at the bottom to the school supplies cabinet on
 // the back wall, past the big star (stars earned) and the three subject cups.
 // Four badge areas, each a block of four glass cases with a tile of floor between every row:
@@ -19,10 +20,10 @@ export const PER_CASE = 4;
 // Top left tile of each case (4 x 2 tiles). Left and right mirror each other across the carpet.
 const BLOCK = [[0, 0], [5, 0], [0, 4], [5, 4]];
 export const AREAS = [
-  { section: 'maths', name: 'Maths badges', colour: 'maths', at: [2, 5] },
-  { section: 'english', name: 'English badges', colour: 'english', at: [17, 5] },
-  { section: 'science', name: 'Science badges', colour: 'science', at: [2, 13] },
-  { section: 'overall', name: 'Academy badges', colour: 'trophy', at: [17, 13] },
+  { section: 'maths', name: 'Maths badges', colour: 'maths', at: [2, 6] },
+  { section: 'english', name: 'English badges', colour: 'english', at: [17, 6] },
+  { section: 'science', name: 'Science badges', colour: 'science', at: [2, 14] },
+  { section: 'overall', name: 'Academy badges', colour: 'trophy', at: [17, 14] },
 ];
 
 // Each case and the badges it holds. Cases with no badges yet still stand there, empty.
@@ -43,76 +44,75 @@ export const TROPHY_ROOM = {
     '#'.repeat(W),
     WALL_ROW,
     WALL_ROW,
-    ...Array.from({ length: 19 }, () => FLOOR_ROW),
+    ...Array.from({ length: 20 }, () => FLOOR_ROW),
     '#'.repeat(13) + 'DD' + '#'.repeat(13),
   ],
   props: [
-    { name: 'carpet_runner', x: 12, y: 4 },
+    { name: 'carpet_runner', x: 12, y: 5 },
     // Back wall: Maths and English certificates, the supplies cabinet in the middle, then
     // Science certificates and the best scores.
     { name: 'cert_board_maths', x: 2, y: 1 },
     { name: 'cert_board_english', x: 7, y: 1 },
-    { name: 'supply_cabinet', x: 12, y: 0 },
+    { name: 'supply_cabinet', x: 12, y: 1 },
     { name: 'cert_board_science', x: 17, y: 1 },
     { name: 'score_board', x: 22, y: 1 },
     // Down the middle of the carpet.
     // The plinth is 36 pixels wide, so it is nudged back to sit on the middle of the carpet.
-    { name: 'star_plinth', x: 13, y: 9, ox: -8 },
-    { name: 'cup_plinths', x: 12, y: 14 },
+    { name: 'star_plinth', x: 13, y: 10, ox: -8 },
+    { name: 'cup_plinths', x: 12, y: 15 },
     ...CASES.map((c) => ({ name: 'trophy_case', x: c.x, y: c.y })),
     // Side windows (the sunbeams come in through them).
-    { name: 'window_side', x: 0, y: 6 },
-    { name: 'window_side', x: 0, y: 15 },
-    { name: 'window_side_r', x: 27, y: 6 },
-    { name: 'window_side_r', x: 27, y: 15 },
-    // Maggie the Magpie, the curator, beside the supplies cabinet (a small plant on the other side).
-    { name: 'magpie_curator', x: 16, y: 2 },
-    { name: 'pot_plant_b', x: 11, y: 3 },
+    { name: 'window_side', x: 0, y: 7 },
+    { name: 'window_side', x: 0, y: 16 },
+    { name: 'window_side_r', x: 27, y: 7 },
+    { name: 'window_side_r', x: 27, y: 16 },
+    // A small plant either side of the supplies cabinet.
+    { name: 'pot_plant_b', x: 11, y: 4 },
+    { name: 'pot_plant_b', x: 16, y: 4 },
     // Either side of the door: the golden goshawk statue and the music box.
-    { name: 'goshawk_statue', x: 10, y: 19 },
-    { name: 'music_box', x: 16, y: 19 },
+    { name: 'goshawk_statue', x: 10, y: 20 },
+    { name: 'music_box', x: 16, y: 20 },
     // Plants in each corner.
-    { name: 'plant', x: 1, y: 3 },
-    { name: 'plant', x: 26, y: 3 },
-    { name: 'plant', x: 1, y: 20 },
-    { name: 'plant', x: 26, y: 20 },
+    { name: 'plant', x: 1, y: 4 },
+    { name: 'plant', x: 26, y: 4 },
+    { name: 'plant', x: 1, y: 21 },
+    { name: 'plant', x: 26, y: 21 },
   ],
   // Tall windows in both side walls, with sunlight across the floor and dust floating in it.
   // The light follows the real clock like the hall, and the cases glow in the evening.
   dust: true,
   daylight: true,
   beams: [
-    { dir: 'right', x: 1, y: 6, w: 2, len: 10, slant: 2 },
-    { dir: 'right', x: 1, y: 15, w: 2, len: 10, slant: 2 },
-    { dir: 'left', x: 27, y: 6, w: 2, len: 10, slant: 2 },
-    { dir: 'left', x: 27, y: 15, w: 2, len: 10, slant: 2 },
+    { dir: 'right', x: 1, y: 7, w: 2, len: 10, slant: 2 },
+    { dir: 'right', x: 1, y: 16, w: 2, len: 10, slant: 2 },
+    { dir: 'left', x: 27, y: 7, w: 2, len: 10, slant: 2 },
+    { dir: 'left', x: 27, y: 16, w: 2, len: 10, slant: 2 },
   ],
   // Robo, the polishing robot vacuum, trundles round the walkways (js/world/npcs.js, kind 'robot').
   npcs: [
     { id: 'robo', kind: 'robot', name: 'Robo', colour: '#5b6170',
       jokes: [['Beep boop! Just polishing the trophies.'], ['Do not mind me. I am hoovering up the glitter.'], ['Bzzz... Who left fingerprints on the glass?'], ['Beep! Trophy room clean and shiny. Mission complete!']],
-      route: [{ x: 1, y: 12 }, { x: 11, y: 12 }, { x: 11, y: 16 }, { x: 16, y: 16 }, { x: 16, y: 12 }, { x: 26, y: 12 }, { x: 25, y: 4 }, { x: 16, y: 4 }, { x: 12, y: 4 }, { x: 3, y: 4 }] },
+      route: [{ x: 1, y: 13 }, { x: 11, y: 13 }, { x: 11, y: 17 }, { x: 16, y: 17 }, { x: 16, y: 13 }, { x: 26, y: 13 }, { x: 25, y: 5 }, { x: 16, y: 5 }, { x: 12, y: 5 }, { x: 3, y: 5 }] },
   ],
   spots: [
-    { id: 'to_hall', x: 13, y: 22, w: 2, h: 1, label: 'Back to the hall', tag: 'Hall', colour: 'hall', go: 'atrium' },
+    { id: 'to_hall', x: 13, y: 23, w: 2, h: 1, label: 'Back to the hall', tag: 'Hall', colour: 'hall', go: 'atrium' },
     // One name tag per badge area (on its first case), so the map names each area once.
     ...CASES.map((c) => ({
       id: c.id, x: c.x, y: c.y, w: 4, h: 2, label: 'Look in the case', colour: c.area.colour, trophyCase: c.id,
       ...(c.id.endsWith('_1') ? { tag: c.area.name } : {}),
     })),
-    { id: 'magpie', x: 16, y: 3, w: 1, h: 1, label: 'Talk to Maggie the Magpie', talk: 'magpie' },
-    { id: 'fx_statue', x: 10, y: 19, w: 2, h: 2, label: 'Polish the statue', look: 'statue', fx: 'statue' },
-    { id: 'fx_musicbox', x: 16, y: 19, w: 2, h: 2, label: 'Wind up the music box', look: 'musicbox', fx: 'musicbox', factDelay: 2400 },
-    { id: 'supplies', x: 12, y: 2, w: 4, h: 2, label: 'Look at the school supplies', tag: 'School supplies', colour: 'trophy', museum: 'supplies' },
-    { id: 'star', x: 13, y: 8, w: 2, h: 3, label: 'Look at the star', tag: 'Stars', colour: 'trophy', museum: 'star' },
-    { id: 'cups', x: 12, y: 14, w: 4, h: 2, label: 'Look at the cups', tag: 'Mastery cups', colour: 'trophy', museum: 'cups' },
+    { id: 'fx_statue', x: 10, y: 20, w: 2, h: 2, label: 'Polish the statue', look: 'statue', fx: 'statue' },
+    { id: 'fx_musicbox', x: 16, y: 20, w: 2, h: 2, label: 'Wind up the music box', look: 'musicbox', fx: 'musicbox', factDelay: 2400 },
+    { id: 'supplies', x: 12, y: 3, w: 4, h: 2, label: 'Look at the school supplies', tag: 'School supplies', colour: 'trophy', museum: 'supplies' },
+    { id: 'star', x: 13, y: 9, w: 2, h: 3, label: 'Look at the star', tag: 'Stars', colour: 'trophy', museum: 'star' },
+    { id: 'cups', x: 12, y: 15, w: 4, h: 2, label: 'Look at the cups', tag: 'Mastery cups', colour: 'trophy', museum: 'cups' },
     // The certificate boards open the same certificates page as the classrooms' work boards.
     { id: 'certs_maths', x: 2, y: 1, w: 4, h: 2, label: 'Look at the Maths certificates', colour: 'maths', open: 'certificates', surface: 'workbook', subject: 'maths' },
     { id: 'certs_english', x: 7, y: 1, w: 4, h: 2, label: 'Look at the English certificates', colour: 'english', open: 'certificates', surface: 'workbook', subject: 'english' },
     { id: 'certs_science', x: 17, y: 1, w: 4, h: 2, label: 'Look at the Science certificates', colour: 'science', open: 'certificates', surface: 'workbook', subject: 'science' },
     { id: 'scores', x: 22, y: 1, w: 4, h: 2, label: 'Look at my best scores', tag: 'Best scores', colour: 'trophy', museum: 'scores' },
   ],
-  start: { x: 13, y: 21, dir: 'up' },
+  start: { x: 13, y: 22, dir: 'up' },
 };
 
 // Which trophy shape stands in the case for each badge icon.
@@ -141,12 +141,12 @@ export function museumProps(state) {
   // The big star stands on its plinth, centred on the carpet, with a glow behind it once it shines.
   // Sparkles at 1,000 stars come from world.js.
   if (state.star) {
-    if (state.star.look !== 'plain') out.push({ name: 'museum_star_glow', x: 13, y: 8, oy: -1, sort: 16 });
-    out.push({ name: 'museum_star_l', x: 13, y: 8, ox: 0, oy: -5, sort: 17 });
+    if (state.star.look !== 'plain') out.push({ name: 'museum_star_glow', x: 13, y: 9, oy: -1, sort: 16 });
+    out.push({ name: 'museum_star_l', x: 13, y: 9, ox: 0, oy: -5, sort: 17 });
   }
   // Cups on the three plinths: Maths, English, Science.
   (state.cups || []).forEach((cup, i) => {
-    if (cup && cup.tier) out.push({ name: `cup_${cup.tier}`, x: 12, y: 13, ox: 2 + i * 22, oy: 15, sort: 33 });
+    if (cup && cup.tier) out.push({ name: `cup_${cup.tier}`, x: 12, y: 14, ox: 2 + i * 22, oy: 15, sort: 33 });
   });
   // Earned certificates pinned on their board, up to six (3 across, 2 down).
   for (const [subject, bx] of Object.entries(CERT_BOARDS)) {
@@ -157,7 +157,7 @@ export function museumProps(state) {
   }
   // School supplies in the cabinet's cubbies (4 across, 3 shelves), in the fishing game's order.
   SUPPLIES.forEach((sp, i) => {
-    if (state.finds && state.finds.has(sp.id)) out.push({ name: `supply_${sp.id}`, x: 12, y: 0, ox: 4 + (i % 4) * 14, oy: 10 + Math.floor(i / 4) * 14, sort: 49 });
+    if (state.finds && state.finds.has(sp.id)) out.push({ name: `supply_${sp.id}`, x: 12, y: 1, ox: 4 + (i % 4) * 14, oy: 10 + Math.floor(i / 4) * 14, sort: 49 });
   });
   // Best scores board: a line lights up for each subject's quick-fire best.
   const b = state.bests;

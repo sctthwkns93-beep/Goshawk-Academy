@@ -313,13 +313,6 @@ export function playBell() {
   note(a, 698, 0.55, 1.6, { volume: 0.028 });
 }
 
-// Trophy room: Maggie the Magpie chatters (quick bright chirps).
-export function playChatter() {
-  const a = worldAudio();
-  if (!a) return;
-  [0, 0.09, 0.18, 0.34, 0.43].forEach((t, i) => note(a, i % 2 ? 1900 : 2300, t, 0.06, { type: 'square', volume: 0.025, slideTo: i % 2 ? 1500 : 2700 }));
-}
-
 // Trophy room music box: a little fanfare, played like a music box.
 export function playFanfare() {
   const a = worldAudio();

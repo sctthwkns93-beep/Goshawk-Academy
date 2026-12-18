@@ -1059,28 +1059,6 @@ export const DRAWN = [
       g.drawImage(supplySprite(sp.id), 0, 0, 18, 18, 0, 0, 11, 11);
     },
   })),
-  // Maggie the Magpie, the trophy room's curator: a magpie with a gold monocle on a little plinth.
-  {
-    name: 'magpie_curator', w: 16, h: 24,
-    draw(g) {
-      // Plinth.
-      box(g, 2, 17, 12, 7, '#ded7ea'); px(g, '#ffffff', 3, 18, 10, 1); px(g, YELLOW, 5, 20, 6, 2);
-      // Tail sticking out behind, blue and green sheen.
-      px(g, K, 11, 8, 5, 3); px(g, '#2f4f8f', 12, 9, 3, 1);
-      // Body: black back, white belly.
-      px(g, K, 3, 6, 10, 11); px(g, '#1c1a22', 4, 7, 8, 9);
-      px(g, '#f6f3ea', 4, 10, 5, 6); px(g, '#3a6fb5', 9, 9, 3, 4); px(g, '#4cb86b', 10, 12, 2, 1);
-      // Head and beak.
-      px(g, K, 3, 1, 8, 7); px(g, '#1c1a22', 4, 2, 6, 5);
-      px(g, K, 0, 4, 3, 2); px(g, '#3a3340', 1, 4, 2, 1);
-      // Eye with a gold monocle on a chain.
-      px(g, YELLOW, 4, 2, 4, 1); px(g, YELLOW, 4, 5, 4, 1); px(g, YELLOW, 4, 3, 1, 2); px(g, YELLOW, 7, 3, 1, 2);
-      px(g, '#ffffff', 5, 3, 2, 2); px(g, K, 6, 4, 1, 1);
-      px(g, '#c98a1e', 7, 6, 1, 1); px(g, '#c98a1e', 8, 7, 1, 1); px(g, '#c98a1e', 8, 8, 1, 2);
-      // Feet on the plinth.
-      px(g, '#3a3340', 5, 16, 1, 1); px(g, '#3a3340', 8, 16, 1, 1);
-    },
-  },
   // The golden goshawk statue on a stone pedestal (its wings flap when tapped: FX statue).
   {
     name: 'goshawk_statue', w: 26, h: 32,

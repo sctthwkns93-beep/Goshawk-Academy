@@ -548,7 +548,6 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
       if (p.name === 'owl_teacher') drawOwlBlink(p, now);
       if (p.name === 'dr_axel') drawAxelBlink(p, now);
       if (p.name === 'mr_inkwell') drawInkwellBlink(p, now);
-      if (p.name === 'magpie_curator') drawMagpieBlink(p, now);
     } }));
     items.push({ y: walker.y + TILE / 2, draw: drawWalker });
     for (const n of npcs.drawables()) items.push({ y: n.y, draw: () => n.draw(ctx, now) });
@@ -667,15 +666,6 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     ctx.fillStyle = '#2b2230';
     ctx.fillRect(p.px + 5, p.py + 7, 2, 1);
     ctx.fillRect(p.px + 9, p.py + 7, 2, 1);
-  }
-
-  // Maggie the Magpie blinks behind her monocle, and now and then tilts her head.
-  function drawMagpieBlink(p, now) {
-    if ((now + 2300) % 4300 > 160) return;
-    ctx.fillStyle = '#1c1a22';
-    ctx.fillRect(p.px + 5, p.py + 3, 2, 2);
-    ctx.fillStyle = '#2b2230';
-    ctx.fillRect(p.px + 5, p.py + 4, 2, 1);
   }
 
   // Mr Inkwell blinks behind his round glasses.

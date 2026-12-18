@@ -191,8 +191,8 @@ export async function handInLost(childId, state) {
 // One a day, in a different place (the same for every child), worth DAILY_STARS.coin.
 // Places are floor tiles in js/world/maps/trophy.js that nothing stands on.
 export const COIN_PLACES = [
-  { x: 1, y: 8 }, { x: 26, y: 8 }, { x: 6, y: 12 }, { x: 21, y: 12 }, { x: 6, y: 16 },
-  { x: 21, y: 16 }, { x: 1, y: 17 }, { x: 26, y: 17 }, { x: 13, y: 6 }, { x: 14, y: 18 },
+  { x: 1, y: 9 }, { x: 26, y: 9 }, { x: 6, y: 13 }, { x: 21, y: 13 }, { x: 6, y: 17 },
+  { x: 21, y: 17 }, { x: 1, y: 18 }, { x: 26, y: 18 }, { x: 13, y: 7 }, { x: 14, y: 19 },
 ];
 
 export function coinFor(day = localDay()) {
