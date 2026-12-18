@@ -10,12 +10,13 @@
 // belongs in another group (for example sand, which pours but is a solid).
 
 import { SORT_Y4 } from './sort-y4.js';
+import { SORT_Y5 } from './sort-y5.js';
 
 export const SORT_ROUND = 10;
 export const SORT_MIN_PER_GROUP = 2;
 
-// Sets are kept in one file per year (sort-y4.js, and sort-y5.js when Year 5 is added).
-const SETS = [...SORT_Y4];
+// Sets are kept in one file per year (sort-y4.js, sort-y5.js).
+const SETS = [...SORT_Y4, ...SORT_Y5];
 
 // Shuffle with an optional random source (tests pass a seeded one).
 function shuffle(list, rng = Math.random) {
