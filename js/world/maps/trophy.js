@@ -65,7 +65,7 @@ export const TROPHY_ROOM = {
     { name: 'plant', x: 26, y: 3 },
     { name: 'plant', x: 1, y: 20 },
     { name: 'plant', x: 26, y: 20 },
-    { name: 'plant', x: 11, y: 20 },
+    { name: 'plant', x: 10, y: 20 },
     { name: 'plant', x: 16, y: 20 },
   ],
   dust: true,
