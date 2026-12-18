@@ -141,8 +141,17 @@ export function museumProps(state) {
   // The big star stands on its plinth, centred on the carpet, with a glow behind it once it shines.
   // Sparkles at 1,000 stars come from world.js.
   if (state.star) {
-    if (state.star.look !== 'plain') out.push({ name: 'museum_star_glow', x: 13, y: 9, oy: -1, sort: 16 });
+    if (state.star.look !== 'plain') out.push({ name: 'museum_star_glow', x: 13, y: 9, ox: -8, oy: -15, sort: 16 });
     out.push({ name: 'museum_star_l', x: 13, y: 9, ox: 0, oy: -5, sort: 17 });
+  }
+  // The plaque on the plinth always shows how many stars the child has earned. Each digit is its
+  // own little prop, 3 pixels wide with a pixel between, centred in the yellow plaque (22 pixels
+  // wide inside, so up to five digits with a yellow edge). From 100,000 it shows thousands (120k) so it always fits.
+  if (state.stars != null) {
+    const n = Math.max(0, Math.floor(state.stars));
+    const text = n >= 100000 ? `${Math.floor(n / 1000)}k` : String(n);
+    const left = Math.floor((22 - (text.length * 4 - 1)) / 2) - 1;
+    [...text].forEach((ch, i) => out.push({ name: `plate_${ch}`, x: 13, y: 10, ox: left + i * 4, oy: 7, sort: 20 }));
   }
   // Cups on the three plinths: Maths, English, Science.
   (state.cups || []).forEach((cup, i) => {

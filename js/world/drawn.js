@@ -45,6 +45,16 @@ function glyph(g, rows, x, y, s, c) {
   rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') px(g, c, x + i * s, y + j * s, s, s); }));
 }
 
+// Digits (and k for thousands) for the star plaque, 3 x 5 pixels.
+const DIGITS = {
+  0: ['###', '#.#', '#.#', '#.#', '###'], 1: ['.#.', '##.', '.#.', '.#.', '###'],
+  2: ['###', '..#', '###', '#..', '###'], 3: ['###', '..#', '###', '..#', '###'],
+  4: ['#.#', '#.#', '###', '..#', '..#'], 5: ['###', '#..', '###', '..#', '###'],
+  6: ['###', '#..', '###', '#.#', '###'], 7: ['###', '..#', '.#.', '.#.', '.#.'],
+  8: ['###', '#.#', '###', '#.#', '###'], 9: ['###', '#.#', '###', '..#', '###'],
+  k: ['#.#', '#.#', '##.', '#.#', '#.#'],
+};
+
 // A small wooden lab table: top board at y, legs below.
 function table(g, x, y, w, h) {
   px(g, K, x, y, w, 4);
@@ -900,7 +910,9 @@ export const DRAWN = [
       px(g, 'rgba(0,0,0,0.18)', 2, 25, 34, 3);
       box(g, 0, 4, 36, 22, '#ded7ea');
       px(g, '#ffffff', 1, 5, 34, 2);
-      box(g, 9, 13, 18, 7, YELLOW);
+      // The yellow plaque holds the star count (digits are separate props, see museumProps), so it
+      // is wide enough for five digits and tall enough to leave a yellow edge round them.
+      box(g, 6, 12, 24, 9, YELLOW);
       // Empty star outline on top until the first stars come in.
       px(g, '#b8b0c8', 12, 2, 12, 3);
     },
@@ -1003,27 +1015,64 @@ export const DRAWN = [
   },
   // A soft golden glow behind the big star once it shines (500 stars).
   {
-    name: 'museum_star_glow', w: 32, h: 32,
+    name: 'museum_star_glow', w: 40, h: 40,
     draw(g) {
-      for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
-        const r = Math.hypot(x - 15.5, y - 15.5);
-        if (r < 16) px(g, `rgba(255, 226, 120, ${(0.55 * (1 - r / 16)).toFixed(2)})`, x, y);
+      for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) {
+        const r = Math.hypot(x - 19.5, y - 19.5);
+        if (r < 20) px(g, `rgba(255, 226, 120, ${(0.55 * (1 - r / 20)).toFixed(2)})`, x, y);
       }
     },
   },
-  // The big star on the trophy room plinth (small and medium sizes kept for later use).
-  ...[['museum_star_s', 12], ['museum_star_m', 18], ['museum_star_l', 24]].map(([name, n]) => ({
-    name, w: n, h: n,
+  // The big star on the trophy room plinth: a faceted gold star (each point split into a bright and
+  // a darker half, like a cut jewel), a dark outline with a warm rim, a ruby in the middle and a few
+  // white glints. Drawn from the star's shape, so it stays crisp.
+  {
+    name: 'museum_star_l', w: 28, h: 28,
     draw(g) {
-      const c = (n - 1) / 2;
-      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-        const dx = x - c; const dy = y - c * 1.08;
-        const a = Math.atan2(dx, -dy); const r = Math.hypot(dx, dy);
-        const k = Math.cos(5 * a) * 0.5 + 0.5;
-        const edge = c * (0.45 + 0.55 * Math.pow(k, 1.6));
-        if (r <= edge) px(g, r > edge - 1.2 ? '#c98a1e' : (dx < 0 && dy < 0 && r < edge * 0.6 ? '#fff0b8' : YELLOW), x, y);
+      const N = 28; const cx = 14; const cy = 14.8; const R = 13.6; const r = 5.9;
+      const verts = [];
+      for (let i = 0; i < 10; i++) {
+        const a = (i * Math.PI) / 5; const rad = i % 2 ? r : R;
+        verts.push([cx + Math.sin(a) * rad, cy - Math.cos(a) * rad]);
       }
+      const inside = (x, y) => {
+        let c = false;
+        for (let i = 0, j = 9; i < 10; j = i++) {
+          const [xi, yi] = verts[i]; const [xj, yj] = verts[j];
+          if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+        }
+        return c;
+      };
+      const mask = [];
+      for (let y = 0; y < N; y++) { mask.push([]); for (let x = 0; x < N; x++) mask[y].push(inside(x + 0.5, y + 0.5)); }
+      const at = (x, y) => (mask[y] && mask[y][x]) || false;
+      const edge = (x, y) => at(x, y) && (!at(x - 1, y) || !at(x + 1, y) || !at(x, y - 1) || !at(x, y + 1));
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        if (!at(x, y)) continue;
+        if (edge(x, y)) { px(g, K, x, y); continue; }
+        // Which point, and which half of it (the left half catches the light).
+        let ang = (Math.atan2(x + 0.5 - cx, -(y + 0.5 - cy)) * 180) / Math.PI;
+        if (ang < 0) ang += 360;
+        const k = Math.round(ang / 72) % 5;
+        let d = ang - k * 72; if (d > 180) d -= 360;
+        const lit = d < 0;
+        const low = k === 2 || k === 3;
+        let col = lit ? '#ffe58a' : (low ? '#d99a26' : '#f2b83a');
+        const rim = edge(x - 1, y) || edge(x + 1, y) || edge(x, y - 1) || edge(x, y + 1);
+        if (rim) col = lit ? '#f2b83a' : '#b87a18';
+        px(g, col, x, y);
+      }
+      // The ruby in the middle, in a gold setting.
+      disc(g, 14, 15, 3, '#e0523f', '#8a5a10');
+      px(g, '#ff9a8a', 13, 14, 1, 1); px(g, '#c0301f', 15, 16, 1, 1);
+      // Glints.
+      [[10, 9], [13, 3], [4, 10], [20, 10]].forEach(([x, y]) => { if (at(x, y) && !edge(x, y)) px(g, '#ffffff', x, y); });
     },
+  },
+  // Tiny digits for the plaque on the star plinth (3 x 5 pixels each, dark on yellow).
+  ...Object.entries(DIGITS).map(([ch, rows]) => ({
+    name: `plate_${ch}`, w: 3, h: 5,
+    draw(g) { glyph(g, rows, 0, 0, 1, K); },
   })),
   // Subject cups on the trophy room's three plinths.
   ...[['cup_bronze', '#cd8b4e', '#a0612f'], ['cup_silver', '#c0c6d4', '#8a92a4'], ['cup_gold', YELLOW, '#c98a1e']].map(([name, c, d]) => ({

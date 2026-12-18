@@ -482,6 +482,8 @@ export async function showWorld(child, { onBack, at = null }) {
     collectCoin(child.id).then((stars) => {
       busy = false;
       coinHidden = false;
+      // The star count on the plaque (and the star's look) go up straight away.
+      if (museum && museum.stars != null) { museum.stars += stars; museum.star = starStep(museum.stars); }
       playTwinkle();
       restartHere();
       popup('You found a gold coin!', `Shiny! You earned ${stars} star. A new coin is hidden here every day.`);
