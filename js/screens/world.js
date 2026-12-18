@@ -3,7 +3,8 @@
 import { el, show, backTo, message, openPopup } from '../ui.js';
 import { applyTheme } from '../themes.js';
 import { loadImages } from '../world/sprites.js';
-import { characterOf, characterSheets } from '../world/character.js';
+import { characterOf, characterSheets, needsCharacter } from '../world/character.js';
+import { showCharacterMaker } from './character-maker.js';
 import { createWorld } from '../world/engine.js';
 import { ROOMS } from '../world/maps/rooms.js';
 import { CASES, trophyProps, museumProps, trophyGlintAt } from '../world/maps/trophy.js';
@@ -80,6 +81,11 @@ let current = null;
 
 // at: optional { room, entry } to appear somewhere other than the start (used when coming back from a game).
 export async function showWorld(child, { onBack, at = null }) {
+  // First Play: the child makes their character before arriving in the hall.
+  if (needsCharacter(child)) {
+    showCharacterMaker(child, { onBack, onDone: () => showWorld(child, { onBack, at }) });
+    return;
+  }
   clearSurface();
   applyTheme(child.theme);
   let images = null;

@@ -862,3 +862,20 @@ button.star-chip { cursor: pointer; }
 .world-map-btn { width: 56px; height: 56px; padding: 0; display: grid; place-items: center; }
 .world-map-icon { display: block; width: 36px; height: 36px; }
 .world-map-icon svg { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+
+/* Make your character (first Play): the character on one side, the choices on the other. */
+.maker-intro { text-align: center; margin: 0; font-size: 15px; }
+.maker-layout { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr; gap: 16px; align-items: start; }
+.maker-side { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: none; position: sticky; top: 12px; }
+.maker-stage { height: min(44vh, 320px); width: auto; aspect-ratio: 1 / 2; image-rendering: pixelated; cursor: pointer; }
+.maker-hint { margin: 0; font-size: 14px; color: var(--muted); }
+.maker-panel { max-width: none; }
+.maker-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+.maker-grid .item-tile { padding: 8px 4px; }
+.maker-thumb { height: 84px; width: auto; aspect-ratio: 1 / 2; image-rendering: pixelated; }
+.maker-done { width: 100%; margin-top: 8px; }
+@media (max-width: 700px) {
+  .maker-layout { grid-template-columns: 1fr; }
+  .maker-side { position: static; }
+  .maker-stage { height: min(30vh, 220px); }
+}

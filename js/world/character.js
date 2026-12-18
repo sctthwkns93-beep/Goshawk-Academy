@@ -66,3 +66,18 @@ export async function characterSheets(character) {
   };
   return { preview: strip(0, 64), idle: strip(1, 384), run: strip(2, 384) };
 }
+
+const DIRS = ['right', 'up', 'left', 'down'];
+
+// One still picture of a character (16 x 32), facing dir, from the preview row.
+export async function characterPreview(character, dir = 'down') {
+  const layers = await Promise.all(layerFiles(cleanCharacter(character)).map(load));
+  const c = document.createElement('canvas');
+  c.width = 16;
+  c.height = 32;
+  const g = c.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  const sx = DIRS.indexOf(dir) * 16;
+  for (const img of layers) g.drawImage(img, sx, 0, 16, 32, 0, 0, 16, 32);
+  return c;
+}
