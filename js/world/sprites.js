@@ -142,6 +142,15 @@ const BEHAVIOUR = {
   fishing_chair: { block: [0, 0] },
   fishing_bucket: { block: [0, 0] },
   fishing_rod: { block: [0, 0] },
+  // The bathroom.
+  bath_locker_blue: { block: [1, 1] },
+  bath_locker_blue2: { block: [1, 1] },
+  bath_locker_white: { block: [1, 1] },
+  bath_vanity: { block: [2, 1] },
+  bath_mirror_gold: { block: [0, 0], layer: 'wall' },
+  clothes_rail: { block: [2, 1] },
+  rug_white: { block: [0, 0], layer: 'floor' },
+  rug_mat: { block: [0, 0], layer: 'floor' },
 };
 
 // How each code drawn prop (drawn.js) behaves, same meaning as BEHAVIOUR.
@@ -243,6 +252,11 @@ const DRAWN_BEHAVIOUR = {
   cup_gold: { block: [0, 0] },
   ...Object.fromEntries(['3f7fe0', '4cb86b', 'e0523f', '9a63d4', 'f08a3a', '2ec4b6', 'e0a93a', '4a5fc4'].map((c) => [`cert_pin_${c}`, { block: [0, 0], layer: 'wall' }])),
   score_lit: { block: [0, 0], layer: 'wall' },
+  // The bathroom. The mirror is the room's centrepiece. A shower blocks its back two tiles
+  // (lift 1: the blocking starts one tile up), so the tray row is free to step into.
+  big_mirror: { block: [3, 1] },
+  shower: { block: [2, 2], lift: 1, sort: -1 },
+  changing_bench: { block: [3, 1] },
   ...Object.fromEntries(['calculator', 'ruler', 'pencil', 'rubber', 'sharpener', 'scissors', 'glue_stick', 'protractor', 'compass', 'pencil_case', 'highlighter', 'stapler'].map((id) => [`supply_${id}`, { block: [0, 0] }])),
 };
 

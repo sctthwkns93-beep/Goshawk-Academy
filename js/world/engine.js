@@ -43,6 +43,7 @@ const TAG_COLOURS = {
   soon: ['#8f8a9c', '#ffffff'],
   hall: ['#ffffff', '#1d1b2a'],
   trophy: ['#f2c14e', '#3a2a00'],
+  bathroom: ['#5ab4e0', '#06263a'],
 };
 
 function tilesOf(px) { return Math.ceil(px / TILE); }
@@ -59,11 +60,12 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     const def = PROPS[p.name];
     const tw = tilesOf(def.w);
     const th = tilesOf(def.h);
-    const [bw, bh] = def.block;
+    // A placed prop can override how much it blocks (p.block), for example the top pair of showers.
+    const [bw, bh] = p.block || def.block;
     for (let dy = 0; dy < bh; dy++) {
       for (let dx = 0; dx < bw; dx++) {
         const tx = p.x + dx;
-        const ty = p.y + th - 1 - dy;
+        const ty = p.y + th - 1 - dy - (def.lift || 0);
         if (solid[ty] && tx < W) solid[ty][tx] = true;
       }
     }
@@ -74,7 +76,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
       px: p.x * TILE + Math.floor((tw * TILE - def.w) / 2) + (p.ox || 0),
       py: p.y * TILE + (th * TILE - def.h) + (p.oy || 0),
       // sort: optional pixels to draw it later than its tile says (a trophy inside its glass case).
-      sortY: (p.y + th) * TILE + (p.sort || 0),
+      sortY: (p.y + th) * TILE + (p.sort || def.sort || 0),
     };
   });
 
@@ -241,6 +243,8 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
   let confetti = [];
   // Glints: a quick four point twinkle at one spot (trophies catching the light).
   let glints = [];
+  let twinkleClock = 0;
+  let twinkleSeed = 11;
   const spots = room.spots || [];
   let near = null; // the spot the walker is next to, if any
 
@@ -474,6 +478,19 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     confetti = confetti.filter((c) => c.t < c.life);
     for (const gl of glints) gl.t += dt;
     glints = glints.filter((gl) => gl.t < 0.55);
+    // A twinkling thing (room.twinkle, the bathroom's big mirror): a glint somewhere on it every so often.
+    if (room.twinkle) {
+      twinkleClock += dt;
+      if (twinkleClock > 0.32) {
+        twinkleClock = 0;
+        twinkleSeed = (twinkleSeed * 9301 + 49297) % 233280;
+        const a = twinkleSeed / 233280;
+        twinkleSeed = (twinkleSeed * 9301 + 49297) % 233280;
+        const b = twinkleSeed / 233280;
+        const tw = room.twinkle;
+        glint((tw.x + a * tw.w) * TILE, (tw.y + b * tw.h) * TILE);
+      }
+    }
     let move = SPEED * dt;
     follow(dt);
     const pushed = slide ? push(move) : false;
@@ -548,6 +565,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
       if (p.name === 'owl_teacher') drawOwlBlink(p, now);
       if (p.name === 'dr_axel') drawAxelBlink(p, now);
       if (p.name === 'mr_inkwell') drawInkwellBlink(p, now);
+      if (p.name === 'shower') drawShowerWater(p, now);
     } }));
     items.push({ y: walker.y + TILE / 2, draw: drawWalker });
     for (const n of npcs.drawables()) items.push({ y: n.y, draw: () => n.draw(ctx, now) });
@@ -1161,6 +1179,30 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
       ctx.fillRect(Math.round(c.x), Math.round(c.y), flip ? c.w : 2, flip ? 2 : c.w);
     }
     ctx.globalAlpha = 1;
+  }
+
+  // Bathroom showers: the water runs while the character stands on the shower's tray (its bottom tile).
+  function inShower(p) {
+    const tx = Math.floor(walker.x / TILE);
+    const ty = Math.floor(walker.y / TILE);
+    return ty === p.y + tilesOf(p.def.h) - 1 && tx >= p.x && tx <= p.x + 1;
+  }
+  function drawShowerWater(p, now) {
+    if (!inShower(p)) return;
+    const t = now / 1000;
+    for (let i = 0; i < 6; i++) {
+      const x = p.px + 8 + i * 2;
+      for (let k = 0; k < 5; k++) {
+        const y = p.py + 12 + ((t * 40 + k * 6 + (i % 2) * 3) % 28);
+        ctx.fillStyle = k % 2 ? '#7cc4f0' : '#5aaee8';
+        ctx.fillRect(x, Math.round(y), 1, 3);
+      }
+    }
+    // Little splashes on the tray.
+    ctx.fillStyle = '#e4f5ff';
+    for (let i = 0; i < 4; i++) {
+      if (Math.floor(t * 8 + i) % 2) ctx.fillRect(p.px + 7 + i * 5, p.py + 41 + (i % 2), 1, 1);
+    }
   }
 
   // A glint at a pixel position in the room (x, y in world pixels).

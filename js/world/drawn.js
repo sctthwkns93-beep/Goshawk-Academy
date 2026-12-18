@@ -30,6 +30,15 @@ function box(g, x, y, w, h, fill, edge = K) {
   px(g, fill, x + 1, y + 1, w - 2, h - 2);
 }
 
+// A filled box with rounded corners (radius r), pixel by pixel so the edges stay crisp.
+function rrect(g, c, x, y, w, h, r) {
+  for (let j = 0; j < h; j++) {
+    const d = j < r ? r - j - 0.5 : j >= h - r ? j - (h - r) + 0.5 : 0;
+    const inset = d ? Math.round(r - Math.sqrt(Math.max(0, r * r - d * d))) : 0;
+    px(g, c, x + inset, y + j, w - inset * 2, 1);
+  }
+}
+
 function disc(g, cx, cy, r, fill, edge) {
   for (let y = -r - 1; y <= r + 1; y++) {
     for (let x = -r - 1; x <= r + 1; x++) {
@@ -1179,4 +1188,71 @@ export const DRAWN = [
       r(SHADE, 6, 29, 1, 2); r(SHADE, 12, 29, 1, 2);
     },
   })),
+  // The bathroom (changing room, agreed with Scott 18 Dec 2026). The pack has no mirror, shower or
+  // bench of the right kind, so these three are drawn here in the pack's colours.
+  // The big gold framed mirror: the centrepiece on the back wall (tap it for the Wardrobe).
+  {
+    name: 'big_mirror', w: 44, h: 50,
+    draw(g) {
+      const DARK = '#7a4e1e', GOLD = '#d6a03a', LIGHT = '#f8d678';
+      rrect(g, DARK, 0, 0, 44, 50, 8);
+      rrect(g, GOLD, 1, 1, 42, 47, 7);
+      rrect(g, LIGHT, 2, 2, 40, 5, 3);
+      rrect(g, DARK, 5, 5, 34, 39, 5);
+      // The glass: pale blue, a touch darker towards the bottom.
+      for (let y = 6; y < 43; y++) {
+        const t = (y - 6) / 37;
+        px(g, `rgb(${Math.round(214 - 50 * t)},${Math.round(236 - 40 * t)},${Math.round(246 - 30 * t)})`, 6, y, 32, 1);
+      }
+      // Two bright streaks of reflection.
+      for (let i = 0; i < 16; i++) {
+        px(g, 'rgba(255,255,255,0.67)', 16 - Math.round(i * 0.75), 7 + i, 2, 1);
+        px(g, 'rgba(255,255,255,0.43)', 24 - Math.round(i * 0.75), 7 + i, 1, 1);
+      }
+      disc(g, 22, 2, 2, LIGHT, DARK);
+    },
+  },
+  // A shower cubicle seen from the front: tiled back, chrome pipe and head, a soft grey tap,
+  // glass sides and a tray with a drain. The water is drawn by the engine while someone stands in it.
+  {
+    name: 'shower', w: 32, h: 52,
+    draw(g) {
+      const OUT = '#3a3e54', TILEC = '#e8f0f8', GROUT = '#c4d4e4', CHROME = '#d2d8e4', CDARK = '#78809a';
+      px(g, OUT, 0, 0, 32, 52);
+      px(g, TILEC, 1, 1, 30, 40);
+      for (let y = 1; y < 41; y += 5) px(g, GROUT, 1, y, 30, 1);
+      for (let x = 1; x < 31; x += 6) px(g, GROUT, x, 1, 1, 40);
+      px(g, CDARK, 24, 4, 3, 23); px(g, CHROME, 24, 4, 2, 23);
+      px(g, CDARK, 12, 4, 15, 3); px(g, CHROME, 12, 4, 15, 1);
+      rrect(g, CDARK, 7, 5, 13, 6, 2); rrect(g, CHROME, 8, 5, 11, 4, 2);
+      disc(g, 25, 20, 2, '#b8a8a0', OUT);
+      px(g, '#b0c4d8', 1, 40, 30, 11);
+      px(g, '#fafcff', 1, 40, 30, 2);
+      px(g, CDARK, 13, 44, 7, 3); px(g, CDARK, 14, 43, 5, 5);
+      px(g, 'rgba(170,220,250,0.43)', 1, 1, 3, 49);
+      px(g, 'rgba(170,220,250,0.43)', 28, 1, 3, 49);
+    },
+  },
+  // A changing room bench: three wooden slats on two metal legs.
+  {
+    name: 'changing_bench', w: 44, h: 20,
+    draw(g) {
+      const OUT = '#3a3234', METAL = '#606474', MLIGHT = '#969cac';
+      px(g, 'rgba(0,0,0,0.16)', 3, 17, 38, 3);
+      for (const lx of [5, 35]) {
+        px(g, OUT, lx, 9, 4, 10);
+        px(g, METAL, lx + 1, 9, 2, 9);
+        px(g, MLIGHT, lx + 1, 10);
+      }
+      px(g, OUT, 6, 14, 32, 2);
+      px(g, OUT, 0, 0, 44, 11);
+      ['#c48c50', '#b67e44', '#a8723c'].forEach((c, i) => {
+        px(g, c, 1, 1 + i * 3, 42, 2);
+        if (i === 0) px(g, '#deaa6c', 1, 1, 42, 1);
+      });
+      px(g, '#805428', 1, 10, 42, 2);
+      px(g, OUT, 0, 12, 44, 1);
+      for (const x of [12, 30]) { px(g, '#8c6034', x, 2); px(g, '#8c6034', x + 4, 5); }
+    },
+  },
 ];

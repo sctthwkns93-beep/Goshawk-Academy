@@ -33,6 +33,8 @@ SHEET = {
     'frog': PACK + '/3_Animated_objects/16x16/spritesheets/animated_frog_idle.png',
     'scr': PACK + '/3_Animated_objects/16x16/spritesheets/animated_hospital_screen_color.png',
     'fish': I16 + 'Theme_Sorter/9_Fishing_16x16.png',
+    'bath': I16 + 'Theme_Sorter/3_Bathroom_16x16.png',
+    'shop': I16 + 'Theme_Sorter/21_Clothing_Store.png',
     'glassdoor': PACK + '/3_Animated_objects/16x16/spritesheets/animated_door_glass_double.png',
 }
 _cache = {}
@@ -62,6 +64,9 @@ ROOM = {
     'wall:grey': ('rb', 22, 17, 3, 2),
     'wall:beige': ('rb', 0, 21, 3, 2),
     'wall:sky': ('walls', 22, 8, 3, 2),
+    # The bathroom (changing room): blue tiles on the floor and walls.
+    'floor:blue_tiles': ('floors', 12, 30, 1, 1),
+    'wall:tile_blue': ('walls', 22, 14, 3, 2),
 }
 
 # Props, in pixels: (sheet, x, y, w, h). 'trim' cuts away empty edges;
@@ -187,6 +192,15 @@ PROPS = {
     'fishing_chair': ('fish', 108, 66, 24, 31, {'trim': True}),
     'fishing_bucket': ('fish', 242, 25, 16, 19, {'trim': True}),
     'fishing_rod': ('fish', 113, 25, 27, 37, {'trim': True}),
+    # The bathroom (layout agreed with Scott 18 Dec 2026): Bathroom and Clothing Store sheets.
+    'bath_locker_blue': ('bath', 160, 592, 16, 64, {'trim': True, 'largest': True}),
+    'bath_locker_blue2': ('bath', 176, 592, 16, 64, {'trim': True, 'largest': True}),
+    'bath_locker_white': ('bath', 160, 672, 16, 48, {'trim': True, 'largest': True}),
+    'bath_vanity': ('bath', 144, 96, 32, 32, {'trim': True, 'largest': True}),
+    'bath_mirror_gold': ('shop', 48, 288, 48, 32, {'trim': True, 'largest': True}),
+    'clothes_rail': ('shop', 144, 248, 48, 40, {'trim': True, 'largest': True}),
+    'rug_white': ('bath', 0, 448, 32, 32, {'trim': True, 'largest': True}),
+    'rug_mat': ('bath', 32, 448, 32, 32, {'trim': True, 'largest': True}),
 }
 
 def largest_component(im):

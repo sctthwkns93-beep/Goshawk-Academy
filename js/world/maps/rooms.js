@@ -2,6 +2,7 @@
 // (exhibits: app/world-exhibits.md). Same grid key as the atrium.
 import { ATRIUM } from './atrium.js';
 import { TROPHY_ROOM } from './trophy.js';
+import { BATHROOM } from './bathroom.js';
 
 const BACK = { label: 'Back to the hall', tag: 'Hall', colour: 'hall', go: 'atrium' };
 
@@ -332,4 +333,5 @@ export const ROOMS = {
   verbshire: VERBSHIRE,
   fossil_falls: FOSSIL_FALLS,
   trophy: TROPHY_ROOM,
+  bathroom: BATHROOM,
 };

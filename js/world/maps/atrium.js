@@ -1,4 +1,5 @@
 // Goshawk Academy atrium: the grand entrance hall. Rooms open off it.
+// The right back door (a coming soon cone until 18 Dec 2026) now leads to the bathroom.
 // Layout B (chosen 15 Dec 2026, arcade cabinets added the same day): a central garden with a pond under a glass roof,
 // a wing to each side (Sumerset left, Fossil Falls right), a corridor up to
 // Verbshire, four alcoves for mini games, and the entrance foyer at the bottom.
@@ -55,10 +56,9 @@ export const ATRIUM = {
     { name: 'hang_plant_wall', x: 11, y: 4 },
     { name: 'hang_plant_wall', x: 13, y: 4 },
     { name: 'hang_plant_wall', x: 22, y: 4 },
-    // The left back door leads to the trophy room.
+    // The left back door leads to the trophy room, the right one to the bathroom.
     { name: 'door', x: 12, y: 4 },
     { name: 'door', x: 21, y: 4 },
-    { name: 'cone', x: 21, y: 6 },
     // Mini game alcoves (top two): a window, a pair of arcade cabinets and a potted tree each.
     { name: 'window_tall', x: 6, y: 2 },
     { name: 'arcade_front_a', x: 8, y: 2 },
@@ -185,7 +185,7 @@ export const ATRIUM = {
     { id: 'to_verbshire', x: 16, y: 0, w: 2, h: 2, go: 'verbshire', label: 'Go into English', tag: 'English', colour: 'english' },
     { id: 'to_fossil_falls', x: 33, y: 13, w: 1, h: 2, go: 'fossil_falls', label: 'Go into Science', tag: 'Science', colour: 'science' },
     { id: 'to_trophy', x: 12, y: 4, w: 1, h: 2, go: 'trophy', label: 'Go into the Trophy room', tag: 'Trophy room', colour: 'trophy' },
-    { id: 'soon_2', x: 21, y: 4, w: 1, h: 2, soon: true, label: 'Look at the door', tag: 'Coming soon', colour: 'soon' },
+    { id: 'to_bathroom', x: 21, y: 4, w: 1, h: 2, go: 'bathroom', label: 'Go into the Bathroom', tag: 'Bathroom', colour: 'bathroom' },
     // Arcade cabinets: each pair is a spot ready to be wired to a mini game later.
     { id: 'game_1', x: 8, y: 4, w: 2, h: 1, soon: true, label: 'Look at the arcade machines', popup: 'game' },
     { id: 'game_2', x: 24, y: 4, w: 2, h: 1, soon: true, label: 'Look at the arcade machines', popup: 'game' },
@@ -203,5 +203,6 @@ export const ATRIUM = {
     verbshire: { x: 16, y: 2, dir: 'down' },
     fossil_falls: { x: 32, y: 13, dir: 'left' },
     trophy: { x: 12, y: 6, dir: 'down' },
+    bathroom: { x: 21, y: 6, dir: 'down' },
   },
 };

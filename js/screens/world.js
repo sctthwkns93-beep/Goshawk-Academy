@@ -620,6 +620,7 @@ export async function showWorld(child, { onBack, at = null }) {
     game: ['Coming soon!', 'This arcade machine is being set up. A new game is on its way.'],
     station: ['Coming soon!', 'This classroom station is being set up. Learning will open here soon.'],
     trophy: ['Coming soon!', 'This display is being set up. Your trophies will appear here soon.'],
+    wardrobe: ['Coming soon!', 'The Wardrobe is being made. Soon you can customise your character here.'],
   };
 
   function comingSoon(spot) {
