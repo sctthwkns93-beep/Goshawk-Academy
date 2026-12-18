@@ -237,6 +237,8 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
   let puffClock = 0;
   let puffCount = 0;
   let sparkles = [];
+  // Glints: a quick four point twinkle at one spot (trophies catching the light).
+  let glints = [];
   const spots = room.spots || [];
   let near = null; // the spot the walker is next to, if any
 
@@ -466,6 +468,8 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     puffs = puffs.filter((p) => p.t < 0.45);
     for (const sp of sparkles) sp.t += dt;
     sparkles = sparkles.filter((sp) => sp.t < sp.life);
+    for (const gl of glints) gl.t += dt;
+    glints = glints.filter((gl) => gl.t < 0.55);
     let move = SPEED * dt;
     follow(dt);
     const pushed = slide ? push(move) : false;
@@ -551,6 +555,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     drawDust(now);
     drawEffects(now);
     drawSparkles();
+    drawGlints();
     drawGlow(now);
     drawNight(now);
     drawTags();
@@ -1090,6 +1095,25 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     }
   }
 
+  // A glint at a pixel position in the room (x, y in world pixels).
+  function glint(x, y) {
+    if (calm) return;
+    glints.push({ x: Math.round(x), y: Math.round(y), t: 0 });
+  }
+  function drawGlints() {
+    for (const gl of glints) {
+      const k = Math.sin(Math.PI * (gl.t / 0.55));
+      const r = k > 0.66 ? 3 : k > 0.33 ? 2 : 1;
+      ctx.globalAlpha = Math.min(1, 0.4 + k);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(gl.x - r, gl.y, r * 2 + 1, 1);
+      ctx.fillRect(gl.x, gl.y - r, 1, r * 2 + 1);
+      ctx.fillStyle = '#fff3b0';
+      ctx.fillRect(gl.x, gl.y, 1, 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function drawSparkles() {
     for (const sp of sparkles) {
       if (sp.t < 0) continue;
@@ -1203,6 +1227,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     },
     stop,
     sparkle,
+    glint,
     walkTo,
     near: () => near,
     setPins,

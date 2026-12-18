@@ -5,7 +5,7 @@ import { applyTheme } from '../themes.js';
 import { loadImages } from '../world/sprites.js';
 import { createWorld } from '../world/engine.js';
 import { ROOMS } from '../world/maps/rooms.js';
-import { CASES, trophyProps, museumProps } from '../world/maps/trophy.js';
+import { CASES, trophyProps, museumProps, trophyGlintAt } from '../world/maps/trophy.js';
 import { museumState, starStep, STAR_STEPS, CUP_SUBJECTS } from '../data/trophies.js';
 import { SUPPLIES, supplySprite, spriteUrl } from '../content/fishing-art.js';
 import { getEarnedBadges } from '../data/rewards.js';
@@ -450,6 +450,16 @@ export async function showWorld(child, { onBack, at = null }) {
     const c = fresh[Math.floor(Math.random() * fresh.length)];
     current.sparkle({ x: c.x, y: c.y, w: 4, h: 1 });
   }, 2500);
+
+  // Earned trophies catch the light now and then.
+  const glints = setInterval(() => {
+    if (!canvas.isConnected) { clearInterval(glints); return; }
+    if (!current || busy || room.id !== 'trophy' || !earned || !current.glint) return;
+    const shown = CASES.flatMap((c) => c.badges.map((b, i) => (earned.has(b.id) ? trophyGlintAt(c, i) : null))).filter(Boolean);
+    if (!shown.length) return;
+    const at = shown[Math.floor(Math.random() * shown.length)];
+    current.glint(at.x, at.y);
+  }, 900);
 
   const dateText = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 

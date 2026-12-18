@@ -204,7 +204,8 @@ const DRAWN_BEHAVIOUR = {
   lamp_wall: { block: [0, 0], layer: 'wall', light: { x: 5, y: 8, r: 30 } },
   notice_board: { block: [0, 0], layer: 'wall' },
   // The trophy room.
-  trophy_case: { block: [4, 2] },
+  // Each case lights up from inside in the evening (rooms with daylight).
+  trophy_case: { block: [4, 2], light: { x: 32, y: 9, r: 30 } },
   supply_cabinet: { block: [4, 1] },
   star_plinth: { block: [2, 1] },
   cup_plinths: { block: [4, 1] },

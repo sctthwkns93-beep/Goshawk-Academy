@@ -60,6 +60,11 @@ export const TROPHY_ROOM = {
     { name: 'star_plinth', x: 13, y: 9, ox: -8 },
     { name: 'cup_plinths', x: 12, y: 14 },
     ...CASES.map((c) => ({ name: 'trophy_case', x: c.x, y: c.y })),
+    // Side windows (the sunbeams come in through them).
+    { name: 'window_side', x: 0, y: 6 },
+    { name: 'window_side', x: 0, y: 15 },
+    { name: 'window_side_r', x: 27, y: 6 },
+    { name: 'window_side_r', x: 27, y: 15 },
     // Plants: one in each corner and one either side of the door.
     { name: 'plant', x: 1, y: 3 },
     { name: 'plant', x: 26, y: 3 },
@@ -68,7 +73,16 @@ export const TROPHY_ROOM = {
     { name: 'plant', x: 10, y: 20 },
     { name: 'plant', x: 16, y: 20 },
   ],
+  // Tall windows in both side walls, with sunlight across the floor and dust floating in it.
+  // The light follows the real clock like the hall, and the cases glow in the evening.
   dust: true,
+  daylight: true,
+  beams: [
+    { dir: 'right', x: 1, y: 6, w: 2, len: 10, slant: 2 },
+    { dir: 'right', x: 1, y: 15, w: 2, len: 10, slant: 2 },
+    { dir: 'left', x: 27, y: 6, w: 2, len: 10, slant: 2 },
+    { dir: 'left', x: 27, y: 15, w: 2, len: 10, slant: 2 },
+  ],
   spots: [
     { id: 'to_hall', x: 13, y: 22, w: 2, h: 1, label: 'Back to the hall', tag: 'Hall', colour: 'hall', go: 'atrium' },
     // One name tag per badge area (on its first case), so the map names each area once.
@@ -138,4 +152,9 @@ export function museumProps(state) {
     if (v) out.push({ name: 'score_lit', x: 22, y: 1, ox: 46, oy: 3 + i * 6 });
   });
   return out;
+}
+
+// Where a trophy catches the light (world pixels): the top right of the trophy on stand i of a case.
+export function trophyGlintAt(c, i) {
+  return { x: c.x * 16 + 4 + i * 15 + 7, y: c.y * 16 + 3 };
 }
