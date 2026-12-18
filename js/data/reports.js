@@ -86,6 +86,7 @@ const NAMES = {
   english_qotd: 'English question of the day',
   science_practice: 'Science topic practice',
   science_mixed_practice: 'Science mixed practice',
+  science_sort: 'Science Sort it',
   english_practice: 'English topic practice',
   english_mixed_practice: 'English mixed practice',
   english_reading: 'Reading',
@@ -114,6 +115,12 @@ export function activityName(s) {
   if (s.activity === 'science_quickfire' && s.qtype) {
     const unit = SCIENCE_UNITS.find((u) => u.key === s.qtype);
     return unit ? `${base}: ${unit.short.toLowerCase()}` : base;
+  }
+  if (s.activity === 'science_sort' && s.topic_id) {
+    const key = String(s.topic_id).split('.').pop();
+    const unit = SCIENCE_UNITS.find((u) => u.key === key);
+    const short = unit && String(s.topic_id).includes('.y5.') && unit.y5 ? unit.y5.short : unit && unit.short;
+    return short ? `${base}: ${short.toLowerCase()}` : base;
   }
   if (s.activity === 'english_reading' && s.passage) {
     const passage = findPassage(s.passage);

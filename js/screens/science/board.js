@@ -1,13 +1,14 @@
 // The Science board: the one menu behind the big blackboard in the Fossil Falls lab.
 // Question of the day (shared with Maths, its own Science questions), Topic practice (choose a
-// unit first) and Quick-fire. Each opens the
-// normal Science screen, which comes back here with Back. Sort it and the Science games join
-// when they are built (Science parts C and D).
+// unit first), Quick-fire and Sort it. Each opens the
+// normal Science screen, which comes back here with Back. The Science games join
+// when they are built (Science part D).
 import { el, show, screen } from '../../ui.js';
 import { icon } from '../../icons.js';
 import { applyTheme } from '../../themes.js';
 import { showScienceTopics, defaultYear } from './topics.js';
 import { showScienceQuickfire } from './quickfire.js';
+import { showSortUnits } from './sort.js';
 import { unitsFor, TOPICS, TOPIC_YEARS } from '../../content/science/topics.js';
 import { showQotd } from '../maths/qotd.js';
 import { getQotdAnswer } from '../../data/qotd.js';
@@ -20,6 +21,7 @@ export function showScienceBoard(child, { onBack }) {
     { name: 'Question of the day', about: 'New every day', icon: 'star', open: () => showQotd(child, { onBack: reopen, subject: 'science' }), qotd: true },
     { name: 'Topic practice', about: 'Learn step by step', icon: 'book', open: () => showScienceAreas(child, { onBack: reopen }) },
     { name: 'Quick-fire', about: 'Beat the clock', icon: 'bolt', open: () => showScienceQuickfire(child, { onBack: reopen }) },
+    { name: 'Sort it', about: 'Group them up', icon: 'target', open: () => showSortUnits(child, { onBack: reopen }) },
   ];
   show(screen({ title: 'Science board', onBack },
     el('div', { class: 'card board-menu' },

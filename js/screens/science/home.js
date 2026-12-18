@@ -4,6 +4,7 @@ import { icon } from '../../icons.js';
 import { applyTheme } from '../../themes.js';
 import { showScienceQuickfire } from './quickfire.js';
 import { showScienceTopics } from './topics.js';
+import { showSortUnits } from './sort.js';
 
 export function showScienceHome(child, { onBack }) {
   applyTheme(child.theme);
@@ -12,7 +13,7 @@ export function showScienceHome(child, { onBack }) {
   const activities = [
     { key: 'practice', name: 'Topic practice', about: 'Learn step by step', icon: 'book', open: () => showScienceTopics(child, { onBack: reopen }) },
     { key: 'quickfire', name: 'Quick-fire', about: 'Beat the clock', icon: 'bolt', open: () => showScienceQuickfire(child, { onBack: reopen }) },
-    { key: 'sort', name: 'Sort it', about: 'Coming soon', icon: 'target', open: null },
+    { key: 'sort', name: 'Sort it', about: 'Group them up', icon: 'target', open: () => showSortUnits(child, { onBack: reopen }) },
     { key: 'games', name: 'Mini games', about: 'Coming soon', icon: 'rocket', open: null },
   ];
 
