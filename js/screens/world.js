@@ -37,6 +37,9 @@ import { bloomCount, lastSeenBloom, setSeenBloom } from '../data/bloom.js';
 import { canSpeak, speak } from '../engine/voice.js';
 import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, playRumble, playClink, playTwinkle, playGrow, playGloop, playPage, playJumble, playFlap, playClack, playShuffle, playTrickle, playSplash, playBell, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
 
+// The Map button's picture: a pixel pin over a map tile (16 x 16, drawn in code).
+const MAP_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="7" width="14" height="8" fill="#1d1b2a"/><rect x="2" y="8" width="12" height="6" fill="#6bbf59"/><rect x="2" y="10" width="12" height="1" fill="#4a9a45"/><rect x="6" y="8" width="1" height="6" fill="#4a9a45"/><rect x="10" y="8" width="1" height="6" fill="#4a9a45"/><rect x="10" y="12" width="4" height="2" fill="#6fc3e8"/><rect x="5" y="1" width="6" height="1" fill="#1d1b2a"/><rect x="4" y="2" width="8" height="5" fill="#1d1b2a"/><rect x="5" y="7" width="6" height="1" fill="#1d1b2a"/><rect x="6" y="8" width="4" height="1" fill="#1d1b2a"/><rect x="7" y="9" width="2" height="1" fill="#1d1b2a"/><rect x="5" y="2" width="6" height="1" fill="#e0523f"/><rect x="5" y="3" width="6" height="3" fill="#e0523f"/><rect x="6" y="6" width="4" height="1" fill="#e0523f"/><rect x="7" y="7" width="2" height="1" fill="#e0523f"/><rect x="6" y="3" width="2" height="2" fill="#ffffff"/></svg>';
+
 // Which fact each object shows next (kept while the app is open, so tapping again moves on).
 const factTurn = new Map();
 // Rooms whose teacher has already said hello since the app was opened.
@@ -102,7 +105,7 @@ export async function showWorld(child, { onBack, at = null }) {
   }
   showSound();
   // The school map (view only).
-  const mapBtn = el('button', { class: 'world-btn world-map-btn', onclick: () => { if (current && !busy) openMap(dress(room), current.position()); } }, 'Map');
+  const mapBtn = el('button', { class: 'world-btn world-map-btn', onclick: () => { if (current && !busy) openMap(dress(room), current.position()); }, 'aria-label': 'Map' }, el('span', { class: 'world-map-icon', 'aria-hidden': 'true', html: MAP_ICON }));
   const hud = el('div', { class: 'world-hud' },
     el('button', { class: 'world-btn', 'aria-label': 'Back to Home', onclick: leave }, '‹ Home'),
     title, soundBtn);
