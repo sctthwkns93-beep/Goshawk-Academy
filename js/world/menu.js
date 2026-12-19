@@ -1,4 +1,4 @@
-// The school Menu (bottom left button): a small map of the room, the weekly flame, minutes left today (with a time limit), room sounds, Settings and Switch profile.
+// The school Menu (bottom left button): a small map of the room, the daily streak flame, minutes left today (with a time limit), room sounds, Settings and Switch profile.
 // Replaces the old Home screen (retired in Part F, 19 Dec 2026).
 import { el, openPopup } from '../ui.js';
 import { icon } from '../icons.js';
@@ -8,23 +8,23 @@ import { daysThisWeek, weekStart } from '../data/badge-check.js';
 import { localDay } from '../data/progress.js';
 import { playStatus } from '../data/usage.js';
 
-// Gentle weekly flame: one dot per day this week (Monday to Sunday), lit on days with learning.
+// Daily streak flame: one dot per day this week (Monday to Sunday), lit on days with learning.
 export function weekFlame(child) {
   const today = localDay();
   const monday = weekStart(today);
   const [y, m, d] = monday.split('-').map(Number);
   const weekDays = Array.from({ length: 7 }, (_, i) => localDay(new Date(y, m - 1, d + i)));
   const dots = weekDays.map((day) => el('span', { class: `week-dot${day === today ? ' week-today' : ''}` }));
-  const text = el('span', { class: 'week-text' }, 'This week');
-  const chip = el('div', { class: 'week-chip', role: 'img', 'aria-label': 'Days learnt this week' },
+  const text = el('span', { class: 'week-text' }, 'Daily streak');
+  const chip = el('div', { class: 'week-chip', role: 'img', 'aria-label': 'Daily streak: days learnt this week' },
     icon('flame'), el('span', { class: 'week-dots' }, ...dots), text);
   daysThisWeek(child, today).then((list) => {
     const set = new Set(list);
     weekDays.forEach((day, i) => dots[i].classList.toggle('week-on', set.has(day)));
     const count = weekDays.filter((day) => set.has(day)).length;
-    text.textContent = count ? `${count} of 7 days` : 'This week';
+    text.textContent = count ? `Daily streak: ${count} of 7` : 'Daily streak';
     chip.classList.toggle('week-lit', count > 0);
-    chip.setAttribute('aria-label', `Learnt on ${count} of 7 days this week`);
+    chip.setAttribute('aria-label', `Daily streak: learnt on ${count} of 7 days this week`);
   }).catch(() => {});
   return chip;
 }
