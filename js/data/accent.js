@@ -3,8 +3,9 @@
 // the menu screens. "Original" keeps every item exactly as it was drawn.
 // Chosen in the Wardrobe's Colour tab, saved in the child's avatar as avatar.accent (a key below).
 // Bought colours are saved in owned_items as 'cg_colour_red' and so on.
-// Prices: Original, blue, green, pink free; red, orange, yellow, purple, teal 50;
+// Prices: Original, blue, green, pink free; red, orange, purple, teal 50;
 // lilac, mint, navy 100; gold 500 (the rare one, like outfit 30 and the bee).
+// No yellow (Scott, 19 Dec 2026): it looked too close to gold. A saved 'yellow' falls back to Original.
 
 export const ACCENTS = [
   { key: 'original', name: 'Original', hex: null, price: 0 },
@@ -13,7 +14,6 @@ export const ACCENTS = [
   { key: 'pink', name: 'Pink', hex: '#f07ab0', price: 0 },
   { key: 'red', name: 'Red', hex: '#e0473a', price: 50 },
   { key: 'orange', name: 'Orange', hex: '#f08a3a', price: 50 },
-  { key: 'yellow', name: 'Yellow', hex: '#f2c94e', price: 50 },
   { key: 'purple', name: 'Purple', hex: '#9a5cd6', price: 50 },
   { key: 'teal', name: 'Teal', hex: '#2ec4b6', price: 50 },
   { key: 'lilac', name: 'Lilac', hex: '#c4a8f0', price: 100 },
