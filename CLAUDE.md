@@ -19,4 +19,4 @@ Home learning app for children aged 7 to 11 (UK National Curriculum KS2: Maths, 
 
 - Shared question engine, rewards and progress; subject content in separate modules.
 - Every question and instruction has a stable ID so it can map to a pre-generated audio file later (voice module is swappable).
-- Avatar: transparent 2048 x 2048 PNG layers (base goshawk plus items by slot).
+- Character: LimeZu pixel layers (body, eyes, outfit, hair, extra) in `img/world/character/`, saved as `avatar.character`; chosen in the Wardrobe at the bathroom mirror. The goshawk appears only on the crest, launch screen and app icons.

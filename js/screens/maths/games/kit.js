@@ -3,7 +3,7 @@
 // session history and badges all keep working.
 import { el, show, confirmBox, backTo } from '../../../ui.js';
 import { icon } from '../../../icons.js';
-import { renderAvatar } from '../../../avatar.js';
+import { renderCharacter } from '../../../avatar.js';
 import { playFinish } from '../../../engine/sounds.js';
 import { clampLevel, expectedLevel } from '../../../engine/adaptive.js';
 import { getTopicProgress, localDay } from '../../../data/progress.js';
@@ -98,7 +98,7 @@ export function showGameEnd({ child, title, lines = [], stars = 0, saving, onAga
   const starLine = el('p', { class: 'end-stars' }, icon('star'), el('span', { class: 'end-stars-count' }, '+0'), ' stars');
   const screenNode = backTo(el('div', { class: 'screen activity-end' },
     el('main', { class: 'screen-body end-body' },
-      renderAvatar(child.avatar, { className: 'end-goshawk' }),
+      renderCharacter(child.avatar, { className: 'end-character' }),
       el('div', { class: 'card centre-text end-card' },
         el('h2', { class: 'end-title' }, title),
         ...lines.filter(Boolean),

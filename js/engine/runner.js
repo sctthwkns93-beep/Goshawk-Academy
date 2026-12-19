@@ -30,7 +30,7 @@
 import { el, show, confirmBox, backTo } from '../ui.js';
 import { icon } from '../icons.js';
 import { applyTheme } from '../themes.js';
-import { renderAvatar } from '../avatar.js';
+import { renderCharacter } from '../avatar.js';
 import { isCorrect, answerText } from './questions.js';
 import { makeInput } from './inputs.js';
 import { playCorrect, playWrong, playFinish } from './sounds.js';
@@ -452,7 +452,7 @@ async function startActivity(config) {
 
     show(backTo(el('div', { class: 'screen activity-end' },
       el('main', { class: `screen-body end-body${review ? ' end-review' : ''}` },
-        renderAvatar(child.avatar, { className: 'end-goshawk' }),
+        renderCharacter(child.avatar, { className: 'end-character' }),
         el('div', { class: 'card centre-text end-card' },
           el('h2', { class: 'end-title', 'data-audio-id': message.id }, message.text),
           el('p', { class: 'end-score' }, score),

@@ -36,7 +36,7 @@ export const SCIENCE_NEST = {
   activity: 'science_game_nest',
   subject: 'science',
   content: SCIENCE_TOPICS,
-  instruction: { id: 'science.nest.instruction', text: 'Answer right to fly one space. Reach the nest in as few questions as you can!' },
+  instruction: { id: 'science.nest.instruction', text: 'Answer right to move one space. Reach the nest in as few questions as you can!' },
 };
 
 // Game settings by subject, for the arcade cabinets in the school rooms (js/screens/world.js).

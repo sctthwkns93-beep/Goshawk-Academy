@@ -125,36 +125,11 @@ button, input { font: inherit; }
 /* Settings: world picker */
 .btn .icon svg { width: 22px; height: 22px; margin-right: 8px; }
 
-/* Goshawk avatar. Layers are 1024 x 1024 squares; the stage shows the part of the square
-   around the bird (x 224 to 1824, y 0 to 2000 on the 2048 master), leaving room for hats. */
-.avatar-stage { position: relative; display: block; aspect-ratio: 1600 / 2000; overflow: hidden; }
-.avatar-layer { position: absolute; top: 0; left: -14%; width: 128%; max-width: none; height: auto; pointer-events: none; user-select: none; -webkit-user-select: none; }
+/* The child's pixel character outside the school (js/avatar.js): 16 x 32, kept crisp. */
+.char-stage { display: inline-block; aspect-ratio: 1 / 2; line-height: 0; }
+.char-canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
 
-/* Dress up page */
-.avatar-layout { display: flex; flex-direction: column; align-items: center; gap: 16px; }
-.avatar-big .avatar-stage { height: min(38vh, 380px); }
-.avatar-panel { max-width: none; }
-.slot-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-.slot-tab {
-  flex-shrink: 0; min-height: 48px; padding: 8px 18px; border-radius: 999px; cursor: pointer;
-  border: 2px solid var(--line); background: var(--card); color: var(--text); font-size: 17px; font-weight: 500;
-}
-.slot-tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
-.item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
-.item-tile {
-  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 8px; cursor: pointer;
-  border-radius: 18px; border: 3px solid var(--line); background: var(--card); color: var(--text); font-size: 16px;
-}
-.item-tile .avatar-thumb { height: 120px; border-radius: 12px; background-color: var(--bg); background-image: var(--bg-image); background-size: 40px 40px; }
-.item-on { border-color: var(--accent); }
-.item-locked { cursor: default; }
-.item-locked .avatar-thumb { opacity: 0.4; }
-.item-name { font-weight: 500; text-align: center; }
-.item-price { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--muted); }
-.item-price svg { width: 16px; height: 16px; }
-.item-empty { grid-column: 1 / -1; text-align: center; margin: 12px 0; }
-
-/* Badges page */
+/* Badge medals (trophy room cases and new badge pop-ups) */
 .bar-note { color: var(--text-on-bg); margin: 0 0 16px; font-size: 18px; }
 .badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
 .badge-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
@@ -181,7 +156,6 @@ button, input { font: inherit; }
 @media (max-width: 560px) {
   .badge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.badges-body .card { max-width: none; }
 
 /* Activity (question screens) */
 .activity-progress { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 12px; color: var(--text-on-bg); }
@@ -240,7 +214,7 @@ button, input { font: inherit; }
 .feedback .btn { margin-top: 14px; }
 
 .end-body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding-top: calc(env(safe-area-inset-top) + 24px); }
-.end-goshawk { height: min(34vh, 300px); }
+.end-character { height: min(34vh, 300px); }
 .end-card { max-width: 520px; }
 .end-title { font-size: 30px !important; margin-bottom: 4px !important; }
 .end-score { font-size: 22px; margin: 0 0 8px; }
@@ -512,10 +486,10 @@ button.star-chip { cursor: pointer; }
 .nest-twigs { stroke: var(--nest-twig); stroke-width: 3; stroke-linecap: round; fill: none; }
 .nest-egg { fill: var(--nest-egg); stroke: var(--nest-twig); stroke-width: 2; }
 .nest-bird {
-  position: absolute; width: 12%; transform: translate(-50%, -97%); pointer-events: none;
+  position: absolute; width: 7%; transform: translate(-50%, -97%); pointer-events: none;
   transition: left 0.8s ease-in-out, top 0.8s ease-in-out; z-index: 1;
 }
-.nest-bird .avatar-stage { width: 100%; height: auto; }
+.nest-bird .char-stage { display: block; width: 100%; height: auto; }
 .nest-bird-fly { animation: nest-hop 0.8s ease-in-out; }
 @keyframes nest-hop { 50% { margin-top: -6%; } }
 .nest-question { display: flex; flex-direction: column; gap: 14px; }

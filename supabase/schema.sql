@@ -73,7 +73,7 @@ create table public.child_profiles (
   nickname             text not null check (char_length(trim(nickname)) between 1 and 20),
   year_group           smallint not null check (year_group between 3 and 6),
   theme                text not null default 'ocean_reef',
-  avatar               jsonb not null default '{}'::jsonb,   -- equipped items by slot
+  avatar               jsonb not null default '{}'::jsonb,   -- character look (avatar.character) and theme colour (avatar.accent)
   daily_limit_minutes  smallint check (daily_limit_minutes between 5 and 600),  -- null = no limit
   quiet_start          time,                                  -- null = no quiet hours
   quiet_end            time,
@@ -172,7 +172,7 @@ with (security_invoker = true) as
 
 create table public.owned_items (
   child_id     uuid not null references public.child_profiles (id) on delete cascade,
-  item_id      text not null,                  -- e.g. 'head_woolly_hat'
+  item_id      text not null,                  -- e.g. 'cg_outfit_12', 'cg_colour_red'
   acquired_at  timestamptz not null default now(),
   primary key (child_id, item_id)
 );

@@ -17,10 +17,10 @@
   transition: transform 0.15s;
 }
 .launch-child[aria-pressed="true"] { border-color: var(--crest-gold); transform: translateY(-6px); }
-.launch-child .avatar-stage { height: 92px; }
+.launch-child .char-stage { height: 92px; }
 .launch-name { max-width: 100%; font-size: 17px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
 /* Four or more children on a phone: smaller buttons, still one row. */
-.launch-children.many .avatar-stage { height: 78px; }
+.launch-children.many .char-stage { height: 78px; }
 .launch-children.many .launch-name { font-size: 13px; }
 /* The space for Play is always kept, so nothing jumps when it appears. */
 .launch-play { min-height: 56px; }
@@ -39,7 +39,7 @@
   .launch-title { font-size: 44px; }
   .launch-children { gap: 20px; }
   .launch-child { max-width: 140px; padding: 10px 8px 12px; }
-  .launch-child .avatar-stage, .launch-children.many .avatar-stage { height: 112px; }
+  .launch-child .char-stage, .launch-children.many .char-stage { height: 112px; }
   .launch-name, .launch-children.many .launch-name { font-size: 22px; }
 }
 @media (min-width: 700px) and (min-height: 1000px) {
@@ -47,7 +47,7 @@
   .launch-crest { width: 448px; }
   .launch-title { font-size: 56px; margin-top: 20px; }
   .launch-child { max-width: 164px; }
-  .launch-child .avatar-stage, .launch-children.many .avatar-stage { height: 150px; }
+  .launch-child .char-stage, .launch-children.many .char-stage { height: 150px; }
 }
 /* Small phones, and tablets with browser bars showing */
 @media (max-height: 699px) { .launch { gap: 14px; } .launch-crest { width: 192px; } .launch-title { font-size: 28px; margin-top: 8px; } }

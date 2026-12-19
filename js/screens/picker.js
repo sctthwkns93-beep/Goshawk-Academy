@@ -4,7 +4,7 @@ import { getChildren } from '../data/family.js';
 import { applyTheme } from '../themes.js';
 import { DEFAULT_THEME } from '../config.js';
 import { icon } from '../icons.js';
-import { renderAvatar } from '../avatar.js';
+import { renderCharacter } from '../avatar.js';
 import { loadIntro } from './intro.js';
 
 // onPlay(child) runs when Play is tapped. onParent opens the parent area (PIN first).
@@ -48,7 +48,7 @@ export async function showPicker({ onPlay, onParent }) {
     const button = el('button', {
       class: 'launch-child', 'aria-pressed': 'false', 'aria-label': child.nickname,
       onclick: () => select(child, button),
-    }, renderAvatar(child.avatar), el('span', { class: 'launch-name' }, child.nickname));
+    }, renderCharacter(child.avatar), el('span', { class: 'launch-name' }, child.nickname));
     return button;
   }));
 }

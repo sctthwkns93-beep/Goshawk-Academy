@@ -167,7 +167,7 @@ function showChildForm({ child = null, onDone }) {
     editing ? el('button', { type: 'button', class: 'btn btn-danger-ghost btn-wide', onclick: async () => {
       const first = await confirmBox({
         title: `Reset ${child.nickname}'s progress?`,
-        text: 'This clears topic levels, history, learning days and badges. Stars, goshawk items and settings are kept.',
+        text: 'This clears topic levels, history, learning days and badges. Stars, Wardrobe items and settings are kept.',
         confirmLabel: 'Reset', danger: true,
       });
       if (!first) return;
@@ -184,7 +184,7 @@ function showChildForm({ child = null, onDone }) {
     editing ? el('button', { type: 'button', class: 'btn btn-danger-ghost btn-wide', onclick: async () => {
       const ok = await confirmBox({
         title: `Delete ${child.nickname}?`,
-        text: 'This removes their profile, progress, stars and goshawk items. It cannot be undone.',
+        text: 'This removes their profile, progress, stars and Wardrobe items. It cannot be undone.',
         confirmLabel: 'Delete', danger: true,
       });
       if (!ok) return;

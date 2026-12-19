@@ -6,6 +6,9 @@ import { BADGES } from './badges.js';
 import { isMastered } from '../engine/adaptive.js';
 import { TOPIC_EXPECTED_LEVEL } from '../content/maths/topics/index.js';
 import { wordStatus } from './spelling.js';
+import { price, itemId } from './wardrobe.js';
+import { characterOf } from '../world/character.js';
+import { accentOf } from './accent.js';
 
 // English topics that count towards the mastery badges: topic practice topics and reading.
 export const ENGLISH_MASTERY_TOPIC = /^english\.(y\d\.[a-z0-9]+|reading\.y\d)$/;
@@ -46,7 +49,7 @@ export async function childStats(child) {
     goodWeeks: [...perWeek.values()].filter((n) => n >= 3).length,
     starsEarned: stars.reduce((n, r) => n + r.amount, 0),
     itemsOwned: items.length,
-    slotsWorn: Object.values(child.avatar || {}).filter(Boolean).length,
+    fullyDressed: fullyDressed(child, new Set(items.map((r) => r.item_id))),
     mathsMastered: topics.filter((t) => t.topic_id.match(/^maths\.y\d\./) && isMastered(t.recent, Number(t.level), TOPIC_EXPECTED_LEVEL)).length,
     bestQuickfire: best('quickfire'),
     bestMtc: best('mtc'),
@@ -106,4 +109,11 @@ export async function daysThisWeek(child, today) {
       return saved && saved.monday === monday ? saved.list : [];
     } catch { return []; }
   }
+}
+
+// Fully dressed: wearing a bought outfit, a bought extra and a bought colour at the same time.
+function fullyDressed(child, owned) {
+  const look = characterOf(child);
+  const bought = (cat, style) => style && price(cat, style) > 0 && owned.has(itemId(cat, style));
+  return bought('outfit', look.outfit[0]) && bought('acc', look.acc && look.acc[0]) && bought('colour', accentOf(child));
 }

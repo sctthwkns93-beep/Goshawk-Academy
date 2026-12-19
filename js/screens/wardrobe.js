@@ -19,6 +19,8 @@ import { CATEGORIES, FREE_OUTFIT, price, isOwned, isRare, shopItem, styleName } 
 import { playTada, playCoins } from '../engine/sounds.js';
 import { characterOf, characterSheets, characterPreview, partColour } from '../world/character.js';
 import { accentOf, accentShades, drawRod } from '../data/accent.js';
+import { checkBadges } from '../data/badge-check.js';
+import { showNewBadges } from './badge-popup.js';
 
 const BACKDROP = 'img/world/bathroom-backdrop.jpg';
 
@@ -260,6 +262,8 @@ export function showWardrobe(child, { first = false, backdrop = null, onDone, on
       await saveAvatar(child.id, avatar);
       child.avatar = avatar;
       onDone(look);
+      // New look and Fully dressed badges (shown over the school once it is back).
+      checkBadges(child).then((fresh) => { if (fresh.length) showNewBadges(fresh); }).catch(() => {});
     } catch {
       go.disabled = false;
       note.replaceChildren(message('Could not save. Check the internet connection and try again.'));

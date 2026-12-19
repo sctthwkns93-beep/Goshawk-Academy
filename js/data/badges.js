@@ -26,8 +26,8 @@ export const BADGES = [
   { id: 'overall.stars_100', section: 'overall', name: 'Star collector', how: 'Earn 100 stars', icon: 'star', when: (s) => s.starsEarned >= 100 },
   { id: 'overall.stars_500', section: 'overall', name: 'Star gatherer', how: 'Earn 500 stars', icon: 'star', when: (s) => s.starsEarned >= 500 },
   { id: 'overall.stars_1000', section: 'overall', name: 'Superstar', how: 'Earn 1,000 stars', icon: 'crown', when: (s) => s.starsEarned >= 1000 },
-  { id: 'overall.first_item', section: 'overall', name: 'New look', how: 'Buy your first item for your goshawk', icon: 'check', when: (s) => s.itemsOwned >= 1 },
-  { id: 'overall.full_outfit', section: 'overall', name: 'Fully dressed', how: 'Dress your goshawk in all 6 places at once', icon: 'trophy', when: (s) => s.slotsWorn >= 6 },
+  { id: 'overall.first_item', section: 'overall', name: 'New look', how: 'Buy your first item in the Wardrobe', icon: 'check', when: (s) => s.itemsOwned >= 1 },
+  { id: 'overall.full_outfit', section: 'overall', name: 'Fully dressed', how: 'Wear a bought outfit, extra and colour at the same time', icon: 'trophy', when: (s) => s.fullyDressed },
   { id: 'overall.all_subjects', section: 'overall', name: 'All-rounder', how: 'Finish an activity in English, Maths and Science', icon: 'compass', when: (s) => ['english', 'maths', 'science'].every((k) => s.subjects.has(k)) },
   // Maths
   { id: 'maths.first_quiz', section: 'maths', name: 'Number cruncher', how: 'Finish your first maths activity', icon: 'bolt', when: (s) => s.subjects.has('maths') },

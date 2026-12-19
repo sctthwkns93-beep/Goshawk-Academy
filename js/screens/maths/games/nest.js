@@ -1,12 +1,12 @@
-// Flight to the Nest: the goshawk flies along a winding path of 15 spaces to its nest.
-// Each right answer flies one space forward. A wrong answer shows the answer and how to work it out,
-// then the next question (the goshawk never goes backwards). Fewest questions, then best time.
+// Flight to the Nest: the child's character hops along a winding path of 15 spaces to its nest.
+// Each right answer moves one space forward. A wrong answer shows the answer and how to work it out,
+// then the next question (the character never goes backwards). Fewest questions, then best time.
 // Questions: a mix of the child's year topics (Topic practice), at each topic's saved level,
 // nudged up or down by how the game is going.
 import { el, show, screen, backTo } from '../../../ui.js';
 import { icon } from '../../../icons.js';
 import { applyTheme } from '../../../themes.js';
-import { renderAvatar } from '../../../avatar.js';
+import { renderCharacter } from '../../../avatar.js';
 import { isCorrect, answerText } from '../../../engine/questions.js';
 import { makeInput } from '../../../engine/inputs.js';
 import { playCorrect, playWrong } from '../../../engine/sounds.js';
@@ -24,7 +24,7 @@ const NUDGE_MAX = 2;
 const REPEAT_TRIES = 20;
 const FLY_MS = 900;
 
-const INSTRUCTION = { id: 'maths.nest.instruction', text: 'Answer right to fly one space. Reach the nest in as few questions as you can!' };
+const INSTRUCTION = { id: 'maths.nest.instruction', text: 'Answer right to move one space. Reach the nest in as few questions as you can!' };
 const NEST_END = { id: 'fb.nest.home', text: 'Home to the nest!' };
 
 // The Maths version. English passes its own settings (js/screens/english/games.js).
@@ -98,7 +98,7 @@ export function showNestStart(child, { onBack, game = MATHS_NEST }) {
 
   show(screen({ title: game.title, onBack },
     el('div', { class: 'card qf-card centre-text game-start' },
-      el('p', { class: 'lead' }, 'Help your goshawk fly home! Every right answer flies one space.'),
+      el('p', { class: 'lead' }, 'Help your character reach the nest! Every right answer moves one space.'),
       el('p', { class: 'muted' }, `Reach the nest in ${SPACES} spaces, with as few questions as you can.`),
       bestNote,
       el('button', { class: 'btn btn-wide btn-big', onclick: () => playNest(child, { best, onExit: reopen, game }) },
@@ -137,7 +137,7 @@ async function playNestNow(child, { best, onExit, game = MATHS_NEST }) {
 
   const posEl = el('span', { class: 'round-score' }, `0 of ${SPACES}`);
   const clock = el('span', { class: 'activity-count' }, '0:00');
-  const bird = el('div', { class: 'nest-bird' }, renderAvatar(child.avatar, { className: 'nest-bird-img' }));
+  const bird = el('div', { class: 'nest-bird' }, renderCharacter(child.avatar, { className: 'nest-char' }));
   const board = el('div', { class: 'nest-board', html: boardSvg() });
   board.append(bird);
   const area = el('div', { class: 'nest-question' });

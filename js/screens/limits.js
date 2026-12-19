@@ -4,7 +4,7 @@
 import { el, show, backTo, setBackAction } from '../ui.js';
 import { icon } from '../icons.js';
 import { applyTheme } from '../themes.js';
-import { renderAvatar } from '../avatar.js';
+import { renderCharacter } from '../avatar.js';
 import { playStatus, addExtraMinutes, timeText } from '../data/usage.js';
 import { showEnterPin } from './pin.js';
 
@@ -20,7 +20,7 @@ function lockScreen(child, { title, lines, buttons, onBack }) {
   applyTheme(child.theme);
   show(backTo(el('div', { class: 'screen activity-end limit-screen' },
     el('main', { class: 'screen-body end-body' },
-      renderAvatar(child.avatar, { className: 'end-goshawk' }),
+      renderCharacter(child.avatar, { className: 'end-character' }),
       el('div', { class: 'card centre-text end-card' },
         el('h2', { class: 'end-title', 'data-audio-id': title.id }, title.text),
         ...lines.map((t) => el('p', { class: 'end-score' }, t)),

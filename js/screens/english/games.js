@@ -36,5 +36,5 @@ export const ENGLISH_NEST = {
   activity: 'english_game_nest',
   subject: 'english',
   content: ENGLISH_TOPICS,
-  instruction: { id: 'english.nest.instruction', text: 'Answer right to fly one space. Reach the nest in as few questions as you can!' },
+  instruction: { id: 'english.nest.instruction', text: 'Answer right to move one space. Reach the nest in as few questions as you can!' },
 };

@@ -109,7 +109,7 @@
 
 /* ---------- End screen ---------- */
 #app[data-surface] .end-body { padding-top: 4px; gap: clamp(6px, 1.4dvh, 14px); flex: 1; min-height: 0; }
-#app[data-surface] .end-goshawk { height: clamp(90px, 26dvh, 240px); }
+#app[data-surface] .end-character { height: clamp(90px, 26dvh, 240px); }
 #app[data-surface] .end-card { padding: clamp(10px, 1.8dvh, 20px) 16px; margin: 0; }
 #app[data-surface] .end-title { font-size: clamp(24px, 4.4dvh, 32px) !important; }
 #app[data-surface] .end-score { font-size: clamp(18px, 3dvh, 22px); }
