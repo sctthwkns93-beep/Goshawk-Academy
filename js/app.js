@@ -6,6 +6,8 @@ import { showSetPin, showEnterPin } from './screens/pin.js';
 import { showPicker } from './screens/picker.js';
 import { showWorld } from './screens/world.js';
 import { playIntro } from './screens/intro.js';
+import { showTour } from './screens/tour.js';
+import { needsCharacter } from './world/character.js';
 import { loadImages } from './world/sprites.js';
 import { showParentArea } from './screens/parent.js';
 import { hasPin, getSoundOn } from './data/family.js';
@@ -36,11 +38,17 @@ function goPicker() {
 // Play on the launch screen plays the fly-through into the school. Time limit and quiet hours are
 // checked first, so a child never watches it and then finds the school closed. The old Home screen
 // was retired on 19 Dec 2026: the school's Menu has Settings and Switch profile instead.
+// A new child (no character yet) gets the intro tour instead, then makes their character.
+// Adding ?tour to the address plays the tour for any child (for testing).
 function goSchool(child) {
   wakeSound();
   clearSurface();
   guardPlay(child, () => {
     loadImages().catch(() => {});
+    if (needsCharacter(child) || new URLSearchParams(location.search).has('tour')) {
+      showTour(child, { onDone: () => openWorld(child) });
+      return;
+    }
     const crest = document.querySelector('.launch-crest');
     playIntro({
       crestBox: crest ? crest.getBoundingClientRect() : null,

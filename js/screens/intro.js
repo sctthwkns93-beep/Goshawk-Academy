@@ -1,5 +1,7 @@
 // The fly-through played after Play: through the crest, past the clouds to the school, down to the
 // doors, which slide open, and into the foyer. Plays every time; a tap, a key or Back skips it.
+// The first-time intro tour (js/screens/tour.js) uses the same fly-through with its own timing and
+// a camera sweep across the front (flyThrough below, settings in js/data/tour.js).
 // Pictures come from img/intro/ (tools/draw-school.py) and img/brand/crest.png.
 import { el, openPopup } from '../ui.js';
 import { playWhoosh, playDoors } from '../engine/sounds.js';
@@ -51,6 +53,26 @@ const part = (t, [a, b]) => clamp((t - a) / (b - a));
 const smooth = (v) => v * v * (3 - 2 * v);
 const mix = (a, b, v) => a + (b - a) * v;
 
+// Where the camera is at s seconds along a path of { at, x, y, zoom } points, easing between them.
+function along(path, s) {
+  if (s <= path[0].at) return path[0];
+  for (let i = 1; i < path.length; i += 1) {
+    const a = path[i - 1];
+    const b = path[i];
+    if (s <= b.at) {
+      const v = smooth((s - a.at) / (b.at - a.at));
+      return { x: mix(a.x, b.x, v), y: mix(a.y, b.y, v), zoom: a.zoom * (b.zoom / a.zoom) ** v };
+    }
+  }
+  return path[path.length - 1];
+}
+
+const SOUNDS = {
+  whoosh: () => playWhoosh(),
+  whoosh_soft: () => playWhoosh({ length: 1.4, volume: 0.06 }),
+  doors: () => playDoors(),
+};
+
 function picture(w, h) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
@@ -61,14 +83,26 @@ function picture(w, h) {
 
 // openSchool() shows the school and resolves once it is ready. crestBox is where the crest sits on
 // the launch screen, so the animation picks up from exactly there.
-export async function playIntro({ openSchool, crestBox = null }) {
+export function playIntro({ openSchool, crestBox = null }) {
+  return flyThrough({ openSchool, crestBox });
+}
+
+// The fly-through itself. Options used by the intro tour:
+//   time: when each part happens (same keys as TIME above).
+//   path: a camera sweep across the front after the view drops from the sky (see js/data/tour.js).
+//   sounds: [{ at, sound }] with sound one of whoosh, whoosh_soft, doors.
+//   skippable: false means taps, keys and Back do nothing (first viewing of the tour).
+//   extras: elements laid over the picture (the tour's captions); onTime(t) is called every frame.
+export async function flyThrough({ openSchool, crestBox = null, time = TIME, path = null, sounds: soundList = null, skippable = true, extras = [], onTime = null }) {
   let art;
   // A slow connection never holds the child up: after a moment, go straight in.
   try { art = await Promise.race([loadIntro(), new Promise((_, no) => { setTimeout(no, 2500); })]); } catch { openSchool(); return; }
 
   const canvas = el('canvas', { class: 'intro-canvas', 'aria-hidden': 'true' });
   const hint = el('p', { class: 'intro-hint' }, 'Tap to skip');
-  const box = el('div', { class: 'intro', role: 'button', tabindex: '0', 'aria-label': 'Skip the opening' }, canvas, hint);
+  const box = skippable
+    ? el('div', { class: 'intro', role: 'button', tabindex: '0', 'aria-label': 'Skip the opening' }, canvas, hint, ...extras)
+    : el('div', { class: 'intro', tabindex: '-1' }, canvas, ...extras);
   document.body.append(box);
   box.focus({ preventScroll: true });
 
@@ -114,7 +148,7 @@ export async function playIntro({ openSchool, crestBox = null }) {
     const f = Math.floor((t * 1000) / FOUNTAIN.ms) % FOUNTAIN.frames;
     for (const [x, y] of PONDS) paint(sg, 'fountain', f * FOUNTAIN.w, 0, FOUNTAIN.w, FOUNTAIN.h, x, y, FOUNTAIN.w, FOUNTAIN.h);
     // The leaves slide behind the glass either side, so only what is left in the doorway is drawn.
-    const left = DOOR.w - Math.round(smooth(part(t, TIME.doors)) * (DOOR.w - 2));
+    const left = DOOR.w - Math.round(smooth(part(t, time.doors)) * (DOOR.w - 2));
     paint(sg, 'door', DOOR.w - left, 0, left, DOOR.h, DOOR.x, DOOR.y, left, DOOR.h);
     sg.save();
     sg.translate(DOOR.x + DOOR.w * 2, DOOR.y); sg.scale(-1, 1);
@@ -125,13 +159,17 @@ export async function playIntro({ openSchool, crestBox = null }) {
   function drawView(t) {
     drawScene(t);
     const cover = Math.max(w, h) / SIZE;
-    const down = smooth(part(t, TIME.tilt));
-    const swoop = part(t, TIME.swoop) ** 2 * (3 - 2 * part(t, TIME.swoop));
-    const wide = cover * mix(1.3, 1, down);
+    const down = smooth(part(t, time.tilt));
+    const swoop = part(t, time.swoop) ** 2 * (3 - 2 * part(t, time.swoop));
+    // Where the wide shot looks: dropping from the sky, then (tour only) sweeping across the front.
+    let look = { x: VIEW.x, y: mix(120, VIEW.y, down), zoom: mix(1.3, 1, down) };
+    if (path && t > time.tilt[1]) look = along(path, t - time.tilt[1]);
+    const wide = cover * look.zoom;
     const close = Math.max(w, h) / 44;                               // the doorway fills the screen
     const scale = wide * (close / wide) ** swoop;
-    let x = VIEW.x;
-    let y = mix(mix(120, VIEW.y, down), DOOR.y + 28, 1 - (1 - swoop) ** 2);
+    const into = 1 - (1 - swoop) ** 2;
+    let x = mix(look.x, VIEW.x, into);
+    let y = mix(look.y, DOOR.y + 28, into);
     // Never look past the edge of the picture.
     const halfW = w / 2 / scale;
     const halfH = h / 2 / scale;
@@ -140,7 +178,7 @@ export async function playIntro({ openSchool, crestBox = null }) {
     g.drawImage(scene, w / 2 - x * scale, h / 2 - y * scale, SIZE * scale, SIZE * scale);
 
     // Near clouds: they fill the view, then slide outwards as the camera passes between them.
-    const c = part(t, TIME.clouds);
+    const c = part(t, time.clouds);
     if (c < 1) {
       const go = c * c;
       for (const [cx, cy, size] of [[-0.1, -0.3, 3.4], [0.12, 0.02, 3.8], [-0.14, 0.26, 4.2], [0.1, 0.5, 4.4], [-0.45, 0, 3.4], [0.5, 0.3, 3.6]]) {
@@ -155,10 +193,10 @@ export async function playIntro({ openSchool, crestBox = null }) {
 
   function draw(t) {
     g.clearRect(0, 0, w, h);
-    const past = part(t, TIME.crest);
+    const past = part(t, time.crest);
     if (past < 1) {
       // Sky blue fades in over the launch screen; the school view shows through the hole in the crest.
-      g.globalAlpha = part(t, TIME.cover);
+      g.globalAlpha = part(t, time.cover);
       g.fillStyle = '#0b3d5c'; g.fillRect(0, 0, w, h);
       g.globalAlpha = 1;
       const from = crestBox || { x: w / 2 - 160, y: h / 2 - 180, width: 320, height: 360 };
@@ -172,7 +210,7 @@ export async function playIntro({ openSchool, crestBox = null }) {
       const cy = mix(from.y + from.height / 2, h / 2, mid);
       const cw = art.crest.width * scale;
       const ch = art.crest.height * scale;
-      const hole = smooth(part(t, TIME.hole)) * 0.86;
+      const hole = smooth(part(t, time.hole)) * 0.86;
       hg.globalCompositeOperation = 'copy';
       hg.drawImage(art.crest, 0, 0);
       if (hole > 0) {
@@ -192,7 +230,7 @@ export async function playIntro({ openSchool, crestBox = null }) {
     } else {
       drawView(t);
     }
-    const glow = part(t, TIME.glow);
+    const glow = part(t, time.glow);
     if (glow > 0) { g.globalAlpha = smooth(glow); g.fillStyle = LIGHT; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
   }
 
@@ -201,18 +239,22 @@ export async function playIntro({ openSchool, crestBox = null }) {
     let last = null;
     let over = false;
     // Sounds, each played once as its moment comes.
-    const sounds = [
-      [TIME.crest[0], () => playWhoosh()],
-      [TIME.swoop[0], () => playWhoosh({ length: 1.4, volume: 0.06 })],
-      [TIME.doors[0], () => playDoors()],
-    ];
-    const forget = openPopup(() => finish());
+    const sounds = soundList
+      ? soundList.filter((s) => SOUNDS[s.sound]).sort((a, b) => a.at - b.at).map((s) => [s.at, SOUNDS[s.sound]])
+      : [
+        [time.crest[0], SOUNDS.whoosh],
+        [time.swoop[0], SOUNDS.whoosh_soft],
+        [time.doors[0], SOUNDS.doors],
+      ];
+    // Back skips, unless this viewing cannot be skipped (then Back does nothing).
+    const forget = openPopup(() => { if (skippable) finish(); });
 
     async function finish() {
       if (over) return;
       over = true;
       forget();
       hint.remove();
+      for (const x of extras) x.remove();
       // Hold on the warm light until the school is ready, then fade into the foyer.
       box.style.background = LIGHT;
       canvas.classList.add('gone');
@@ -233,16 +275,19 @@ export async function playIntro({ openSchool, crestBox = null }) {
       last = now;
       if (window.__introTest !== undefined) t = window.__introTest;
       draw(t);
+      if (onTime) onTime(t);
       while (sounds.length && t >= sounds[0][0]) sounds.shift()[1]();
-      if (t >= TIME.school) begin();
-      if (t >= TIME.glow[1]) { finish(); return; }
+      if (t >= time.school) begin();
+      if (t >= time.glow[1]) { finish(); return; }
       requestAnimationFrame(frame);
     }
 
-    box.addEventListener('pointerdown', (e) => { e.preventDefault(); finish(); });
-    box.addEventListener('click', finish);
-    box.addEventListener('keydown', finish);
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
+    if (skippable) {
+      box.addEventListener('pointerdown', (e) => { e.preventDefault(); finish(); });
+      box.addEventListener('click', finish);
+      box.addEventListener('keydown', finish);
+    }
+    if (skippable && window.matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
     else requestAnimationFrame(frame);
   });
 }
