@@ -29,7 +29,7 @@ export function weekStart(day) {
 }
 
 export async function childStats(child) {
-  const [sessions, days, stars, items, topics, lessonPasses, englishPasses] = await Promise.all([
+  const [sessions, days, stars, items, topics, lessonPasses, englishPasses, sciencePasses] = await Promise.all([
     supabase.from('sessions').select('activity, subject, correct, questions, finished:details->>finished, table:details->>table, turns:details->>turns, passage:details->>passage').eq('child_id', child.id).neq('subject', 'plaza'),
     supabase.from('activity_days').select('day').eq('child_id', child.id),
     supabase.from('star_transactions').select('amount').eq('child_id', child.id).gt('amount', 0),
@@ -39,6 +39,8 @@ export async function childStats(child) {
     supabase.from('badges_earned').select('badge_id').eq('child_id', child.id).like('badge_id', 'lesson.maths.%'),
     // English lessons passed, any year (English progression, 19 Dec 2026).
     supabase.from('badges_earned').select('badge_id').eq('child_id', child.id).like('badge_id', 'lesson.english.%'),
+    // Science lessons passed, any year (Science progression, 19 Dec 2026).
+    supabase.from('badges_earned').select('badge_id').eq('child_id', child.id).like('badge_id', 'lesson.science.%'),
   ].map((q) => q.then(check)));
 
   const done = sessions.filter((s) => String(s.finished) === 'true');
@@ -67,10 +69,10 @@ export async function childStats(child) {
     englishLessonsPassed: englishPasses.length,
     perfectSpelling: done.filter((s) => s.activity === 'english_spelling_test' && s.questions >= 10 && s.correct === s.questions).length,
     wordsLearnt: topics.filter((t) => t.topic_id.startsWith('english.spelling.word.') && wordStatus(t).learnt).length,
-    perfectReading: done.some((s) => s.activity === 'english_reading' && s.questions > 0 && s.correct === s.questions),
-    passagesRead: new Set(done.filter((s) => s.activity === 'english_reading' && s.passage).map((s) => s.passage)).size,
+    perfectReading: done.some((s) => (s.activity === 'english_reading' || (s.activity === 'english_lesson' && s.passage)) && s.questions > 0 && s.correct === s.questions),
+    readingLessonsPassed: englishPasses.filter((r) => r.badge_id.startsWith('lesson.english.reading.')).length,
     bestEnglishQuickfire: best('english_quickfire'),
-    scienceMastered: topics.filter((t) => SCIENCE_MASTERY_TOPIC.test(t.topic_id) && isMastered(t.recent, Number(t.level), TOPIC_EXPECTED_LEVEL)).length,
+    scienceLessonsPassed: sciencePasses.length,
     bestScienceQuickfire: best('science_quickfire'),
     perfectSort: done.some((s) => s.activity === 'science_sort' && s.correct >= 10),
   };

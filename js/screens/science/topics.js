@@ -10,6 +10,7 @@ import { runActivity } from '../../engine/runner.js';
 import { isMastered, clampLevel } from '../../engine/adaptive.js';
 import { unitsFor, TOPICS, TOPIC_YEARS, TOPIC_START_LEVEL, TOPIC_EXPECTED_LEVEL, findTopic, topicQuestion } from '../../content/science/topics.js';
 import { getAllTopicProgress } from '../../data/progress.js';
+import { getLessonProgress, passId, subjectYearFor } from '../../data/lessons.js';
 
 const ROUND = 10;
 const SETTINGS = { startLevel: TOPIC_START_LEVEL, expectedLevels: { 3: TOPIC_EXPECTED_LEVEL, 4: TOPIC_EXPECTED_LEVEL, 5: TOPIC_EXPECTED_LEVEL, 6: TOPIC_EXPECTED_LEVEL } };
@@ -24,7 +25,7 @@ const score = (row) => (row && row.attempts ? row.correct / row.attempts : 0);
 
 export function showScienceTopics(child, { onBack, year = null, area = null, title = null }) {
   applyTheme(child.theme);
-  const shownYear = year || defaultYear(child);
+  const shownYear = year || subjectYearFor('science', child);
   const reopen = () => showScienceTopics(child, { onBack, year: shownYear, area, title });
   const body = el('div', { class: 'topics-body' }, el('p', { class: 'bar-note centre-text' }, 'Loading'));
 
@@ -41,8 +42,9 @@ export function showScienceTopics(child, { onBack, year = null, area = null, tit
     let offline = false;
     try { progress = await getAllTopicProgress(child.id, 'science'); } catch { offline = true; }
     const topics = TOPICS.filter((t) => t.year === shownYear && (!area || t.unit === area));
-    const next = topics.find((t) => !mastered(progress.get(t.id)));
-    const doneCount = topics.filter((t) => mastered(progress.get(t.id))).length;
+    const lessons = await getLessonProgress('science', child.id);
+    const passed = (t) => lessons.passed.has(passId(t.id));
+    const doneCount = topics.filter(passed).length;
 
     body.replaceChildren(...[
       offline ? message('Could not load your progress. You can still practise.') : null,
@@ -50,19 +52,18 @@ export function showScienceTopics(child, { onBack, year = null, area = null, tit
       topics.length < 2 ? null : el('div', { class: 'card topics-mixed' },
         el('div', {},
           el('h2', {}, 'Mixed practice'),
-          el('p', { class: 'muted' }, `${doneCount} of ${topics.length} topics mastered. Mixed practice picks topics that need more work.`)),
-        el('button', { class: 'btn btn-big', onclick: () => startMixed(topics, progress) }, icon('bolt'), el('span', {}, 'Go'))),
+          el('p', { class: 'muted' }, `${doneCount} of ${topics.length} lessons passed. Mixed practice picks topics you have not passed yet.`)),
+        el('button', { class: 'btn btn-big', onclick: () => startMixed(topics, progress, passed) }, icon('bolt'), el('span', {}, 'Go'))),
       ...unitsFor(shownYear).map((u) => {
         const list = topics.filter((t) => t.unit === u.key);
         if (!list.length) return null;
         return el('div', { class: 'card' },
           area ? null : el('h2', {}, u.name),
           el('div', { class: 'topic-list' }, ...list.map((t) => {
-            const done = mastered(progress.get(t.id));
+            const done = passed(t);
             return el('button', { class: `topic-row${done ? ' topic-done' : ''}`, onclick: () => startTopic(t) },
               el('span', { class: 'topic-mark' }, done ? icon('check') : null),
-              el('span', { class: 'topic-name' }, t.name),
-              t === next ? el('span', { class: 'topic-next' }, 'Try next') : null);
+              el('span', { class: 'topic-name' }, t.name));
           })));
       }),
     ].filter(Boolean));
@@ -79,8 +80,8 @@ export function showScienceTopics(child, { onBack, year = null, area = null, tit
   }
 
   // Topics that need work: started but not mastered first (weakest first), then new ones in order.
-  function startMixed(topics, progress) {
-    const notDone = topics.filter((t) => !mastered(progress.get(t.id)));
+  function startMixed(topics, progress, passed) {
+    const notDone = topics.filter((t) => !passed(t));
     const pool = notDone.length ? notDone : topics;
     const started = pool.filter((t) => progress.get(t.id)).sort((a, b) => score(progress.get(a.id)) - score(progress.get(b.id)));
     const fresh = pool.filter((t) => !progress.get(t.id));
