@@ -10,7 +10,7 @@ import { runActivity } from '../../engine/runner.js';
 import { isMastered, clampLevel } from '../../engine/adaptive.js';
 import { AREAS, TOPICS, TOPIC_YEARS, TOPIC_START_LEVEL, TOPIC_EXPECTED_LEVEL, findTopic, topicQuestion } from '../../content/maths/topics/index.js';
 import { getAllTopicProgress } from '../../data/progress.js';
-import { getLessonProgress, passId, mathsYearFor } from '../../data/lessons.js';
+import { getLessonProgress, passId, subjectYearFor } from '../../data/lessons.js';
 
 const ROUND = 10;
 const TOPIC_SETTINGS = { startLevel: TOPIC_START_LEVEL, expectedLevels: { 3: TOPIC_EXPECTED_LEVEL, 4: TOPIC_EXPECTED_LEVEL, 5: TOPIC_EXPECTED_LEVEL, 6: TOPIC_EXPECTED_LEVEL } };
@@ -27,7 +27,7 @@ export function mastered(row) {
 
 export function showTopics(child, { onBack, year = null, area = null, title = null }) {
   applyTheme(child.theme);
-  const shownYear = year || mathsYearFor(child);
+  const shownYear = year || subjectYearFor('maths', child);
   const reopen = () => showTopics(child, { onBack, year: shownYear, area, title });
   // area can be one key ('muldiv') or several joined by commas ('shape,data') for a shared station.
   const areaKeys = area ? String(area).split(',') : [];
@@ -51,7 +51,7 @@ export function showTopics(child, { onBack, year = null, area = null, title = nu
     } catch {
       offline = true;
     }
-    const lessons = await getLessonProgress(child.id);
+    const lessons = await getLessonProgress('maths', child.id);
     const passed = (t) => lessons.passed.has(passId(t.id));
     const topics = TOPICS.filter((t) => t.year === shownYear && (!onlyArea || onlyArea.keys.includes(t.area)));
     const doneCount = topics.filter(passed).length;

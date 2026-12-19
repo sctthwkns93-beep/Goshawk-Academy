@@ -12,22 +12,25 @@ import { el } from '../../ui.js';
 import { icon, featherPicture } from '../../icons.js';
 import { runActivity } from '../../engine/runner.js';
 import { topicQuestion, findTopic } from '../../content/maths/topics/index.js';
-import { LESSON, LESSON_STARS, passMarkFor, feathersFor } from '../../balance.js';
-import { LESSON_ACTIVITY, LESSON_LEVEL, lessonsFor, isPass, lessonPassFor, passId, noteLessonLocally, getLessonProgress } from '../../data/lessons.js';
+import { LESSON, lessonStars, passMarkFor, feathersFor } from '../../balance.js';
+import { lessonActivity, lessonLevel, lessonsFor, isPass, lessonPassFor, passId, noteLessonLocally, getLessonProgress } from '../../data/lessons.js';
 import { LESSON_END } from '../../data/feedback-messages.js';
 import { localDay } from '../../data/progress.js';
 import { completesToday, markPlayed, todayBonusFor, markBonusPaid } from '../../data/today.js';
 
+const SUBJECT = 'maths';
+
 // progress: from getLessonProgress (the board passes it; fetched here if not given).
 // onExit: Finish, Back and "Stop now?" all go here.
 export async function startLesson(child, topicId, { progress = null, onExit } = {}) {
+  const stars = lessonStars(SUBJECT);
   const topic = findTopic(topicId);
   if (!topic) { onExit(); return; }
-  const known = progress || await getLessonProgress(child.id);
+  const known = progress || await getLessonProgress(SUBJECT, child.id);
   const id = passId(topicId);
   const alreadyPassed = known.passed.has(id);
   const best = known.best.get(topicId) || 0;
-  const yearLessons = lessonsFor(topic.year);
+  const yearLessons = lessonsFor(SUBJECT, topic.year);
   const passedInYear = yearLessons.filter((l) => known.passed.has(l.id)).length;
   const passMark = passMarkFor(LESSON.questions);
   const day = localDay();
@@ -38,7 +41,7 @@ export async function startLesson(child, topicId, { progress = null, onExit } = 
     const first = passed && !alreadyPassed;
     const feathers = first ? feathersFor(passedInYear + 1, yearLessons.length) - feathersFor(passedInYear, yearLessons.length) : 0;
     const details = { year: topic.year, score: right, passed, passMark };
-    const setDone = playedToEnd(finished, total) && completesToday(child.id, topic.year, topicId, day);
+    const setDone = playedToEnd(finished, total) && completesToday(SUBJECT, child.id, topic.year, topicId, day);
     let title = LESSON_END.notYet;
     if (passed) title = first ? LESSON_END.pass : LESSON_END.passAgain;
     else if (right === passMark - 1) title = LESSON_END.close;
@@ -47,14 +50,14 @@ export async function startLesson(child, topicId, { progress = null, onExit } = 
     else if (passed) line = el('p', { class: 'end-note' }, 'You have already passed this lesson.');
     else line = el('p', { class: 'end-note', 'data-audio-id': 'lesson.need' }, `You need ${passMark} right first time to pass.`);
     const lines = [line];
-    if (setDone) lines.push(el('p', { class: 'end-today', 'data-audio-id': 'lesson.today_done' }, icon('check'), `Today's lessons done! +${LESSON_STARS.todaysSetDone} bonus stars`));
-    const payload = passed ? { lessonPass: lessonPassFor(child.id, topicId), details } : { details };
-    if (setDone) payload.extraStars = [todayBonusFor(child.id, day)];
+    if (setDone) lines.push(el('p', { class: 'end-today', 'data-audio-id': 'lesson.today_done' }, icon('check'), `Today's lessons done! +${stars.todaysSetDone} bonus stars`));
+    const payload = passed ? { lessonPass: lessonPassFor(SUBJECT, child.id, topicId), details } : { details };
+    if (setDone) payload.extraStars = [todayBonusFor(SUBJECT, child.id, day)];
     return {
       title: title.text,
       titleId: title.id,
       lines,
-      bonusStars: (first ? LESSON_STARS.passed : 0) + (setDone ? LESSON_STARS.todaysSetDone : 0),
+      bonusStars: (first ? stars.passed : 0) + (setDone ? stars.todaysSetDone : 0),
       againLabel: passed ? 'Play again' : 'Have another go',
       payload,
     };
@@ -62,14 +65,14 @@ export async function startLesson(child, topicId, { progress = null, onExit } = 
 
   return runActivity({
     child,
-    subject: 'maths',
-    activity: LESSON_ACTIVITY,
+    subject: SUBJECT,
+    activity: lessonActivity(SUBJECT),
     title: topic.name,
     topicId,
     mode: 'practice',
     count: LESSON.questions,
     adaptive: false,
-    level: LESSON_LEVEL,
+    level: lessonLevel(SUBJECT),
     saveLevels: {}, // a lesson never changes the topic's level
     best,
     details: { lesson: true },
@@ -78,11 +81,11 @@ export async function startLesson(child, topicId, { progress = null, onExit } = 
     onFinish: ({ right, total }) => {
       const passed = total === LESSON.questions && isPass(right, LESSON.questions);
       if (total === LESSON.questions) {
-        const setDone = completesToday(child.id, topic.year, topicId, day);
-        markPlayed(child.id, topic.year, topicId, day);
-        if (setDone) markBonusPaid(child.id, day);
+        const setDone = completesToday(SUBJECT, child.id, topic.year, topicId, day);
+        markPlayed(SUBJECT, child.id, topic.year, topicId, day);
+        if (setDone) markBonusPaid(SUBJECT, child.id, day);
       }
-      noteLessonLocally(child.id, topicId, right, passed);
+      noteLessonLocally(SUBJECT, child.id, topicId, right, passed);
       if (passed) known.passed.add(id);
       if (right > best) known.best.set(topicId, right);
     },

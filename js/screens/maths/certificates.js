@@ -12,7 +12,7 @@ import { supabase } from '../../supabase.js';
 import { icon } from '../../icons.js';
 import { applyTheme } from '../../themes.js';
 import { getAllTopicProgress } from '../../data/progress.js';
-import { getLessonProgress, yearSummary, mathsYearFor } from '../../data/lessons.js';
+import { getLessonProgress, yearSummary, subjectYearFor } from '../../data/lessons.js';
 import { TOPICS as SCIENCE_TOPICS, unitsFor } from '../../content/science/topics.js';
 import { defaultYear as scienceYear, mastered as scienceMastered } from '../science/topics.js';
 import { TOPICS as ENGLISH_TOPICS } from '../../content/english/topics.js';
@@ -140,9 +140,9 @@ export async function certificateState(child, subject = 'maths') {
 // Maths: each area's lessons passed for the year shown on the Maths board. A certificate saved for
 // that year stays earned. Saved as 'cert.maths.y4.number' and so on the first time it is earned.
 async function mathsCertificates(child) {
-  const year = mathsYearFor(child);
-  const progress = await getLessonProgress(child.id);
-  const summary = yearSummary(progress, year);
+  const year = subjectYearFor('maths', child);
+  const progress = await getLessonProgress('maths', child.id);
+  const summary = yearSummary('maths', progress, year);
   let savedIds = new Set();
   try {
     const { data, error } = await supabase.from('badges_earned').select('badge_id').eq('child_id', child.id).like('badge_id', `cert.maths.y${year}.%`);

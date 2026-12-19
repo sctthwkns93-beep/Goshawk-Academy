@@ -14,24 +14,24 @@ import { showWordProblems } from './word.js';
 import { AREAS } from '../../content/maths/topics/index.js';
 import { showQotd } from './qotd.js';
 import { getQotdAnswer } from '../../data/qotd.js';
-import { getLessonProgress, yearSummary, lessonYears, mathsYearFor, rememberMathsYear } from '../../data/lessons.js';
+import { getLessonProgress, yearSummary, lessonYears, subjectYearFor, rememberSubjectYear } from '../../data/lessons.js';
 import { getToday } from '../../data/today.js';
-import { LESSON_STARS, RANKS } from '../../balance.js';
+import { lessonStars, RANKS } from '../../balance.js';
 import { startLesson } from './lesson.js';
 import { showAreaPath } from './path.js';
 
 export function showMathsBoard(child, { onBack, year = null } = {}) {
   applyTheme(child.theme);
-  const shownYear = year || mathsYearFor(child);
+  const shownYear = year || subjectYearFor('maths', child);
   const reopen = () => showMathsBoard(child, { onBack, year: shownYear });
-  const years = lessonYears();
+  const years = lessonYears('maths');
 
   // Tapping the chip opens a small list of the years that have lessons, so a year is never
   // changed by an accidental tap (Scott, 19 Dec 2026).
   const yearButton = el('button', {
     class: 'pm-year', 'aria-label': `Year ${shownYear}. Tap to choose a year`,
     onclick: () => chooseYear(years, shownYear, (picked) => {
-      rememberMathsYear(child, picked);
+      rememberSubjectYear('maths', child, picked);
       showMathsBoard(child, { onBack, year: picked });
     }),
   }, `Year ${shownYear}`);
@@ -44,11 +44,11 @@ export function showMathsBoard(child, { onBack, year = null } = {}) {
   async function load() {
     let progress;
     try {
-      progress = await getLessonProgress(child.id);
+      progress = await getLessonProgress('maths', child.id);
     } catch {
       progress = { passed: new Set(), best: new Map(), offline: true };
     }
-    const summary = yearSummary(progress, shownYear);
+    const summary = yearSummary('maths', progress, shownYear);
     const today = getToday(child.id, summary);
     const open = (topicId) => startLesson(child, topicId, { progress, onExit: reopen });
     body.replaceChildren(
@@ -121,7 +121,7 @@ function todayCard(s, today, open) {
   const done = !current;
   const bonus = today.bonusPaid || (done && today.allPlayed)
     ? el('div', { class: 'pm-today-bonus is-got' }, icon('check'), el('span', {}, 'Bonus earned'))
-    : el('div', { class: 'pm-today-bonus' }, el('span', { class: 'pm-today-bonus-label' }, 'Bonus'), el('span', { class: 'pm-today-bonus-n' }, `+${LESSON_STARS.todaysSetDone} stars`));
+    : el('div', { class: 'pm-today-bonus' }, el('span', { class: 'pm-today-bonus-label' }, 'Bonus'), el('span', { class: 'pm-today-bonus-n' }, `+${lessonStars('maths').todaysSetDone} stars`));
   return el('section', { class: 'pm-today', 'aria-label': "Today's lesson" },
     el('div', { class: 'pm-today-main' },
       el('div', { class: 'pm-today-head' }, done ? `Today's lessons done · ${played} of ${lessons.length}` : `Today's lesson · ${played} of ${lessons.length}`),

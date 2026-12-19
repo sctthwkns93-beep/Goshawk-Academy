@@ -1,20 +1,24 @@
-// Today's lessons (Maths progression Step 4, agreed with Scott 19 Dec 2026).
+// Today's lessons (Maths progression Step 4, agreed with Scott 19 Dec 2026, shared by every
+// subject: each subject has its own set, its own played ticks and its own daily bonus).
 // The set is the next lesson (the first lesson not yet passed, in year order) plus the first
 // unpassed lesson in the area with the lowest share of lessons passed. If the next lesson is
 // already in the lowest area, the next lowest area is used, so the two are always from different
-// areas; ties go to the earlier area in LESSON_AREAS. TODAY.lessons (js/balance.js) sets how many.
+// areas; ties go to the earlier area in the subject's list of areas. TODAY.lessons (js/balance.js) sets how many.
 //
 // The set is chosen the first time the board is opened on a day and stays the same all day.
 // It is kept on the child's own device (localStorage), one set per year, and refreshes on the
 // next day the app is used. Missed days carry no penalty. When every lesson in the set has been
-// played to the end (pass or not), LESSON_STARS.todaysSetDone is paid once per day under a fixed
-// id, through the normal saving (so it also works offline and can never be paid twice).
+// played to the end (pass or not), that subject's LESSON_STARS todaysSetDone is paid once per day
+// under a fixed id, through the normal saving (so it also works offline and can never be paid twice).
 import { localDay } from './progress.js';
 import { fixedId } from './ids.js';
-import { TODAY, LESSON_STARS } from '../balance.js';
+import { TODAY, lessonStars } from '../balance.js';
 
-const key = (childId, day, year) => `goshawk.today.${childId}.${day}.y${year}`;
-const paidKey = (childId, day) => `goshawk.today.${childId}.${day}.paid`;
+// Maths keeps the device storage names and star ids it already had (so a day already in progress
+// carries on); other subjects add their name.
+const tag = (subject) => (subject === 'maths' ? '' : `.${subject}`);
+const key = (subject, childId, day, year) => `goshawk.today.${childId}.${day}${tag(subject)}.y${year}`;
+const paidKey = (subject, childId, day) => `goshawk.today.${childId}.${day}${tag(subject)}.paid`;
 
 function read(k) {
   try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; }
@@ -42,7 +46,8 @@ export function pickToday(summary, how = TODAY.lessons) {
 // Today's set for a child and year: chosen once per day, then kept. Each lesson gets `played`
 // (played to the end today). Also says whether the daily bonus has been paid on this device.
 export function getToday(childId, summary, day = localDay()) {
-  const k = key(childId, day, summary.year);
+  const subject = summary.subject;
+  const k = key(subject, childId, day, summary.year);
   let saved = read(k);
   if (!saved || !Array.isArray(saved.topics)) {
     saved = { topics: pickToday(summary).map((l) => l.topicId), played: [] };
@@ -56,38 +61,38 @@ export function getToday(childId, summary, day = localDay()) {
     year: summary.year,
     lessons,
     allPlayed: lessons.length > 0 && lessons.every((l) => l.played),
-    bonusPaid: Boolean(read(paidKey(childId, day))),
-    bonus: LESSON_STARS.todaysSetDone,
+    bonusPaid: Boolean(read(paidKey(subject, childId, day))),
+    bonus: lessonStars(subject).todaysSetDone,
   };
 }
 
 // For the lesson screen: today's stored set for a year (null if the board has not set one today).
-export function storedToday(childId, year, day = localDay()) {
-  const saved = read(key(childId, day, year));
+export function storedToday(subject, childId, year, day = localDay()) {
+  const saved = read(key(subject, childId, day, year));
   return saved && Array.isArray(saved.topics) ? { day, ...saved } : null;
 }
 
 // Would finishing this lesson complete today's set (and the bonus is not paid yet)?
-export function completesToday(childId, year, topicId, day = localDay()) {
-  const saved = storedToday(childId, year, day);
-  if (!saved || !saved.topics.includes(topicId) || read(paidKey(childId, day))) return false;
+export function completesToday(subject, childId, year, topicId, day = localDay()) {
+  const saved = storedToday(subject, childId, year, day);
+  if (!saved || !saved.topics.includes(topicId) || read(paidKey(subject, childId, day))) return false;
   return saved.topics.every((t) => t === topicId || saved.played.includes(t));
 }
 
 // Record that a lesson in today's set was played to the end.
-export function markPlayed(childId, year, topicId, day = localDay()) {
-  const k = key(childId, day, year);
+export function markPlayed(subject, childId, year, topicId, day = localDay()) {
+  const k = key(subject, childId, day, year);
   const saved = read(k);
   if (!saved || !saved.topics.includes(topicId) || saved.played.includes(topicId)) return;
   saved.played.push(topicId);
   write(k, saved);
 }
 
-// The daily bonus as a star row for the saving payload (fixed id: one per child per day).
-export function todayBonusFor(childId, day = localDay()) {
-  return { id: fixedId(`${childId}|today-set|${day}`), amount: LESSON_STARS.todaysSetDone, ref: `today.maths.${day}` };
+// The daily bonus as a star row for the saving payload (fixed id: one per child, subject and day).
+export function todayBonusFor(subject, childId, day = localDay()) {
+  return { id: fixedId(`${childId}|today-set${tag(subject)}|${day}`), amount: lessonStars(subject).todaysSetDone, ref: `today.${subject}.${day}` };
 }
 
-export function markBonusPaid(childId, day = localDay()) {
-  write(paidKey(childId, day), true);
+export function markBonusPaid(subject, childId, day = localDay()) {
+  write(paidKey(subject, childId, day), true);
 }

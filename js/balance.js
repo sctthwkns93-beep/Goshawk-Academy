@@ -61,11 +61,18 @@ export const STARS = {
   pairsGoodTurns: 13,
 };
 
-// Lesson bonuses (on top of the normal stars for right answers and finishing).
+// Lesson bonuses (on top of the normal stars for right answers and finishing), set separately
+// for each subject so one subject can be tuned without touching the others (Scott, 19 Dec 2026:
+// the same amounts to start with).
+//   passed: only the FIRST time each lesson is passed; replays earn normal stars only
+//   todaysSetDone: once a day per subject, when every lesson in that subject's set for today has
+//   been played to the end (pass or not)
 export const LESSON_STARS = {
-  passed: 20, // only the FIRST time each lesson is passed; replays earn normal stars only
-  todaysSetDone: 30, // once a day, when every lesson in today's set has been played to the end (pass or not)
+  maths: { passed: 20, todaysSetDone: 30 },
+  english: { passed: 20, todaysSetDone: 30 },
+  science: { passed: 20, todaysSetDone: 30 },
 };
+export const lessonStars = (subject) => LESSON_STARS[subject];
 
 // Today's lesson set: the next lesson plus the lesson in the area with the lowest mastery.
 // Refreshed on the next day the app is used; missed days carry no penalty.
