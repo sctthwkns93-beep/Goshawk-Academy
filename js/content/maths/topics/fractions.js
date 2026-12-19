@@ -233,7 +233,8 @@ function thousandths(level) {
   const places = band(level, [0.1], [0.1, 0.01], [0.01, 0.001]);
   const place = pick(places);
   const digit = Math.floor(Math.round(x * 1000) / (place * 1000)) % 10;
-  if (digit === 0) return thousandths(level);
+  // The digit must appear only once in the number, or the question has more than one answer.
+  if (digit === 0 || String(x).replace('.', '').split(String(digit)).length !== 2) return thousandths(level);
   const value = Math.round(digit * place * 1000) / 1000;
   return {
     idPart: `val.${x}.${place}`, type: 'choice', prompt: `What is the value of the ${digit} in ${n(x)}?`,

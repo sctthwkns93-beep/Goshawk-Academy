@@ -25,7 +25,8 @@ function placeValue(maxDigits) {
     do {
       x = rand(10 ** (digits - 1), 10 ** digits - 1);
       place = 10 ** rand(0, digits - 1);
-    } while (digitAt(x, place) === 0);
+      // The digit must appear only once, or the question has more than one answer.
+    } while (digitAt(x, place) === 0 || String(x).split(String(digitAt(x, place))).length !== 2);
     const d = digitAt(x, place);
     return {
       idPart: `value.${x}.${place}`, type: 'number',
