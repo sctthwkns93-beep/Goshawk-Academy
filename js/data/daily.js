@@ -10,19 +10,14 @@
 import { supabase } from '../supabase.js';
 import { localDay } from './progress.js';
 import { addStarsLocally } from './rewards.js';
+import { DAILY_STARS, STREAK } from '../balance.js';
 
-// Edit freely.
-export const DAILY_STARS = {
-  task: 1, // each finished task
-  allTasks: 2, // bonus when all three are finished
-  lost: 3, // handing in the lost item
-  coin: 1, // the gold coin hidden in the trophy room
-};
+// Star amounts live in js/balance.js (one place for every balance number).
+export { DAILY_STARS, STREAK };
 
 // Daily streak (Scott, 19 Dec 2026): every day in a row with a finished learning activity pays
 // more. Day 1 = 5 stars, day 2 = 10, day 3 = 15 and so on, up to day 7 (35 stars), then 35 a day
 // while the streak lasts. A missed day starts again at day 1. Collected at the notice board.
-export const STREAK = { step: 5, capDay: 7 };
 export const streakStars = (day) => STREAK.step * Math.min(Math.max(day, 1), STREAK.capDay);
 
 // Days in a row, from the days learnt (YYYY-MM-DD strings). If today is not in the list yet, the

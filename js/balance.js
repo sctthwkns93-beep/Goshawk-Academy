@@ -1,0 +1,86 @@
+// Goshawk Academy balance settings.
+// Every number that decides how fast children earn stars, feathers and ranks lives here,
+// so the balance can be tuned after real use. Change the numbers only, not the names.
+// Agreed with Scott on 19 Dec 2026 (see app/maths-progression-build-brief.md).
+
+// ---------- Lessons (one per topic) ----------
+export const LESSON = {
+  questions: 10, // questions in each lesson
+  passPercent: 90, // percent right FIRST time needed to pass, rounded up (10 questions = 9)
+  // Questions are set at each topic's expected level and do not get easier or harder
+  // during the lesson, so a pass always means the topic is secure.
+  fixedLevel: true,
+};
+
+// Right first time answers needed to pass a lesson of this many questions.
+export const passMarkFor = (questions = LESSON.questions) => Math.ceil((questions * LESSON.passPercent) / 100);
+
+// ---------- Feathers (they move the rank, they are NOT a currency) ----------
+export const FEATHERS = {
+  perYear: 500, // split evenly across that year's topics; only passed lessons give feathers
+};
+
+// Feathers for a year, worked out from lessons passed (never added up), so passing every
+// lesson always gives exactly perYear, whatever the number of topics.
+export function feathersFor(passed, total) {
+  if (!total) return 0;
+  if (passed >= total) return FEATHERS.perYear;
+  return Math.round((passed / total) * FEATHERS.perYear);
+}
+
+// ---------- Ranks (per subject, per year) ----------
+// Feathers needed for each rank. Mastery always means every lesson in the year is passed,
+// so it follows FEATHERS.perYear if that number changes.
+export const RANKS = [
+  { id: 'egg', name: 'Egg', feathers: 0 },
+  { id: 'hatchling', name: 'Hatchling', feathers: 25 },
+  { id: 'nestling', name: 'Nestling', feathers: 100 },
+  { id: 'fledgling', name: 'Fledgling', feathers: 250 },
+  { id: 'mastery', name: 'Mastery', feathers: FEATHERS.perYear },
+];
+
+// The rank for a number of feathers (highest rank reached).
+export function rankFor(feathers) {
+  let rank = RANKS[0];
+  for (const r of RANKS) if (feathers >= r.feathers) rank = r;
+  return rank;
+}
+
+// ---------- Stars (the only currency) ----------
+// Learning activities and games. Moved here from js/data/rewards.js; amounts unchanged.
+export const STARS = {
+  perRightAnswer: 1,
+  readingPerRight: 2, // reading comprehension: each right answer
+  finishRound: 5,
+  newBest: 5,
+  perfectCheck: 10, // 25 out of 25 in the times tables check, 10 out of 10 in a spelling test or Sort it
+  // Memory Pairs: 1 star per pair found (perRightAnswer), finishing (finishRound), plus a bonus for few turns.
+  pairsQuick: 10, // board finished in pairsQuickTurns turns or fewer
+  pairsQuickTurns: 9,
+  pairsGood: 5, // board finished in pairsGoodTurns turns or fewer
+  pairsGoodTurns: 13,
+};
+
+// Lesson bonuses (on top of the normal stars for right answers and finishing).
+export const LESSON_STARS = {
+  passed: 20, // only the FIRST time each lesson is passed; replays earn normal stars only
+  todaysSetDone: 30, // once a day, when every lesson in today's set has been played to the end (pass or not)
+};
+
+// Today's lesson set: the next lesson plus the lesson in the area with the lowest mastery.
+// Refreshed on the next day the app is used; missed days carry no penalty.
+export const TODAY = {
+  lessons: 2,
+};
+
+// Daily notice board in the atrium. Moved here from js/data/daily.js; amounts unchanged.
+export const DAILY_STARS = {
+  task: 1, // each finished task
+  allTasks: 2, // bonus when all three are finished
+  lost: 3, // handing in the lost item
+  coin: 1, // the gold coin hidden in the trophy room
+};
+
+// Daily streak: day 1 = step stars, day 2 = 2 x step and so on up to capDay, then the same
+// each day while the streak lasts. A missed day starts again at day 1.
+export const STREAK = { step: 5, capDay: 7 };

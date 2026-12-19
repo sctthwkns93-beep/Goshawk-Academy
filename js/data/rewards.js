@@ -1,20 +1,10 @@
 // Rewards data: stars, buying items and badges. Streaks are added in the second half of Phase 7.
 import { supabase } from '../supabase.js';
+import { STARS } from '../balance.js';
 
 // ---------- Stars ----------
-// How many stars things earn. Edit freely.
-export const STARS = {
-  perRightAnswer: 1,
-  readingPerRight: 2, // reading comprehension: each right answer
-  finishRound: 5,
-  newBest: 5,
-  perfectCheck: 10, // 25 out of 25 in the times tables check
-  // Memory Pairs: 1 star per pair found (perRightAnswer), finishing (finishRound), plus a bonus for few turns.
-  pairsQuick: 10, // board finished in pairsQuickTurns turns or fewer
-  pairsQuickTurns: 9,
-  pairsGood: 5, // board finished in pairsGoodTurns turns or fewer
-  pairsGoodTurns: 13,
-};
+// How many stars things earn: the amounts live in js/balance.js (one place for every balance number).
+export { STARS };
 
 // Memory Pairs bonus for finishing in few turns (one turn = turning over two cards).
 export function pairsBonus(turns) {
