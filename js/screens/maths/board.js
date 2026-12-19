@@ -14,30 +14,15 @@ import { showWordProblems } from './word.js';
 import { AREAS } from '../../content/maths/topics/index.js';
 import { showQotd } from './qotd.js';
 import { getQotdAnswer } from '../../data/qotd.js';
-import { getLessonProgress, yearSummary, lessonYears, lessonYearFor } from '../../data/lessons.js';
+import { getLessonProgress, yearSummary, lessonYears, mathsYearFor, rememberMathsYear } from '../../data/lessons.js';
 import { getToday } from '../../data/today.js';
 import { LESSON_STARS, RANKS } from '../../balance.js';
 import { startLesson } from './lesson.js';
 import { showAreaPath } from './path.js';
 
-const yearKey = (childId) => `goshawk.mathsYear.${childId}`;
-
-// The year last shown for this child on this device, else their own year (nearest with lessons).
-function chosenYear(child) {
-  try {
-    const saved = Number(localStorage.getItem(yearKey(child.id)));
-    if (lessonYears().includes(saved)) return saved;
-  } catch { /* not important */ }
-  return lessonYearFor(child);
-}
-
-function rememberYear(child, year) {
-  try { localStorage.setItem(yearKey(child.id), String(year)); } catch { /* not important */ }
-}
-
 export function showMathsBoard(child, { onBack, year = null } = {}) {
   applyTheme(child.theme);
-  const shownYear = year || chosenYear(child);
+  const shownYear = year || mathsYearFor(child);
   const reopen = () => showMathsBoard(child, { onBack, year: shownYear });
   const years = lessonYears();
 
@@ -46,7 +31,7 @@ export function showMathsBoard(child, { onBack, year = null } = {}) {
   const yearButton = el('button', {
     class: 'pm-year', 'aria-label': `Year ${shownYear}. Tap to choose a year`,
     onclick: () => chooseYear(years, shownYear, (picked) => {
-      rememberYear(child, picked);
+      rememberMathsYear(child, picked);
       showMathsBoard(child, { onBack, year: picked });
     }),
   }, `Year ${shownYear}`);

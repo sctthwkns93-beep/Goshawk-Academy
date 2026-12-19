@@ -31,9 +31,9 @@ export const BADGES = [
   { id: 'overall.all_subjects', section: 'overall', name: 'All-rounder', how: 'Finish an activity in English, Maths and Science', icon: 'compass', when: (s) => ['english', 'maths', 'science'].every((k) => s.subjects.has(k)) },
   // Maths
   { id: 'maths.first_quiz', section: 'maths', name: 'Number cruncher', how: 'Finish your first maths activity', icon: 'bolt', when: (s) => s.subjects.has('maths') },
-  { id: 'maths.first_mastered', section: 'maths', name: 'Topic tamer', how: 'Master your first maths topic', icon: 'check', when: (s) => s.mathsMastered >= 1 },
-  { id: 'maths.mastered_5', section: 'maths', name: 'Maths explorer', how: 'Master 5 maths topics', icon: 'medal', when: (s) => s.mathsMastered >= 5 },
-  { id: 'maths.mastered_10', section: 'maths', name: 'Maths master', how: 'Master 10 maths topics', icon: 'crown', when: (s) => s.mathsMastered >= 10 },
+  { id: 'maths.first_mastered', section: 'maths', name: 'Topic tamer', how: 'Pass your first maths lesson', icon: 'check', when: (s) => s.mathsLessonsPassed >= 1 },
+  { id: 'maths.mastered_5', section: 'maths', name: 'Maths explorer', how: 'Pass 5 maths lessons', icon: 'medal', when: (s) => s.mathsLessonsPassed >= 5 },
+  { id: 'maths.mastered_10', section: 'maths', name: 'Maths master', how: 'Pass 10 maths lessons', icon: 'crown', when: (s) => s.mathsLessonsPassed >= 10 },
   { id: 'maths.quickfire_20', section: 'maths', name: 'Lightning fast', how: 'Get 20 or more right in one quick-fire round', icon: 'bolt', when: (s) => s.bestQuickfire >= 20 },
   { id: 'maths.mtc.full_marks', section: 'maths', name: 'Times tables champion', how: 'Get 25 out of 25 in the times tables check', icon: 'trophy', when: (s) => s.bestMtc >= 25 },
   { id: 'maths.tables_all', section: 'maths', name: 'Table traveller', how: 'Practise every times table from 2 to 12', icon: 'target', when: (s) => s.tablesPractised >= 11 },

@@ -1,6 +1,6 @@
-// Pupils' work board: one certificate for each Maths area, earned when the child has mastered
-// every topic in that area for their year (Year 3 uses Year 4 topics, Year 6 uses Year 5, as in
-// Topic practice). Shown on paper in the workbook surface, and pinned on the board in Sumerset.
+// Pupils' work board: one certificate for each Maths area, earned when every LESSON in that area
+// is passed (Maths progression, 19 Dec 2026), for the year shown on the Maths board (year chip;
+// default the child's own year, Year 3 uses Year 4 and Year 6 uses Year 5). Shown on paper in the workbook surface, and pinned on the board in Sumerset.
 // Once earned a certificate stays, even if mastery later drops: it is saved in badges_earned as
 // 'cert.maths.y4.number' and so on. Resetting a child's progress in the parent area wipes them.
 // Science (subject: 'science', the Fossil Falls lab) works the same way with one certificate per
@@ -11,9 +11,8 @@ import { el, show, screen, message } from '../../ui.js';
 import { supabase } from '../../supabase.js';
 import { icon } from '../../icons.js';
 import { applyTheme } from '../../themes.js';
-import { TOPICS } from '../../content/maths/topics/index.js';
 import { getAllTopicProgress } from '../../data/progress.js';
-import { defaultYear, mastered } from './topics.js';
+import { getLessonProgress, yearSummary, mathsYearFor } from '../../data/lessons.js';
 import { TOPICS as SCIENCE_TOPICS, unitsFor } from '../../content/science/topics.js';
 import { defaultYear as scienceYear, mastered as scienceMastered } from '../science/topics.js';
 import { TOPICS as ENGLISH_TOPICS } from '../../content/english/topics.js';
@@ -73,7 +72,8 @@ const ENGLISH_AREAS = (year) => [
 
 // What each subject's certificates are made from. areas(year): the certificates for that year.
 const SUBJECTS = {
-  maths: { topics: TOPICS, mastered, defaultYear, areas: () => CERT_AREAS },
+  // Maths: counted from passed lessons in mathsCertificates() below, not from topic mastery.
+  maths: { lessons: true },
   science: {
     topics: SCIENCE_TOPICS, mastered: scienceMastered, defaultYear: scienceYear,
     areas: (year) => unitsFor(year).map((u) => ({ id: u.key, keys: [u.key], name: u.short, colour: SCIENCE_COLOURS[u.key] || '#3f7fe0' })),
@@ -99,6 +99,7 @@ async function savedCertificates(childId, subject) {
 // cannot be loaded (for example offline).
 export async function certificateState(child, subject = 'maths') {
   const set = SUBJECTS[subject] || SUBJECTS.maths;
+  if (set.lessons) return mathsCertificates(child);
   let progress;
   let saved = new Map();
   try {
@@ -136,11 +137,43 @@ export async function certificateState(child, subject = 'maths') {
   return areas;
 }
 
+// Maths: each area's lessons passed for the year shown on the Maths board. A certificate saved for
+// that year stays earned. Saved as 'cert.maths.y4.number' and so on the first time it is earned.
+async function mathsCertificates(child) {
+  const year = mathsYearFor(child);
+  const progress = await getLessonProgress(child.id);
+  const summary = yearSummary(progress, year);
+  let savedIds = new Set();
+  try {
+    const { data, error } = await supabase.from('badges_earned').select('badge_id').eq('child_id', child.id).like('badge_id', `cert.maths.y${year}.%`);
+    if (error) throw error;
+    savedIds = new Set(data.map((r) => r.badge_id));
+  } catch { /* offline: go by lessons now */ }
+  const areas = CERT_AREAS.map((a) => {
+    const s = summary.areas.find((x) => x.key === a.id) || { passed: 0, total: 0 };
+    const now = s.total > 0 && s.passed === s.total;
+    const saved = savedIds.has(`cert.maths.y${year}.${a.id}`);
+    return {
+      ...a, year, total: s.total, done: s.passed, unit: 'lessons passed', doneText: 'Every lesson passed!',
+      newlyEarned: now && !saved, earned: now || saved, earnedYear: year,
+    };
+  });
+  const fresh = areas.filter((a) => a.newlyEarned);
+  if (fresh.length && !progress.offline) {
+    try {
+      await supabase.from('badges_earned').upsert(
+        fresh.map((a) => ({ child_id: child.id, badge_id: `cert.maths.y${year}.${a.id}` })),
+        { onConflict: 'child_id,badge_id', ignoreDuplicates: true });
+    } catch { /* saved next time */ }
+  }
+  return areas;
+}
+
 export function showCertificates(child, { onBack, subject = 'maths' }) {
   applyTheme(child.theme);
   const grid = el('div', { class: 'cert-grid' }, el('p', { class: 'bar-note centre-text' }, 'Loading'));
   show(screen({ title: 'My certificates', onBack },
-    el('p', { class: 'cert-intro centre-text' }, subject === 'english' ? 'Master every topic in an area, learn 50 spellings, or score 5 or more on every text.' : 'Master every topic in an area to earn its certificate.'),
+    el('p', { class: 'cert-intro centre-text' }, subject === 'english' ? 'Master every topic in an area, learn 50 spellings, or score 5 or more on every text.' : subject === 'maths' ? 'Pass every lesson in an area to earn its certificate.' : 'Master every topic in an area to earn its certificate.'),
     grid));
 
   certificateState(child, subject).then((areas) => {

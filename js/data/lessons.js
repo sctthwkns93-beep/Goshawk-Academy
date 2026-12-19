@@ -42,6 +42,21 @@ export function lessonYearFor(child) {
   return TOPIC_YEARS.reduce((best, y) => (Math.abs(y - own) < Math.abs(best - own) ? y : best), TOPIC_YEARS[0]);
 }
 
+// The Maths year shown for a child on this device: the one last chosen with the year chip on the
+// Maths board, else their own year (nearest with lessons). Certificates, the work board, bloom and
+// the trophy room cup follow it too (Scott, 19 Dec 2026).
+const yearKey = (childId) => `goshawk.mathsYear.${childId}`;
+export function mathsYearFor(child) {
+  try {
+    const saved = Number(localStorage.getItem(yearKey(child.id)));
+    if (TOPIC_YEARS.includes(saved)) return saved;
+  } catch { /* not important */ }
+  return lessonYearFor(child);
+}
+export function rememberMathsYear(child, year) {
+  try { localStorage.setItem(yearKey(child.id), String(year)); } catch { /* not important */ }
+}
+
 // Every lesson for a year, in order: by area, then the topic order in the topic files.
 export function lessonsFor(year) {
   const list = [];

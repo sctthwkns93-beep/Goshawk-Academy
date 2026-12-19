@@ -29,12 +29,14 @@ export function weekStart(day) {
 }
 
 export async function childStats(child) {
-  const [sessions, days, stars, items, topics] = await Promise.all([
+  const [sessions, days, stars, items, topics, lessonPasses] = await Promise.all([
     supabase.from('sessions').select('activity, subject, correct, questions, finished:details->>finished, table:details->>table, turns:details->>turns, passage:details->>passage').eq('child_id', child.id).neq('subject', 'plaza'),
     supabase.from('activity_days').select('day').eq('child_id', child.id),
     supabase.from('star_transactions').select('amount').eq('child_id', child.id).gt('amount', 0),
     supabase.from('owned_items').select('item_id').eq('child_id', child.id),
     supabase.from('topic_progress').select('topic_id, level, recent').eq('child_id', child.id).in('subject', ['maths', 'english', 'science']),
+    // Maths lessons passed, any year (Maths progression, 19 Dec 2026: replaces Maths topic mastery).
+    supabase.from('badges_earned').select('badge_id').eq('child_id', child.id).like('badge_id', 'lesson.maths.%'),
   ].map((q) => q.then(check)));
 
   const done = sessions.filter((s) => String(s.finished) === 'true');
@@ -50,7 +52,7 @@ export async function childStats(child) {
     starsEarned: stars.reduce((n, r) => n + r.amount, 0),
     itemsOwned: items.length,
     fullyDressed: fullyDressed(child, new Set(items.map((r) => r.item_id))),
-    mathsMastered: topics.filter((t) => t.topic_id.match(/^maths\.y\d\./) && isMastered(t.recent, Number(t.level), TOPIC_EXPECTED_LEVEL)).length,
+    mathsLessonsPassed: lessonPasses.length,
     bestQuickfire: best('quickfire'),
     bestMtc: best('mtc'),
     tablesPractised: new Set(done.filter((s) => s.activity === 'tables_practice' && s.table).map((s) => String(s.table))).size,

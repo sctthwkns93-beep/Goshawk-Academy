@@ -1,5 +1,6 @@
-// Topic practice: the child's year topics grouped by area, with ticks for mastered topics,
-// a "Try next" marker and Mixed practice. Other years are one tap away.
+// Topic practice (free choice on the Maths board, stars only): the year's topics grouped by area,
+// with a tick for each topic whose LESSON is passed (Maths progression, 19 Dec 2026), and Mixed
+// practice, which picks topics whose lessons are not passed yet. Other years are one tap away.
 // area: optional area key (for example 'muldiv') to show only that area's topics, used by
 // the classroom stations in the school world. Mixed practice then mixes only that area.
 import { el, show, screen, message } from '../../ui.js';
@@ -9,6 +10,7 @@ import { runActivity } from '../../engine/runner.js';
 import { isMastered, clampLevel } from '../../engine/adaptive.js';
 import { AREAS, TOPICS, TOPIC_YEARS, TOPIC_START_LEVEL, TOPIC_EXPECTED_LEVEL, findTopic, topicQuestion } from '../../content/maths/topics/index.js';
 import { getAllTopicProgress } from '../../data/progress.js';
+import { getLessonProgress, passId, mathsYearFor } from '../../data/lessons.js';
 
 const ROUND = 10;
 const TOPIC_SETTINGS = { startLevel: TOPIC_START_LEVEL, expectedLevels: { 3: TOPIC_EXPECTED_LEVEL, 4: TOPIC_EXPECTED_LEVEL, 5: TOPIC_EXPECTED_LEVEL, 6: TOPIC_EXPECTED_LEVEL } };
@@ -25,7 +27,7 @@ export function mastered(row) {
 
 export function showTopics(child, { onBack, year = null, area = null, title = null }) {
   applyTheme(child.theme);
-  const shownYear = year || defaultYear(child);
+  const shownYear = year || mathsYearFor(child);
   const reopen = () => showTopics(child, { onBack, year: shownYear, area, title });
   // area can be one key ('muldiv') or several joined by commas ('shape,data') for a shared station.
   const areaKeys = area ? String(area).split(',') : [];
@@ -49,17 +51,18 @@ export function showTopics(child, { onBack, year = null, area = null, title = nu
     } catch {
       offline = true;
     }
+    const lessons = await getLessonProgress(child.id);
+    const passed = (t) => lessons.passed.has(passId(t.id));
     const topics = TOPICS.filter((t) => t.year === shownYear && (!onlyArea || onlyArea.keys.includes(t.area)));
-    const next = topics.find((t) => !mastered(progress.get(t.id)));
-    const doneCount = topics.filter((t) => mastered(progress.get(t.id))).length;
+    const doneCount = topics.filter(passed).length;
 
     body.replaceChildren(...[
       offline ? message('Could not load your progress. You can still practise.') : null,
       el('div', { class: 'card topics-mixed' },
         el('div', {},
           el('h2', {}, 'Mixed practice'),
-          el('p', { class: 'muted' }, `${doneCount} of ${topics.length} topics mastered. Mixed practice picks topics that need more work.`)),
-        el('button', { class: 'btn btn-big', onclick: () => startMixed(topics, progress) }, icon('bolt'), el('span', {}, 'Go'))),
+          el('p', { class: 'muted' }, `${doneCount} of ${topics.length} lessons passed. Mixed practice picks topics you have not passed yet.`)),
+        el('button', { class: 'btn btn-big', onclick: () => startMixed(topics, progress, passed) }, icon('bolt'), el('span', {}, 'Go'))),
       ...(onlyArea ? [{ key: onlyArea.keys.join('+') }] : AREAS).map((a) => {
         // A station shows its areas together in one card (Shape and data share a station).
         const list = topics.filter((t) => (onlyArea ? true : t.area === a.key));
@@ -67,11 +70,10 @@ export function showTopics(child, { onBack, year = null, area = null, title = nu
         return el('div', { class: 'card' },
           onlyArea ? null : el('h2', {}, a.name),
           el('div', { class: 'topic-list' }, ...list.map((t) => {
-            const done = mastered(progress.get(t.id));
+            const done = passed(t);
             return el('button', { class: `topic-row${done ? ' topic-done' : ''}`, onclick: () => startTopic(t) },
               el('span', { class: 'topic-mark' }, done ? icon('check') : null),
-              el('span', { class: 'topic-name' }, t.name),
-              t === next ? el('span', { class: 'topic-next' }, 'Try next') : null);
+              el('span', { class: 'topic-name' }, t.name));
           })));
       }),
       el('p', { class: 'bar-note centre-text' }, 'More topics are on their way.'),
@@ -87,9 +89,9 @@ export function showTopics(child, { onBack, year = null, area = null, title = nu
     });
   }
 
-  // Picks topics that need work: started but not mastered first (weakest first), then new ones in order.
-  function startMixed(topics, progress) {
-    const notDone = topics.filter((t) => !mastered(progress.get(t.id)));
+  // Picks topics whose lessons are not passed: started ones first (weakest first), then new ones in order.
+  function startMixed(topics, progress, passed) {
+    const notDone = topics.filter((t) => !passed(t));
     const pool = notDone.length ? notDone : topics;
     const started = pool.filter((t) => progress.get(t.id)).sort((a, b) => score(progress.get(a.id)) - score(progress.get(b.id)));
     const fresh = pool.filter((t) => !progress.get(t.id));
