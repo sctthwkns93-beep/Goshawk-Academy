@@ -1,5 +1,4 @@
-// The school Menu (bottom left button): a small map of the room, the child's stars and weekly
-// flame, minutes left today (with a time limit), room sounds, Settings and Switch profile.
+// The school Menu (bottom left button): a small map of the room, the weekly flame, minutes left today (with a time limit), room sounds, Settings and Switch profile.
 // Replaces the old Home screen (retired in Part F, 19 Dec 2026).
 import { el, openPopup } from '../ui.js';
 import { icon } from '../icons.js';
@@ -76,9 +75,7 @@ export function openWorldMenu({ child, room, at, soundOn, onSound, onMap, onSett
       el('h2', {}, 'Menu'),
       el('button', { class: 'world-btn', onclick: close }, 'Close')),
     mapBox,
-    el('div', { class: 'wm-stats' },
-      el('div', { class: 'star-chip', role: 'img', 'aria-label': 'Your stars' }, icon('star'), starCount(child)),
-      weekFlame(child)),
+    el('div', { class: 'wm-stats' }, weekFlame(child)),
     timeLeft,
     soundBtn,
     el('button', { class: 'wm-row', onclick: after(onSettings) }, icon('settings'), el('span', {}, 'Settings'), el('span', { class: 'wm-note' }, 'Grown-ups')),
