@@ -341,6 +341,10 @@ button.star-chip { cursor: pointer; }
 .end-stars { display: inline-flex; align-items: center; gap: 6px; font-size: 24px; font-weight: 600; margin: 0 0 10px; }
 .end-stars svg { width: 30px; height: 30px; color: #f5a623; fill: #ffd23f; }
 .end-card .end-best, .end-card .end-stars { display: flex; justify-content: center; }
+/* Lessons (js/screens/maths/lesson.js): feathers earned, or what is needed to pass */
+.end-feathers { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 22px; font-weight: 600; margin: 0 0 8px; color: var(--ok); }
+.end-feathers svg { width: 26px; height: 26px; }
+.end-note { font-size: 17px; color: var(--muted); margin: 0 0 8px; }
 
 /* Weekly flame */
 .week-chip { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 16px 6px 12px; border-radius: 999px; background: var(--card); color: var(--text); font-size: 17px; font-weight: 600; }

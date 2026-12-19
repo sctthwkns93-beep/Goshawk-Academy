@@ -26,6 +26,11 @@
 //   level: 4,                      fixed level when adaptive is false
 //   nextQuestion: ({ index, level }) => question   (see js/engine/questions.js)
 //   onExit: () => {}               back to the subject page
+// Lessons (js/screens/maths/lesson.js) also use these, all optional:
+//   result: ({ right, total, finished }) => ({ title, titleId, lines, bonusStars, againLabel, payload })
+//     title and titleId replace the end message, lines are extra end screen nodes, bonusStars are
+//     added to the stars shown (paid separately in payload), againLabel renames Play again, and
+//     payload is merged into what is saved (its details are added to the saved details).
 // })
 import { el, show, confirmBox, backTo } from '../ui.js';
 import { icon } from '../icons.js';
@@ -149,8 +154,13 @@ async function startActivity(config) {
     state.saved = true;
     const endedAt = new Date();
     const stars = earned(finished);
-    if (stars > 0) addStarsLocally(child.id, stars);
+    const right = state.results.filter((r) => r.correct).length;
+    const outcome = config.result ? config.result({ right, total: state.results.length, finished }) : {};
+    const extra = outcome.payload || {};
+    const bonus = outcome.bonusStars || 0;
+    if (stars + bonus > 0) addStarsLocally(child.id, stars + bonus);
     return saveOrKeep({
+      ...extra,
       stars: { id: newId(), amount: stars },
       sessionId: state.sessionId,
       childId: child.id,
@@ -165,7 +175,7 @@ async function startActivity(config) {
       day: localDay(state.startedAt),
       results: state.results,
       levels: config.adaptive === false || !config.topicId ? (config.saveLevels || {}) : { [config.topicId]: tracker.level },
-      details: config.details || {},
+      details: { ...(config.details || {}), ...(extra.details || {}) },
     });
   }
 
@@ -436,7 +446,9 @@ async function startActivity(config) {
     const saving = save(true);
     const right = state.results.filter((r) => r.correct).length;
     const total = state.results.length;
-    const message = END_MESSAGES.find((m) => total && right / total >= m.min) || END_MESSAGES[END_MESSAGES.length - 1];
+    const outcome = config.result ? config.result({ right, total, finished: true }) : {};
+    const found = END_MESSAGES.find((m) => total && right / total >= m.min) || END_MESSAGES[END_MESSAGES.length - 1];
+    const message = outcome.title ? { text: outcome.title, id: outcome.titleId } : found;
     playFinish();
     const score = round ? `You got ${right} right in ${config.roundSeconds} seconds` : `You got ${right} out of ${total}`;
     const review = config.review ? (config.reviewCard || reviewCard)(state.results) : null;
@@ -447,7 +459,7 @@ async function startActivity(config) {
         : el('p', { class: 'end-best' }, `Your best is ${config.best}`);
     }
 
-    const stars = earned(true);
+    const stars = earned(true) + (outcome.bonusStars || 0);
     const starLine = el('p', { class: 'end-stars' }, icon('star'), el('span', { class: 'end-stars-count' }, '+0'), ' stars');
 
     show(backTo(el('div', { class: 'screen activity-end' },
@@ -457,10 +469,11 @@ async function startActivity(config) {
           el('h2', { class: 'end-title', 'data-audio-id': message.id }, message.text),
           el('p', { class: 'end-score' }, score),
           bestLine,
+          ...(outcome.lines || []),
           stars > 0 ? starLine : null,
           el('div', { class: 'row end-actions' },
             el('button', { class: 'btn btn-ghost', onclick: config.onExit }, 'Finish'),
-            el('button', { class: 'btn', onclick: config.playAgain || (() => runActivity({ ...config, best: typeof config.best === 'number' ? Math.max(config.best, right) : config.best })) }, 'Play again'))),
+            el('button', { class: 'btn', onclick: config.playAgain || (() => runActivity({ ...config, best: typeof config.best === 'number' ? Math.max(config.best, right) : config.best })) }, outcome.againLabel || 'Play again'))),
         review)), config.onExit));
 
     // Count the stars up for a little celebration.

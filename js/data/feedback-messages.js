@@ -23,6 +23,14 @@ export const END_MESSAGES = [
   { min: 0, id: 'fb.end.keep', text: 'Keep practising, you are getting there!' },
 ];
 
+// Lesson end screen titles (js/screens/maths/lesson.js).
+export const LESSON_END = {
+  pass: { id: 'fb.lesson.pass', text: 'Lesson passed!' },
+  passAgain: { id: 'fb.lesson.pass_again', text: 'Passed again, brilliant!' },
+  close: { id: 'fb.lesson.close', text: 'So close! Have another go.' },
+  notYet: { id: 'fb.lesson.not_yet', text: 'Not passed yet. Have another go!' },
+};
+
 export function pick(list) {
   return list[Math.floor(Math.random() * list.length)];
 }

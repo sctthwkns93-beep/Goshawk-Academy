@@ -82,6 +82,7 @@ export async function resetChildProgress(childId) {
     const box = JSON.parse(localStorage.getItem('goshawk.outbox') || '[]');
     localStorage.setItem('goshawk.outbox', JSON.stringify(box.filter((p) => p.childId !== childId)));
     localStorage.removeItem(`goshawk.week.${childId}`);
+    localStorage.removeItem(`goshawk.lessons.${childId}`); // device copy of passed lessons
   } catch { /* nothing stored */ }
 }
 

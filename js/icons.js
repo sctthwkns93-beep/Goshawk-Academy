@@ -21,6 +21,7 @@ const PATHS = {
   crown: '<path d="M4 18h16M4 18L3 7l5 4 4-6 4 6 5-4-1 11"/>',
   bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  feather: '<path d="M20 4C11 4 6 10 5 19"/><path d="M20 4c0 7-4.5 11.5-12.5 12"/><path d="M13 9l-3 3M5 19l-2 2"/>',
   rocket: '<path d="M12 3c3 2 5 5.5 5 10l-2.5 3h-5L7 13c0-4.5 2-8 5-10z"/><circle cx="12" cy="10" r="1.8"/><path d="M9.5 16L8 21l4-2 4 2-1.5-5"/>',
 };
 
