@@ -6,6 +6,8 @@ import { loadImages } from '../world/sprites.js';
 import { characterOf, characterSheets, needsCharacter } from '../world/character.js';
 import { showWardrobe } from './wardrobe.js';
 import { createWorld } from '../world/engine.js';
+import { tintImages } from '../world/accent-tint.js';
+import { accentOf } from '../data/accent.js';
 import { ROOMS } from '../world/maps/rooms.js';
 import { CASES, trophyProps, museumProps, trophyGlintAt } from '../world/maps/trophy.js';
 import { museumState, starStep, STAR_STEPS, CUP_SUBJECTS } from '../data/trophies.js';
@@ -664,6 +666,8 @@ export async function showWorld(child, { onBack, at = null }) {
       characterSheets(characterOf(child)).catch(() => null)]);
     // The child's own character walks the school (the stand-in walker if their layers fail to load).
     if (look) images = { ...images, idle: look.idle, run: look.run };
+    // The child's theme colour on the small details (Original leaves them as drawn).
+    images = tintImages(images, accentOf(child));
     if (!canvas.isConnected) return;
     start((at && at.entry) || room.start);
     // New decorations since last time: say so once.

@@ -9,6 +9,8 @@ import { characterOf, characterSheets } from '../world/character.js';
 import { playCorrect } from '../engine/sounds.js';
 import { guarded, showGameEnd, showLoading, newId } from './maths/games/kit.js';
 import { saveOrKeep } from '../data/outbox.js';
+import { accentOf, accentShades, handleShades } from '../data/accent.js';
+import { tintImages } from '../world/accent-tint.js';
 import { localDay } from '../data/progress.js';
 import { getFishingFinds } from '../data/fishing.js';
 import { FISHING, pickCatch, withArticle } from '../content/fishing.js';
@@ -49,6 +51,9 @@ const rand = (a, b) => a + Math.random() * (b - a);
 
 async function playFishingNow(child, { onExit, found = new Set(), rng = Math.random, settings = {} }) {
   const S = { ...FISHING, ...settings };
+  const accent = accentOf(child);
+  const handle = handleShades(accent).base;
+  const floatColour = accentShades(accent) ? accentShades(accent).base : '#e4572e';
   const loading = showLoading(onExit);
   let images, pack;
   try {
@@ -57,6 +62,7 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
     [images, pack, saved, look] = await Promise.all([loadImages(), loadImage(PACK_SHEET), getFishingFinds(child.id),
       characterSheets(characterOf(child)).catch(() => null)]);
     if (look) images = { ...images, idle: look.idle, run: look.run };
+    images = tintImages(images, accentOf(child));
     saved.forEach((_, id) => found.add(id)); // supplies found on earlier visits
   } catch {
     if (document.body.contains(loading)) loading.querySelector('.bar-note').textContent = 'Could not load the pond. Check the internet connection.';
@@ -438,13 +444,14 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
   }
 
   function drawRod() {
-    // A simple rod held out over the water.
+    // A simple rod held out over the water. The handle is the child's theme colour (dark wood
+    // for Original).
     const px = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); };
     const x0 = cx + 5, y0 = feetY - 8;
     const n = 26;
     for (let i = 0; i <= n; i++) {
       const t = i / n;
-      px(x0 + (tip.x - x0) * t, y0 + (tip.y - y0) * t, t < 0.3 ? '#4a3220' : '#7a5230');
+      px(x0 + (tip.x - x0) * t, y0 + (tip.y - y0) * t, t < 0.3 ? handle : '#7a5230');
     }
     px(tip.x, tip.y - 1, '#c8c8d0');
   }
@@ -472,14 +479,14 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
       const t = i / 30, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
       ctx.fillRect(Math.round(a * tip.x + b * midX + c * f.x), Math.round(a * tip.y + b * midY + c * f.y), 1, 1);
     }
-    // The float: red top, white bottom. It bobs, then dips right under at a bite.
+    // The float: coloured top (the theme colour, red for Original), white bottom. It bobs, then dips right under at a bite.
     let bob = state === 'waiting' ? Math.round(Math.sin(stateT / 260)) : 0;
     let dip = 0;
     if (state === 'bite') dip = Math.round(2 + Math.sin(stateT / 45));
     const fx = Math.round(f.x), fy = Math.round(f.y) + bob + dip;
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(fx - 1, fy + 1, 3, 2);
-    ctx.fillStyle = '#e4572e';
+    ctx.fillStyle = floatColour;
     ctx.fillRect(fx - 1, fy - 1, 3, 2);
     ctx.fillStyle = '#2f3142';
     ctx.fillRect(fx, fy - 3, 1, 2);
