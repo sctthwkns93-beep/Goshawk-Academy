@@ -65,6 +65,8 @@ export const FISH = [
   { id: 'minnow', name: 'Minnow', body: '#6bb7e0', belly: '#d7effa', fin: '#9ad1ee', back: '#1d4e89', stripe: '#1d4e89', rx: 5, ry: 2.6 },
   { id: 'trout', name: 'Trout', body: '#d9a0a0', belly: '#f7dede', fin: '#c97b7b', spots: '#7b1e22', back: '#8a8f6e', rx: 7.5, ry: 3.6 },
   { id: 'carp', name: 'Carp', body: '#c58940', belly: '#e8c27c', fin: '#a3661f', rx: 8, ry: 5 },
+  // Very rare and very hard to reel in (added 19 Dec 2026). Kept last so it never swims about in the background.
+  { id: 'golden_koi', name: 'Golden koi', body: '#f4c430', belly: '#fff1a8', fin: '#ffb000', back: '#d99a00', shine: '#ffffff', rx: 7.5, ry: 4 },
 ];
 
 function drawFish(f) {
@@ -86,6 +88,8 @@ function drawFish(f) {
   // Markings.
   if (f.stripe) for (const dx of [-2, 1, 4]) for (let y = -f.ry + 1; y <= f.ry - 1; y++) px(cx + dx, Math.round(cy + y), f.stripe);
   if (f.spots) [[-3, -1], [-1, 1], [1, -2], [3, 0], [-5, 1], [2, 2]].forEach(([dx, dy]) => px(cx + dx, cy + dy, f.spots));
+  // Sparkles on a shiny fish.
+  if (f.shine) [[-2, -1], [-1, -2], [3, 1]].forEach(([dx, dy]) => px(cx + dx, cy + dy, f.shine));
   // Eye.
   px(cx + f.rx - 3, cy - 1, '#ffffff');
   px(cx + f.rx - 2, cy - 1, '#1b1b2f');

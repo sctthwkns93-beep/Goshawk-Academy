@@ -76,7 +76,7 @@ export const ATRIUM = {
     { name: 'plant_small', x: 31, y: 11 },
     { name: 'palm_big', x: 31, y: 15 },
     // The garden: pond, lily pads, hedges, flower beds and benches.
-    { name: 'pond', x: 10, y: 10 },
+    { name: 'pond', x: 10, y: 10, oy: -4 }, // nudged up 4 pixels so the stone looks even top and bottom
     { name: 'lily', x: 13, y: 12 },
     { name: 'lily_flower', x: 15, y: 11 },
     { name: 'lily', x: 19, y: 13 },
@@ -161,7 +161,8 @@ export const ATRIUM = {
   desk: { x: 15, y: 18, w: 4, h: 2 },
   // A stone path round the garden and soft shadows under the furniture (see ground.js).
   // The stone is laid under the pond too, so no bare floor shows round the pond's edge.
-  paths: [{ ring: { x: 8, y: 7, w: 18, h: 11 } }],
+  // Two tiles of stone on every side of the pond (pond is x 10 to 23, y 10 to 15).
+  paths: [{ ring: { x: 8, y: 8, w: 18, h: 10 } }],
   shadows: true,
   // Two classmates on slow loops and the school cat (see npcs.js). Tiles must be floor.
   npcs: [

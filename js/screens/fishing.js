@@ -1,6 +1,7 @@
 // The fishing game: a plaza mini game on the atrium pond (see app/fishing-game-brief.md).
-// Tap to cast, wait for the float to dip under the water, tap again to hook the fish.
-// A 60 second round. Fish are always thrown back; now and then a school supply comes up.
+// Tap to cast, wait for the float to dip under the water, tap again to hook the fish, then
+// hold to keep the fish inside the green reel bar until the catch meter fills (19 Dec 2026).
+// A 60 second round; the clock keeps running while reeling. Fish are always thrown back; now and then a school supply comes up.
 // Step 4a: the game itself. Saving finds and the session comes in step 4b.
 import { el, show, backTo, confirmBox, openPopup } from '../ui.js';
 import { icon } from '../icons.js';
@@ -13,7 +14,7 @@ import { accentOf, accentShades, handleShades } from '../data/accent.js';
 import { tintImages } from '../world/accent-tint.js';
 import { localDay } from '../data/progress.js';
 import { getFishingFinds } from '../data/fishing.js';
-import { FISHING, pickCatch, withArticle } from '../content/fishing.js';
+import { FISHING, pickCatch, withArticle, newReel, stepReel, reelLevelOf } from '../content/fishing.js';
 import { FISH, SUPPLIES, fishSprite, supplySprite, spriteUrl } from '../content/fishing-art.js';
 
 const PACK_SHEET = 'img/fishing/pack.png';
@@ -71,7 +72,7 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
   if (!document.body.contains(loading)) return; // Went back while it was loading.
 
   // ---- State ----
-  // intro, ready, casting, waiting, bite, result, over
+  // intro, ready, casting, waiting, bite, reel, result, popup
   let state = 'intro';
   let stateT = 0; // game milliseconds in this state
   let timeLeft = S.roundSeconds * 1000;
@@ -84,6 +85,10 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
   let pending = null; // what the current bite will bring up
   let resultKind = 'miss'; // 'miss' | 'fish' | 'supply'
   let visitor = null; // the fish that comes to bite
+  let reel = null; // the reel bar while a fish is on the line (see stepReel)
+  const presses = new Set(); // fingers (pointer ids) holding down on the pond
+  let keyHold = false; // Space or Enter held down while reeling
+  const holding = () => presses.size > 0 || keyHold;
   let rings = [];
   let ringClock = 0;
   const caught = [];
@@ -96,8 +101,9 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
   let roundSaved = false;
 
   // Fish swimming about under the water for atmosphere (positions across the water, 0..1).
+  const background = FISH.filter((f) => f.id !== 'golden_koi');
   const swimmers = Array.from({ length: 6 }, (_, i) => ({
-    id: FISH[i % FISH.length].id,
+    id: background[i % background.length].id,
     x: Math.random(),
     y: 0.12 + Math.random() * 0.76,
     dir: Math.random() < 0.5 ? -1 : 1,
@@ -115,6 +121,7 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
   const intro = el('div', { class: 'fishing-intro card centre-text' },
     el('h2', {}, 'Go fishing'),
     el('p', {}, 'Tap to cast your line. When the float dips under the water, tap again to hook the fish.'),
+    el('p', {}, 'Then hold your finger down to lift the green bar, and let go to drop it. Keep the fish inside the bar until the meter fills up.'),
     el('p', {}, `You have ${S.roundSeconds} seconds. The fish always go back in the pond. Who knows what else you might pull up?`),
     el('button', { class: 'btn', onclick: begin }, 'Start fishing'));
 
@@ -169,7 +176,7 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
 
   function cast() {
     casts += 1;
-    target = { x: rand(0.18, 0.82), y: rand(0.22, 0.78) };
+    target = { x: rand(0.15, 0.6), y: rand(0.22, 0.78) }; // left of the reel bar
     pending = pickCatch(found, rng, S);
     waitMs = rand(S.waitMs[0], S.waitMs[1]);
     const f = floatPos();
@@ -186,10 +193,20 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
     say('');
   }
 
+  // Hooked: the reel bar appears and the fight begins.
+  function startReel() {
+    visitor = null;
+    reel = newReel(reelLevelOf(pending));
+    setState('reel');
+    castBtn.textContent = 'Hold to reel';
+    say(pending.kind === 'supply' ? 'Something heavy! Hold to reel it in' : 'Hold to lift the bar. Keep the fish inside it!');
+  }
+
   function hook() {
     const got = pending;
     pending = null;
     visitor = null;
+    reel = null;
     resultKind = got.kind;
     caught.push(got);
     countEl.textContent = `${caught.length} caught`;
@@ -210,6 +227,7 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
     resultKind = 'miss';
     pending = null;
     visitor = null;
+    reel = null;
     say(message);
     setState('result');
     castBtn.textContent = 'Oh well';
@@ -220,7 +238,8 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
     if (over || paused) return;
     if (state === 'ready' && !ending) cast();
     else if (state === 'casting' || state === 'waiting') miss('Too soon! The fish swam off.');
-    else if (state === 'bite') hook();
+    else if (state === 'bite') startReel();
+    // While reeling, holding is read from the pointer listeners below.
   }
 
   // After a result: the next cast, or the end if time ran out.
@@ -241,9 +260,13 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
     const name = isFish ? got.fish.name.toLowerCase() : got.supply.name;
     const picture = isFish ? fishSprite(got.fish.id) : supplySprite(got.supply.id);
     let heading, text, button;
-    if (isFish) {
+    if (isFish && got.fish.id === 'golden_koi') {
+      heading = `Wow! You caught ${withArticle(name)}!`;
+      text = `It is ${got.cm} cm long, the rarest fish in the pond. Back it goes, shining all the way.`;
+      button = 'Throw it back';
+    } else if (isFish) {
       heading = `You caught ${withArticle(name)}!`;
-      text = 'Into the pond it goes. Keep fishing!';
+      text = `It is ${got.cm} cm long. Into the pond it goes. Keep fishing!`;
       button = 'Throw it back';
     } else if (got.isNew) {
       heading = `You found ${withArticle(name)}!`;
@@ -266,8 +289,8 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
   // ---- Frame loop ----
   let last = performance.now();
   function frame(now) {
-    if (over) return;
-    if (!document.body.contains(stage)) { over = true; return; } // Left the screen another way.
+    if (over) { stopListening(); return; }
+    if (!document.body.contains(stage)) { over = true; stopListening(); return; } // Left the screen another way.
     const dt = Math.min(100, now - last); // a pause (app in the background) does not eat the clock
     last = now;
     layout();
@@ -321,6 +344,16 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
         rings.push({ x: f.x, y: f.y, age: 0, max: 700 });
       }
       if (stateT >= S.biteMs) miss('It got away!');
+    } else if (state === 'reel') {
+      const end = stepReel(reel, dt, holding());
+      ringClock += dt;
+      if (ringClock > 420) {
+        ringClock = 0;
+        const f = floatPos();
+        rings.push({ x: f.x, y: f.y, age: 0, max: 600 });
+      }
+      if (end === 'caught') hook();
+      else if (end === 'lost') miss(pending.kind === 'supply' ? 'It slipped off the hook!' : 'It got away! Keep it inside the green bar.');
     } else if (state === 'result') {
       if (resultKind !== 'miss') {
         // Every catch is shown in a pop-up, which stops the clock until the child carries on.
@@ -345,6 +378,57 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
     drawCatch();
     drawGoshawk();
     drawRod();
+    drawReel();
+  }
+
+  // The reel bar on the right: a tall track, the green bar the child moves, the fish (or
+  // school supply) on the line, and the catch meter beside it.
+  function drawReel() {
+    if (state !== 'reel' || !reel) return;
+    const W = 24; // inside width, room for a fish
+    const top = 5, barH = Math.max(40, waterH - 10), bottom = top + barH;
+    const bx = lw - W - 10;
+    const toY = (v) => Math.round(bottom - v * barH);
+    // Frame and track.
+    ctx.fillStyle = '#2f3142';
+    ctx.fillRect(bx - 2, top - 2, W + 4, barH + 4);
+    ctx.fillStyle = '#7a5230';
+    ctx.fillRect(bx - 1, top - 1, W + 2, barH + 2);
+    ctx.fillStyle = '#1d5a87';
+    ctx.fillRect(bx, top, W, barH);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    for (let y = top + 4; y < bottom; y += 9) ctx.fillRect(bx + 3 + ((y * 7) % 9), y, 6, 1);
+    // The green bar (brighter while the fish is inside it).
+    const zTop = toY(reel.zy + reel.L.zone), zBot = toY(reel.zy);
+    ctx.fillStyle = reel.inside ? '#7fe08f' : '#5fbf72';
+    ctx.fillRect(bx, zTop, W, zBot - zTop);
+    ctx.fillStyle = reel.inside ? '#c6f7cf' : '#9be3a9';
+    ctx.fillRect(bx, zTop, W, 1);
+    ctx.fillStyle = '#3e8f52';
+    ctx.fillRect(bx, zBot - 1, W, 1);
+    // The catch: wriggles while it fights.
+    const got = pending;
+    if (got) {
+      const sprite = got.kind === 'fish' ? fishSprite(got.fish.id) : supplySprite(got.supply.id);
+      const wob = got.kind === 'fish' ? Math.round(Math.sin(gameClock / 90) * 1) : 0;
+      const face = got.kind === 'fish' && reel.ty < reel.fy - 0.02 ? -1 : 1;
+      const y = toY(reel.fy);
+      ctx.save();
+      ctx.translate(bx + W / 2 + wob, y);
+      ctx.scale(face, 1);
+      ctx.drawImage(sprite, -Math.round(sprite.width / 2), -Math.round(sprite.height / 2));
+      ctx.restore();
+    }
+    // Catch meter.
+    const mx = bx + W + 3;
+    ctx.fillStyle = '#2f3142';
+    ctx.fillRect(mx - 1, top - 2, 5, barH + 4);
+    ctx.fillStyle = '#e9dcc2';
+    ctx.fillRect(mx, top - 1, 3, barH + 2);
+    const p = reel.progress;
+    ctx.fillStyle = p < 0.34 ? '#e4572e' : p < 0.67 ? '#f2c14e' : '#6cc551';
+    const fh = Math.round(p * (barH + 2));
+    ctx.fillRect(mx, top + barH + 1 - fh, 3, fh);
   }
 
   function drawWater() {
@@ -472,7 +556,7 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
       const u = Math.min(1, stateT / (resultKind === 'miss' ? S.resultMs : S.jumpMs));
       f = { x: f.x + (tip.x - f.x) * u * 0.85, y: f.y + (tip.y - f.y) * u * 0.85 };
     }
-    const sag = state === 'waiting' || state === 'bite' ? 3 : 1;
+    const sag = state === 'waiting' ? 3 : state === 'bite' || state === 'reel' ? 0 : 1; // tight while a fish pulls
     const midX = (tip.x + f.x) / 2, midY = (tip.y + f.y) / 2 + sag;
     ctx.fillStyle = 'rgba(255,255,255,0.9)';
     for (let i = 0; i <= 30; i++) {
@@ -482,15 +566,17 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
     // The float: coloured top (the theme colour, red for Original), white bottom. It bobs, then dips right under at a bite.
     let bob = state === 'waiting' ? Math.round(Math.sin(stateT / 260)) : 0;
     let dip = 0;
-    if (state === 'bite') dip = Math.round(2 + Math.sin(stateT / 45));
-    const fx = Math.round(f.x), fy = Math.round(f.y) + bob + dip;
+    if (state === 'bite' || state === 'reel') dip = Math.round(2 + Math.sin(stateT / 45));
+    // While reeling, the float is dragged about as the fish swims up and down the bar.
+    const pull = state === 'reel' && reel ? Math.round((reel.fy - 0.5) * 6) : 0;
+    const fx = Math.round(f.x) + pull, fy = Math.round(f.y) + bob + dip;
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(fx - 1, fy + 1, 3, 2);
     ctx.fillStyle = floatColour;
     ctx.fillRect(fx - 1, fy - 1, 3, 2);
     ctx.fillStyle = '#2f3142';
     ctx.fillRect(fx, fy - 3, 1, 2);
-    if (state === 'bite') {
+    if (state === 'bite' || state === 'reel') {
       // Water over the float: it has gone under.
       ctx.fillStyle = 'rgba(63,134,184,0.75)';
       ctx.fillRect(fx - 2, fy, 5, 4);
@@ -522,11 +608,37 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
 
   // ---- Controls ----
   // pointerdown for taps (a click can be missed), plus click with detail 0 for keyboards.
+  // Holding a finger down anywhere on the pond lifts the reel bar; letting go drops it.
   stage.addEventListener('pointerdown', (e) => {
     if (e.target.closest('.fishing-intro')) return;
     e.preventDefault();
+    presses.add(e.pointerId);
     tap();
   });
+  const release = (e) => { presses.delete(e.pointerId); };
+  const letGo = () => { presses.clear(); keyHold = false; };
+  const keyDown = (e) => {
+    if (state !== 'reel' || (e.key !== ' ' && e.key !== 'Enter')) return;
+    e.preventDefault();
+    keyHold = true;
+  };
+  const keyUp = (e) => {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    if (state === 'reel') e.preventDefault();
+    keyHold = false;
+  };
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  window.addEventListener('blur', letGo);
+  window.addEventListener('keydown', keyDown);
+  window.addEventListener('keyup', keyUp);
+  function stopListening() {
+    window.removeEventListener('pointerup', release);
+    window.removeEventListener('pointercancel', release);
+    window.removeEventListener('blur', letGo);
+    window.removeEventListener('keydown', keyDown);
+    window.removeEventListener('keyup', keyUp);
+  }
   castBtn.addEventListener('click', (e) => { if (e.detail === 0) tap(); });
 
   // Saves the round: the time (so the daily limit counts it) and any new supplies.
@@ -550,7 +662,9 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
       day: localDay(startedAt),
       results: [],
       levels: {},
-      details: { casts, fish: caught.filter((c) => c.kind === 'fish').length, supplies: supplies.length, found: supplies },
+      // catches: every fish landed with its length, for the fish book and records.
+      details: { casts, fish: caught.filter((c) => c.kind === 'fish').length, supplies: supplies.length, found: supplies,
+        escaped: misses, catches: caught.filter((c) => c.kind === 'fish').map((c) => ({ id: c.fish.id, cm: c.cm })) },
       fishingFinds: supplies.map((id) => ({ itemId: id, foundAt: foundAt[id] })),
     });
   }
@@ -570,7 +684,7 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
     if (over) return;
     over = true;
     const fishCount = caught.filter((c) => c.kind === 'fish').length;
-    const title = caught.length >= 8 ? 'Brilliant fishing!' : caught.length >= 4 ? 'Nice catching!' : 'Good try!';
+    const title = caught.length >= 6 ? 'Brilliant fishing!' : caught.length >= 3 ? 'Nice catching!' : 'Good try!';
     const supplyLine = supplies.length
       ? el('p', { class: 'end-score' }, `New school supplies: ${supplies.map((id) => SUPPLIES.find((s) => s.id === id).name).join(', ')}`)
       : el('p', { class: 'end-score' }, 'No new school supplies this time');
@@ -590,7 +704,7 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
 
   layout();
   say('');
-  if (window.__fishingTest) window.__fishing = { get state() { return state; }, get caught() { return caught; }, get casts() { return casts; }, get misses() { return misses; }, get timeLeft() { return timeLeft; }, found };
+  if (window.__fishingTest) window.__fishing = { get state() { return state; }, get caught() { return caught; }, get casts() { return casts; }, get misses() { return misses; }, get timeLeft() { return timeLeft; }, get reel() { return reel; }, get pending() { return pending; }, found };
   requestAnimationFrame((t) => { last = t; frame(t); });
 }
 
