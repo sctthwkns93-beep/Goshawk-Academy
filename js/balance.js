@@ -91,3 +91,8 @@ export const DAILY_STARS = {
 // Daily streak: day 1 = step stars, day 2 = 2 x step and so on up to capDay, then the same
 // each day while the streak lasts. A missed day starts again at day 1.
 export const STREAK = { step: 5, capDay: 7 };
+
+// Parent area Overview: average stars per day over these periods (days, counting today). Every
+// calendar day counts, so days off count as zero (Scott, 19 Dec 2026). A child added more recently
+// is averaged over the days since they were added.
+export const PARENT_STAR_DAYS = [7, 30];

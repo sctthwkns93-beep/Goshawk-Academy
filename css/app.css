@@ -887,3 +887,13 @@ button.star-chip { cursor: pointer; }
 .fish-card.unseen .fish-card-img { filter: brightness(0); opacity: 0.35; }
 .fish-card-name { margin: 2px 0; font-weight: 700; }
 .fish-card-note { margin: 0; font-size: 0.85em; opacity: 0.8; }
+
+/* Parent area Overview tab (js/screens/parent-overview.js) */
+.ov-year { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.ov-year:last-child { border-bottom: none; }
+.ov-year-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.ov-year-name { font-weight: 600; }
+.ov-rank { font-weight: 600; }
+.ov-bar { height: 10px; border-radius: 6px; background: var(--line); overflow: hidden; margin: 6px 0 4px; }
+.ov-bar-fill { height: 100%; border-radius: 6px; background: var(--accent); }
+.ov-year-note { font-size: 15px; }

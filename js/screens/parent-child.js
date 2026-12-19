@@ -1,4 +1,5 @@
-// Parent area: one child's progress (strengths, work on next, every topic) and session history.
+// Parent area: one child's Overview (ranks, feathers, lessons, stars; js/screens/parent-overview.js),
+// topic progress (strengths, work on next, every topic) and session history.
 import { el, show, screen, message } from '../ui.js';
 import { icon } from '../icons.js';
 import { isMastered } from '../engine/adaptive.js';
@@ -10,6 +11,7 @@ import * as SC from '../content/science/topics.js';
 import { SORT_SETS } from '../content/science/sort.js';
 import { groupWords } from '../data/spelling.js';
 import { getAllTopicProgress, localDay } from '../data/progress.js';
+import { loadOverview } from './parent-overview.js';
 import { getSessions, hasOlderSessions, getHighlights, activityName, minutesText, scoreText } from '../data/reports.js';
 
 const HISTORY_DAYS = 30;
@@ -125,17 +127,18 @@ function startOfDay(daysAgo) {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo);
 }
 
-export function showChildReport(child, { onBack, tab = 'progress', year = null, subject = 'maths' }) {
+export function showChildReport(child, { onBack, tab = 'overview', year = null, subject = 'maths' }) {
   const reopen = (changes) => showChildReport(child, { onBack, tab, year, subject, ...changes });
   const body = el('div', { class: 'report-body' }, el('p', { class: 'muted centre-text bar-note' }, 'Loading'));
   const tabs = el('div', { class: 'chip-row report-tabs', role: 'tablist' },
-    ...[['progress', 'Progress'], ['history', 'History']].map(([key, name]) => el('button', {
+    ...[['overview', 'Overview'], ['progress', 'Progress'], ['history', 'History']].map(([key, name]) => el('button', {
       class: 'chip', role: 'tab', 'aria-selected': String(tab === key), 'aria-pressed': String(tab === key),
       onclick: () => { if (tab !== key) reopen({ tab: key }); },
     }, name)));
 
   show(screen({ title: child.nickname, onBack }, tabs, body));
   if (tab === 'history') loadHistory(child, body);
+  else if (tab === 'overview') loadOverview(child, body);
   else {
     const report = REPORTS[subject] || REPORTS.maths;
     const shownYear = report.years.includes(year) ? year : topicYearFor(child, report.years);
@@ -179,7 +182,7 @@ async function loadProgress(child, body, { subject, report, year, changeYear, ch
       }, `Year ${y} topics`))),
       el('p', { class: 'report-lead' },
         el('strong', {}, `${mastered} of ${topics.length}`), ` Year ${year} ${subjectWord} topics mastered, ${started} started.`),
-      el('p', { class: 'hint' }, `Mastered means 80% of the last 20 answers right, at the level expected by the end of Year ${year}.`
+      el('p', { class: 'hint' }, `Mastered means 80% of the last 20 answers right, at the level expected by the end of Year ${year}. Lessons passed and ranks are on the Overview tab.`
         + (child.year_group !== year ? ` ${child.nickname} is in Year ${child.year_group}.` : '')),
       el('div', { class: 'stat-grid' }, ...report.tiles(best).map(([label, value]) => stat(label, value)))),
     el('div', { class: 'report-pair' },
