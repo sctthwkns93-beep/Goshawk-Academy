@@ -17,6 +17,7 @@ import { checkBadges } from '../data/badge-check.js';
 import { badgeMedal } from './badge-popup.js';
 import { openMap } from '../world/minimap.js';
 import { openWorldMenu, starCount } from '../world/menu.js';
+import { showTour } from './tour.js';
 import { playFishing } from './fishing.js';
 import { setSurface, clearSurface } from '../surface.js';
 import { showTopics } from './maths/topics.js';
@@ -146,6 +147,11 @@ export async function showWorld(child, opts = {}) {
       soundOn: worldSoundsOn,
       onSound: () => setWorldSounds(!worldSoundsOn()),
       onMap: () => { if (current && !busy) openMap(dress(room), current.position()); },
+      // The tour again (it can be skipped this time), then back to where the child was standing.
+      onTour: () => {
+        stopHere();
+        showTour(child, { replay: true, onDone: () => again(where) });
+      },
       onSettings: () => {
         if (!onParent) return;
         stopHere();

@@ -42,8 +42,8 @@ export function starCount(child) {
 
 // room: the dressed room, at: the tile the character stands on.
 // soundOn(), onSound(): read and flip the room sounds setting.
-// onMap, onSettings, onSwitch: what the buttons do (the menu closes first).
-export function openWorldMenu({ child, room, at, soundOn, onSound, onMap, onSettings, onSwitch }) {
+// onMap, onTour, onSettings, onSwitch: what the buttons do (the menu closes first).
+export function openWorldMenu({ child, room, at, soundOn, onSound, onMap, onTour, onSettings, onSwitch }) {
   let done = false;
   const close = () => {
     if (done) return;
@@ -82,6 +82,7 @@ export function openWorldMenu({ child, room, at, soundOn, onSound, onMap, onSett
     el('div', { class: 'wm-stats' }, weekFlame(child)),
     timeLeft,
     soundBtn,
+    el('button', { class: 'wm-row', onclick: after(onTour) }, icon('rocket'), el('span', {}, 'Watch the tour')),
     el('button', { class: 'wm-row', onclick: after(onSettings) }, icon('settings'), el('span', {}, 'Settings'), el('span', { class: 'wm-note' }, 'Grown-ups')),
     el('button', { class: 'wm-row', onclick: after(onSwitch) }, icon('users'), el('span', {}, 'Switch profile')),
   );
