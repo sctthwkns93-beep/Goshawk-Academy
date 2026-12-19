@@ -35,6 +35,22 @@ const ENGLISH_AREAS = [
 
 const unitOf = (topic) => ({ topicId: topic.id, topic, name: topic.name });
 
+// English and Science lessons (Scott, 19 Dec 2026, option A): each topic bank has 20 questions,
+// easy first (7 easy, 7 standard, 6 hard). A lesson draws its 10 from the easy and standard
+// questions together, never the hard ones, new ones first, so 9 of 10 right means the topic is
+// secure at the expected standard. The hard questions stay in Topic practice for stretch.
+const LESSON_BANK_SIZE = 14;
+function fromBank(makeQuestion) {
+  return (topic, level, seen = new Set()) => {
+    const all = [...Array(Math.min(LESSON_BANK_SIZE, topic.lines.length)).keys()];
+    const fresh = all.filter((i) => !seen.has(i));
+    const pool = fresh.length ? fresh : all;
+    const i = pool[Math.floor(Math.random() * pool.length)];
+    seen.add(i);
+    return makeQuestion(topic, i);
+  };
+}
+
 export const LESSON_SUBJECTS = {
   maths: {
     id: 'maths',
@@ -58,7 +74,7 @@ export const LESSON_SUBJECTS = {
     areas: () => ENGLISH_AREAS,
     units: (year, area) => ENGLISH.TOPICS.filter((t) => t.year === year && area.topicAreas.includes(t.area)).map(unitOf),
     findTopic: ENGLISH.findTopic,
-    question: (topic, level, seen) => ENGLISH.topicQuestion(topic, level, seen),
+    question: fromBank(ENGLISH.makeQuestion),
     yearKey: 'goshawk.englishYear.',
   },
   science: {
@@ -71,7 +87,7 @@ export const LESSON_SUBJECTS = {
     areas: (year) => SCIENCE.unitsFor(year).map((u) => ({ key: u.key, name: u.name, short: u.short, topicAreas: [u.key] })),
     units: (year, area) => SCIENCE.TOPICS.filter((t) => t.year === year && t.unit === area.key).map(unitOf),
     findTopic: SCIENCE.findTopic,
-    question: (topic, level, seen) => SCIENCE.topicQuestion(topic, level, seen),
+    question: fromBank(SCIENCE.makeQuestion),
     yearKey: 'goshawk.scienceYear.',
   },
 };
