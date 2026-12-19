@@ -37,6 +37,19 @@ export async function saveActivity(p) {
       p.fishingFinds.map((f) => ({ child_id: p.childId, item_id: f.itemId, found_at: f.foundAt })),
       { onConflict: 'child_id,item_id', ignoreDuplicates: true }));
   }
+  // A passed lesson (js/data/lessons.js): one badges_earned row the first time, plus the first
+  // pass star bonus under a fixed id, so neither can ever be saved twice.
+  if (p.lessonPass) {
+    check(await supabase.from('badges_earned').upsert(
+      { child_id: p.childId, badge_id: p.lessonPass.badgeId, earned_at: p.endedAt || new Date().toISOString() },
+      { onConflict: 'child_id,badge_id', ignoreDuplicates: true }));
+    const bonus = p.lessonPass.stars;
+    if (bonus && bonus.amount > 0) {
+      check(await supabase.from('star_transactions').upsert(
+        { id: bonus.id, child_id: p.childId, amount: bonus.amount, reason: 'bonus', ref: p.lessonPass.badgeId },
+        { onConflict: 'id', ignoreDuplicates: true }));
+    }
+  }
   if (p.finished && p.results.length) {
     check(await supabase.from('activity_days')
       .upsert({ child_id: p.childId, day: p.day }, { onConflict: 'child_id,day', ignoreDuplicates: true }));

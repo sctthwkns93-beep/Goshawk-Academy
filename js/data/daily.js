@@ -11,6 +11,7 @@ import { supabase } from '../supabase.js';
 import { localDay } from './progress.js';
 import { addStarsLocally } from './rewards.js';
 import { DAILY_STARS, STREAK } from '../balance.js';
+import { hash, fixedId } from './ids.js';
 
 // Star amounts live in js/balance.js (one place for every balance number).
 export { DAILY_STARS, STREAK };
@@ -82,24 +83,6 @@ export const LOST_PLACES = [
   { x: 4, y: 16 }, { x: 28, y: 16 }, { x: 3, y: 12 }, { x: 31, y: 14 }, { x: 12, y: 21 },
   { x: 22, y: 21 }, { x: 13, y: 23 }, { x: 20, y: 23 }, { x: 5, y: 7 }, { x: 25, y: 10 },
 ];
-
-// A steady number from text, so everyone gets the same picks for the same day.
-function hash(text, seed = 0) {
-  let h = 2166136261 ^ seed;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  h ^= h >>> 13;
-  h = Math.imul(h, 1274126177);
-  return (h ^ (h >>> 16)) >>> 0;
-}
-
-// The same id every time for the same text, in UUID form (the star table needs a UUID).
-function fixedId(text) {
-  const hex = [0, 1, 2, 3].map((k) => hash(text, k * 7919).toString(16).padStart(8, '0')).join('');
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
-}
 
 const pick = (list, day, salt) => list[hash(day + salt) % list.length];
 
