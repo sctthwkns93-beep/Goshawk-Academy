@@ -14,3 +14,30 @@ export async function getFishingFinds(childId) {
     return new Map();
   }
 }
+
+// The fish book: for each kind of fish, the biggest length (cm) and how many have been landed.
+// Worked out from the lengths saved with every fishing round (details.catches), so no extra table.
+// Returns a Map of fish id to { cm, count }. Empty if offline: the game still plays.
+export async function getFishRecords(childId) {
+  const records = new Map();
+  try {
+    const { data, error } = await supabase.from('sessions').select('details')
+      .eq('child_id', childId).eq('activity', 'game_fishing');
+    if (error) throw error;
+    for (const row of data) {
+      for (const c of (row.details && row.details.catches) || []) noteCatch(records, c.id, c.cm);
+    }
+  } catch {
+    // keep whatever was read
+  }
+  return records;
+}
+
+// Adds one landed fish to a records Map. Returns 'new' (first of its kind), 'record' (longest so far) or null.
+export function noteCatch(records, id, cm) {
+  const old = records.get(id);
+  if (!old) { records.set(id, { cm, count: 1 }); return 'new'; }
+  old.count += 1;
+  if (cm > old.cm) { old.cm = cm; return 'record'; }
+  return null;
+}

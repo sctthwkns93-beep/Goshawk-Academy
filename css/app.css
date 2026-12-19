@@ -871,3 +871,13 @@ button.star-chip { cursor: pointer; }
 /* Wardrobe Colour tab (E2): the mirror canvas is square so the fishing rod fits beside the character. */
 .wd-char { aspect-ratio: 1 / 1; flex-shrink: 0; }
 .wd-cname { display: block; text-align: center; font-size: 12px; font-weight: 700; color: #fff; padding-top: 2px; }
+
+/* Fish book and record banner (19 Dec 2026) */
+.fishing-record { display: inline-block; margin: 0 0 6px; padding: 4px 14px; border-radius: 999px; background: #f2c14e; color: #3a2a00; font-weight: 700; }
+.fish-book { max-width: 460px; max-height: 90vh; overflow-y: auto; }
+.fish-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+.fish-card { background: rgba(0, 0, 0, 0.05); border-radius: 14px; padding: 8px 6px; }
+.fish-card-img { display: block; margin: 4px auto; height: 56px; width: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
+.fish-card.unseen .fish-card-img { filter: brightness(0); opacity: 0.35; }
+.fish-card-name { margin: 2px 0; font-weight: 700; }
+.fish-card-note { margin: 0; font-size: 0.85em; opacity: 0.8; }

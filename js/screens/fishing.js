@@ -13,7 +13,8 @@ import { saveOrKeep } from '../data/outbox.js';
 import { accentOf, accentShades, handleShades } from '../data/accent.js';
 import { tintImages } from '../world/accent-tint.js';
 import { localDay } from '../data/progress.js';
-import { getFishingFinds } from '../data/fishing.js';
+import { getFishingFinds, getFishRecords, noteCatch } from '../data/fishing.js';
+import { openFishBook } from './fish-book.js';
 import { FISHING, pickCatch, withArticle, newReel, stepReel, reelLevelOf } from '../content/fishing.js';
 import { FISH, SUPPLIES, fishSprite, supplySprite, spriteUrl } from '../content/fishing-art.js';
 
@@ -50,7 +51,7 @@ function shadowOf(id) {
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const rand = (a, b) => a + Math.random() * (b - a);
 
-async function playFishingNow(child, { onExit, found = new Set(), rng = Math.random, settings = {} }) {
+async function playFishingNow(child, { onExit, found = new Set(), records = null, rng = Math.random, settings = {} }) {
   const S = { ...FISHING, ...settings };
   const accent = accentOf(child);
   const handle = handleShades(accent).base;
@@ -60,8 +61,10 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
   try {
     let saved;
     let look;
-    [images, pack, saved, look] = await Promise.all([loadImages(), loadImage(PACK_SHEET), getFishingFinds(child.id),
-      characterSheets(characterOf(child)).catch(() => null)]);
+    let past;
+    [images, pack, saved, look, past] = await Promise.all([loadImages(), loadImage(PACK_SHEET), getFishingFinds(child.id),
+      characterSheets(characterOf(child)).catch(() => null), records ? Promise.resolve(records) : getFishRecords(child.id)]);
+    records = past; // kept between rounds so the fish book is up to date without asking again
     if (look) images = { ...images, idle: look.idle, run: look.run };
     images = tintImages(images, accentOf(child));
     saved.forEach((_, id) => found.add(id)); // supplies found on earlier visits
@@ -123,7 +126,9 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
     el('p', {}, 'Tap to cast your line. When the float dips under the water, tap again to hook the fish.'),
     el('p', {}, 'Then hold your finger down to lift the green bar, and let go to drop it. Keep the fish inside the bar until the meter fills up.'),
     el('p', {}, `You have ${S.roundSeconds} seconds. The fish always go back in the pond. Who knows what else you might pull up?`),
-    el('button', { class: 'btn', onclick: begin }, 'Start fishing'));
+    el('div', { class: 'row' },
+      el('button', { class: 'btn btn-ghost', onclick: () => openFishBook(child, records) }, 'Fish book'),
+      el('button', { class: 'btn', onclick: begin }, 'Start fishing')));
 
   const stage = el('div', { class: 'fishing-stage' }, canvas, castBtn, intro);
   const node = backTo(el('div', { class: 'screen activity fishing' },
@@ -208,6 +213,7 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
     visitor = null;
     reel = null;
     resultKind = got.kind;
+    if (got.kind === 'fish') got.record = noteCatch(records, got.fish.id, got.cm); // 'new', 'record' or null
     caught.push(got);
     countEl.textContent = `${caught.length} caught`;
     playCorrect();
@@ -262,11 +268,13 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
     let heading, text, button;
     if (isFish && got.fish.id === 'golden_koi') {
       heading = `Wow! You caught ${withArticle(name)}!`;
-      text = `It is ${got.cm} cm long, the rarest fish in the pond. Back it goes, shining all the way.`;
+      text = `It is ${got.cm} cm long, the rarest fish in the pond. ${got.record === 'record' ? '' : 'A new fish for your fish book! '}Back it goes, shining all the way.`;
       button = 'Throw it back';
     } else if (isFish) {
       heading = `You caught ${withArticle(name)}!`;
       text = `It is ${got.cm} cm long. Into the pond it goes. Keep fishing!`;
+      if (got.record === 'new') text = `It is ${got.cm} cm long. A new fish for your fish book!`;
+      else if (got.record === 'record') text = `It is ${got.cm} cm long. Your biggest ${name} yet.`;
       button = 'Throw it back';
     } else if (got.isNew) {
       heading = `You found ${withArticle(name)}!`;
@@ -279,6 +287,7 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
     }
     const overlay = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true' },
       el('div', { class: 'dialog centre-text' },
+        isFish && got.record ? el('p', { class: 'fishing-record' }, got.record === 'new' ? 'New fish!' : 'New record!') : null,
         el('h2', {}, heading),
         el('img', { class: 'fishing-find', alt: name, src: spriteUrl(picture, 8) }),
         el('p', {}, text),
@@ -694,17 +703,18 @@ async function playFishingNow(child, { onExit, found = new Set(), rng = Math.ran
       lines: [
         el('p', { class: 'end-score' }, `You caught ${fishCount} fish in ${S.roundSeconds} seconds`),
         supplyLine,
+        el('button', { class: 'btn btn-ghost', onclick: () => openFishBook(child, records) }, 'Fish book'),
       ],
       stars: 0,
       saving: saveRound(true),
-      onAgain: () => playFishing(child, { onExit, found, rng, settings }),
+      onAgain: () => playFishing(child, { onExit, found, records, rng, settings }),
       onExit,
     });
   }
 
   layout();
   say('');
-  if (window.__fishingTest) window.__fishing = { get state() { return state; }, get caught() { return caught; }, get casts() { return casts; }, get misses() { return misses; }, get timeLeft() { return timeLeft; }, get reel() { return reel; }, get pending() { return pending; }, found };
+  if (window.__fishingTest) window.__fishing = { get state() { return state; }, get caught() { return caught; }, get casts() { return casts; }, get misses() { return misses; }, get timeLeft() { return timeLeft; }, get reel() { return reel; }, get pending() { return pending; }, found, records };
   requestAnimationFrame((t) => { last = t; frame(t); });
 }
 
