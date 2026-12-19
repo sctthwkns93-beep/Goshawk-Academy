@@ -1,4 +1,5 @@
-// Reading comprehension: original passages written for this app, 6 questions each.
+// Reading comprehension: original passages written for this app, 10 questions each (6 first
+// written 9 Dec 2026, 4 more added 19 Dec 2026 so each passage can be a 10 question lesson).
 // Paragraphs are separated by a blank line. In poems, each line of a verse is on its own line.
 // Question lines: skill|C|question|right answer|wrong1#wrong2#wrong3|explanation
 //             or: skill|F|statement|true or false|explanation
@@ -38,6 +39,10 @@ vocab|C|"Tail held high like a flag" suggests that Pepper was...|proud and confi
 infer|C|Why did Tom not hear the bell ringing in the harbour?|The wind was too loud.|He was asleep.#He was polishing the lamp.#He was down at the harbour.|The text says the wind howled so loudly that Tom did not hear it.
 infer|C|How did Pepper help to save the fishing boat?|She made Tom notice that something was wrong.|She swam out to the boat.#She rang the harbour bell.#She called the coastguard.|Pepper scratched at Tom's boot until he looked up.
 summary|C|Which sentence best sums up the story?|A cat helps her owner to save a boat in a storm.|A fisherman catches a mackerel.#An old man builds a new lighthouse.#A cat gets lost in a storm.|The main event is Pepper helping Tom to save the boat.
+find|F|Pepper heard the bell that Tom missed.|true|Tom did not hear the bell ringing in the harbour, but Pepper did.
+find|C|How long had Tom kept the light?|forty years|twelve years#twenty years#one hundred years|The second paragraph says he had kept the light for forty years.
+vocab|C|"Far below" tells us that the fishing boat was...|a long way down from the lighthouse|right next to the lighthouse#high up on the cliff#inside the harbour|Tom was at the top of the lighthouse, looking down at the sea.
+infer|C|Why did the fishermen bring Pepper a mackerel?|to thank her for helping to save the boat|because Tom asked them to#because she had caught it first#because it was her birthday|Pepper made Tom notice the boat, so the fishermen were grateful.
 ` },
 
   { key: 'kite', year: 4, type: 'story', title: 'The Lost Kite', text: `
@@ -63,6 +68,10 @@ vocab|C|"Sami's eyes stung." This tells us that Sami was...|close to crying|very
 infer|C|Why was Sami so upset when the kite flew away?|He had spent a long time making it.|It belonged to Leah.#It had cost a lot of money.#Mr Patel would be cross.|He had spent two whole weeks making it.
 infer|C|What does Leah's reply tell us about her?|She is trying to cheer her brother up.|She is cross with Sami.#She wants to go home.#She thinks the kite is silly.|She grabs his hand and says dragons always land somewhere.
 predict|C|What will Sami most likely do next?|Mend the torn wing with glue.|Throw the kite away.#Make a kite shaped like a fish.#Climb the apple tree.|Mr Patel says a bit of glue will fix it.
+find|C|What was the dragon's tail made of?|red ribbons|green tissue paper#string#feathers|The first paragraph says it had a long tail of red ribbons.
+vocab|C|"Just a speck" means the kite looked...|very small and far away|torn and broken#bright and colourful#close enough to catch|Something far away looks as small as a speck.
+find|F|Both wings of the kite were torn.|false|The text says one wing was torn, but the rest of it was fine.
+infer|C|What kind of person is Mr Patel?|kind and helpful|grumpy and rude#lazy#careless|He fetches his ladder, climbs up for the kite and smiles at Sami.
 ` },
 
   { key: 'bookcase', year: 4, type: 'story', title: 'The Door Behind the Bookcase', text: `
@@ -88,6 +97,10 @@ vocab|C|"Ella's heart thumped." This shows that she felt...|excited and nervous|
 infer|C|Why did Ella's heart thump when she saw the letters?|They were the same as her own initials.|They were written in red.#She could not read them.#The box was locked.|The text says E.H. were her initials too.
 find|F|Grandad had never seen the box before.|false|He says he has not seen it for fifty years, so he had seen it before.
 predict|C|What is most likely to happen next?|Ella will open the box and look inside.|Ella will put the box back without opening it.#Grandad will throw the box away.#Ella will go home.|She is slowly turning the key in the lock.
+find|C|Where did Grandad keep the key to the box?|in the kitchen drawer|under the bed#in the cupboard#in his pocket|He went to fetch a small key from the kitchen drawer.
+vocab|C|"With a soft click" describes...|a small, quiet sound|a loud bang#a bright light#a strong smell|Soft means quiet, and a click is a short, small sound.
+infer|C|Why did Grandad laugh when Ella showed him the box?|He was pleased to see something he remembered.|He thought Ella was being silly.#He did not believe her.#He knew the box was empty.|He knew the box and had not seen it for fifty years.
+summary|C|Which title would also suit this story?|Great Grandma's Secret Box|The Squeaky Bed#Grandad's Kitchen#Ella Goes Home|The story is about finding the box Edith Harris hid.
 ` },
 
   { key: 'hedgehogs', year: 4, type: 'info', title: 'Hedgehogs', text: `
@@ -107,6 +120,10 @@ find|C|Which of these is one of a hedgehog's favourite foods?|beetles|milk#apple
 find|C|What does a hedgehog do when it is frightened?|rolls into a tight ball|runs up a tree#hides in water#makes a loud noise|The third paragraph tells us.
 infer|C|Why does a gap at the bottom of a fence help hedgehogs?|They can move between gardens to find food.|It keeps badgers out.#It gives them somewhere to hibernate.#It lets in more light.|Hedgehogs travel a long way at night looking for food.
 summary|C|What is the main purpose of this text?|to give information about hedgehogs|to tell a story about a hedgehog#to persuade you to buy a hedgehog#to explain how to build a fence|It is full of facts about hedgehogs.
+find|C|How far can a hedgehog travel in one night?|up to two kilometres|up to two metres#up to twenty kilometres#up to two hundred kilometres|The second paragraph says up to two kilometres in a single night.
+vocab|C|In this text, "hibernate" means...|to sleep through the winter|to hunt at night#to roll into a ball#to build a fence|Hedgehogs hibernate from about November until March, when there is little food.
+find|F|A shallow dish of water is better for hedgehogs than milk.|true|The text says water helps, but milk can make hedgehogs very poorly.
+infer|C|Why are you unlikely to see a hedgehog in your garden in January?|It is hibernating.|It only comes out in summer.#It has moved to the park.#It is too busy eating beetles.|Hedgehogs usually hibernate from about November until March.
 ` },
 
   { key: 'romans', year: 4, type: 'info', title: 'The Romans in Britain', text: `
@@ -126,6 +143,10 @@ infer|C|Why did the Romans build straight roads?|so soldiers could travel quickl
 vocab|C|In this text, "rebellion" means...|a fight against the people in charge|a long journey#a type of road#a celebration|Boudicca's warriors fought against the Romans who ruled them.
 find|F|The Romans left Britain around AD 410.|true|The text says that around AD 410 the soldiers were called home.
 summary|C|Which heading would best suit the third paragraph?|How the Romans changed Britain|Boudicca's rebellion#Leaving Britain#Building a wall|The paragraph is about roads, towns and baths.
+find|C|Which emperor ordered a wall to be built in the north?|Hadrian|Claudius#Boudicca#Caesar|The fourth paragraph tells us it was the Emperor Hadrian.
+find|C|How long did the Romans stay in Britain?|nearly 400 years|about 40 years#exactly 117 years#over 1,000 years|The last paragraph says they stayed for nearly 400 years.
+vocab|C|"Called home to defend Rome itself." Here "defend" means...|protect from attack|build again#leave behind#travel to|The soldiers went home to keep Rome safe.
+infer|F|Boudicca's rebellion made the Romans leave Britain.|false|Her warriors were defeated, and the Romans stayed for hundreds of years more.
 ` },
 
   { key: 'storm', year: 4, type: 'poem', title: 'The Storm', text: `
@@ -150,6 +171,10 @@ vocab|C|Which word in the second verse is a sound word?|boomed|bright#roof#might
 infer|C|"A thousand horses, hoof on hoof" describes the sound of...|heavy rain on the roof|horses in a field#people running#the wind in the trees|The line before is about rain drumming on the roof.
 find|C|Which two words rhyme in the poem?|still and hill|bright and roof#rain and might#bears and lane|They end two lines next to each other in the last verse.
 summary|C|How does the mood change in the last verse?|from wild and noisy to calm and peaceful|from happy to sad#from calm to stormy#it does not change|By morning all is still, with a rainbow and birdsong.
+find|C|What rested on the hill in the morning?|a rainbow|a cloud#a horse#a blackbird|The second line of the last verse tells us.
+vocab|C|"The puddles shone like silver plates" means the puddles were...|bright and shiny|dirty and muddy#cracked and broken#very deep|Silver plates are shiny, so the puddles were shining in the light.
+infer|C|"The trees bent low to say their prayers" shows that the wind was...|very strong|warm and gentle#very quiet#about to stop|Only a strong wind could make trees bend so low.
+summary|C|Which title would also suit the poem?|Before and After the Storm|A Thousand Horses#Spring Flowers#A Day at the Beach|The poem tells of the storm and then the calm morning after.
 ` },
 
   // ---------------- Year 5 ----------------
@@ -182,6 +207,10 @@ infer|C|How did Kit know that the map showed her village?|She recognised the gre
 infer|C|Who most likely drew the map?|Great Uncle Alfred|Mum#Grandma#Jonah|The handwriting matches his birthday cards, and he grew up in the house.
 infer|C|Why did Kit hide the map inside her jumper?|She wanted to keep it secret for now.|She was cold.#It was wet from the rain.#Mum had asked her to.|She answers "Nearly!" to Mum and says nothing about the map.
 predict|C|What will Kit and Jonah most likely do next?|search near the Old Ice House in Hollow Wood|give the map to Mum#put the map back in the trunk#post the map to Great Uncle Alfred|Kit says they are going to Hollow Wood tomorrow.
+find|C|What was the weather like while Kit and Jonah were in the attic?|rainy|sunny#snowy#foggy|Rain drummed against the skylight.
+vocab|C|"Faded stickers" are stickers that have...|lost their colour over time|just been stuck on#been drawn by hand#fallen off|Faded means the colour has become paler with age.
+infer|C|What do the stickers on the trunk suggest about its owner?|They had travelled to faraway places.|They collected stickers as a hobby.#They had never left the village.#They worked in a shop.|The stickers are from Lisbon, Zanzibar and Cape Town, and Great Uncle Alfred travelled the world.
+find|F|Jonah wanted to go treasure hunting from the start.|false|At first he reminds Kit that they were only meant to find the decorations.
 ` },
 
   { key: 'mist', year: 5, type: 'story', title: 'Signal Lost', text: `
@@ -213,6 +242,10 @@ vocab|C|"Priya felt her stomach tighten." This shows she felt...|worried|hungry#
 infer|C|Where had Priya learnt to use a map and compass?|in a lesson at school|from her dad#from a book#on a website|She remembers Mrs Okafor's lesson before the school trip.
 infer|C|Why did Dad call Priya "navigator"?|She was leading the way using the map.|She was driving the car.#She was good at climbing.#She was looking for the sheep.|A navigator is the person who finds the way.
 summary|C|Which sentence best sums up the story?|Priya uses what she has learnt to guide her dad down a mountain.|Priya and her dad are rescued by a helicopter.#Priya forgets her map and phones for help.#Priya goes on a school trip to the Lake District.|Priya's map and compass skills get them safely back to the car.
+find|C|Where did Priya keep the compass and map?|in the side pocket of her rucksack|in her coat pocket#in the car#in Dad's pocket|She unzipped the side pocket of her rucksack and pulled them out.
+vocab|C|"The path in front of them had vanished" means the path...|could no longer be seen|had been washed away#was blocked by sheep#had become very steep|The thick mist hid the path from view.
+infer|C|Why did Priya try to keep her voice steady?|She did not want to show she was frightened.|She had a sore throat.#She did not want to scare the sheep.#Dad had told her to be quiet.|Her stomach had tightened with worry, but she wanted to sound calm.
+predict|C|What will probably happen on their next walk?|Priya will carry the map.|Dad will leave the compass at home.#They will not take a map.#Mrs Okafor will lead the way.|Dad says she had better carry the map from now on.
 ` },
 
   { key: 'penalty', year: 5, type: 'story', title: 'The Penalty', text: `
@@ -248,6 +281,10 @@ infer|C|Why did Noor feel nervous about taking the penalty?|She had missed one i
 vocab|C|"The crowd exploded" means that the crowd...|cheered very loudly|ran away#fell silent#left the ground|It is a way of describing a sudden, huge noise.
 vocab|C|Why does the writer mention that "somewhere, a dog barked"?|to show how quiet the crowd had become|to show a dog was on the pitch#to show that Noor liked dogs#to show the match was over|A single bark could be heard because everyone was silent.
 infer|C|What does Noor's last line show?|She followed Jess's advice.|She was angry with Jess.#She wanted to take another penalty.#She changed her mind at the last second.|Jess told her to pick a corner and not change her mind.
+find|C|Who usually took the team's penalties?|the captain|the goalkeeper#Jess#the coach|The text says the captain always took the penalties.
+vocab|C|"The memory... still made her cheeks burn." This shows Noor felt...|embarrassed|cold#angry with Jess#sleepy|Your cheeks go red and hot when you remember something embarrassing.
+find|F|The goalkeeper dived the wrong way.|false|She dived the right way, but the ball skidded under her fingertips.
+infer|C|Why was Jess limping?|She hurt her ankle when she was tripped.|She kicked the post.#She was tired from running.#Noor stood on her foot.|Jess was tripped, and later she has an ice pack on her ankle.
 ` },
 
   { key: 'volcanoes', year: 5, type: 'info', title: 'Volcanoes', text: `
@@ -269,6 +306,10 @@ find|C|What type of volcano is Arthur's Seat?|extinct|active#dormant#underwater|
 find|F|Pompeii was buried under lava from Mount Vesuvius.|false|It was buried under a thick layer of ash.
 infer|C|Why do farmers sometimes grow crops near volcanoes?|The soil there is very fertile.|The ground is always warm.#There is less rain.#It is cheaper to build there.|Volcanic ash makes the soil fertile, so crops grow well.
 summary|C|What is the main point of the last paragraph?|Scientists study volcanoes so they can warn people.|Volcanoes are good for farming.#Pompeii was buried by ash.#Iceland uses volcanic heat.|It describes what volcanologists measure and why.
+find|F|Tectonic plates often move only a few centimetres each year.|true|The second paragraph says the plates move very slowly, often only a few centimetres each year.
+vocab|C|In this text, a "dormant" volcano is one that...|has not erupted for a long time but might again|is erupting right now#will never erupt again#is under the sea|The third paragraph explains the three groups.
+find|C|How is heat from underground used in Iceland?|to warm homes and make electricity|to cook food in the street#to melt snow on mountains#to make ash for farms|The fifth paragraph tells us.
+infer|C|The writer says volcanoes are "not only destructive". This means...|they can be helpful as well as harmful|they are never dangerous#they only destroy towns#they are all extinct|The paragraph goes on to describe fertile soil and heat for homes.
 ` },
 
   { key: 'honeybees', year: 5, type: 'info', title: 'The Honeybee', text: `
@@ -292,6 +333,10 @@ vocab|C|In this text, a "forager" is a bee that...|flies out to collect food|gua
 find|C|What is the purpose of the waggle dance?|to show other bees where to find flowers|to scare away wasps#to keep the hive warm#to welcome the queen|It tells the other bees which way to fly and how far to go.
 infer|C|Why do bees store honey?|so they have food when there are no flowers|to feed only the drones#to make the hive smell nice#to build honeycomb|They store it to eat during the winter.
 summary|C|Why does the writer think bees matter to people?|They help plants to make the fruit we eat.|They make the hive very busy.#They can sting predators.#They dance in the hive.|Without bees, many foods would be harder to grow.
+find|C|How many eggs can a queen lay in one summer day?|up to 2,000|up to 50,000#up to 200#up to 20|The second paragraph says up to 2,000 eggs in a single day.
+find|F|Drones cannot sting.|true|The fourth paragraph says drones do not collect food and cannot sting.
+infer|C|Which job is a very young worker bee most likely to do?|cleaning cells and feeding the larvae|collecting nectar from flowers#guarding the entrance#laying eggs|A young worker begins by cleaning cells and feeding the larvae.
+vocab|C|Leaving a corner of your garden "a little wild" means...|letting plants grow naturally without tidying|letting wild animals live there#making it very windy#pulling up every weed|Untidy corners let wild flowers grow, which helps bees.
 ` },
 
   { key: 'nighttrain', year: 5, type: 'poem', title: 'The Night Train', text: `
@@ -326,6 +371,10 @@ infer|C|When does the train journey take place?|through the night until dawn|on 
 vocab|C|"The city rubs its eyes" makes the city sound like...|a person waking up|a busy train#a flowing river#a loud storm|People rub their eyes when they wake up.
 vocab|C|Which word in the poem describes a long, low, deep sound?|rumbles|whistles#glow#creeping|The train rumbles through the reeds.
 summary|C|What is the poem mainly about?|a train carrying its passengers through the night|a girl going on holiday to Rome#a soldier coming home from war#a farmer watching his cows|Each verse follows the night train on its journey.
+find|C|What is the girl with the battered suitcase doing?|writing a letter to Rome|reading a book#sleeping#talking to the guard|The third verse tells us.
+vocab|C|"A battered suitcase" is one that is...|old and damaged|brand new#very heavy#locked tight|Battered means knocked about and worn out.
+infer|C|Why might the guard's footsteps be soft and slow?|so he does not wake the sleeping passengers|because he is very tired#because the train has stopped#because he is lost|It is night time and a baby is dreaming in the carriage.
+find|C|What colour is the sky when dawn comes?|pink|silver#golden#grey|The last verse says the dawn comes creeping pink across the skies.
 ` },
 ];
 

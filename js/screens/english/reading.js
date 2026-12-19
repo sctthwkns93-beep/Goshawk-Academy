@@ -8,6 +8,10 @@ import { STARS } from '../../data/rewards.js';
 import { getReadingBests } from '../../data/reading.js';
 import { PASSAGES, READING_YEARS, readingTopicId, readingQuestion } from '../../content/english/reading.js';
 
+// Until the English lessons replace this screen (English progression Step 3), Reading here asks
+// the first 6 questions of each passage, as before. The passages now have 10.
+const SHOWN = 6;
+
 function defaultYear(child) {
   if (READING_YEARS.includes(child.year_group)) return child.year_group;
   return READING_YEARS.reduce((b, y) => (Math.abs(y - child.year_group) < Math.abs(b - child.year_group) ? y : b), READING_YEARS[0]);
@@ -48,9 +52,9 @@ export function showReading(child, { onBack, year = null }) {
       const b = best.get(p.id);
       if (b === undefined) return;
       const { note, mark } = notes.get(p.id);
-      note.textContent = `Best ${b} of ${p.questions.length}`;
+      note.textContent = `Best ${b} of ${SHOWN}`;
       note.hidden = false;
-      if (b === p.questions.length) { mark.replaceChildren(icon('check')); mark.parentNode.classList.add('topic-done'); }
+      if (b === SHOWN) { mark.replaceChildren(icon('check')); mark.parentNode.classList.add('topic-done'); }
     });
   });
 
@@ -58,7 +62,7 @@ export function showReading(child, { onBack, year = null }) {
     const topicId = readingTopicId(p.year);
     runActivity({
       child, subject: 'english', activity: 'english_reading', title: p.title, topicId,
-      mode: 'practice', count: p.questions.length, adaptive: false, level: 5, saveLevels: { [topicId]: 5 },
+      mode: 'practice', count: SHOWN, adaptive: false, level: 5, saveLevels: { [topicId]: 5 },
       perRight: STARS.readingPerRight,
       best: bests ? (bests.get(p.id) || 0) : undefined,
       details: { passage: p.id },
