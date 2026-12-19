@@ -1,4 +1,4 @@
-// Daily time limit and quiet hours screens, and the check made before Home and before every
+// Daily time limit and quiet hours screens, and the check made when Play is tapped and before every
 // activity or game starts. A child is never stopped mid-question: an activity already running
 // finishes, then the end screen leads here.
 import { el, show, backTo, setBackAction } from '../ui.js';

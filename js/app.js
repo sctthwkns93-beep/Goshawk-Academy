@@ -4,11 +4,6 @@ import { el, show } from './ui.js';
 import { showLogin, showNewPassword } from './screens/login.js';
 import { showSetPin, showEnterPin } from './screens/pin.js';
 import { showPicker } from './screens/picker.js';
-import { showHome } from './screens/home.js';
-import { showSubject } from './screens/subject.js';
-import { showSettings } from './screens/settings.js';
-import { showAvatar } from './screens/avatar.js';
-import { showBadges } from './screens/badges.js';
 import { showWorld } from './screens/world.js';
 import { playIntro } from './screens/intro.js';
 import { loadImages } from './world/sprites.js';
@@ -39,8 +34,8 @@ function goPicker() {
 }
 
 // Play on the launch screen plays the fly-through into the school. Time limit and quiet hours are
-// checked first, so a child never watches it and then finds the school closed. Leaving the school opens Home, which stays
-// until the trophy room and the English room are built.
+// checked first, so a child never watches it and then finds the school closed. The old Home screen
+// was retired on 19 Dec 2026: the school's Menu has Settings and Switch profile instead.
 function goSchool(child) {
   wakeSound();
   clearSurface();
@@ -49,32 +44,15 @@ function goSchool(child) {
     const crest = document.querySelector('.launch-crest');
     playIntro({
       crestBox: crest ? crest.getBoundingClientRect() : null,
-      openSchool: () => showWorld(child, { onBack: () => goHome(child) }),
+      openSchool: () => openWorld(child),
     });
   }, { onBack: goPicker });
 }
 
-function goHome(child) {
-  clearSurface();
-  guardPlay(child, () => openHome(child), { onBack: goPicker });
-}
-
-function openHome(child) {
-  showHome(child, {
-    onSubject: (subject) => showSubject(subject, { child, onBack: () => goHome(child) }),
-    onSwitch: goPicker,
-    onSettings: () => goSettings(child),
-    onAvatar: () => showAvatar(child, { onBack: () => goHome(child) }),
-    onBadges: () => showBadges(child, { onBack: () => goHome(child) }),
-    onWorld: () => showWorld(child, { onBack: () => goHome(child) }),
-  });
-}
-
-function goSettings(child) {
-  showSettings(child, {
-    onBack: () => goHome(child),
-    onParent: () => goParent(() => goSettings(child)),
-  });
+// The school. Leaving (Switch profile) goes to the launch screen. Settings in the Menu opens the
+// PIN; cancelling it goes back into the school where the child was standing.
+function openWorld(child) {
+  showWorld(child, { onBack: goPicker, onParent: (back) => goParent(back) });
 }
 
 setLimitActions({ onSwitch: goPicker });

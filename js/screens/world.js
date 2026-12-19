@@ -1,6 +1,6 @@
 // The school world: the child walks around Goshawk Academy.
 // Part 1b: the hall plus three empty subject rooms, doors, and the Interact button.
-import { el, show, backTo, message, openPopup } from '../ui.js';
+import { el, show, backTo, message, openPopup, confirmBox } from '../ui.js';
 import { applyTheme } from '../themes.js';
 import { loadImages } from '../world/sprites.js';
 import { characterOf, characterSheets, needsCharacter } from '../world/character.js';
@@ -16,6 +16,7 @@ import { getEarnedBadges } from '../data/rewards.js';
 import { checkBadges } from '../data/badge-check.js';
 import { badgeMedal } from './badge-popup.js';
 import { openMap } from '../world/minimap.js';
+import { openWorldMenu, starCount } from '../world/menu.js';
 import { playFishing } from './fishing.js';
 import { setSurface, clearSurface } from '../surface.js';
 import { showTopics } from './maths/topics.js';
@@ -81,12 +82,17 @@ const STATIONS = {
 
 let current = null;
 
+// onBack: leave the school (Switch profile, back to the launch screen).
+// onParent(back): the PIN then the parent area; back() returns to the school.
 // at: optional { room, entry } to appear somewhere other than the start (used when coming back from a game).
-export async function showWorld(child, { onBack, at = null }) {
+export async function showWorld(child, opts = {}) {
+  const { onBack, onParent, at = null } = opts;
+  // Come back into the school somewhere (keeps onBack and onParent).
+  const again = (where) => showWorld(child, { ...opts, at: where });
   // First Play: the child makes their character before arriving in the hall.
   if (needsCharacter(child)) {
     // After making the character, the child arrives at the hall's entrance (its normal start).
-    showWardrobe(child, { first: true, onBack, onDone: () => showWorld(child, { onBack }) });
+    showWardrobe(child, { first: true, onBack, onDone: () => again(null) });
     return;
   }
   clearSurface();
@@ -114,21 +120,51 @@ export async function showWorld(child, { onBack, at = null }) {
   const title = el('p', { class: 'world-title' }, room.name);
   const fade = el('div', { class: 'world-fade' });
   const action = el('button', { class: 'world-action', hidden: true, onclick: () => use(current && current.near()) });
-  // Room sounds on or off (this device only). The family sound setting still applies.
-  const soundBtn = el('button', { class: 'world-btn world-sound', onclick: () => { setWorldSounds(!worldSoundsOn()); showSound(); } });
-  function showSound() {
-    const on = worldSoundsOn();
-    soundBtn.replaceChildren(icon('speaker'));
-    soundBtn.classList.toggle('is-off', !on);
-    soundBtn.setAttribute('aria-label', on ? 'Room sounds on. Tap to turn off.' : 'Room sounds off. Tap to turn on.');
-    soundBtn.setAttribute('aria-pressed', String(on));
+  // Stars, always in the top right. Tapping says where to spend them.
+  let stars = starCount(child);
+  const starChip = el('button', { class: 'star-chip world-stars', 'aria-label': 'Your stars', onclick: () => {
+    if (busy) return;
+    popup('Your stars', `You have ${stars.textContent} stars. Spend them in the Wardrobe at the bathroom mirror.`);
+  } }, icon('star'), stars);
+  function refreshStars() {
+    const fresh = starCount(child);
+    stars.replaceWith(fresh);
+    stars = fresh;
   }
-  showSound();
-  // The school map (view only).
-  const mapBtn = el('button', { class: 'world-btn world-map-btn', onclick: () => { if (current && !busy) openMap(dress(room), current.position()); }, 'aria-label': 'Map' }, el('span', { class: 'world-map-icon', 'aria-hidden': 'true', html: MAP_ICON }));
-  const hud = el('div', { class: 'world-hud' },
-    el('button', { class: 'world-btn', 'aria-label': 'Back to Home', onclick: leave }, '‹ Home'),
-    title, soundBtn);
+  // The Menu (bottom left): small map, stars, weekly flame, time left, room sounds, Settings and
+  // Switch profile (js/world/menu.js). Room sounds are this device only; the family setting still applies.
+  const menuBtn = el('button', { class: 'world-btn world-map-btn world-menu-btn', 'aria-label': 'Menu', onclick: openMenu },
+    el('span', { class: 'world-map-icon', 'aria-hidden': 'true', html: MAP_ICON }), el('span', { class: 'world-menu-word' }, 'Menu'));
+  const hud = el('div', { class: 'world-hud' }, title, starChip);
+
+  function openMenu() {
+    if (!current || busy) return;
+    const here = current.position();
+    const where = { room: room.id, entry: { x: here.x, y: here.y, dir: 'down' } };
+    openWorldMenu({
+      child, room: dress(room), at: here,
+      soundOn: worldSoundsOn,
+      onSound: () => setWorldSounds(!worldSoundsOn()),
+      onMap: () => { if (current && !busy) openMap(dress(room), current.position()); },
+      onSettings: () => {
+        if (!onParent) return;
+        stopHere();
+        onParent(() => again(where));
+      },
+      onSwitch: leave,
+    });
+  }
+  function stopHere() { if (current) current.stop(); current = null; }
+
+  // Device back button: ask before leaving the school.
+  let asking = false;
+  async function askLeave() {
+    if (asking || busy) return;
+    asking = true;
+    const yes = await confirmBox({ title: 'Leave the school?', text: 'You will go back to the start screen.', confirmLabel: 'Leave', cancelLabel: 'Stay' });
+    asking = false;
+    if (yes && canvas.isConnected) leave();
+  }
 
   // Gentle sounds near things: the clock ticks, the arcade cabinets blip now and then.
   let ambientBeat = 0;
@@ -149,7 +185,7 @@ export async function showWorld(child, { onBack, at = null }) {
     if (near.open && near.open.startsWith('game_') && ambientBeat % 3 === 0) playBlips(2);
   }, 1000);
 
-  show(backTo(el('div', { class: 'world' }, canvas, hud, mapBtn, action, fade), leave));
+  show(backTo(el('div', { class: 'world' }, canvas, hud, menuBtn, action, fade), askLeave));
 
   // The Interact button shows what the nearby thing does.
   function setNear(spot) {
@@ -243,7 +279,7 @@ export async function showWorld(child, { onBack, at = null }) {
     if (current) current.stop();
     current = null;
     const entry = { x: spot.x + Math.floor(spot.w / 2), y: spot.y, dir: 'down' };
-    play(child, { onExit: () => showWorld(child, { onBack, at: { room: room.id, entry } }) });
+    play(child, { onExit: () => again({ room: room.id, entry }) });
   }
 
   // The bathroom mirror: the Wardrobe, with a frosted picture of the room behind it. Leaving puts
@@ -256,7 +292,7 @@ export async function showWorld(child, { onBack, at = null }) {
     current.stop();
     current = null;
     // Back on the mat in front of the mirror, facing the room.
-    const back = () => showWorld(child, { onBack, at: { room: room.id, entry: room.mat || { x: 9, y: 4, dir: 'down' } } });
+    const back = () => again({ room: room.id, entry: room.mat || { x: 9, y: 4, dir: 'down' } });
     showWardrobe(child, { backdrop: snapshot, onBack: back, onDone: back });
   }
 
@@ -272,7 +308,7 @@ export async function showWorld(child, { onBack, at = null }) {
     current.stop();
     current = null;
     const entry = { x: at.x, y: at.y, dir: 'up' };
-    const back = () => showWorld(child, { onBack, at: { room: room.id, entry } });
+    const back = () => again({ room: room.id, entry });
     if ((spot.surface || 'blackboard') === 'blackboard') playChalk();
     if (spot.surface === 'arcade') playBlips(4);
     if (spot.surface === 'book') playPage();
@@ -383,6 +419,8 @@ export async function showWorld(child, { onBack, at = null }) {
     if (!current) return;
     const at = current.position();
     start({ x: at.x, y: at.y, dir: 'down' });
+    // Stars may have changed (notice board, lost property, gold coin).
+    refreshStars();
   }
 
   function useDaily(spot) {
@@ -433,7 +471,7 @@ export async function showWorld(child, { onBack, at = null }) {
       el('span', { class: 'notice-tick', 'aria-hidden': 'true' }, t.done ? '✓' : ''),
       el('span', { class: 'notice-text' }, t.text),
       t.done ? el('span', { class: 'notice-star' }, `+${DAILY_STARS.task}`) :
-        el('button', { class: 'btn btn-small', onclick: () => { close(); if (t.go === 'home') leave(); else if (t.go !== room.id) enter(t.go, room.id); } }, 'Go')));
+        el('button', { class: 'btn btn-small', onclick: () => { close(); if (t.go !== room.id) enter(t.go, room.id); } }, 'Go')));
     close = popup('Today\'s tasks', note,
       el('ul', { class: 'notice-list' }, ...rows),
       el('p', { class: 'notice-bonus' }, all ? `All done! Bonus: +${DAILY_STARS.allTasks} stars.` : `Finish all three for a bonus of ${DAILY_STARS.allTasks} stars.`));

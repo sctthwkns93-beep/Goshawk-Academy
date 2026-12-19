@@ -114,72 +114,16 @@ button, input { font: inherit; }
 @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
 .icon { display: inline-flex; }
 
-/* Home screen */
-.home { padding: calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 16px); align-items: center; }
-.home-hero { display: flex; align-items: flex-end; justify-content: center; gap: 12px; width: 100%; max-width: 760px; margin-top: auto; }
-.home-goshawk { flex-shrink: 0; padding: 0; border: none; background: none; cursor: pointer; transition: transform 0.15s; }
-.home-goshawk:active { transform: scale(0.96); }
-.home-goshawk .avatar-stage { height: 200px; }
-.bubble {
-  position: relative; background: var(--card); color: var(--text); border-radius: 24px;
-  padding: 16px 20px; margin-bottom: 70px; max-width: 360px; min-width: 180px;
-}
-.bubble::before {
-  content: ''; position: absolute; left: -12px; bottom: 22px;
-  border-width: 10px 14px 10px 0; border-style: solid; border-color: transparent var(--card) transparent transparent;
-}
-.bubble-name { margin: 0; font-size: 24px; font-weight: 600; }
-.bubble-msg { margin: 2px 0 0; font-size: 18px; color: var(--muted); min-height: 1.5em; transition: opacity 0.3s; }
-.bubble-msg.fade { opacity: 0; }
-
-.subject-grid {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px;
-  width: 100%; max-width: 760px; padding: 28px 0;
-}
-.subject-tile {
-  aspect-ratio: 1; border: none; border-radius: 28px; cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
-  font-size: 26px; font-weight: 600; transition: transform 0.15s;
-}
-.subject-tile:active { transform: scale(0.96); }
-.subject-tile .icon svg { width: 64px; height: 64px; }
+/* Subject colours (activity icons, badges) */
 .subject-english { background: var(--english); color: var(--english-text); }
 .subject-maths { background: var(--maths); color: var(--maths-text); }
 .subject-science { background: var(--science); color: var(--science-text); }
 .subject-plaza { background: #3f86b8; color: #fff; }
 
-.home-footer { margin-top: auto; display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 760px; }
-.pill-btn {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 18px;
-  border: none; border-radius: 999px; background: var(--chip); color: var(--text-on-bg); font-size: 16px; cursor: pointer;
-}
-.pill-btn svg { width: 22px; height: 22px; }
-
-@media (min-width: 700px) and (min-height: 700px) {
-  .home-goshawk .avatar-stage { height: 300px; }
-  .bubble { margin-bottom: 120px; }
-}
-
-/* Phones in portrait: stack the subjects as wide bars and shrink the goshawk */
-@media (max-width: 560px) {
-  .home-goshawk .avatar-stage { height: 150px; }
-  .bubble { margin-bottom: 44px; padding: 12px 16px; }
-  .bubble-name { font-size: 20px; }
-  .bubble-msg { font-size: 16px; }
-  .subject-grid { grid-template-columns: 1fr; gap: 14px; }
-  .subject-tile { aspect-ratio: auto; min-height: 96px; flex-direction: row; gap: 16px; font-size: 24px; }
-  .subject-tile .icon svg { width: 40px; height: 40px; }
-}
-
-/* Subject page */
-.subject-banner { border-radius: 24px; display: flex; align-items: center; justify-content: center; padding: 28px; margin-bottom: 16px; }
-.subject-banner .icon svg { width: 80px; height: 80px; }
 .bar .icon-btn { color: var(--text-on-bg); }
 
 /* Settings: world picker */
 .btn .icon svg { width: 22px; height: 22px; margin-right: 8px; }
-
-@media (prefers-reduced-motion: reduce) { .bubble-msg, .subject-tile { transition: none; } }
 
 /* Goshawk avatar. Layers are 1024 x 1024 squares; the stage shows the part of the square
    around the bird (x 224 to 1824, y 0 to 2000 on the 2048 master), leaving room for hats. */
@@ -210,8 +154,6 @@ button, input { font: inherit; }
 .item-price svg { width: 16px; height: 16px; }
 .item-empty { grid-column: 1 / -1; text-align: center; margin: 12px 0; }
 
-.footer-right { display: flex; align-items: center; gap: 12px; }
-
 /* Badges page */
 .bar-note { color: var(--text-on-bg); margin: 0 0 16px; font-size: 18px; }
 .badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
@@ -237,7 +179,6 @@ button, input { font: inherit; }
 .badge-locked .badge-name { color: var(--muted); }
 
 @media (max-width: 560px) {
-  .home-footer .pill-btn { padding: 8px 14px; }
   .badge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .badges-body .card { max-width: none; }
@@ -420,7 +361,6 @@ button, input { font: inherit; }
 }
 .star-chip svg { width: 24px; height: 24px; color: #f5a623; fill: #ffd23f; }
 button.star-chip { cursor: pointer; }
-.home-top { width: 100%; max-width: 760px; display: flex; justify-content: flex-end; }
 .avatar-stars { display: flex; justify-content: flex-end; margin-bottom: -8px; }
 .item-price svg { color: #f5a623; fill: #ffd23f; }
 .item-affordable { color: var(--ok); font-weight: 600; }
@@ -429,7 +369,6 @@ button.star-chip { cursor: pointer; }
 .end-card .end-best, .end-card .end-stars { display: flex; justify-content: center; }
 
 /* Weekly flame */
-.home-top { justify-content: space-between; align-items: center; gap: 12px; }
 .week-chip { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 16px 6px 12px; border-radius: 999px; background: var(--card); color: var(--text); font-size: 17px; font-weight: 600; }
 .week-chip > .icon svg { width: 24px; height: 24px; color: var(--muted); }
 .week-lit > .icon svg { color: #f2711c; fill: #ffb547; }
@@ -740,17 +679,11 @@ button.star-chip { cursor: pointer; }
 .tricky-word { padding: 4px 12px; border-radius: 999px; background: rgba(255, 122, 89, 0.18); color: var(--text); font-size: 16px; }
 
 /* School world (World Phase 1) */
-.world-entry { margin: 12px auto 0; }
 .world { position: fixed; inset: 0; background: #26232f; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
 .world-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; }
 .world-hud { position: absolute; top: calc(env(safe-area-inset-top) + 10px); left: 10px; right: 10px; display: flex; align-items: center; gap: 10px; pointer-events: none; }
 .world-hud > * { pointer-events: auto; }
 .world-btn { min-height: 44px; padding: 8px 16px; border-radius: 14px; border: 3px solid #1d1b2a; background: #2f3f9e; color: #fff; font: inherit; font-weight: 700; font-size: 1.05rem; box-shadow: 0 3px 0 #1d1b2a; cursor: pointer; }
-.world-sound { margin-left: auto; width: 48px; padding: 0; display: grid; place-items: center; }
-.world-sound svg { width: 24px; height: 24px; }
-.world-sound.is-off { background: #5b5870; }
-.world-sound.is-off::after { content: ''; position: absolute; width: 30px; height: 3px; background: #ff7a59; border-radius: 2px; transform: rotate(-45deg); }
-.world-sound { position: relative; }
 .world-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1d1b2a; }
 .world-title { margin: 0; padding: 6px 14px; border-radius: 12px; background: rgba(29, 27, 42, 0.75); color: #fff; font-weight: 700; pointer-events: none; }
 .world-action { position: absolute; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 18px); min-height: 60px; max-width: calc(100% - 32px); padding: 12px 24px; border-radius: 18px; border: 3px solid #1d1b2a; background: #ffc94d; color: #3a2600; font: inherit; font-weight: 800; font-size: 1.2rem; box-shadow: 0 4px 0 #1d1b2a; cursor: pointer; animation: world-pop 0.18s ease-out; }
@@ -818,10 +751,42 @@ button.star-chip { cursor: pointer; }
 .world-map-key { margin: 0; display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .world-map-dot { width: 14px; height: 14px; border-radius: 50%; background: #e0523f; border: 3px solid #fff; }
 /* Leave room for the Map button so a long Interact label does not cover it. */
-.world > .world-action { max-width: calc(100% - 128px); }
 /* Keep the school's top bar and Map button on one line when the phone uses large text. */
 .world-btn { white-space: nowrap; flex: none; font-size: min(1.05rem, 4.4vw); }
 .world-title { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: min(1rem, 4.4vw); }
+
+/* School stars (top right) and the Menu (bottom left button and panel, js/world/menu.js). */
+.world-stars { margin-left: auto; flex: none; border: 3px solid #1d1b2a; background: #fffaf0; color: #2b2230; box-shadow: 0 3px 0 #1d1b2a; font-size: min(20px, 5vw); }
+.world-stars:active { transform: translateY(2px); box-shadow: 0 1px 0 #1d1b2a; }
+.world-menu-btn.world-map-btn { width: auto; height: 60px; padding: 0 16px 0 10px; display: flex; align-items: center; gap: 8px; }
+.world-menu-word { font-size: 1.1rem; }
+.world > .world-action { max-width: calc(100% - 170px); }
+.wm-overlay { position: fixed; inset: 0; z-index: 50; background: rgba(29, 27, 42, 0.45); display: flex; align-items: flex-end; justify-content: flex-start;
+  padding: calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px); }
+.wm-panel { width: min(400px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 14px;
+  border-radius: 20px; border: 3px solid #1d1b2a; background: #fffaf0; color: #2b2230; box-shadow: 0 5px 0 #1d1b2a; animation: world-pop 0.18s ease-out; transform-origin: bottom left; }
+.wm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.wm-head h2 { margin: 0; font-size: 1.3rem; }
+.wm-map { position: relative; flex: none; height: 250px; padding: 8px 8px 26px; border-radius: 14px; border: 3px solid #1d1b2a; background: #26232f; cursor: pointer; display: flex; align-items: center; justify-content: center; font: inherit; }
+.wm-map-canvas { display: block; }
+.wm-map-hint { position: absolute; left: 0; right: 0; bottom: 4px; color: #fff; font-size: 0.85rem; font-weight: 700; text-align: center; }
+.wm-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wm-stats .star-chip, .wm-stats .week-chip { background: #f0e6d4; color: #2b2230; }
+.wm-stats .week-text { display: inline; }
+.wm-stats .week-dot { border-color: #b9ab93; background: #fffaf0; }
+.wm-stats .week-dot.week-today { border-color: #6d6050; }
+.wm-stats .week-dot.week-on { background: #f2711c; border-color: #f2711c; }
+.wm-time { margin: 0; color: #6d6050; }
+.wm-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; border-radius: 14px; border: 3px solid #1d1b2a; background: #fff; color: #2b2230;
+  font: inherit; font-size: 1.05rem; font-weight: 700; text-align: left; box-shadow: 0 3px 0 #1d1b2a; cursor: pointer; }
+.wm-row:active { transform: translateY(2px); box-shadow: 0 1px 0 #1d1b2a; }
+.wm-row svg { width: 24px; height: 24px; flex: none; }
+.wm-row > span:nth-child(2) { flex: 1; }
+.wm-note { font-size: 0.85rem; font-weight: 600; color: #6d6050; }
+.wm-toggle { min-width: 52px; padding: 4px 10px; border-radius: 999px; background: #d9d2c4; color: #4a4238; font-size: 0.9rem; text-align: center; }
+.wm-toggle.is-on { background: #4cb86b; color: #fff; }
+@media (max-height: 760px) { .wm-map { height: 180px; } }
+@media (max-height: 600px) { .wm-map { height: 120px; } }
 
 /* Trophy room: the close-up of one glass case (js/screens/world.js openCase). */
 .trophy-dialog { max-width: 560px; }

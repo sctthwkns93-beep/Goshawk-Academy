@@ -21,7 +21,7 @@ export const DAILY_STARS = {
 
 // Each day has one Maths, one English and one Science task, picked from these lists by date.
 // activities: which saved activity names count (leave out to count any activity in the subject).
-// go: the room to walk to for it ('home' means the classic Home screen).
+// go: the room to walk to for it.
 const POOLS = {
   maths: [
     { id: 'maths_any', text: 'Do any Maths activity', go: 'sumerset' },

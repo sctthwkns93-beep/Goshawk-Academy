@@ -1,11 +1,5 @@
-// Science mini games page, and the settings that turn the shared games into Science ones.
+// The settings that turn the shared games into Science ones (arcade cabinets in the Science room).
 // The games themselves are shared with Maths and English (js/screens/maths/games/).
-import { el, show, screen } from '../../ui.js';
-import { icon } from '../../icons.js';
-import { applyTheme } from '../../themes.js';
-import { showSwoopStart } from '../maths/games/swoop.js';
-import { showPairsStart } from '../maths/games/pairs.js';
-import { showNestStart } from '../maths/games/nest.js';
 import * as SCIENCE_TOPICS from '../../content/science/topics.js';
 import { SCIENCE_PAIRS_PACKS, sciencePairsDeck, scienceSwoopQuestion } from '../../content/science/games.js';
 
@@ -47,18 +41,3 @@ export const SCIENCE_NEST = {
 
 // Game settings by subject, for the arcade cabinets in the school rooms (js/screens/world.js).
 export const SCIENCE_GAMES = { game_swoop: SCIENCE_SWOOP, game_pairs: SCIENCE_PAIRS, game_nest: SCIENCE_NEST };
-
-export function showScienceGames(child, { onBack }) {
-  applyTheme(child.theme);
-  const reopen = () => showScienceGames(child, { onBack });
-  const games = [
-    { name: 'Science Swoop', about: 'Tap the right answer', icon: 'bolt', open: () => showSwoopStart(child, { onBack: reopen, game: SCIENCE_SWOOP }) },
-    { name: 'Science Pairs', about: 'Match the pairs', icon: 'star', open: () => showPairsStart(child, { onBack: reopen, game: SCIENCE_PAIRS }) },
-    { name: 'Flight to the Nest', about: 'Fly home', icon: 'compass', open: () => showNestStart(child, { onBack: reopen, game: SCIENCE_NEST }) },
-  ];
-  show(screen({ title: 'Mini games', onBack },
-    el('div', { class: 'activity-grid' }, ...games.map((g) => el('button', { class: 'activity-tile', onclick: g.open },
-      el('span', { class: 'activity-icon subject-science' }, icon(g.icon)),
-      el('span', { class: 'activity-name' }, g.name),
-      el('span', { class: 'activity-about' }, g.about))))));
-}
