@@ -657,13 +657,17 @@ export async function showWorld(child, opts = {}) {
         next ? el('p', {}, `At ${next.at.toLocaleString('en-GB')} stars it ${next.look === 'plain' ? 'goes up on its plinth' : next.look === 'shining' ? 'starts to shine' : 'starts to sparkle'}.`) : null);
     }
     if (kind === 'cups') {
-      return popup('Mastery cups', 'Master this year\'s topics to win a cup for each subject: bronze at a quarter, silver at half, gold for all of them.',
-        el('ul', { class: 'museum-list' }, ...CUP_SUBJECTS.map((s, i) => {
+      return popup('Mastery cups', 'Pass this year\'s lessons to win a cup for each subject: bronze at a quarter, silver at half, gold for all of them. Your rank grows with every lesson passed.',
+        el('ul', { class: 'museum-list' }, ...CUP_SUBJECTS.flatMap((s, i) => {
           const c = m.cups && m.cups[i];
-          if (!c) return row(s.name, 'Could not check');
+          if (!c) return [row(s.name, 'Could not check')];
           const have = c.tier ? `${c.tier[0].toUpperCase()}${c.tier.slice(1)} cup` : 'No cup yet';
           const next = c.next ? `. ${c.next.name} at ${c.next.need} of ${c.total}` : '';
-          return row(s.name, `${have} (${c.done} of ${c.total} mastered${next})`);
+          const ranks = (m.ranks && m.ranks[s.key]) || [];
+          return [
+            row(s.name, `${have} (${c.done} of ${c.total} lessons passed${next})`),
+            ...ranks.map((r) => row(`${s.name} Year ${r.year}`, `${r.rank.name}, ${r.feathers} feathers`)),
+          ];
         })));
     }
     if (kind === 'supplies') {

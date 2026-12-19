@@ -6,6 +6,7 @@ import { supabase } from '../supabase.js';
 import { certificateState } from '../screens/maths/certificates.js';
 import { getFishingFinds } from './fishing.js';
 import { getHighlights } from './reports.js';
+import { getLessonProgress, yearSummary, lessonYears, subjectYearFor } from './lessons.js';
 
 // The big star (all stars ever earned, so shopping never dims it). Always the same large size
 // (Scott, 18 Dec 2026): it appears at 100 stars, shines at 500 and sparkles at 1,000.
@@ -15,7 +16,9 @@ export const STAR_STEPS = [
   { at: 1000, look: 'sparkling', words: 'Your star is sparkling. Superstar!' },
 ];
 
-// Subject cups: share of this year's topics mastered (the same counting as the certificates).
+// Subject cups: share of this year's lessons passed (the same counting as the certificates).
+// Next to each cup the room shows the subject's rank for every year with feathers, and always for the
+// year chosen on that subject's board (ranksFor below).
 // Once won, a cup is kept (saved in badges_earned as 'cup.maths.y4.silver' and so on).
 export const CUP_SUBJECTS = [
   { key: 'maths', name: 'Maths' },
@@ -64,10 +67,21 @@ function cupFor(subject, areas, saved, childId, toSave) {
   return { subject, done, total, year, tier: best, next: next ? { ...next, need: Math.ceil(next.share * total) } : null };
 }
 
+// One subject's rank for each year that has feathers, plus the board's year. Rules live in
+// js/balance.js (feathers, ranks); nothing is stored, it is worked out from lessons passed.
+async function ranksFor(child, subject) {
+  const progress = await getLessonProgress(subject, child.id);
+  const boardYear = subjectYearFor(subject, child);
+  return lessonYears(subject)
+    .map((year) => ({ year, ...yearSummary(subject, progress, year) }))
+    .filter((s) => s.year === boardYear || s.feathers > 0)
+    .map((s) => ({ year: s.year, feathers: s.feathers, rank: s.rank, rankNumber: s.rankNumber, passed: s.passed, total: s.total }));
+}
+
 // Everything at once. Parts that cannot load are left null, so the rest still shows.
 export async function museumState(child) {
   const safe = (p) => p.catch(() => null);
-  const [stars, maths, english, science, finds, bests, saved] = await Promise.all([
+  const [stars, maths, english, science, finds, bests, saved, rMaths, rEnglish, rScience] = await Promise.all([
     safe(starsEarned(child.id)),
     safe(certificateState(child, 'maths')),
     safe(certificateState(child, 'english')),
@@ -75,6 +89,9 @@ export async function museumState(child) {
     getFishingFinds(child.id),
     safe(getHighlights(child.id)),
     savedCups(child.id),
+    safe(ranksFor(child, 'maths')),
+    safe(ranksFor(child, 'english')),
+    safe(ranksFor(child, 'science')),
   ]);
   const certs = { maths, english, science };
   const toSave = [];
@@ -82,7 +99,7 @@ export async function museumState(child) {
   if (toSave.length) {
     try { await supabase.from('badges_earned').upsert(toSave, { onConflict: 'child_id,badge_id', ignoreDuplicates: true }); } catch { /* saved next visit */ }
   }
-  return { stars, star: stars == null ? null : starStep(stars), certs, cups, finds, bests };
+  return { stars, star: stars == null ? null : starStep(stars), certs, cups, finds, bests, ranks: { maths: rMaths, english: rEnglish, science: rScience } };
 }
 
 export function starStep(stars) {
