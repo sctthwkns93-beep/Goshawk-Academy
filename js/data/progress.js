@@ -50,6 +50,14 @@ export async function saveActivity(p) {
         { onConflict: 'id', ignoreDuplicates: true }));
     }
   }
+  // Extra one-off bonuses with fixed ids (today's lessons done), so a retry never pays twice.
+  for (const b of p.extraStars || []) {
+    if (b && b.amount > 0) {
+      check(await supabase.from('star_transactions').upsert(
+        { id: b.id, child_id: p.childId, amount: b.amount, reason: 'bonus', ref: b.ref },
+        { onConflict: 'id', ignoreDuplicates: true }));
+    }
+  }
   if (p.finished && p.results.length) {
     check(await supabase.from('activity_days')
       .upsert({ child_id: p.childId, day: p.day }, { onConflict: 'child_id,day', ignoreDuplicates: true }));

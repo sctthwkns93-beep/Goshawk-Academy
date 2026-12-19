@@ -345,6 +345,8 @@ button.star-chip { cursor: pointer; }
 .end-feathers { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 22px; font-weight: 600; margin: 0 0 8px; color: var(--ok); }
 .end-feathers svg { width: 26px; height: 26px; }
 .end-note { font-size: 17px; color: var(--muted); margin: 0 0 8px; }
+.end-today { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 18px; font-weight: 600; margin: 0 0 8px; color: var(--ok); }
+.end-today svg { width: 22px; height: 22px; }
 
 /* Weekly flame */
 .week-chip { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 16px 6px 12px; border-radius: 999px; background: var(--card); color: var(--text); font-size: 17px; font-weight: 600; }

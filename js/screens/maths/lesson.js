@@ -6,7 +6,8 @@
 // counts as wrong, as everywhere). A failed lesson can be tried again straight away.
 //
 // First pass: saves the pass, gives the topic's feathers and the LESSON_STARS.passed bonus once.
-// Passing again: normal stars only.
+// Passing again: normal stars only. Playing the last of today's lessons to the end (pass or
+// not) adds the daily LESSON_STARS.todaysSetDone bonus once a day (js/data/today.js).
 import { el } from '../../ui.js';
 import { icon } from '../../icons.js';
 import { runActivity } from '../../engine/runner.js';
@@ -14,6 +15,8 @@ import { topicQuestion, findTopic } from '../../content/maths/topics/index.js';
 import { LESSON, LESSON_STARS, passMarkFor, feathersFor } from '../../balance.js';
 import { LESSON_ACTIVITY, LESSON_LEVEL, lessonsFor, isPass, lessonPassFor, passId, noteLessonLocally, getLessonProgress } from '../../data/lessons.js';
 import { LESSON_END } from '../../data/feedback-messages.js';
+import { localDay } from '../../data/progress.js';
+import { completesToday, markPlayed, todayBonusFor, markBonusPaid } from '../../data/today.js';
 
 // progress: from getLessonProgress (the board passes it; fetched here if not given).
 // onExit: Finish, Back and "Stop now?" all go here.
@@ -27,12 +30,15 @@ export async function startLesson(child, topicId, { progress = null, onExit } = 
   const yearLessons = lessonsFor(topic.year);
   const passedInYear = yearLessons.filter((l) => known.passed.has(l.id)).length;
   const passMark = passMarkFor(LESSON.questions);
+  const day = localDay();
+  const playedToEnd = (finished, total) => finished && total === LESSON.questions;
 
   function outcome({ right, total, finished }) {
     const passed = finished && total === LESSON.questions && isPass(right, LESSON.questions);
     const first = passed && !alreadyPassed;
     const feathers = first ? feathersFor(passedInYear + 1, yearLessons.length) - feathersFor(passedInYear, yearLessons.length) : 0;
     const details = { year: topic.year, score: right, passed, passMark };
+    const setDone = playedToEnd(finished, total) && completesToday(child.id, topic.year, topicId, day);
     let title = LESSON_END.notYet;
     if (passed) title = first ? LESSON_END.pass : LESSON_END.passAgain;
     else if (right === passMark - 1) title = LESSON_END.close;
@@ -40,13 +46,17 @@ export async function startLesson(child, topicId, { progress = null, onExit } = 
     if (first) line = el('p', { class: 'end-feathers' }, icon('feather'), `+${feathers} feathers`);
     else if (passed) line = el('p', { class: 'end-note' }, 'You have already passed this lesson.');
     else line = el('p', { class: 'end-note', 'data-audio-id': 'lesson.need' }, `You need ${passMark} right first time to pass.`);
+    const lines = [line];
+    if (setDone) lines.push(el('p', { class: 'end-today', 'data-audio-id': 'lesson.today_done' }, icon('check'), `Today's lessons done! +${LESSON_STARS.todaysSetDone} bonus stars`));
+    const payload = passed ? { lessonPass: lessonPassFor(child.id, topicId), details } : { details };
+    if (setDone) payload.extraStars = [todayBonusFor(child.id, day)];
     return {
       title: title.text,
       titleId: title.id,
-      lines: [line],
-      bonusStars: first ? LESSON_STARS.passed : 0,
+      lines,
+      bonusStars: (first ? LESSON_STARS.passed : 0) + (setDone ? LESSON_STARS.todaysSetDone : 0),
       againLabel: passed ? 'Play again' : 'Have another go',
-      payload: passed ? { lessonPass: lessonPassFor(child.id, topicId), details } : { details },
+      payload,
     };
   }
 
@@ -67,6 +77,11 @@ export async function startLesson(child, topicId, { progress = null, onExit } = 
     result: outcome,
     onFinish: ({ right, total }) => {
       const passed = total === LESSON.questions && isPass(right, LESSON.questions);
+      if (total === LESSON.questions) {
+        const setDone = completesToday(child.id, topic.year, topicId, day);
+        markPlayed(child.id, topic.year, topicId, day);
+        if (setDone) markBonusPaid(child.id, day);
+      }
       noteLessonLocally(child.id, topicId, right, passed);
       if (passed) known.passed.add(id);
       if (right > best) known.best.set(topicId, right);
