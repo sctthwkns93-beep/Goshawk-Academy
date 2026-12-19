@@ -19,6 +19,39 @@ export const DAILY_STARS = {
   coin: 1, // the gold coin hidden in the trophy room
 };
 
+// Daily streak (Scott, 19 Dec 2026): every day in a row with a finished learning activity pays
+// more. Day 1 = 5 stars, day 2 = 10, day 3 = 15 and so on, up to day 7 (35 stars), then 35 a day
+// while the streak lasts. A missed day starts again at day 1. Collected at the notice board.
+export const STREAK = { step: 5, capDay: 7 };
+export const streakStars = (day) => STREAK.step * Math.min(Math.max(day, 1), STREAK.capDay);
+
+// Days in a row, from the days learnt (YYYY-MM-DD strings). If today is not in the list yet, the
+// run is counted back from yesterday, so a streak is still shown until the day is missed.
+export function streakFrom(days, today) {
+  const set = new Set(days);
+  const playedToday = set.has(today);
+  const [y, m, d] = today.split('-').map(Number);
+  let n = 0;
+  for (let back = playedToday ? 0 : 1; ; back += 1) {
+    if (!set.has(localDay(new Date(y, m - 1, d - back)))) break;
+    n += 1;
+  }
+  return { length: n, playedToday };
+}
+
+// The child's streak now. Never throws: offline gives null.
+export async function currentStreak(childId, now = new Date()) {
+  try {
+    const today = localDay(now);
+    const from = localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 120));
+    const { data, error } = await supabase.from('activity_days').select('day').eq('child_id', childId).gte('day', from);
+    if (error) throw error;
+    const days = data.map((r) => r.day);
+    if (pendingSessions(childId, today).length) days.push(today);
+    return streakFrom(days, today);
+  } catch { return null; }
+}
+
 // Each day has one Maths, one English and one Science task, picked from these lists by date.
 // activities: which saved activity names count (leave out to count any activity in the subject).
 // go: the room to walk to for it.
@@ -117,7 +150,8 @@ export async function dailyState(childId, now = new Date()) {
   const day = localDay(now);
   const tasks = tasksFor(day).map((t) => ({ ...t, done: false, claimed: false }));
   const lost = lostFor(day);
-  const state = { day, tasks, lost, lostReturned: false, bonusClaimed: false, offline: false };
+  const state = { day, tasks, lost, lostReturned: false, bonusClaimed: false, offline: false,
+    streak: { length: 0, playedToday: false, claimed: false } };
   try {
     const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const [sessions, stars] = await Promise.all([
@@ -136,6 +170,8 @@ export async function dailyState(childId, now = new Date()) {
     }
     state.bonusClaimed = claimed.has(ref(day, 'all'));
     state.lostReturned = claimed.has(ref(day, 'lost'));
+    const run = await currentStreak(childId, now);
+    if (run) state.streak = { ...run, claimed: claimed.has(ref(day, 'streak')) };
     if (state.lostReturned) setCarrying(childId, false, day);
   } catch {
     state.offline = true;
@@ -147,7 +183,8 @@ export async function dailyState(childId, now = new Date()) {
 export function starsWaiting(state) {
   if (state.offline) return false;
   const tasks = state.tasks.some((t) => t.done && !t.claimed);
-  return tasks || (state.tasks.every((t) => t.done) && !state.bonusClaimed);
+  const streak = state.streak.playedToday && !state.streak.claimed;
+  return tasks || streak || (state.tasks.every((t) => t.done) && !state.bonusClaimed);
 }
 
 async function pay(childId, day, what, amount) {
@@ -169,6 +206,12 @@ export async function collectTasks(childId, state) {
       t.claimed = true;
       added += DAILY_STARS.task;
     }
+  }
+  if (state.streak.playedToday && !state.streak.claimed) {
+    const amount = streakStars(state.streak.length);
+    await pay(childId, state.day, 'streak', amount);
+    state.streak.claimed = true;
+    added += amount;
   }
   if (state.tasks.every((t) => t.done) && !state.bonusClaimed) {
     await pay(childId, state.day, 'all', DAILY_STARS.allTasks);

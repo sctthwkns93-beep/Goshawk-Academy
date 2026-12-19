@@ -7,8 +7,9 @@ import { cachedStars, getStarBalance } from '../data/rewards.js';
 import { daysThisWeek, weekStart } from '../data/badge-check.js';
 import { localDay } from '../data/progress.js';
 import { playStatus } from '../data/usage.js';
+import { currentStreak } from '../data/daily.js';
 
-// Daily streak flame: one dot per day this week (Monday to Sunday), lit on days with learning.
+// Daily streak flame: the streak (days in a row) and one dot per day this week (Monday to Sunday).
 export function weekFlame(child) {
   const today = localDay();
   const monday = weekStart(today);
@@ -21,11 +22,14 @@ export function weekFlame(child) {
   daysThisWeek(child, today).then((list) => {
     const set = new Set(list);
     weekDays.forEach((day, i) => dots[i].classList.toggle('week-on', set.has(day)));
-    const count = weekDays.filter((day) => set.has(day)).length;
-    text.textContent = count ? `Daily streak: ${count} of 7` : 'Daily streak';
-    chip.classList.toggle('week-lit', count > 0);
-    chip.setAttribute('aria-label', `Daily streak: learnt on ${count} of 7 days this week`);
   }).catch(() => {});
+  // The number is the true daily streak (days in a row), the dots show this week.
+  currentStreak(child.id).then((run) => {
+    if (!run) return;
+    text.textContent = run.length ? `Daily streak: ${run.length}` : 'Daily streak';
+    chip.classList.toggle('week-lit', run.length > 0);
+    chip.setAttribute('aria-label', `Daily streak: ${run.length} ${run.length === 1 ? 'day' : 'days'} in a row`);
+  });
   return chip;
 }
 
