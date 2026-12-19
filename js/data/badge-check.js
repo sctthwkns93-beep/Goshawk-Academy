@@ -29,7 +29,7 @@ export function weekStart(day) {
 }
 
 export async function childStats(child) {
-  const [sessions, days, stars, items, topics, lessonPasses] = await Promise.all([
+  const [sessions, days, stars, items, topics, lessonPasses, englishPasses] = await Promise.all([
     supabase.from('sessions').select('activity, subject, correct, questions, finished:details->>finished, table:details->>table, turns:details->>turns, passage:details->>passage').eq('child_id', child.id).neq('subject', 'plaza'),
     supabase.from('activity_days').select('day').eq('child_id', child.id),
     supabase.from('star_transactions').select('amount').eq('child_id', child.id).gt('amount', 0),
@@ -37,6 +37,8 @@ export async function childStats(child) {
     supabase.from('topic_progress').select('topic_id, level, recent').eq('child_id', child.id).in('subject', ['maths', 'english', 'science']),
     // Maths lessons passed, any year (Maths progression, 19 Dec 2026: replaces Maths topic mastery).
     supabase.from('badges_earned').select('badge_id').eq('child_id', child.id).like('badge_id', 'lesson.maths.%'),
+    // English lessons passed, any year (English progression, 19 Dec 2026).
+    supabase.from('badges_earned').select('badge_id').eq('child_id', child.id).like('badge_id', 'lesson.english.%'),
   ].map((q) => q.then(check)));
 
   const done = sessions.filter((s) => String(s.finished) === 'true');
@@ -62,7 +64,7 @@ export async function childStats(child) {
     nestFinished: done.filter((s) => s.activity === 'game_nest').length,
     // Maths games are game_*, English games english_game_*, Science games science_game_*. Each badge checks its own names.
     gamesFinished: new Set(done.filter((s) => /^(english_|science_)?game_/.test(s.activity)).map((s) => s.activity)),
-    englishMastered: topics.filter((t) => ENGLISH_MASTERY_TOPIC.test(t.topic_id) && isMastered(t.recent, Number(t.level), TOPIC_EXPECTED_LEVEL)).length,
+    englishLessonsPassed: englishPasses.length,
     perfectSpelling: done.filter((s) => s.activity === 'english_spelling_test' && s.questions >= 10 && s.correct === s.questions).length,
     wordsLearnt: topics.filter((t) => t.topic_id.startsWith('english.spelling.word.') && wordStatus(t).learnt).length,
     perfectReading: done.some((s) => s.activity === 'english_reading' && s.questions > 0 && s.correct === s.questions),

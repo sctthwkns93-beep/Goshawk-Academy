@@ -26,8 +26,7 @@ import { showWordProblems } from './maths/word.js';
 import { showQuickfireSetup } from './maths/quickfire.js';
 import { showMathsBoard } from './maths/board.js';
 import { showScienceBoard } from './science/board.js';
-import { showEnglishBoard } from './english/board.js';
-import { showReading } from './english/reading.js';
+import { showEnglishBoard, showReadingLessons } from './english/board.js';
 import { ENGLISH_SWOOP, ENGLISH_PAIRS, ENGLISH_NEST } from './english/games.js';
 import { SCIENCE_GAMES } from './science/games.js';
 import { showCertificates, certificateState } from './maths/certificates.js';
@@ -73,7 +72,7 @@ const STATIONS = {
   maths_board: (child, opts) => showMathsBoard(child, opts),
   science_board: (child, opts) => showScienceBoard(child, opts),
   english_board: (child, opts) => showEnglishBoard(child, opts),
-  reading: (child, opts) => showReading(child, opts),
+  reading: (child, opts) => showReadingLessons(child, opts),
   certificates: (child, opts) => showCertificates(child, opts),
   maths_topics: (child, opts) => showTopics(child, opts),
   times_tables: (child, opts) => showTimesTables(child, opts),

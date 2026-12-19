@@ -14,7 +14,8 @@ import { icon, featherPicture } from '../../icons.js';
 import { runActivity } from '../../engine/runner.js';
 import { LESSON, lessonStars, passMarkFor, feathersFor } from '../../balance.js';
 import { lessonSubject, lessonActivity, lessonLevel, lessonsFor, isPass, lessonPassFor, passId, noteLessonLocally, getLessonProgress } from '../../data/lessons.js';
-import { lessonRunOptions, lessonBlocked } from './options.js';
+import { lessonRunOptions, lessonBlocked, lessonSurface } from './options.js';
+import { switchSurface } from '../../surface.js';
 import { LESSON_END } from '../../data/feedback-messages.js';
 import { localDay } from '../../data/progress.js';
 import { completesToday, markPlayed, todayBonusFor, markBonusPaid } from '../../data/today.js';
@@ -30,6 +31,9 @@ export async function startLesson(subject, child, topicId, { progress = null, on
   const blocked = lessonBlocked(topic);
   if (blocked) { show(screen({ title: topic.name, onBack: onExit }, message(blocked, 'info'))); return; }
   const extra = lessonRunOptions(topic);
+  const look = lessonSurface(topic);
+  if (look) switchSurface(look);
+  const leave = () => { if (look) switchSurface('blackboard'); onExit(); };
   const known = progress || await getLessonProgress(subject, child.id);
   const id = passId(topicId);
   const alreadyPassed = known.passed.has(id);
@@ -99,6 +103,6 @@ export async function startLesson(subject, child, topicId, { progress = null, on
     },
     // Play again starts fresh, knowing this result, so a second pass never shows the bonus again.
     playAgain: () => startLesson(subject, child, topicId, { progress: known, onExit }),
-    onExit,
+    onExit: leave,
   });
 }

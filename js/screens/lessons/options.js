@@ -17,6 +17,10 @@ export function lessonRunOptions(topic) {
   return {};
 }
 
+// The look of the screen while the lesson is played (null: leave it as it is). Reading keeps the
+// open book look; the board and path come back as a blackboard afterwards.
+export const lessonSurface = (topic) => (topic.kind === 'reading' ? 'book' : null);
+
 export function lessonBlocked(topic) {
   if (topic.kind === 'spelling' && !canSpeak()) {
     return 'This device cannot read words aloud, so spelling lessons are not available here. Try another device.';

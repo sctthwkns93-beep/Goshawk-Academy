@@ -5,8 +5,8 @@
 // 'cert.maths.y4.number' and so on. Resetting a child's progress in the parent area wipes them.
 // Science (subject: 'science', the Fossil Falls lab) works the same way with one certificate per
 // unit of the child's topic year (five a year), saved as 'cert.science.y4.sound' and so on.
-// English (the Verbshire library, subject: 'english') has five: Grammar, Punctuation, Vocabulary,
-// Spelling and Reading, saved as 'cert.english.y4.spelling' and so on (see ENGLISH_AREAS).
+// English (the English library, subject: 'english') has five: Grammar, Punctuation, Vocabulary,
+// Spelling and Reading, saved as 'cert.english.y4.spelling' and so on (see ENGLISH_CERT_AREAS).
 import { el, show, screen, message } from '../../ui.js';
 import { supabase } from '../../supabase.js';
 import { icon } from '../../icons.js';
@@ -15,12 +15,6 @@ import { getAllTopicProgress } from '../../data/progress.js';
 import { getLessonProgress, yearSummary, subjectYearFor } from '../../data/lessons.js';
 import { TOPICS as SCIENCE_TOPICS, unitsFor } from '../../content/science/topics.js';
 import { defaultYear as scienceYear, mastered as scienceMastered } from '../science/topics.js';
-import { TOPICS as ENGLISH_TOPICS } from '../../content/english/topics.js';
-import { defaultYear as englishYear, mastered as englishMastered } from '../english/topics.js';
-import { SPELLING_LISTS, defaultList } from '../../content/english/spelling-words.js';
-import { groupWords } from '../../data/spelling.js';
-import { PASSAGES } from '../../content/english/reading.js';
-import { getReadingBests } from '../../data/reading.js';
 
 // The six areas, as on the Maths board. colour: the seal on the certificate.
 export const CERT_AREAS = [
@@ -38,47 +32,25 @@ const SCIENCE_COLOURS = {
   electricity: '#e0a93a', materials: '#f08a3a', space: '#4a5fc4', forces: '#2ec4b6',
 };
 
-// English (Verbshire): Grammar, Punctuation and Vocabulary work like Maths areas. Spelling and
-// Reading count differently (rules agreed with Scott, 16 Dec 2026), through count(child, progress),
-// which returns { done, total }:
-// Spelling: SPELLING_WORDS words learnt from the child's spelling list (Years 3 and 4 list for
-// Years 3 and 4, Years 5 and 6 list for Years 5 and 6). Learnt is the usual rule: last spelled
-// right first time in a test or tricky words round.
-// Reading: a best score of READING_PASS or more on every passage of the child's reading year.
-const SPELLING_WORDS = 50;
-const READING_PASS = 5;
-const ENGLISH_AREAS = (year) => [
-  { id: 'grammar', keys: ['grammar'], name: 'Grammar', colour: '#3f7fe0' },
-  { id: 'punctuation', keys: ['punctuation'], name: 'Punctuation', colour: '#e0523f' },
-  { id: 'vocabulary', keys: ['vocabulary'], name: 'Vocabulary', colour: '#4cb86b' },
-  {
-    id: 'spelling', name: 'Spelling', colour: '#9a63d4', unit: 'words learnt', doneText: `${SPELLING_WORDS} spellings learnt!`,
-    count: async (child, progress) => {
-      const list = SPELLING_LISTS.find((l) => l.key === defaultList(child.year_group)) || SPELLING_LISTS[0];
-      const learnt = groupWords(list.words, progress).learnt.length;
-      return { done: Math.min(learnt, SPELLING_WORDS), total: SPELLING_WORDS };
-    },
-  },
-  {
-    id: 'reading', name: 'Reading', colour: '#f08a3a', unit: `texts with ${READING_PASS} or more right`, doneText: `${READING_PASS} or more on every text!`,
-    count: async (child) => {
-      const passages = PASSAGES.filter((p) => p.year === year);
-      const best = await getReadingBests(child.id);
-      if (!best) throw new Error('offline');
-      return { done: passages.filter((p) => (best.get(p.id) || 0) >= READING_PASS).length, total: passages.length };
-    },
-  },
+// English: five areas, earned when every lesson in the area is passed for the year chosen on the
+// English board (English progression, 19 Dec 2026).
+export const ENGLISH_CERT_AREAS = [
+  { id: 'grammar', name: 'Grammar', colour: '#3f7fe0' },
+  { id: 'punctuation', name: 'Punctuation', colour: '#e0523f' },
+  { id: 'vocabulary', name: 'Vocabulary', colour: '#4cb86b' },
+  { id: 'spelling', name: 'Spelling', colour: '#9a63d4' },
+  { id: 'reading', name: 'Reading', colour: '#f08a3a' },
 ];
 
 // What each subject's certificates are made from. areas(year): the certificates for that year.
 const SUBJECTS = {
   // Maths: counted from passed lessons in mathsCertificates() below, not from topic mastery.
-  maths: { lessons: true },
+  maths: { lessons: true, areas: CERT_AREAS },
   science: {
     topics: SCIENCE_TOPICS, mastered: scienceMastered, defaultYear: scienceYear,
     areas: (year) => unitsFor(year).map((u) => ({ id: u.key, keys: [u.key], name: u.short, colour: SCIENCE_COLOURS[u.key] || '#3f7fe0' })),
   },
-  english: { topics: ENGLISH_TOPICS, mastered: englishMastered, defaultYear: englishYear, areas: ENGLISH_AREAS },
+  english: { lessons: true, areas: ENGLISH_CERT_AREAS },
 };
 
 // Certificates already saved for a child: Map of area id to the highest year earned.
@@ -99,7 +71,7 @@ async function savedCertificates(childId, subject) {
 // cannot be loaded (for example offline).
 export async function certificateState(child, subject = 'maths') {
   const set = SUBJECTS[subject] || SUBJECTS.maths;
-  if (set.lessons) return mathsCertificates(child);
+  if (set.lessons) return lessonCertificates(child, subject, set.areas);
   let progress;
   let saved = new Map();
   try {
@@ -137,22 +109,22 @@ export async function certificateState(child, subject = 'maths') {
   return areas;
 }
 
-// Maths: each area's lessons passed for the year shown on the Maths board. A certificate saved for
+// Maths and English: each area's lessons passed for the year shown on that subject's board. A certificate saved for
 // that year stays earned. Saved as 'cert.maths.y4.number' and so on the first time it is earned.
-async function mathsCertificates(child) {
-  const year = subjectYearFor('maths', child);
-  const progress = await getLessonProgress('maths', child.id);
-  const summary = yearSummary('maths', progress, year);
+async function lessonCertificates(child, subject, certAreas) {
+  const year = subjectYearFor(subject, child);
+  const progress = await getLessonProgress(subject, child.id);
+  const summary = yearSummary(subject, progress, year);
   let savedIds = new Set();
   try {
-    const { data, error } = await supabase.from('badges_earned').select('badge_id').eq('child_id', child.id).like('badge_id', `cert.maths.y${year}.%`);
+    const { data, error } = await supabase.from('badges_earned').select('badge_id').eq('child_id', child.id).like('badge_id', `cert.${subject}.y${year}.%`);
     if (error) throw error;
     savedIds = new Set(data.map((r) => r.badge_id));
   } catch { /* offline: go by lessons now */ }
-  const areas = CERT_AREAS.map((a) => {
+  const areas = certAreas.map((a) => {
     const s = summary.areas.find((x) => x.key === a.id) || { passed: 0, total: 0 };
     const now = s.total > 0 && s.passed === s.total;
-    const saved = savedIds.has(`cert.maths.y${year}.${a.id}`);
+    const saved = savedIds.has(`cert.${subject}.y${year}.${a.id}`);
     return {
       ...a, year, total: s.total, done: s.passed, unit: 'lessons passed', doneText: 'Every lesson passed!',
       newlyEarned: now && !saved, earned: now || saved, earnedYear: year,
@@ -162,7 +134,7 @@ async function mathsCertificates(child) {
   if (fresh.length && !progress.offline) {
     try {
       await supabase.from('badges_earned').upsert(
-        fresh.map((a) => ({ child_id: child.id, badge_id: `cert.maths.y${year}.${a.id}` })),
+        fresh.map((a) => ({ child_id: child.id, badge_id: `cert.${subject}.y${year}.${a.id}` })),
         { onConflict: 'child_id,badge_id', ignoreDuplicates: true });
     } catch { /* saved next time */ }
   }
@@ -173,7 +145,7 @@ export function showCertificates(child, { onBack, subject = 'maths' }) {
   applyTheme(child.theme);
   const grid = el('div', { class: 'cert-grid' }, el('p', { class: 'bar-note centre-text' }, 'Loading'));
   show(screen({ title: 'My certificates', onBack },
-    el('p', { class: 'cert-intro centre-text' }, subject === 'english' ? 'Master every topic in an area, learn 50 spellings, or score 5 or more on every text.' : subject === 'maths' ? 'Pass every lesson in an area to earn its certificate.' : 'Master every topic in an area to earn its certificate.'),
+    el('p', { class: 'cert-intro centre-text' }, subject === 'english' || subject === 'maths' ? 'Pass every lesson in an area to earn its certificate.' : 'Master every topic in an area to earn its certificate.'),
     grid));
 
   certificateState(child, subject).then((areas) => {
