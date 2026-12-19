@@ -1,7 +1,7 @@
 // The first-time intro tour (Part G, app/intro-tour-design.md). An envelope addressed to the child
 // turns over to show the crest seal; tapping the seal opens the acceptance letter. "Start school
-// year" carries on into the fly-through (the same crest and clouds as the launch animation), and
-// the tour hands over to the character maker when it ends.
+// year" carries on into the fly-through (the same crest and clouds as the launch animation), then
+// the rooms inside (js/screens/tour-rooms.js), and hands over to the character maker at the end.
 //
 // Plays on a child's first Play and cannot be skipped then. replay: true (the Menu's "Watch the
 // tour", a later part) adds a Skip button and lets a tap skip the fly-through.
@@ -9,6 +9,7 @@
 import { el, openPopup } from '../ui.js';
 import { playPage, playPop } from '../engine/sounds.js';
 import { loadIntro, flyThrough } from './intro.js';
+import { prepareRooms, createTourAudio } from './tour-rooms.js';
 import { LETTER, LINES, OUTSIDE, fill } from '../data/tour.js';
 
 const CREST = 'img/brand/crest.png';
@@ -33,6 +34,7 @@ export async function showTour(child, { onDone, replay = false } = {}) {
 
 async function runTour(child, { replay, done }) {
   const name = (child && child.nickname) || '';
+  const audio = createTourAudio();
   // The fly-through pictures are usually fetched already by the launch screen.
   loadIntro().catch(() => {});
 
@@ -111,7 +113,8 @@ async function runTour(child, { replay, done }) {
   start.focus({ preventScroll: true });
 
   // 3. "Start school year": the letter fades leaving its crest, which the fly-through picks up from.
-  await new Promise((go) => { start.addEventListener('click', go, { once: true }); });
+  // The tap also unlocks the optional narration and music (iPads need a tap first).
+  await new Promise((go) => { start.addEventListener('click', () => { audio.unlock(); go(); }, { once: true }); });
   if (leaving) return;
   start.disabled = true;
   box.classList.add('go');
@@ -135,8 +138,15 @@ async function runTour(child, { replay, done }) {
   leaving = true;
   // Wait (briefly) for the pictures, so the fly-through covers the screen the moment it starts.
   await Promise.race([loadIntro(), wait(2500)]).catch(() => {});
+  // The first room is set up behind the fly-through as it reaches the doors. If the rooms cannot
+  // load, the tour ends there and goes on to the character maker.
+  let roomsReady = null;
+  const prepare = () => {
+    roomsReady = roomsReady || prepareRooms({ audio, skippable: replay }).catch(() => { done(); return null; });
+    return roomsReady;
+  };
   const flight = flyThrough({
-    openSchool: done,
+    openSchool: prepare,
     crestBox: crestBox.width ? crestBox : null,
     time: OUTSIDE.time,
     path: OUTSIDE.path,
@@ -148,4 +158,16 @@ async function runTour(child, { replay, done }) {
   // The fly-through now covers the screen, so the letter underneath can go.
   requestAnimationFrame(() => requestAnimationFrame(() => box.remove()));
   await flight;
+
+  const rooms = await Promise.race([prepare(), wait(8000).then(() => null)]);
+  if (!rooms) { audio.stop(); done(); return; }
+  // Back skips the rooms on a replay, and does nothing on the first viewing.
+  let skipRooms = null;
+  const forgetRooms = openPopup(() => { if (replay && skipRooms) skipRooms(); });
+  if (rooms.skipButton) skipRooms = () => rooms.skipButton.click();
+  await rooms.play();
+  forgetRooms();
+  // The character maker opens underneath, then the tour fades away.
+  done();
+  rooms.close();
 }

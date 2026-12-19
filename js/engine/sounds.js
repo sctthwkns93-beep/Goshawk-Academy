@@ -8,6 +8,11 @@ export function setSoundEnabled(on) {
   enabled = Boolean(on);
 }
 
+// Whether the family's sound setting is on (the intro tour checks this before playing audio files).
+export function soundIsOn() {
+  return enabled;
+}
+
 function audio() {
   if (!enabled) return null;
   try {

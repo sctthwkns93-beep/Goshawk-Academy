@@ -49,7 +49,10 @@ const TAG_COLOURS = {
 function tilesOf(px) { return Math.ceil(px / TILE); }
 const isFloor = (c) => c === '.' || c === 'D';
 
-export function createWorld(canvas, images, room, { onTap, onNear, entry, onSplash, onWater, quiet } = {}) {
+// tour: true is the intro tour's camera-only mode (js/screens/tour.js): no character is drawn, taps
+// do nothing, and aim(x, y) points the camera (world pixels). zoom (tour only) shows the room
+// closer (above 1) or further away (below 1) than usual.
+export function createWorld(canvas, images, room, { onTap, onNear, entry, onSplash, onWater, quiet, tour = false, zoom = 1 } = {}) {
   const W = room.grid[0].length;
   const H = room.grid.length;
   const ctx = canvas.getContext('2d');
@@ -282,7 +285,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     // Pull back, but no further than it takes to see the whole room. Steps are whole device pixels,
     // so the pixel art stays crisp.
     const whole = Math.min(rect.width / (W * TILE), rect.height / (H * TILE));
-    const back = Math.max(scale * ZOOM_OUT, Math.min(scale, whole));
+    const back = tour ? Math.max(scale * ZOOM_OUT, Math.min(scale, whole)) * zoom : Math.max(scale * ZOOM_OUT, Math.min(scale, whole));
     pixel = Math.max(1, Math.ceil(MIN_SCALE * dpr - 0.01), Math.round(back * dpr));
     canvas.width = Math.round(rect.width * dpr);
     canvas.height = Math.round(rect.height * dpr);
@@ -567,7 +570,9 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
       if (p.name === 'mr_inkwell') drawInkwellBlink(p, now);
       if (p.name === 'shower') drawShowerWater(p, now);
     } }));
-    items.push({ y: walker.y + TILE / 2, draw: drawWalker });
+    // In tour mode the walker is invisible: it only marks where the camera looks (and which door
+    // name tags show).
+    if (!tour) items.push({ y: walker.y + TILE / 2, draw: drawWalker });
     for (const n of npcs.drawables()) items.push({ y: n.y, draw: () => n.draw(ctx, now) });
     items.sort((a, b) => a.y - b.y);
     for (const it of items) it.draw();
@@ -1318,7 +1323,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
 
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
-  for (const [type, fn] of listeners) canvas.addEventListener(type, fn, { passive: false });
+  if (!tour) for (const [type, fn] of listeners) canvas.addEventListener(type, fn, { passive: false });
   resize();
   requestAnimationFrame((t) => { last = t; frame(t); });
 
@@ -1345,6 +1350,8 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     // For tests: where the walker is, in tiles.
     position: () => ({ x: Math.floor(walker.x / TILE), y: Math.floor(walker.y / TILE), moving: walker.moving, px: walker.x, py: walker.y, dir: walker.dir, scale: pixel / (window.devicePixelRatio || 1) }),
     isWalkable: walkable,
+    // Tour mode: look at this place (world pixels). The camera stops at the room's edges as usual.
+    aim(x, y) { walker.x = x; walker.y = y; walker.path = []; },
     npcs: () => npcs.debug(),
     sky: () => sky && { ...sky, beams },
   };

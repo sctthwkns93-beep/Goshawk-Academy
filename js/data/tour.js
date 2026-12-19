@@ -23,17 +23,22 @@ export const LETTER = {
   button: { id: 'tour.letter.start', text: 'Start school year' },
 };
 
-// Captions shown during the tour (and later read aloud). DRAFTS: exact wording still to be agreed.
+// Captions shown during the tour (and later read aloud). Agreed with Scott 19 Dec 2026.
 export const LINES = {
   'tour.front': 'Welcome to Goshawk Academy!',
-  'tour.hall': 'This is the hall. Every room opens off it.',
-  'tour.maths': 'Maths, for times tables, problems and quick-fire sums.',
-  'tour.english': 'English, for reading, spelling and grammar.',
-  'tour.science': 'Science, for experiments and finding out how things work.',
-  'tour.trophy': 'The trophy room, where your badges and cups are kept.',
-  'tour.bathroom': 'The bathroom. The mirror is your Wardrobe.',
-  'tour.mirror': 'Spend your stars on new looks here. First, let\'s make you!',
+  'tour.hall': 'This is the hall. Every classroom starts here.',
+  'tour.maths': 'The Maths room. Times tables, problems and quick-fire sums.',
+  'tour.english': 'The English room, for reading, spelling and writing.',
+  'tour.science': 'The Science room. Try experiments and find out how things work.',
+  'tour.trophy': 'The trophy room. Your badges and cups go here.',
+  'tour.bathroom': 'The bathroom. That mirror is more than it looks.',
+  'tour.mirror': 'This is the Wardrobe. Spend your stars on new outfits here. First, let\'s make you!',
 };
+
+// Optional sound files, played if they are there (nothing plays until they are added):
+//   audio/tour/music.mp3  quiet background music for the whole tour
+//   audio/tour/<id>.mp3   narration for a line, for example audio/tour/tour.hall.mp3
+export const AUDIO = { folder: 'audio/tour/', music: 'music.mp3', musicVolume: 0.35 };
 
 // The outside of the school: same crest and clouds as the launch animation (js/screens/intro.js),
 // then a slower sweep across the front before going in through the doors.
@@ -69,16 +74,30 @@ export const OUTSIDE = {
   ],
 };
 
-// The rooms, in tour order. room: the map id in js/world/maps (ROOMS). Camera paths, timings and
-// sounds are filled in at G2, when the rooms are toured inside.
+// The rooms, in tour order.
+//   room: the map id in js/world/maps (ROOMS). A stop in the same room as the one before carries
+//         straight on (no fade), like the bathroom and then its mirror.
+//   title: shown as the room fades in.
+//   seconds: how long the stop lasts. path: where the camera looks, in tiles ({ at, x, y }, at in
+//         seconds from the start of the stop); it eases from point to point and stops at the walls.
+//   zoom: 1 is the school's usual view, below 1 shows more of the room (only used as a room fades in).
+//   sound: one of the room sounds in js/screens/tour.js (SOUNDS), played as the stop starts.
+//   sparkle: optional spot id that sparkles during the stop. stars: true shows the star chip.
 export const STOPS = [
-  { id: 'hall', room: 'atrium', caption: 'tour.hall', path: [], sound: null },
-  { id: 'maths', room: 'sumerset', caption: 'tour.maths', path: [], sound: null },
-  { id: 'english', room: 'verbshire', caption: 'tour.english', path: [], sound: null },
-  { id: 'science', room: 'fossil_falls', caption: 'tour.science', path: [], sound: null },
-  { id: 'trophy', room: 'trophy', caption: 'tour.trophy', path: [], sound: null },
-  { id: 'bathroom', room: 'bathroom', caption: 'tour.bathroom', path: [], sound: null },
-  { id: 'mirror', room: 'bathroom', caption: 'tour.mirror', path: [], sound: null },
+  { id: 'hall', room: 'atrium', title: 'The hall', caption: 'tour.hall', seconds: 7.5, zoom: 0.85, sound: 'water',
+    path: [{ at: 0, x: 17, y: 21 }, { at: 3.6, x: 17, y: 12 }, { at: 7.5, x: 17, y: 6 }] },
+  { id: 'maths', room: 'sumerset', title: 'Maths', caption: 'tour.maths', seconds: 7, sound: 'chalk',
+    path: [{ at: 0, x: 19, y: 8 }, { at: 3.5, x: 11, y: 4 }, { at: 7, x: 5, y: 10 }] },
+  { id: 'english', room: 'verbshire', title: 'English', caption: 'tour.english', seconds: 7, sound: 'page',
+    path: [{ at: 0, x: 16, y: 12 }, { at: 3.5, x: 16, y: 4 }, { at: 7, x: 5, y: 9 }] },
+  { id: 'science', room: 'fossil_falls', title: 'Science', caption: 'tour.science', seconds: 7, sound: 'bubbles',
+    path: [{ at: 0, x: 3, y: 8 }, { at: 3.5, x: 8, y: 4 }, { at: 7, x: 18, y: 9 }] },
+  { id: 'trophy', room: 'trophy', title: 'Trophy room', caption: 'tour.trophy', seconds: 7, sound: 'twinkle',
+    path: [{ at: 0, x: 14, y: 20 }, { at: 3.5, x: 14, y: 12 }, { at: 7, x: 14, y: 5 }] },
+  { id: 'bathroom', room: 'bathroom', title: 'Bathroom', caption: 'tour.bathroom', seconds: 6, sound: 'splash',
+    path: [{ at: 0, x: 10, y: 12 }, { at: 6, x: 10, y: 7 }] },
+  { id: 'mirror', room: 'bathroom', caption: 'tour.mirror', seconds: 6.5, sound: 'sparkle', sparkle: 'mirror', stars: true,
+    path: [{ at: 0, x: 10, y: 7 }, { at: 2, x: 10.5, y: 5 }] },
 ];
 
 // Fills in the child's name.
