@@ -180,26 +180,41 @@ export function showWardrobe(child, { first = false, backdrop = null, onDone, on
   function pop() {
     if (still) return;
     const on = grid.querySelector('.wd-on');
-    if (on) on.classList.add('wd-pop');
+    if (on) { on.classList.remove('wd-pop'); void on.offsetWidth; on.classList.add('wd-pop'); }
   }
 
+  // The grid is built once per tab (and when stars or owned items change). Choosing a tile or a
+  // colour dot only changes the mirror and moves the gold frame, so the menu stays smooth.
+  // Tiles run cheapest first (Free, then 50, 100, 200, 500), keeping the pack order within a price.
   function drawGrid() {
     const on = cat.get(trying);
-    grid.replaceChildren(...cat.styles.map((style) => {
+    const list = [...cat.styles].sort((a, b) => price(cat.key, a) - price(cat.key, b));
+    grid.replaceChildren(...list.map((style) => {
       const thumb = el('canvas', { class: 'wd-thumb', width: 16, height: 32 });
       if (cat.key === 'colour') colourThumb(thumb, style);
       else characterPreview(cat.set(trying, style)).then((pic) => thumb.getContext('2d').drawImage(pic, 0, 0)).catch(() => {});
       const p = price(cat.key, style);
       const mine = isOwned(owned, cat.key, style);
       return el('button', {
-        class: `wd-cell${style === on ? ' wd-on' : ''}${isRare(cat.key, style) ? ' wd-rare' : ''}`, 'aria-pressed': String(style === on),
+        class: `wd-cell${style === on ? ' wd-on' : ''}${isRare(cat.key, style) ? ' wd-rare' : ''}`, 'aria-pressed': String(style === on), 'data-style': String(style),
         'aria-label': `${styleName(cat.key, style)}${p && !mine ? `, ${p} stars` : ''}`,
-        onclick: () => { trying = cat.set(trying, style); peek(); redraw(); drawGrid(); drawSide(); pop(); },
+        onclick: () => { trying = cat.set(trying, style); peek(); redraw(); markOn(); drawSide(); pop(); },
       },
         p > 0 ? el('span', { class: `wd-corner ${mine ? 'wd-tick' : 'wd-lock'}` }, mine ? '✓' : '🔒') : null,
         isRare(cat.key, style) ? el('span', { class: 'wd-ribbon' }, 'Rare') : null,
         thumb, cat.key === 'colour' ? el('span', { class: 'wd-cname' }, styleName('colour', style)) : null, label(style));
     }));
+  }
+
+  // Move the gold frame to the tile being tried, without rebuilding the grid.
+  function markOn() {
+    const on = String(cat.get(trying));
+    for (const cell of grid.children) {
+      const yes = cell.dataset.style === on;
+      cell.classList.toggle('wd-on', yes);
+      cell.classList.remove('wd-pop');
+      cell.setAttribute('aria-pressed', String(yes));
+    }
   }
 
   // Colour dots under the mirror, the Trying on badge and the action button.
@@ -209,7 +224,7 @@ export function showWardrobe(child, { first = false, backdrop = null, onDone, on
     dots.replaceChildren(...(cols && cols.length > 1 ? cols.map((col) => {
       const dot = el('button', {
         class: `wd-dot${cat.colourOf(trying) === col ? ' wd-on' : ''}`, 'aria-label': `Colour ${col}`,
-        onclick: () => { trying = cat.set(trying, style, col); peek(); redraw(); drawGrid(); drawSide(); pop(); },
+        onclick: () => { trying = cat.set(trying, style, col); peek(); redraw(); drawSide(); },
       });
       partColour(cat.key, style, col).then((c) => { dot.style.background = c; });
       return dot;
