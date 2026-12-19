@@ -234,3 +234,25 @@ export const wordTopicId = (word) => `english.spelling.word.${word.toLowerCase()
 export function gapSentence({ word, sentence }) {
   return sentence.replace(new RegExp(`\\b${word}\\b`, 'i'), '_____');
 }
+
+// One spelling question for the engine. mode: 'practice' (look, cover, write), 'test' or 'tricky'
+// (hear it and write it from memory).
+export function spellingQuestion(w, mode) {
+  const base = {
+    id: `english.spelling.${mode}.${w.word.toLowerCase()}`,
+    topicId: wordTopicId(w.word),
+    type: 'spell',
+    prompt: gapSentence(w),
+    say: `${w.word}. ${w.sentence} The word is ${w.word}.`,
+    answer: w.word,
+    kind: mode === 'practice' ? 'copy' : 'recall',
+    level: 1,
+  };
+  if (mode === 'practice') return { ...base, look: w.word, lookSentence: w.sentence };
+  return {
+    ...base,
+    alwaysSay: true,
+    hint: `Listen again. The word has ${w.word.length} letters and starts with "${w.word[0]}".`,
+    explanation: 'Look carefully at each part of the word, then try it again next time.',
+  };
+}

@@ -9,11 +9,12 @@
 // First pass: saves the pass, gives the topic's feathers and the LESSON_STARS.passed bonus once.
 // Passing again: normal stars only. Playing the last of today's lessons to the end (pass or
 // not) adds the daily LESSON_STARS.todaysSetDone bonus once a day (js/data/today.js).
-import { el } from '../../ui.js';
+import { el, show, screen, message } from '../../ui.js';
 import { icon, featherPicture } from '../../icons.js';
 import { runActivity } from '../../engine/runner.js';
 import { LESSON, lessonStars, passMarkFor, feathersFor } from '../../balance.js';
 import { lessonSubject, lessonActivity, lessonLevel, lessonsFor, isPass, lessonPassFor, passId, noteLessonLocally, getLessonProgress } from '../../data/lessons.js';
+import { lessonRunOptions, lessonBlocked } from './options.js';
 import { LESSON_END } from '../../data/feedback-messages.js';
 import { localDay } from '../../data/progress.js';
 import { completesToday, markPlayed, todayBonusFor, markBonusPaid } from '../../data/today.js';
@@ -26,6 +27,9 @@ export async function startLesson(subject, child, topicId, { progress = null, on
   const seen = new Set(); // questions already used in this play (English and Science banks)
   const topic = S.findTopic(topicId);
   if (!topic) { onExit(); return; }
+  const blocked = lessonBlocked(topic);
+  if (blocked) { show(screen({ title: topic.name, onBack: onExit }, message(blocked, 'info'))); return; }
+  const extra = lessonRunOptions(topic);
   const known = progress || await getLessonProgress(subject, child.id);
   const id = passId(topicId);
   const alreadyPassed = known.passed.has(id);
@@ -75,8 +79,12 @@ export async function startLesson(subject, child, topicId, { progress = null, on
     level: lessonLevel(subject),
     saveLevels: {}, // a lesson never changes the topic's level
     best,
-    details: { lesson: true },
-    nextQuestion: ({ level }) => S.question(topic, level, seen),
+    speaker: extra.speaker,
+    review: extra.review,
+    reviewCard: extra.reviewCard,
+    perRight: extra.perRight,
+    details: { lesson: true, ...(extra.details || {}) },
+    nextQuestion: ({ level, index }) => S.question(topic, level, seen, index),
     result: outcome,
     onFinish: ({ right, total }) => {
       const passed = total === LESSON.questions && isPass(right, LESSON.questions);

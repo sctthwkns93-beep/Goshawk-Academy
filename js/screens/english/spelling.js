@@ -6,8 +6,9 @@ import { runActivity } from '../../engine/runner.js';
 import { canSpeak } from '../../engine/voice.js';
 import { getBestScore } from '../../data/progress.js';
 import { loadSpellingRows, groupWords } from '../../data/spelling.js';
-import { SPELLING_LISTS, defaultList, findList, wordTopicId, gapSentence } from '../../content/english/spelling-words.js';
+import { SPELLING_LISTS, defaultList, findList, spellingQuestion } from '../../content/english/spelling-words.js';
 import { shuffle } from '../../content/maths/games.js';
+import { spellingReview } from './spelling-review.js';
 
 const ROUND = 10;
 const listKey = (child) => `goshawk.spellinglist.${child.id}`;
@@ -28,38 +29,6 @@ export function pickWords(mode, groups, count = ROUND) {
   // Practise: tricky words first, then new ones. Test: words not yet learnt first.
   const order = mode === 'practice' ? [...tricky, ...fresh, ...learnt] : [...shuffle([...tricky, ...fresh]), ...learnt];
   return shuffle(order.slice(0, count));
-}
-
-function question(w, mode) {
-  const gap = gapSentence(w);
-  const base = {
-    id: `english.spelling.${mode}.${w.word.toLowerCase()}`,
-    topicId: wordTopicId(w.word),
-    type: 'spell',
-    prompt: gap,
-    say: `${w.word}. ${w.sentence} The word is ${w.word}.`,
-    answer: w.word,
-    kind: mode === 'practice' ? 'copy' : 'recall',
-    level: 1,
-  };
-  if (mode === 'practice') return { ...base, look: w.word, lookSentence: w.sentence };
-  return {
-    ...base,
-    alwaysSay: true,
-    hint: `Listen again. The word has ${w.word.length} letters and starts with "${w.word[0]}".`,
-    explanation: 'Look carefully at each part of the word, then try it again next time.',
-  };
-}
-
-// End of the spelling test: every word, right or wrong.
-function review(results) {
-  const missed = results.filter((r) => !r.correct);
-  return el('div', { class: 'card review-card' },
-    el('h2', {}, missed.length ? 'Your words' : 'Every word right. Brilliant!'),
-    el('ol', { class: 'review-list' }, ...results.map((r) => el('li', { class: r.correct ? 'review-ok' : 'review-wrong' },
-      icon(r.correct ? 'check' : 'cross'),
-      el('span', { class: 'review-q' }, r.answer),
-      el('span', { class: 'review-a' }, r.correct ? '' : `you wrote ${r.given || 'nothing'}`)))));
 }
 
 const TITLES = { practice: 'Practise', test: 'Spelling test', tricky: 'My tricky words' };
@@ -97,11 +66,11 @@ async function start(child, listId, mode, back) {
     speaker: true,
     pauseSeconds: 1,
     review: mode === 'test',
-    reviewCard: review,
+    reviewCard: spellingReview,
     perfectBonus: mode === 'test' && words.length === ROUND,
     best: mode === 'test' && best !== null ? best : undefined,
     details: { list: listId },
-    nextQuestion: ({ index }) => question(words[index], mode),
+    nextQuestion: ({ index }) => spellingQuestion(words[index], mode),
     playAgain: () => start(child, listId, mode, back),
     onExit: back,
   });

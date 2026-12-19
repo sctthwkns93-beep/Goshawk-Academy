@@ -9,12 +9,15 @@
 //   expectedLevel      the level lesson questions are fixed at
 //   areas(year)        the lesson areas for a year, in order: { key, name, short }
 //   units(year, area)  the lessons in one area, in order: { topicId, topic, name }
-//   findTopic, question(topic, level, seen)   to run a lesson
+//   findTopic, question(topic, level, seen, index)   to run a lesson
 //   yearKey            device storage name for the year last chosen on the board
 //   legacy             true only for Maths: it keeps the storage names it already had on devices
 import * as MATHS from '../content/maths/topics/index.js';
 import * as ENGLISH from '../content/english/topics.js';
 import * as SCIENCE from '../content/science/topics.js';
+import * as SPELL from '../content/english/spelling-words.js';
+import * as READ from '../content/english/reading.js';
+import { shuffle } from '../content/maths/games.js';
 
 // ---------- Maths: six areas (Shape and data are one area) ----------
 const MATHS_AREAS = [
@@ -26,12 +29,66 @@ const MATHS_AREAS = [
   { key: 'shape_data', name: 'Shape and data', short: 'Shape and data', topicAreas: ['shape', 'data'] },
 ];
 
-// ---------- English: Grammar, Punctuation, Vocabulary (Spelling and Reading are added in Step 3) ----------
+// ---------- English: Grammar, Punctuation, Vocabulary, Spelling, Reading ----------
 const ENGLISH_AREAS = [
   { key: 'grammar', name: 'Grammar', short: 'Grammar', topicAreas: ['grammar'] },
   { key: 'punctuation', name: 'Punctuation', short: 'Punctuation', topicAreas: ['punctuation'] },
   { key: 'vocabulary', name: 'Vocabulary', short: 'Vocabulary', topicAreas: ['vocabulary'] },
+  { key: 'spelling', name: 'Spelling', short: 'Spelling', topicAreas: ['spelling'] },
+  { key: 'reading', name: 'Reading', short: 'Reading', topicAreas: ['reading'] },
 ];
+
+// Spelling lessons (Scott, 19 Dec 2026): the year's word list in list order, 10 words a lesson.
+// Years 3 and 4 have 104 words, so the last four lessons hold 11 words and each play asks 10 of
+// them (a different one left out each time). Lesson ids: english.y4.spelling.l01 and so on.
+const SPELLING_PER_LESSON = 10;
+function spellingLessons(year) {
+  const list = SPELL.findList(SPELL.defaultList(year));
+  const total = list.words.length;
+  const count = Math.floor(total / SPELLING_PER_LESSON);
+  const extra = total - count * SPELLING_PER_LESSON;
+  const lessons = [];
+  let from = 0;
+  for (let i = 0; i < count; i += 1) {
+    const size = SPELLING_PER_LESSON + (i >= count - extra ? 1 : 0);
+    lessons.push({
+      id: `english.y${year}.spelling.l${String(i + 1).padStart(2, '0')}`,
+      name: `Words ${from + 1} to ${from + size}`,
+      year, area: 'spelling', kind: 'spelling', listKey: list.key,
+      words: list.words.slice(from, from + size),
+    });
+    from += size;
+  }
+  return lessons;
+}
+
+// Reading lessons: one per passage, in the order of the passages (10 questions each).
+const readingLessons = (year) => READ.PASSAGES.filter((p) => p.year === year)
+  .map((p) => ({ id: p.id, name: p.title, year, area: 'reading', kind: 'reading', passage: p }));
+
+// Every English lesson topic: the topic banks, then spelling, then reading.
+const englishLessonTopics = (year) => [
+  ...ENGLISH.TOPICS.filter((t) => t.year === year),
+  ...spellingLessons(year),
+  ...readingLessons(year),
+];
+function englishFindTopic(id) {
+  for (const year of ENGLISH.TOPIC_YEARS) {
+    const t = englishLessonTopics(year).find((x) => x.id === id);
+    if (t) return t;
+  }
+  return undefined;
+}
+// The question for a lesson topic. Spelling asks 10 words, chosen once per play and kept in
+// `seen`; Reading asks the passage questions in order.
+function englishQuestion(topic, level, seen = new Set(), index = 0) {
+  if (topic.kind === 'reading') return READ.readingQuestion(topic.passage, index);
+  if (topic.kind === 'spelling') {
+    if (!seen.words) seen.words = shuffle([...topic.words]).slice(0, SPELLING_PER_LESSON);
+    return SPELL.spellingQuestion(seen.words[index % seen.words.length], 'test');
+  }
+  return englishBank(topic, level, seen);
+}
 
 const unitOf = (topic) => ({ topicId: topic.id, topic, name: topic.name });
 
@@ -50,6 +107,8 @@ function fromBank(makeQuestion) {
     return makeQuestion(topic, i);
   };
 }
+
+const englishBank = fromBank(ENGLISH.makeQuestion);
 
 export const LESSON_SUBJECTS = {
   maths: {
@@ -72,9 +131,9 @@ export const LESSON_SUBJECTS = {
     years: ENGLISH.TOPIC_YEARS,
     expectedLevel: ENGLISH.TOPIC_EXPECTED_LEVEL,
     areas: () => ENGLISH_AREAS,
-    units: (year, area) => ENGLISH.TOPICS.filter((t) => t.year === year && area.topicAreas.includes(t.area)).map(unitOf),
-    findTopic: ENGLISH.findTopic,
-    question: fromBank(ENGLISH.makeQuestion),
+    units: (year, area) => englishLessonTopics(year).filter((t) => area.topicAreas.includes(t.area)).map(unitOf),
+    findTopic: englishFindTopic,
+    question: englishQuestion,
     yearKey: 'goshawk.englishYear.',
   },
   science: {
