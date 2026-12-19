@@ -343,7 +343,7 @@ button.star-chip { cursor: pointer; }
 .end-card .end-best, .end-card .end-stars { display: flex; justify-content: center; }
 /* Lessons (js/screens/maths/lesson.js): feathers earned, or what is needed to pass */
 .end-feathers { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 22px; font-weight: 600; margin: 0 0 8px; color: var(--ok); }
-.end-feathers svg { width: 26px; height: 26px; }
+.end-feather { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ok); box-sizing: border-box; object-fit: cover; }
 .end-note { font-size: 17px; color: var(--muted); margin: 0 0 8px; }
 .end-today { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 18px; font-weight: 600; margin: 0 0 8px; color: var(--ok); }
 .end-today svg { width: 22px; height: 22px; }

@@ -32,3 +32,15 @@ export function icon(name) {
   span.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PATHS[name] || ''}</svg>`;
   return span;
 }
+
+// The feather picture (img/ui/feather.png, Scott's own design, 19 Dec 2026): a round badge used for
+// feathers on the Maths board and the lesson end screen. className sets the size (see css).
+export function featherPicture(className = 'feather-pic') {
+  const img = document.createElement('img');
+  img.src = 'img/ui/feather.png';
+  img.alt = '';
+  img.className = className;
+  img.setAttribute('aria-hidden', 'true');
+  img.draggable = false;
+  return img;
+}

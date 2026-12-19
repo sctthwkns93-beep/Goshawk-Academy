@@ -9,7 +9,7 @@
 // Passing again: normal stars only. Playing the last of today's lessons to the end (pass or
 // not) adds the daily LESSON_STARS.todaysSetDone bonus once a day (js/data/today.js).
 import { el } from '../../ui.js';
-import { icon } from '../../icons.js';
+import { icon, featherPicture } from '../../icons.js';
 import { runActivity } from '../../engine/runner.js';
 import { topicQuestion, findTopic } from '../../content/maths/topics/index.js';
 import { LESSON, LESSON_STARS, passMarkFor, feathersFor } from '../../balance.js';
@@ -43,7 +43,7 @@ export async function startLesson(child, topicId, { progress = null, onExit } = 
     if (passed) title = first ? LESSON_END.pass : LESSON_END.passAgain;
     else if (right === passMark - 1) title = LESSON_END.close;
     let line;
-    if (first) line = el('p', { class: 'end-feathers' }, icon('feather'), `+${feathers} feathers`);
+    if (first) line = el('p', { class: 'end-feathers' }, featherPicture('end-feather'), `+${feathers} feathers`);
     else if (passed) line = el('p', { class: 'end-note' }, 'You have already passed this lesson.');
     else line = el('p', { class: 'end-note', 'data-audio-id': 'lesson.need' }, `You need ${passMark} right first time to pass.`);
     const lines = [line];

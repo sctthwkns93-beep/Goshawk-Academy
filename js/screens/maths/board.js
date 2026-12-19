@@ -4,8 +4,8 @@
 // tables, Quick-fire, Word problems), which earns stars only. The year chip (top right) switches
 // year at any time; progress is saved per year. Rules and numbers: js/balance.js,
 // js/data/lessons.js and js/data/today.js. (The mini games are the arcade cabinets in the room.)
-import { el, show, screen } from '../../ui.js';
-import { icon } from '../../icons.js';
+import { el, show, screen, openPopup } from '../../ui.js';
+import { icon, featherPicture } from '../../icons.js';
 import { applyTheme } from '../../themes.js';
 import { showQuickfireSetup } from './quickfire.js';
 import { showTimesTables } from './mtc.js';
@@ -41,14 +41,14 @@ export function showMathsBoard(child, { onBack, year = null } = {}) {
   const reopen = () => showMathsBoard(child, { onBack, year: shownYear });
   const years = lessonYears();
 
-  // Tapping the chip moves to the next year that has lessons (today Year 4 and Year 5).
+  // Tapping the chip opens a small list of the years that have lessons, so a year is never
+  // changed by an accidental tap (Scott, 19 Dec 2026).
   const yearButton = el('button', {
-    class: 'pm-year', 'aria-label': `Year ${shownYear}. Tap to change year`,
-    onclick: () => {
-      const next = years[(years.indexOf(shownYear) + 1) % years.length];
-      rememberYear(child, next);
-      showMathsBoard(child, { onBack, year: next });
-    },
+    class: 'pm-year', 'aria-label': `Year ${shownYear}. Tap to choose a year`,
+    onclick: () => chooseYear(years, shownYear, (picked) => {
+      rememberYear(child, picked);
+      showMathsBoard(child, { onBack, year: picked });
+    }),
   }, `Year ${shownYear}`);
   if (years.length < 2) yearButton.disabled = true;
 
@@ -85,6 +85,23 @@ export function showMathsBoard(child, { onBack, year = null } = {}) {
   }
 }
 
+// ---------- Year list ----------
+
+function chooseYear(years, current, onPick) {
+  let done = false;
+  const close = () => { if (done) return; done = true; forget(); overlay.remove(); };
+  const forget = openPopup(close);
+  const overlay = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Choose a year' },
+    el('div', { class: 'dialog pm-year-list' },
+      el('h2', {}, 'Choose a year'),
+      ...years.map((y) => el('button', {
+        class: y === current ? 'btn' : 'btn btn-ghost', 'aria-pressed': String(y === current),
+        onclick: () => { close(); if (y !== current) onPick(y); },
+      }, `Year ${y}`)),
+      el('button', { class: 'btn btn-ghost pm-year-cancel', onclick: close }, 'Cancel')));
+  document.body.append(overlay);
+}
+
 // ---------- Rank card ----------
 
 function rankCard(s) {
@@ -92,7 +109,7 @@ function rankCard(s) {
   const into = next ? Math.min(1, s.feathers / next.feathers) : 1;
   const words = next ? `${s.feathers} of ${next.feathers} feathers to ${next.name}` : `${s.feathers} feathers. Year ${s.year} mastered!`;
   return el('section', { class: 'pm-rank', 'aria-label': 'Your rank' },
-    el('div', { class: 'pm-rank-badge' }, icon('feather')),
+    el('div', { class: 'pm-rank-badge' }, featherPicture('pm-feather')),
     el('div', { class: 'pm-rank-main' },
       el('div', { class: 'pm-rank-top' },
         el('span', { class: 'pm-rank-name' }, s.rank.name),
