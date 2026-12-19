@@ -8,9 +8,9 @@ import { yearSummary } from '../../data/lessons.js';
 import { LESSON } from '../../balance.js';
 
 // open(topicId) starts a lesson and returns to the board afterwards (set by the board).
-export function showAreaPath(child, { year, area, progress, onBack, open }) {
+export function showAreaPath(subject, child, { year, area, progress, onBack, open }) {
   applyTheme(child.theme);
-  const summary = yearSummary('maths', progress, year);
+  const summary = yearSummary(subject, progress, year);
   const a = summary.areas.find((x) => x.key === area);
   if (!a) { onBack(); return; }
   show(screen({ title: a.name, onBack },

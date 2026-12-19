@@ -26,7 +26,7 @@
 //   level: 4,                      fixed level when adaptive is false
 //   nextQuestion: ({ index, level }) => question   (see js/engine/questions.js)
 //   onExit: () => {}               back to the subject page
-// Lessons (js/screens/maths/lesson.js) also use these, all optional:
+// Lessons (js/screens/lessons/lesson.js) also use these, all optional:
 //   result: ({ right, total, finished }) => ({ title, titleId, lines, bonusStars, againLabel, payload })
 //     title and titleId replace the end message, lines are extra end screen nodes, bonusStars are
 //     added to the stars shown (paid separately in payload), againLabel renames Play again, and

@@ -1,7 +1,8 @@
-// One Maths lesson (Maths progression Step 3, agreed with Scott 19 Dec 2026).
+// One lesson in any subject (Maths progression Step 3, agreed with Scott 19 Dec 2026; shared by
+// English and Science the same day).
 // Runs through the shared runner (js/engine/runner.js), so every answer type, hints, read aloud,
 // the time limit and quiet hours (guardPlay), "Stop now?" and the device Back button all work as
-// in Topic practice. Differences: LESSON.questions questions, all at LESSON_LEVEL (no easier or
+// in Topic practice. Differences: LESSON.questions questions, all at the subject's lesson level (no easier or
 // harder during the lesson), and a pass needs passMarkFor() right FIRST time (a right second try
 // counts as wrong, as everywhere). A failed lesson can be tried again straight away.
 //
@@ -11,26 +12,25 @@
 import { el } from '../../ui.js';
 import { icon, featherPicture } from '../../icons.js';
 import { runActivity } from '../../engine/runner.js';
-import { topicQuestion, findTopic } from '../../content/maths/topics/index.js';
 import { LESSON, lessonStars, passMarkFor, feathersFor } from '../../balance.js';
-import { lessonActivity, lessonLevel, lessonsFor, isPass, lessonPassFor, passId, noteLessonLocally, getLessonProgress } from '../../data/lessons.js';
+import { lessonSubject, lessonActivity, lessonLevel, lessonsFor, isPass, lessonPassFor, passId, noteLessonLocally, getLessonProgress } from '../../data/lessons.js';
 import { LESSON_END } from '../../data/feedback-messages.js';
 import { localDay } from '../../data/progress.js';
 import { completesToday, markPlayed, todayBonusFor, markBonusPaid } from '../../data/today.js';
 
-const SUBJECT = 'maths';
-
 // progress: from getLessonProgress (the board passes it; fetched here if not given).
 // onExit: Finish, Back and "Stop now?" all go here.
-export async function startLesson(child, topicId, { progress = null, onExit } = {}) {
-  const stars = lessonStars(SUBJECT);
-  const topic = findTopic(topicId);
+export async function startLesson(subject, child, topicId, { progress = null, onExit } = {}) {
+  const S = lessonSubject(subject);
+  const stars = lessonStars(subject);
+  const seen = new Set(); // questions already used in this play (English and Science banks)
+  const topic = S.findTopic(topicId);
   if (!topic) { onExit(); return; }
-  const known = progress || await getLessonProgress(SUBJECT, child.id);
+  const known = progress || await getLessonProgress(subject, child.id);
   const id = passId(topicId);
   const alreadyPassed = known.passed.has(id);
   const best = known.best.get(topicId) || 0;
-  const yearLessons = lessonsFor(SUBJECT, topic.year);
+  const yearLessons = lessonsFor(subject, topic.year);
   const passedInYear = yearLessons.filter((l) => known.passed.has(l.id)).length;
   const passMark = passMarkFor(LESSON.questions);
   const day = localDay();
@@ -41,7 +41,7 @@ export async function startLesson(child, topicId, { progress = null, onExit } = 
     const first = passed && !alreadyPassed;
     const feathers = first ? feathersFor(passedInYear + 1, yearLessons.length) - feathersFor(passedInYear, yearLessons.length) : 0;
     const details = { year: topic.year, score: right, passed, passMark };
-    const setDone = playedToEnd(finished, total) && completesToday(SUBJECT, child.id, topic.year, topicId, day);
+    const setDone = playedToEnd(finished, total) && completesToday(subject, child.id, topic.year, topicId, day);
     let title = LESSON_END.notYet;
     if (passed) title = first ? LESSON_END.pass : LESSON_END.passAgain;
     else if (right === passMark - 1) title = LESSON_END.close;
@@ -51,8 +51,8 @@ export async function startLesson(child, topicId, { progress = null, onExit } = 
     else line = el('p', { class: 'end-note', 'data-audio-id': 'lesson.need' }, `You need ${passMark} right first time to pass.`);
     const lines = [line];
     if (setDone) lines.push(el('p', { class: 'end-today', 'data-audio-id': 'lesson.today_done' }, icon('check'), `Today's lessons done! +${stars.todaysSetDone} bonus stars`));
-    const payload = passed ? { lessonPass: lessonPassFor(SUBJECT, child.id, topicId), details } : { details };
-    if (setDone) payload.extraStars = [todayBonusFor(SUBJECT, child.id, day)];
+    const payload = passed ? { lessonPass: lessonPassFor(subject, child.id, topicId), details } : { details };
+    if (setDone) payload.extraStars = [todayBonusFor(subject, child.id, day)];
     return {
       title: title.text,
       titleId: title.id,
@@ -65,32 +65,32 @@ export async function startLesson(child, topicId, { progress = null, onExit } = 
 
   return runActivity({
     child,
-    subject: SUBJECT,
-    activity: lessonActivity(SUBJECT),
+    subject: subject,
+    activity: lessonActivity(subject),
     title: topic.name,
     topicId,
     mode: 'practice',
     count: LESSON.questions,
     adaptive: false,
-    level: lessonLevel(SUBJECT),
+    level: lessonLevel(subject),
     saveLevels: {}, // a lesson never changes the topic's level
     best,
     details: { lesson: true },
-    nextQuestion: ({ level }) => topicQuestion(topic, level),
+    nextQuestion: ({ level }) => S.question(topic, level, seen),
     result: outcome,
     onFinish: ({ right, total }) => {
       const passed = total === LESSON.questions && isPass(right, LESSON.questions);
       if (total === LESSON.questions) {
-        const setDone = completesToday(SUBJECT, child.id, topic.year, topicId, day);
-        markPlayed(SUBJECT, child.id, topic.year, topicId, day);
-        if (setDone) markBonusPaid(SUBJECT, child.id, day);
+        const setDone = completesToday(subject, child.id, topic.year, topicId, day);
+        markPlayed(subject, child.id, topic.year, topicId, day);
+        if (setDone) markBonusPaid(subject, child.id, day);
       }
-      noteLessonLocally(SUBJECT, child.id, topicId, right, passed);
+      noteLessonLocally(subject, child.id, topicId, right, passed);
       if (passed) known.passed.add(id);
       if (right > best) known.best.set(topicId, right);
     },
     // Play again starts fresh, knowing this result, so a second pass never shows the bonus again.
-    playAgain: () => startLesson(child, topicId, { progress: known, onExit }),
+    playAgain: () => startLesson(subject, child, topicId, { progress: known, onExit }),
     onExit,
   });
 }

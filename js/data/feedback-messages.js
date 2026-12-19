@@ -23,7 +23,7 @@ export const END_MESSAGES = [
   { min: 0, id: 'fb.end.keep', text: 'Keep practising, you are getting there!' },
 ];
 
-// Lesson end screen titles (js/screens/maths/lesson.js).
+// Lesson end screen titles (js/screens/lessons/lesson.js).
 export const LESSON_END = {
   pass: { id: 'fb.lesson.pass', text: 'Lesson passed!' },
   passAgain: { id: 'fb.lesson.pass_again', text: 'Passed again, brilliant!' },
