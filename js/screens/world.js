@@ -37,7 +37,7 @@ import { LOOK, FACT_PICS } from '../content/world/facts.js';
 import { residentGreeting } from '../content/world/owl.js';
 import { icon } from '../icons.js';
 import { inQuietHours } from '../data/usage.js';
-import { dailyState, starsWaiting, collectTasks, handInLost, carrying, setCarrying, lostFor, DAILY_STARS, streakStars, coinFor, coinFound, collectCoin, cheeseFor, cheeseSeen, collectCheese } from '../data/daily.js';
+import { dailyState, starsWaiting, collectTasks, handInLost, carrying, setCarrying, lostFor, DAILY_STARS, coinFor, coinFound, collectCoin, cheeseFor, cheeseSeen, collectCheese } from '../data/daily.js';
 import { localDay } from '../data/progress.js';
 import { bloomCount, lastSeenBloom, setSeenBloom } from '../data/bloom.js';
 import { canSpeak, speak } from '../engine/voice.js';
@@ -488,19 +488,8 @@ export async function showWorld(child, opts = {}) {
       t.done ? el('span', { class: 'notice-star' }, `+${t.stars}`) :
         !t.go ? el('span', { class: 'notice-star notice-star-todo' }, `+${t.stars}`) :
         el('button', { class: 'btn btn-small', onclick: () => { close(); if (t.go !== room.id) enter(t.go, room.id); } }, 'Go')));
-    // The daily streak (js/data/daily.js STREAK) is a short note under the tasks, not a task.
-    let streakNote = null;
-    if (daily && !daily.offline) {
-      const st = daily.streak;
-      streakNote = el('p', { class: 'notice-note' }, st.playedToday
-        ? `Daily streak: day ${st.length}. Done for today! Tomorrow pays ${streakStars(st.length + 1)} stars.`
-        : st.length
-          ? `Daily streak: ${st.length} ${st.length === 1 ? 'day' : 'days'}. Finish any activity today for ${streakStars(st.length + 1)} stars.`
-          : `Daily streak: finish any activity today for ${streakStars(1)} stars.`);
-    }
     close = popup('Today\'s tasks', note,
       el('ul', { class: 'notice-list' }, ...rows),
-      ...(streakNote ? [streakNote] : []),
       el('p', { class: 'notice-bonus' }, all ? `All done! Bonus: +${DAILY_STARS.allTasks} stars.` : `Finish every task for a bonus of ${DAILY_STARS.allTasks} stars.`));
   }
 
