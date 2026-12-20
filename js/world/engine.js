@@ -96,7 +96,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
   const walkable = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !solid[y][x];
 
   // Classmates and the school cat (room.npcs, see npcs.js).
-  const npcs = createNpcs(room, { image: images.npcs, walkable, findPath, onPet });
+  const npcs = createNpcs(room, { image: images.npcs, propsImage: images.props, walkable, findPath, onPet });
 
   // Time of day (rooms with room.daylight): a soft tint, lamps in the evening, fading sunbeams.
   const skyNow = () => (room.daylight ? dayState(worldHour(), Boolean(quiet && quiet())) : null);

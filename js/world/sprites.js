@@ -274,6 +274,7 @@ const DRAWN_BEHAVIOUR = {
   pet_cushion: { block: [0, 0], layer: 'floor' },
   pet_palace: { block: [2, 1] },
   pet_bowls: { block: [0, 0], layer: 'floor' },
+  budgie_perch: { block: [1, 1] },
   // The dorm's pet shop easel sign (drawn after the easel).
   paw_sign: { block: [0, 0], sort: 6 },
   ...Object.fromEntries(['calculator', 'ruler', 'pencil', 'rubber', 'sharpener', 'scissors', 'glue_stick', 'protractor', 'compass', 'pencil_case', 'highlighter', 'stapler'].map((id) => [`supply_${id}`, { block: [0, 0] }])),

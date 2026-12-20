@@ -1403,6 +1403,17 @@ export const DRAWN = [
       rows.forEach((row, y) => [...row].forEach((ch, x) => { if (C[ch]) px(g, C[ch], x, y); }));
     },
   },
+  // Dorm: the budgie's perch stand (12 x 28). The bird itself is drawn by npcs.js on the bar.
+  {
+    name: 'budgie_perch', w: 12, h: 28,
+    draw(g) {
+      const K = '#2b2230', W = '#8c5c34', WL = '#b27a48';
+      px(g, 'rgba(0,0,0,0.16)', 1, 26, 11, 2);
+      px(g, K, 0, 4, 12, 3); px(g, W, 1, 5, 10, 1); px(g, WL, 1, 5, 4, 1);
+      px(g, K, 5, 7, 3, 18); px(g, W, 6, 7, 1, 18);
+      px(g, K, 3, 25, 6, 1); px(g, K, 1, 26, 10, 2); px(g, W, 2, 26, 8, 1); px(g, W, 5, 25, 2, 1);
+    },
+  },
   // The dorm: a white chalk paw on the pet shop easel (7 x 8).
   {
     name: 'paw_sign', w: 7, h: 8,

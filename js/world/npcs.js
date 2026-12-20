@@ -5,7 +5,10 @@
 // A robot vacuum (kind 'robot', trophy room) trundles round its route like a classmate, drawn in code.
 // Dorm pets (kind 'pet', species cat or dog) run over to greet the child on arrival, then wander and
 // nap like the school cat. Tapping one calls onPet (feed and play); care(id, what) makes it eat or play.
+// The budgie (on its perch) and the fish (in their tank) stay in their place (d.place, tiles) and are
+// drawn here over the perch and tank props: they flutter or dart about on arrival and when played with.
 import { TILE } from './sprites.js';
+import { PROP_AT } from './atlas.js';
 
 const KID = { w: 16, h: 32, frames: 6, order: ['right', 'up', 'left', 'down'] };
 const KID_SPEED = 26; // pixels per second, slower than the goshawk
@@ -36,7 +39,7 @@ const sideOnly = (n) => n.kind === 'cat' || n.kind === 'pet';
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-export function createNpcs(room, { image, walkable, findPath, onPet }) {
+export function createNpcs(room, { image, propsImage, walkable, findPath, onPet }) {
   const tileOf = (n) => ({ x: Math.floor(n.x / TILE), y: Math.floor(n.y / TILE) });
   const centre = (t) => ({ x: t.x * TILE + TILE / 2, y: t.y * TILE + TILE / 2 });
   const list = (image ? room.npcs || [] : []).map((d, i) => {
@@ -64,6 +67,14 @@ export function createNpcs(room, { image, walkable, findPath, onPet }) {
 
   // A dorm pet starts on its nap tile and runs over to greet the child straight away.
   function makePet(d) {
+    if (d.place) {
+      // Budgie or fish: fixed in place, greeting with a flutter or a dart round the tank.
+      return {
+        kind: 'pet', species: d.species, id: d.id, name: d.name, fixed: true, place: d.place,
+        x: d.place.x * TILE + TILE, y: d.place.y * TILE + TILE * 1.5, state: 'idle', clock: 0, moving: false,
+        hearts: 2200, hop: 1800, eat: 0, hold: 0, path: [], dir: 'right',
+      };
+    }
     const c = centre(d.spot);
     return {
       kind: 'pet', species: d.species, id: d.id, name: d.name, spot: d.spot, drop: d.spot,
@@ -200,6 +211,7 @@ export function createNpcs(room, { image, walkable, findPath, onPet }) {
     const ms = dt * 1000;
     n.clock += ms;
     if (n.hearts > 0) n.hearts -= ms;
+    if (n.fixed) { if (n.hop > 0) n.hop -= ms; if (n.eat > 0) { n.eat -= ms; if (n.eat <= 0) n.hearts = 1600; } return; }
     if (n.hop > 0) { n.hop -= ms; n.moving = false; if (n.hop <= 0) { n.state = 'wander'; n.wait = rand(1500, 3000); } return; }
     if (n.state === 'eat') {
       if (n.path.length) { step(n, dt, CAT_SPEED + 10); return; }
@@ -228,6 +240,7 @@ export function createNpcs(room, { image, walkable, findPath, onPet }) {
   function care(id, what, player) {
     const n = list.find((k) => k.kind === 'pet' && k.id === id);
     if (!n) return;
+    if (n.fixed) { if (what === 'feed') n.eat = EAT_MS; else { n.hop = PLAY_MS; n.hearts = PLAY_MS; } return; }
     if (n.state === 'nap') { const c = centre(n.drop); n.x = c.x; n.y = c.y; }
     n.hold = 0; n.homing = false; n.path = [];
     if (what === 'feed' && n.bowls) {
@@ -320,7 +333,55 @@ export function createNpcs(room, { image, walkable, findPath, onPet }) {
     ctx.globalAlpha = 1;
   }
 
+  // Where a fixed pet's prop sits (the same sum as the engine uses for props), in world pixels.
+  function fixedAt(n) {
+    if (n.species === 'fish') return { x: n.place.x * TILE, y: n.place.y * TILE, w: 32, h: 32 };
+    return { x: n.place.x * TILE + 2, y: n.place.y * TILE + 4, w: 12, h: 28 };
+  }
+
+  // The budgie, 12 x 8, drawn a pixel at a time. wings: 0 folded, 1 up.
+  const BIRD = ['....kkk.....', '...kyyyk....', '...kyykyo...', '..kgyyyk....', '..kggggGk...', '..kgGgggk...', '...kgggk....', '....kGk.....'];
+  const BIRD_UP = ['....kkk.....', '...kyyyk....', 'kk.kyykyo...', 'kgkgyyyk....', '.kgggggGk...', '..kgGgggk...', '...kgggk....', '....kGk.....'];
+  const BIRD_C = { k: '#2b2230', y: '#f6d646', o: '#f08c28', g: '#5cbe5a', G: '#378c46' };
+  function drawBird(ctx, x, y, up) {
+    (up ? BIRD_UP : BIRD).forEach((row, j) => [...row].forEach((ch, i) => {
+      if (!BIRD_C[ch]) return;
+      ctx.fillStyle = BIRD_C[ch];
+      ctx.fillRect(x + i, y + j, 1, 1);
+    }));
+  }
+
+  function drawFixed(n, ctx, now) {
+    const a = fixedAt(n);
+    if (n.species === 'fish') {
+      // The pack's tank animation, faster when the fish are excited.
+      const quick = n.hop > 0 || n.eat > 0;
+      const t = PROP_AT[`fish_tank_${Math.floor(now / (quick ? 70 : 170)) % 8}`];
+      if (t && propsImage) ctx.drawImage(propsImage, t.sx, t.sy, t.w, t.h, a.x, a.y, t.w, t.h);
+      if (n.eat > 0) {
+        // Food flakes drifting down from the top of the tank.
+        ctx.fillStyle = '#e8b062';
+        for (let i = 0; i < 5; i++) ctx.fillRect(a.x + 7 + i * 4, a.y + 16 + Math.floor(((now / 60) + i * 7) % 12), 1, 1);
+      }
+      if (n.hop > 0) {
+        // Bubbles rising.
+        ctx.fillStyle = 'rgba(220, 245, 255, 0.85)';
+        for (let i = 0; i < 4; i++) ctx.fillRect(a.x + 6 + i * 6, a.y + 28 - Math.floor(((now / 45) + i * 9) % 14), 1, 1);
+      }
+      drawHearts({ ...n, x: a.x + 16 }, ctx, now, a.y + 10);
+      return;
+    }
+    const flutter = n.hop > 0;
+    const up = flutter && Math.floor(now / 90) % 2 === 0;
+    const lift = flutter ? Math.round(Math.abs(Math.sin(now / 130)) * 4) : 0;
+    const peck = n.eat > 0 && Math.floor(now / 260) % 2 === 0 ? 1 : 0;
+    if (n.eat > 0) { ctx.fillStyle = '#c89a52'; ctx.fillRect(a.x + 8, a.y + 5, 1, 1); ctx.fillRect(a.x + 10, a.y + 5, 1, 1); }
+    drawBird(ctx, a.x, a.y - 4 - lift + peck, up);
+    drawHearts({ ...n, x: a.x + 6 }, ctx, now, a.y - 6 - lift);
+  }
+
   function drawPet(n, ctx, now) {
+    if (n.fixed) return drawFixed(n, ctx, now);
     const dog = n.species === 'dog';
     if (n.state === 'nap') {
       const at = napAt(n);
@@ -345,13 +406,14 @@ export function createNpcs(room, { image, walkable, findPath, onPet }) {
   // Things to draw among the props, sorted by the feet.
   function drawables() {
     return list.map((n) => ({
-      y: sideOnly(n) && n.state === 'nap' ? (n.spot ? n.spot.y + 1 : n.bench.y + (n.bench.h || 1)) * TILE + 1 : n.y + TILE / 2,
+      y: n.fixed ? fixedAt(n).y + fixedAt(n).h + 1 : sideOnly(n) && n.state === 'nap' ? (n.spot ? n.spot.y + 1 : n.bench.y + (n.bench.h || 1)) * TILE + 1 : n.y + TILE / 2,
       draw: (ctx, now) => (n.kind === 'cat' ? drawCat(n, ctx, now) : n.kind === 'pet' ? drawPet(n, ctx, now) : n.kind === 'robot' ? drawRobot(n, ctx, now) : drawKid(n, ctx)),
     }));
   }
 
   // The box a finger can hit, in world pixels (a little generous for small fingers).
   function box(n) {
+    if (n.fixed) { const a = fixedAt(n); return { x: a.x, y: a.y - 6, w: a.w, h: a.h + 6 }; }
     if (sideOnly(n)) {
       if (n.state === 'nap') { const a = napAt(n); const w = NAP_W[n.species] || 48; return { x: a.x + (w > 24 ? 8 : 0), y: a.y, w: w > 24 ? 32 : 24, h: 16 }; }
       return { x: n.x - 9, y: n.y + TILE / 2 - 16, w: 18, h: 16 };

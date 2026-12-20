@@ -416,8 +416,13 @@ export async function showWorld(child, opts = {}) {
       // Pets: the cat and dog live here, with food and water bowls once there is one.
       const pets = petNpcs(r, dorm);
       if (pets.length) {
-        const b = r.petPlaces.bowls;
-        r = { ...r, npcs: [...(r.npcs || []), ...pets], props: [...r.props, { name: 'pet_bowls', x: b.x, y: b.y, ox: 8, oy: 5 }] };
+        const pl = r.petPlaces;
+        const extra = [];
+        // Bowls for the cat and dog, the perch for the budgie, the tank for the fish.
+        if (pets.some((p) => p.species === 'cat' || p.species === 'dog')) extra.push({ name: 'pet_bowls', x: pl.bowls.x, y: pl.bowls.y, ox: 8, oy: 5 });
+        if (pets.some((p) => p.species === 'budgie')) extra.push({ name: 'budgie_perch', x: pl.perch.x, y: pl.perch.y });
+        if (pets.some((p) => p.species === 'fish')) extra.push({ name: 'fish_tank_0', x: pl.tank.x, y: pl.tank.y });
+        r = { ...r, npcs: [...(r.npcs || []), ...pets], props: [...r.props, ...extra] };
       }
       if (decorating) r = { ...r, outlines: r.decor };
     }
@@ -848,8 +853,14 @@ export async function showWorld(child, opts = {}) {
     const g = c.getContext('2d');
     g.imageSmoothingEnabled = false;
     const rows = { cat: 128, dog: 176 };
+    const tank = PROPS.fish_tank_0;
     if (images && rows[kind] !== undefined) g.drawImage(images.npcs, 0, rows[kind], 16, 16, 4, 4, 32, 32);
-    else { g.fillStyle = '#c8c3d6'; g.font = '24px sans-serif'; g.textAlign = 'center'; g.fillText('?', 20, 28); }
+    else if (images && kind === 'fish' && tank) g.drawImage(images.props, tank.sx, tank.sy, tank.w, tank.h, 4, 4, 32, 32);
+    else if (kind === 'budgie') {
+      const B = ['....kkk.....', '...kyyyk....', '...kyykyo...', '..kgyyyk....', '..kggggGk...', '..kgGgggk...', '...kgggk....', '....kGk.....'];
+      const C = { k: '#2b2230', y: '#f6d646', o: '#f08c28', g: '#5cbe5a', G: '#378c46' };
+      B.forEach((row, j) => [...row].forEach((ch, i) => { if (C[ch]) { g.fillStyle = C[ch]; g.fillRect(2 + i * 3, 8 + j * 3, 3, 3); } }));
+    }
     return c;
   }
 
@@ -868,7 +879,7 @@ export async function showWorld(child, opts = {}) {
       const forget = openPopup(() => { if (done) return; done = true; overlay.remove(); resolve(suggest); });
       const overlay = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true' },
         el('div', { class: 'dialog' },
-          el('h2', {}, `Name your ${pet.name.toLowerCase()}`),
+          el('h2', {}, pet.kind === 'fish' ? 'Name your fish' : `Name your ${pet.name.toLowerCase()}`),
           petThumb(pet.kind), input, err,
           el('div', { class: 'row' }, el('button', { class: 'btn', onclick: finish }, 'Welcome home!'))));
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') finish(); });
@@ -882,7 +893,13 @@ export async function showWorld(child, opts = {}) {
     if (busy) return;
     playPop();
     let close = null;
-    const line = el('p', { class: 'dorm-note' }, pet.species === 'dog' ? `${pet.name} wags their tail. They are so happy to see you!` : `${pet.name} purrs and rubs against your legs.`);
+    const LINES = {
+      dog: `${pet.name} wags their tail. They are so happy to see you!`,
+      cat: `${pet.name} purrs and rubs against your legs.`,
+      budgie: `${pet.name} chirps a happy little song.`,
+      fish: `${pet.name} swims up to the glass to say hello.`,
+    };
+    const line = el('p', { class: 'dorm-note' }, LINES[pet.species] || `${pet.name} is happy to see you.`);
     const act = (what) => async () => {
       close();
       if (current) current.care(pet.id, what);

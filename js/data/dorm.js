@@ -80,12 +80,12 @@ export async function saveDorm(child, dorm) {
 }
 
 // ---------- Pets (Part E) ----------
-// Bought with stars at the Dorm shop, then named. One of each kind. The budgie and fish tank
-// arrive in Part E2. Saved in dorm.pets: { cat: { name, arrived } }.
+// Bought with stars at the Dorm shop, then named. One of each kind. The cat and dog wander; the
+// budgie lives on its perch and the fish in their tank. Saved in dorm.pets: { cat: { name, arrived } }.
 export const PETS = [
-  { kind: 'budgie', name: 'Budgie', price: 100, soon: true },
+  { kind: 'budgie', name: 'Budgie', price: 100, names: ['Kiwi', 'Sunny', 'Pip', 'Mango', 'Bluebell'] },
   { kind: 'cat', name: 'Cat', price: 200, names: ['Whiskers', 'Mittens', 'Luna', 'Pepper', 'Socks'] },
-  { kind: 'fish', name: 'Fish tank', price: 200, soon: true },
+  { kind: 'fish', name: 'Fish tank', price: 200, names: ['Bubbles', 'Goldie', 'Splash', 'Finn', 'Coral'] },
   { kind: 'dog', name: 'Dog', price: 500, names: ['Biscuit', 'Buddy', 'Rolo', 'Daisy', 'Scout'] },
 ];
 export const petShopId = (kind) => `dorm_pet_${kind}`;
@@ -114,6 +114,9 @@ export function petNpcs(room, dorm) {
     spot: dorm.spots.pet_bed ? { x: 22, y: 12 } : { x: 20, y: 8 } });
   if (pets.dog) out.push({ kind: 'pet', species: 'dog', id: 'pet_dog', name: pets.dog.name, bowls, wander: WANDER,
     spot: { x: 16, y: 8 } });
+  const places = room.petPlaces || {};
+  if (pets.budgie && places.perch) out.push({ kind: 'pet', species: 'budgie', id: 'pet_budgie', name: pets.budgie.name, place: places.perch });
+  if (pets.fish && places.tank) out.push({ kind: 'pet', species: 'fish', id: 'pet_fish', name: pets.fish.name, place: places.tank });
   return out;
 }
 
