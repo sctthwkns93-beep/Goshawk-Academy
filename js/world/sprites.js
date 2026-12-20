@@ -235,6 +235,7 @@ const DRAWN_BEHAVIOUR = {
   goshawk_statue: { block: [2, 1] },
   music_box: { block: [2, 1] },
   gold_coin: { block: [0, 0], layer: 'floor' },
+  cheese_string: { block: [0, 0], layer: 'floor' },
   museum_star_l: { block: [0, 0] },
   plate_0: { block: [0, 0] },
   plate_1: { block: [0, 0] },

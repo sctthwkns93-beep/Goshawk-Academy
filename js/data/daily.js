@@ -258,8 +258,24 @@ export async function collectCoin(childId, day = localDay()) {
 
 // ---------- The secret cheese string ----------
 // One a day, in a different room and place (the same for every child). It is paid when it is
-// picked up (like the gold coin), and the board then shows the task as done. Rooms and places
-// are chosen in step 2 of app/daily-fish-egg-brief.md.
+// picked up (like the gold coin), and the board then shows the task as done. The board gives no
+// hint, but the cheese string glints now and then so a sharp eye can spot it. Places are open
+// floor tiles that can be walked to and are not doors or spots; the picture is 22 pixels tall, so
+// the tile below each one is open floor too.
+export const CHEESE_PLACES = {
+  atrium: [{ x: 5, y: 9 }, { x: 28, y: 9 }, { x: 16, y: 7 }, { x: 17, y: 20 }, { x: 6, y: 14 }, { x: 28, y: 14 }, { x: 8, y: 19 }, { x: 25, y: 19 }, { x: 16, y: 3 }, { x: 7, y: 5 }],
+  sumerset: [{ x: 10, y: 3 }, { x: 17, y: 3 }, { x: 3, y: 5 }, { x: 15, y: 5 }, { x: 4, y: 9 }, { x: 18, y: 9 }, { x: 11, y: 11 }, { x: 15, y: 13 }, { x: 3, y: 13 }],
+  verbshire: [{ x: 12, y: 3 }, { x: 18, y: 3 }, { x: 10, y: 5 }, { x: 14, y: 5 }, { x: 10, y: 7 }, { x: 20, y: 7 }, { x: 4, y: 10 }, { x: 16, y: 10 }, { x: 22, y: 11 }, { x: 3, y: 6 }],
+  fossil_falls: [{ x: 4, y: 3 }, { x: 10, y: 3 }, { x: 8, y: 5 }, { x: 6, y: 8 }, { x: 19, y: 8 }, { x: 17, y: 9 }, { x: 6, y: 11 }, { x: 10, y: 12 }, { x: 22, y: 6 }],
+  trophy: [{ x: 5, y: 3 }, { x: 22, y: 3 }, { x: 4, y: 8 }, { x: 23, y: 8 }, { x: 8, y: 12 }, { x: 19, y: 12 }, { x: 5, y: 16 }, { x: 22, y: 16 }, { x: 6, y: 20 }, { x: 20, y: 20 }],
+};
+
+// Today's room and tile. Every room is equally likely.
+export function cheeseFor(day = localDay()) {
+  const room = pick(Object.keys(CHEESE_PLACES), day, 'cheeseRoom');
+  return { room, place: pick(CHEESE_PLACES[room], day, 'cheesePlace') };
+}
+
 const cheeseKey = (childId, day) => `goshawk.cheese.${childId}.${day}`;
 
 // Whether this device has already picked it up today (the board also checks the saved stars).

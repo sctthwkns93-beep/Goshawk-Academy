@@ -1170,6 +1170,48 @@ export const DRAWN = [
       px(g, '#fff0b8', 3, 2, 1, 2); px(g, '#c98a1e', 4, 3, 1, 3);
     },
   },
+  // The secret cheese string hidden somewhere in the school each day (js/data/daily.js). Made from
+  // Scott's own drawing (20 Dec 2026), shrunk to 15 x 20 pixels with a hand picked palette and the
+  // same dark outline as the other props. L M S D are cheese from light to dark, R r the red
+  // wrapper, F f the foil.
+  {
+    name: 'cheese_string', w: 17, h: 22,
+    draw(g) {
+      const ROWS = [
+      '...............',
+      '.....SLMMLLLM..',
+      '.....DMMMLLMS..',
+      '..SMLLSMLLMMS..',
+      '..DDSMSMLLMSMM.',
+      '..DMMSSLLMMSSD.',
+      '..MLMSSLLMSSLM.',
+      '.MLMDDSMMSSSSM.',
+      '.MMDDSMSSSMMDD.',
+      '...DSMMMSDMLSD.',
+      '...DMLMMSDSLMD.',
+      '...SLLMSSrSLS..',
+      '.ffSLLMSDrSMS..',
+      '.fFMLLSS...LM..',
+      '.rRMLMSf.......',
+      '.RRDSffF.......',
+      '.RRRRRrf.......',
+      '.RRRRR.........',
+      '..RRrr.........',
+      '...............',
+      ];
+      const COL = { L: '#fdf3c4', M: '#f4de96', S: '#e2c078', D: '#c4924e', R: '#d43a3a', r: '#9e2428', F: '#ced2e0', f: '#969cb0' };
+      const at = (x, y) => (ROWS[y] && ROWS[y][x] && ROWS[y][x] !== '.' ? ROWS[y][x] : null);
+      for (let y = -1; y <= 20; y++) {
+        for (let x = -1; x <= 15; x++) {
+          if (at(x, y)) continue;
+          let near = false;
+          for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (at(x + i, y + j)) near = true;
+          if (near) px(g, K, x + 1, y + 1);
+        }
+      }
+      for (let y = 0; y < 20; y++) for (let x = 0; x < 15; x++) if (at(x, y)) px(g, COL[at(x, y)], x + 1, y + 1);
+    },
+  },
   // Atrium: side-on park benches that face the pond, in the colours of the pack's bench.
   // bench_side_r has its back on the left and faces right; bench_side_l is the mirror image.
   ...[['bench_side_r', false], ['bench_side_l', true]].map(([name, flip]) => ({

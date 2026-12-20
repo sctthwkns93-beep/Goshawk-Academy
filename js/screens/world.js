@@ -37,7 +37,7 @@ import { LOOK, FACT_PICS } from '../content/world/facts.js';
 import { residentGreeting } from '../content/world/owl.js';
 import { icon } from '../icons.js';
 import { inQuietHours } from '../data/usage.js';
-import { dailyState, starsWaiting, collectTasks, handInLost, carrying, setCarrying, lostFor, DAILY_STARS, streakStars, coinFor, coinFound, collectCoin } from '../data/daily.js';
+import { dailyState, starsWaiting, collectTasks, handInLost, carrying, setCarrying, lostFor, DAILY_STARS, streakStars, coinFor, coinFound, collectCoin, cheeseFor, cheeseSeen, collectCheese } from '../data/daily.js';
 import { localDay } from '../data/progress.js';
 import { bloomCount, lastSeenBloom, setSeenBloom } from '../data/bloom.js';
 import { canSpeak, speak } from '../engine/voice.js';
@@ -206,6 +206,7 @@ export async function showWorld(child, opts = {}) {
     if (spot.trophyCase) return openCase(spot);
     if (spot.museum) return openMuseum(spot.museum);
     if (spot.coin) return pickUpCoin();
+    if (spot.cheese) return pickUpCheese();
     if (spot.soon) return comingSoon(spot);
     if (spot.look) {
       experiment(spot);
@@ -386,6 +387,15 @@ export async function showWorld(child, opts = {}) {
   // hidden in quiet hours.
   function dress(r0) {
     let r = r0;
+    // Today's secret cheese string, if it is hidden in this room and not found yet.
+    if (cheeseHidden() && !inQuietHours(child)) {
+      const c = cheeseFor(localDay());
+      if (c.room === r.id) {
+        // The picture is 22 pixels tall (two tiles), so it is placed one tile up to sit on its tile.
+        r = { ...r, props: [...r.props, { name: 'cheese_string', x: c.place.x, y: c.place.y - 1, ox: -8, oy: 0 }],
+          spots: [...(r.spots || []), { id: 'cheese', x: c.place.x, y: c.place.y, w: 1, h: 1, label: 'Pick up the cheese string', cheese: true }] };
+      }
+    }
     if (r.id === 'trophy') {
       r = { ...r, props: [...r.props, ...(earned ? trophyProps(earned) : []), ...museumProps(museum)] };
       // Today's gold coin, if not found yet (hidden in quiet hours, like the other daily things).
@@ -565,6 +575,30 @@ export async function showWorld(child, opts = {}) {
     }, 700);
   }
 
+  // Hidden until it is found (or while the board has not been checked, such as offline).
+  function cheeseHidden() {
+    if (!daily || daily.offline) return false;
+    const t = daily.tasks.find((x) => x.kind === 'cheese');
+    return !!t && !t.done && !cheeseSeen(child.id);
+  }
+
+  // Today's secret cheese string: one star, once a day (js/data/daily.js).
+  function pickUpCheese() {
+    if (busy) return;
+    busy = true;
+    collectCheese(child.id).then((stars) => {
+      busy = false;
+      const t = daily && daily.tasks.find((x) => x.kind === 'cheese');
+      if (t) { t.done = true; t.claimed = true; }
+      playTwinkle();
+      restartHere();
+      popup('You found the secret cheese string!', `Yum! You earned ${stars} star. A new one is hidden somewhere in the school every day.`);
+    }).catch(() => {
+      busy = false;
+      popup('Leave it for now', 'The cheese string cannot be picked up right now. Check the internet connection and try again.');
+    });
+  }
+
   // Today's gold coin: one star, once a day (js/data/daily.js).
   function pickUpCoin() {
     if (busy) return;
@@ -600,7 +634,13 @@ export async function showWorld(child, opts = {}) {
   // Earned trophies catch the light now and then.
   const glints = setInterval(() => {
     if (!canvas.isConnected) { clearInterval(glints); return; }
-    if (!current || busy || room.id !== 'trophy' || !current.glint) return;
+    if (!current || busy || !current.glint) return;
+    // The secret cheese string glints now and then, in whichever room it is hiding.
+    if (cheeseHidden() && !inQuietHours(child) && Math.random() < 0.3) {
+      const c = cheeseFor(localDay());
+      if (c.room === room.id) current.glint(c.place.x * 16 + 8, c.place.y * 16 + 2);
+    }
+    if (room.id !== 'trophy') return;
     // The hidden coin glints every few seconds, so a sharp eye can spot it.
     if (coinHidden && !inQuietHours(child) && Math.random() < 0.3) { const at = coinFor(localDay()); current.glint(at.x * 16 + 10, at.y * 16 + 6); }
     if (!earned) return;
