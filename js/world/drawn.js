@@ -1344,4 +1344,14 @@ export const DRAWN = [
       for (const x of [12, 30]) { px(g, '#8c6034', x, 2); px(g, '#8c6034', x + 4, 5); }
     },
   },
+  // The dorm: a white chalk paw on the pet shop easel (7 x 8).
+  {
+    name: 'paw_sign', w: 7, h: 8,
+    draw(g) {
+      const C = '#f6f3ea';
+      for (const x of [1, 3, 5]) px(g, C, x, 0, 1, 2);
+      px(g, C, 0, 2, 1, 2); px(g, C, 6, 2, 1, 2);
+      px(g, C, 2, 3, 3, 2); px(g, C, 1, 5, 5, 2); px(g, C, 2, 7); px(g, C, 4, 7);
+    },
+  },
 ];

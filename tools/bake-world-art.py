@@ -35,6 +35,7 @@ SHEET = {
     'fish': I16 + 'Theme_Sorter/9_Fishing_16x16.png',
     'bath': I16 + 'Theme_Sorter/3_Bathroom_16x16.png',
     'shop': I16 + 'Theme_Sorter/21_Clothing_Store.png',
+    'bdr': I16 + 'Theme_Sorter/4_Bedroom_16x16.png',
     'glassdoor': PACK + '/3_Animated_objects/16x16/spritesheets/animated_door_glass_double.png',
 }
 _cache = {}
@@ -200,6 +201,16 @@ PROPS = {
     'bath_mirror_gold': ('shop', 48, 288, 48, 32, {'trim': True, 'largest': True}),
     'clothes_rail': ('shop', 144, 248, 48, 40, {'trim': True, 'largest': True}),
     'rug_white': ('bath', 0, 448, 32, 32, {'trim': True, 'largest': True}),
+    # The dorm (agreed with Scott 20 Dec 2026, app/dorm-design.md): bed, bedside drawers, and the
+    # decoration shop pieces (desk, lamps, shelf, framed pictures).
+    'dorm_bed': ('bdr', 192, 336, 32, 48, {'trim': True, 'largest': True}),
+    'dorm_nightstand': ('bdr', 96, 160, 16, 32, {'trim': True, 'largest': True}),
+    'dorm_desk': ('liv', 48, 176, 32, 32, {'trim': True, 'largest': True}),
+    'dorm_lamp_table': ('bdr', 224, 1296, 16, 32, {'trim': True, 'largest': True}),
+    'dorm_lamp_floor': ('liv', 208, 192, 16, 48, {'trim': True, 'largest': True}),
+    'dorm_shelf': ('bdr', 64, 1312, 32, 32, {'trim': True, 'largest': True}),
+    'dorm_frame_a': ('liv', 0, 416, 16, 32, {'trim': True, 'largest': True}),
+    'dorm_frame_b': ('liv', 16, 416, 16, 32, {'trim': True, 'largest': True}),
     'rug_mat': ('bath', 32, 448, 32, 32, {'trim': True, 'largest': True}),
 }
 

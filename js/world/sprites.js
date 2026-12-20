@@ -151,6 +151,16 @@ const BEHAVIOUR = {
   clothes_rail: { block: [2, 1] },
   rug_white: { block: [0, 0], layer: 'floor' },
   rug_mat: { block: [0, 0], layer: 'floor' },
+  // The dorm (app/dorm-design.md). The bed and bedside drawers are fixed; the rest are decoration
+  // shop pieces (Part D). A table lamp sits on top of the desk or drawers (sort draws it after them).
+  dorm_bed: { block: [2, 3] },
+  dorm_nightstand: { block: [1, 1] },
+  dorm_desk: { block: [2, 1] },
+  dorm_lamp_table: { block: [0, 0], sort: 4 },
+  dorm_lamp_floor: { block: [1, 1] },
+  dorm_shelf: { block: [2, 1] },
+  dorm_frame_a: { block: [0, 0], layer: 'wall' },
+  dorm_frame_b: { block: [0, 0], layer: 'wall' },
 };
 
 // How each code drawn prop (drawn.js) behaves, same meaning as BEHAVIOUR.
@@ -259,6 +269,8 @@ const DRAWN_BEHAVIOUR = {
   big_mirror: { block: [3, 1] },
   shower: { block: [2, 2], lift: 1, sort: -1 },
   changing_bench: { block: [3, 1] },
+  // The dorm's pet shop easel sign (drawn after the easel).
+  paw_sign: { block: [0, 0], sort: 6 },
   ...Object.fromEntries(['calculator', 'ruler', 'pencil', 'rubber', 'sharpener', 'scissors', 'glue_stick', 'protractor', 'compass', 'pencil_case', 'highlighter', 'stapler'].map((id) => [`supply_${id}`, { block: [0, 0] }])),
 };
 

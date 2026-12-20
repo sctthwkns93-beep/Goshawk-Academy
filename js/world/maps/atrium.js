@@ -54,7 +54,7 @@ export const ATRIUM = {
     // Back wall of the hall: tall windows, the trophy room door (left) and a coming soon door (right).
     // Left of the back wall: the school notice board and a locker row on the right.
     { name: 'notice_board', x: 7, y: 4 },
-    // The left back door leads to the trophy room, the right one to the changing room. Each hall door
+    // The left back door leads to the trophy room, the right one to the dorm. Each hall door
     // has a fixed sign above it (sign on its spot below), so the walls beside them are kept clear.
     { name: 'door_wood', x: 16, y: 4, ox: -8, oy: 9 },
     { name: 'door_wood', x: 25, y: 4, ox: -8, oy: 9 },
@@ -189,7 +189,7 @@ export const ATRIUM = {
     { id: 'to_fossil_falls', x: 38, y: 10, w: 1, h: 2, go: 'fossil_falls', label: 'Go into Science', tag: 'Science', colour: 'science', sign: [38.5, 10.1] },
     { id: 'to_verbshire', x: 20, y: 0, w: 2, h: 2, go: 'verbshire', label: 'Go into English', tag: 'English', colour: 'english', sign: [21, 0.5] },
     { id: 'to_trophy', x: 16, y: 4, w: 1, h: 2, go: 'trophy', label: 'Go into the Trophy room', tag: 'Trophy room', colour: 'trophy', sign: [16.5, 4.4] },
-    { id: 'to_bathroom', x: 25, y: 4, w: 1, h: 2, go: 'bathroom', label: 'Go into the Changing room', tag: 'Changing room', colour: 'bathroom', sign: [25.5, 4.4] },
+    { id: 'to_bathroom', x: 25, y: 4, w: 1, h: 2, go: 'bathroom', label: 'Go into the Dorm', tag: 'Dorm', colour: 'bathroom', sign: [25.5, 4.4] },
     // Arcade cabinets: each pair is a spot ready to be wired to a mini game later.
     { id: 'game_1', x: 12, y: 4, w: 2, h: 1, soon: true, label: 'Look at the arcade machines', popup: 'game' },
     { id: 'game_2', x: 28, y: 4, w: 2, h: 1, soon: true, label: 'Look at the arcade machines', popup: 'game' },

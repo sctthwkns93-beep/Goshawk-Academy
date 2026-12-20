@@ -133,8 +133,12 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
         } else if (c === 'W') {
           const top = y === 0 || room.grid[y - 1][x] !== 'W';
           // The middle column of the wall block repeats cleanly; the outer two hold end lines.
-          const sx = (wall.col + 1) * TILE;
-          const sy = (wall.row + (top ? 0 : 1)) * TILE;
+          // A room can use a different wall in part of it (room.wallAreas: x, w, wall), for example
+          // the tiled bathroom corner of the dorm.
+          const wa = (room.wallAreas || []).find((a) => x >= a.x && x < a.x + a.w);
+          const wl = wa ? WALLS[wa.wall] : wall;
+          const sx = (wl.col + 1) * TILE;
+          const sy = (wl.row + (top ? 0 : 1)) * TILE;
           g.drawImage(images.room, sx, sy, TILE, TILE, x * TILE, y * TILE, TILE, TILE);
         }
       }

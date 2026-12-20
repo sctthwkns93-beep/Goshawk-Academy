@@ -28,6 +28,8 @@ export const TINTS = {
   shower: { map: { '#b8a8a0': 'base' } },
   bath_locker_blue: { map: BATH_LOCKER },
   bath_locker_blue2: { map: BATH_LOCKER },
+  // Dorm: the stripes on the bed cover (the pale cover and pillow stay as they are).
+  dorm_bed: { map: { '#50a7e8': 'light', '#4995e3': 'base', '#4280dd': 'dark', '#3d56d2': 'deep' } },
   // Every classroom: the rim of the wall clock (not the dots on its face).
   // The clock is drawn with soft blended edges, so its outer ring is recoloured by brightness.
   clock_wall: { byLight: true, where: (x, y) => Math.hypot(x - 6.5, y - 6.5) > 4.6 },
