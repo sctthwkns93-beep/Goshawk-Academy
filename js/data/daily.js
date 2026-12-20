@@ -1,8 +1,12 @@
-// Daily hooks in the atrium (Phase E): three tasks on the notice board and a lost property item.
+// Daily hooks in the atrium (Phase E): tasks on the notice board and a lost property item.
 // Rules agreed with Scott (16 Dec 2026): three tasks a day that each need a real learning
 // activity, 1 star each plus a small bonus for all three; one lost item a day to find and hand
 // in at the reception desk for a small fixed reward. Nothing here counts towards the daily time
 // limit, and the board tasks and the lost item are hidden in quiet hours.
+//
+// Two extra tasks (Scott, 20 Dec 2026): "Catch a fish" (done by a saved fishing round with at
+// least one fish) and "Find the secret cheese string" (hidden in a different room each day).
+// The bonus needs every task shown. The fish task is left out when plaza games are switched off.
 //
 // No extra database table is needed. A task is done when a session for it was saved today
 // (or is waiting in the outbox). Rewards are star_transactions with an id made from the child,
@@ -86,8 +90,12 @@ export const LOST_PLACES = [
 
 const pick = (list, day, salt) => list[hash(day + salt) % list.length];
 
-export function tasksFor(day) {
-  return ['maths', 'english', 'science'].map((subject) => ({ subject, ...pick(POOLS[subject], day, subject) }));
+export function tasksFor(day, { plaza = true } = {}) {
+  const learning = ['maths', 'english', 'science'].map((subject) => ({ subject, stars: DAILY_STARS.task, ...pick(POOLS[subject], day, subject) }));
+  const extras = [];
+  if (plaza) extras.push({ subject: 'plaza', kind: 'fish', id: 'fish', text: 'Catch a fish at the pond', go: 'atrium', stars: DAILY_STARS.fish });
+  extras.push({ subject: 'hunt', kind: 'cheese', id: 'cheese', text: 'Find the secret cheese string', go: null, stars: DAILY_STARS.cheese });
+  return [...learning, ...extras];
 }
 
 export function lostFor(day) {
@@ -122,18 +130,26 @@ function pendingSessions(childId, day) {
   } catch { return []; }
 }
 
+// A fishing round with at least one fish that is still waiting in the outbox.
+function pendingFish(childId, day) {
+  try {
+    return JSON.parse(localStorage.getItem('goshawk.outbox') || '[]')
+      .some((p) => p.childId === childId && p.day === day && p.activity === 'game_fishing' && p.details && p.details.fish > 0);
+  } catch { return false; }
+}
+
 // Everything the notice board and the lost item need for today. Never throws: offline, it
 // shows today's tasks as not yet checked.
-export async function dailyState(childId, now = new Date()) {
+export async function dailyState(childId, now = new Date(), { plaza = true } = {}) {
   const day = localDay(now);
-  const tasks = tasksFor(day).map((t) => ({ ...t, done: false, claimed: false }));
+  const tasks = tasksFor(day, { plaza }).map((t) => ({ ...t, done: false, claimed: false }));
   const lost = lostFor(day);
   const state = { day, tasks, lost, lostReturned: false, bonusClaimed: false, offline: false,
     streak: { length: 0, playedToday: false, claimed: false } };
   try {
     const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const [sessions, stars] = await Promise.all([
-      supabase.from('sessions').select('subject, activity, questions, duration_seconds')
+      supabase.from('sessions').select('subject, activity, questions, duration_seconds, fish:details->>fish')
         .eq('child_id', childId).gte('started_at', midnight.toISOString()),
       supabase.from('star_transactions').select('ref').eq('child_id', childId).like('ref', `daily:${day}:%`),
     ]);
@@ -142,9 +158,12 @@ export async function dailyState(childId, now = new Date()) {
     const done = sessions.data.filter((s) => s.questions > 0 || s.duration_seconds >= 30)
       .concat(pendingSessions(childId, day));
     const claimed = new Set(stars.data.map((r) => r.ref));
+    const fished = sessions.data.some((s) => s.activity === 'game_fishing' && Number(s.fish) > 0) || pendingFish(childId, day);
     for (const t of tasks) {
-      t.done = done.some((s) => s.subject === t.subject && (!t.activities || t.activities.includes(s.activity)));
       t.claimed = claimed.has(ref(day, t.id));
+      if (t.kind === 'fish') t.done = fished;
+      else if (t.kind === 'cheese') { t.done = t.claimed || cheeseSeen(childId, day); t.claimed = t.done; } // paid when picked up, never at the board
+      else t.done = done.some((s) => s.subject === t.subject && (!t.activities || t.activities.includes(s.activity)));
     }
     state.bonusClaimed = claimed.has(ref(day, 'all'));
     state.lostReturned = claimed.has(ref(day, 'lost'));
@@ -180,9 +199,9 @@ export async function collectTasks(childId, state) {
   let added = 0;
   for (const t of state.tasks) {
     if (t.done && !t.claimed) {
-      await pay(childId, state.day, t.id, DAILY_STARS.task);
+      await pay(childId, state.day, t.id, t.stars);
       t.claimed = true;
-      added += DAILY_STARS.task;
+      added += t.stars;
     }
   }
   if (state.streak.playedToday && !state.streak.claimed) {
@@ -235,4 +254,22 @@ export async function collectCoin(childId, day = localDay()) {
   await pay(childId, day, 'coin', DAILY_STARS.coin);
   try { localStorage.setItem(coinKey(childId, day), '1'); } catch { /* not important */ }
   return DAILY_STARS.coin;
+}
+
+// ---------- The secret cheese string ----------
+// One a day, in a different room and place (the same for every child). It is paid when it is
+// picked up (like the gold coin), and the board then shows the task as done. Rooms and places
+// are chosen in step 2 of app/daily-fish-egg-brief.md.
+const cheeseKey = (childId, day) => `goshawk.cheese.${childId}.${day}`;
+
+// Whether this device has already picked it up today (the board also checks the saved stars).
+export function cheeseSeen(childId, day = localDay()) {
+  try { return localStorage.getItem(cheeseKey(childId, day)) === '1'; } catch { return false; }
+}
+
+// Pick up today's cheese string. Needs a connection; paying twice is impossible (fixed id).
+export async function collectCheese(childId, day = localDay()) {
+  await pay(childId, day, 'cheese', DAILY_STARS.cheese);
+  try { localStorage.setItem(cheeseKey(childId, day), '1'); } catch { /* not important */ }
+  return DAILY_STARS.cheese;
 }

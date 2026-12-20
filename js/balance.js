@@ -82,8 +82,10 @@ export const TODAY = {
 
 // Daily notice board in the atrium. Moved here from js/data/daily.js; amounts unchanged.
 export const DAILY_STARS = {
-  task: 1, // each finished task
-  allTasks: 2, // bonus when all three are finished
+  task: 1, // each finished learning task
+  fish: 1, // the daily "Catch a fish" task
+  cheese: 1, // the secret cheese string, found in a different room each day
+  allTasks: 2, // bonus when every task on the board is finished
   lost: 3, // handing in the lost item
   coin: 1, // the gold coin hidden in the trophy room
 };

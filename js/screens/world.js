@@ -452,13 +452,13 @@ export async function showWorld(child, opts = {}) {
     }
   }
 
-  // The notice board: today's three tasks, collecting any stars waiting.
+  // The notice board: today's tasks, collecting any stars waiting.
   async function openBoard() {
     if (busy) return;
     busy = true;
     let note = '';
     try {
-      daily = await dailyState(child.id);
+      daily = await dailyState(child.id, new Date(), { plaza: child.plaza_games_on !== false });
       if (daily.offline) note = 'Could not check your tasks. Check the internet connection.';
       else if (starsWaiting(daily)) {
         const stars = await collectTasks(child.id, daily);
@@ -475,7 +475,8 @@ export async function showWorld(child, opts = {}) {
     const rows = (daily ? daily.tasks : []).map((t) => el('li', { class: `notice-task${t.done ? ' is-done' : ''}` },
       el('span', { class: 'notice-tick', 'aria-hidden': 'true' }, t.done ? '✓' : ''),
       el('span', { class: 'notice-text' }, t.text),
-      t.done ? el('span', { class: 'notice-star' }, `+${DAILY_STARS.task}`) :
+      t.done ? el('span', { class: 'notice-star' }, `+${t.stars}`) :
+        !t.go ? el('span', { class: 'notice-star notice-star-todo' }, `+${t.stars}`) :
         el('button', { class: 'btn btn-small', onclick: () => { close(); if (t.go !== room.id) enter(t.go, room.id); } }, 'Go')));
     // The daily streak: stars for every day in a row (js/data/daily.js STREAK).
     if (daily && !daily.offline) {
@@ -492,7 +493,7 @@ export async function showWorld(child, opts = {}) {
     }
     close = popup('Today\'s tasks', note,
       el('ul', { class: 'notice-list' }, ...rows),
-      el('p', { class: 'notice-bonus' }, all ? `All done! Bonus: +${DAILY_STARS.allTasks} stars.` : `Finish all three for a bonus of ${DAILY_STARS.allTasks} stars.`));
+      el('p', { class: 'notice-bonus' }, all ? `All done! Bonus: +${DAILY_STARS.allTasks} stars.` : `Finish every task for a bonus of ${DAILY_STARS.allTasks} stars.`));
   }
 
   // A simple popup with an OK button. Returns a function that closes it.
@@ -722,7 +723,7 @@ export async function showWorld(child, opts = {}) {
 
   try {
     let look;
-    [images, daily, bloom, look] = await Promise.all([loadImages(), dailyState(child.id).catch(() => null), bloomCount(child),
+    [images, daily, bloom, look] = await Promise.all([loadImages(), dailyState(child.id, new Date(), { plaza: child.plaza_games_on !== false }).catch(() => null), bloomCount(child),
       characterSheets(characterOf(child)).catch(() => null)]);
     // The child's own character walks the school (the stand-in walker if their layers fail to load).
     if (look) images = { ...images, idle: look.idle, run: look.run };
