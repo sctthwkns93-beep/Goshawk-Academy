@@ -27,6 +27,7 @@ export const LETTER = {
 export const LINES = {
   'tour.front': 'Welcome to Goshawk Academy!',
   'tour.hall': 'This is the hall. Every classroom starts here.',
+  'tour.notice': 'The notice board. Daily tasks earn bonus stars, and there is a secret to find every day.',
   'tour.maths': 'The Maths room. Times tables, problems and quick-fire sums.',
   'tour.english': 'The English room, for reading, spelling and writing.',
   'tour.science': 'The Science room. Try experiments and find out how things work.',
@@ -86,6 +87,9 @@ export const OUTSIDE = {
 export const STOPS = [
   { id: 'hall', room: 'atrium', title: 'The hall', caption: 'tour.hall', seconds: 7.5, zoom: 0.85, sound: 'water',
     path: [{ at: 0, x: 17, y: 21 }, { at: 3.6, x: 17, y: 12 }, { at: 7.5, x: 17, y: 6 }] },
+  // Still in the hall (no fade): a quick look at the notice board, added 20 Dec 2026.
+  { id: 'notice', room: 'atrium', caption: 'tour.notice', seconds: 5, sound: 'sparkle', sparkle: 'notice',
+    path: [{ at: 0, x: 17, y: 6 }, { at: 3.5, x: 6, y: 6 }, { at: 5, x: 5, y: 6 }] },
   { id: 'maths', room: 'sumerset', title: 'Maths', caption: 'tour.maths', seconds: 7, sound: 'chalk',
     path: [{ at: 0, x: 19, y: 8 }, { at: 3.5, x: 11, y: 4 }, { at: 7, x: 5, y: 10 }] },
   { id: 'english', room: 'verbshire', title: 'English', caption: 'tour.english', seconds: 7, sound: 'page',
