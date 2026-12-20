@@ -88,7 +88,7 @@ export const STOPS = [
   { id: 'hall', room: 'atrium', title: 'The hall', caption: 'tour.hall', seconds: 7.5, zoom: 0.85, sound: 'water',
     path: [{ at: 0, x: 17, y: 21 }, { at: 3.6, x: 17, y: 12 }, { at: 7.5, x: 17, y: 6 }] },
   // Still in the hall (no fade): a quick look at the notice board, added 20 Dec 2026.
-  { id: 'notice', room: 'atrium', caption: 'tour.notice', seconds: 5, sound: 'sparkle', sparkle: 'notice',
+  { id: 'notice', room: 'atrium', caption: 'tour.notice', seconds: 5, sound: 'sparkle', sparkle: 'notice', glow: 'notice',
     path: [{ at: 0, x: 17, y: 6 }, { at: 3.5, x: 6, y: 6 }, { at: 5, x: 5, y: 6 }] },
   { id: 'maths', room: 'sumerset', title: 'Maths', caption: 'tour.maths', seconds: 7, sound: 'chalk',
     path: [{ at: 0, x: 19, y: 8 }, { at: 3.5, x: 11, y: 4 }, { at: 7, x: 5, y: 10 }] },

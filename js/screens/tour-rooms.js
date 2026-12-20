@@ -113,6 +113,7 @@ export async function prepareRooms({ audio, skippable = false }) {
 
   let world = null;
   let openId = null;    // the room on screen
+  let tourSpots = [];   // copies of the room's spots, so a stop can show a spot's "!" without touching ROOMS
   const look = (stop, s) => {
     const at = along(stop.path || [], s);
     if (at && world) world.aim(at.x * TILE + TILE / 2, at.y * TILE + TILE / 2);
@@ -121,7 +122,8 @@ export async function prepareRooms({ audio, skippable = false }) {
     if (world) world.stop();
     openId = stop.room;
     const first = along(stop.path || [], 0) || ROOMS[stop.room].start;
-    world = createWorld(canvas, images, ROOMS[stop.room], {
+    tourSpots = (ROOMS[stop.room].spots || []).map((sp) => ({ ...sp, glow: false }));
+    world = createWorld(canvas, images, { ...ROOMS[stop.room], spots: tourSpots }, {
       tour: true,
       zoom: stop.zoom || 1,
       entry: { x: Math.floor(first.x), y: Math.floor(first.y), dir: 'up' },
@@ -167,6 +169,8 @@ export async function prepareRooms({ audio, skippable = false }) {
         sparkles = 0;
         const changed = stop.room !== openId;
         if (changed) openRoom(stop);
+        // A stop can show the bouncing "!" over one spot (the notice board), as it looks in the school.
+        for (const sp of tourSpots) sp.glow = Boolean(stop.glow) && sp.id === stop.glow;
         fade.classList.remove('on');
         fading = false;
         if (stop.title) { title.textContent = stop.title; title.classList.add('on'); shownTitle = true; }
