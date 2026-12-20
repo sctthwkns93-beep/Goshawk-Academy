@@ -12,6 +12,7 @@ import { SORT_SETS } from '../content/science/sort.js';
 import { groupWords } from '../data/spelling.js';
 import { getAllTopicProgress, localDay } from '../data/progress.js';
 import { loadOverview } from './parent-overview.js';
+import { DECOR, PETS, dormOf, petsOf } from '../data/dorm.js';
 import { getSessions, hasOlderSessions, getHighlights, activityName, minutesText, scoreText } from '../data/reports.js';
 
 const HISTORY_DAYS = 30;
@@ -197,6 +198,7 @@ async function loadProgress(child, body, { subject, report, year, changeYear, ch
           ? el('ul', { class: 'report-list' }, ...next.map((r) => topicLine(r, r.status === 'new' ? 'Not started yet' : `${pct(r.share)} (${STATUS[r.status].text.toLowerCase()})`)))
           : el('p', { class: 'muted' }, 'Every topic is mastered. Brilliant!'))),
     subject === 'english' ? spellingCard(progress) : null,
+    dormCard(child),
     el('section', { class: 'card' },
       el('h2', {}, `All Year ${year} ${subjectWord} topics`),
       ...(typeof report.areas === 'function' ? report.areas(year) : report.areas).map((area) => {
@@ -229,6 +231,26 @@ function spellingCard(progress) {
       ? el('div', { class: 'tricky-words' }, ...tricky.slice(0, MAX_TRICKY).map((w) => el('span', { class: 'tricky-word' }, w)),
         tricky.length > MAX_TRICKY ? el('span', { class: 'muted' }, `and ${tricky.length - MAX_TRICKY} more`) : null)
       : el('p', { class: 'muted' }, 'No tricky words right now.'));
+}
+
+// The child's dorm, view only: pets with arrival days and what is placed. Nothing here can be changed.
+function dormCard(child) {
+  const dorm = dormOf(child);
+  const pets = petsOf(dorm);
+  const owned = PETS.filter((p) => pets[p.kind]);
+  const placed = Object.values(dorm.spots).map((id) => DECOR.find((d) => d.id === id)).filter(Boolean);
+  return el('section', { class: 'card' },
+    el('h2', {}, icon('star'), 'Dorm and pets'),
+    owned.length
+      ? el('ul', { class: 'report-list' }, ...owned.map((p) => el('li', { class: 'report-topic' },
+        el('span', { class: 'report-topic-name' }, `${pets[p.kind].name} the ${p.name.toLowerCase()}`),
+        el('span', { class: 'muted' }, pets[p.kind].arrived ? `Arrived ${dayLabel(pets[p.kind].arrived).replace(/^(Today|Yesterday)$/, (w) => w.toLowerCase())}` : ''))))
+      : el('p', { class: 'muted' }, `${child.nickname} has no pets yet.`),
+    el('h3', {}, 'Placed in the dorm'),
+    placed.length
+      ? el('div', { class: 'tricky-words' }, ...placed.map((d) => el('span', { class: 'tricky-word' }, d.name)))
+      : el('p', { class: 'muted' }, 'Nothing placed yet.'),
+    el('p', { class: 'hint' }, 'View only. Pets and decorations are bought with stars earned in lessons, and missing a day has no penalty.'));
 }
 
 // ---------- History ----------
