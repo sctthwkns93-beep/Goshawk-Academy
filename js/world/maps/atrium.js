@@ -178,9 +178,9 @@ export const ATRIUM = {
   ],
   spots: [
     { id: 'notice', x: 3, y: 5, w: 3, h: 1, label: 'Read the notice board', daily: 'board' },
-    { id: 'to_sumerset', x: 0, y: 13, w: 1, h: 2, go: 'sumerset', label: 'Go into Maths', tag: 'Maths', colour: 'maths', sign: [1.5, 10.9] },
+    { id: 'to_sumerset', x: 0, y: 13, w: 1, h: 2, go: 'sumerset', label: 'Go into Maths', tag: 'Maths', colour: 'maths', sign: [1.5, 11.0] },
     { id: 'to_verbshire', x: 16, y: 0, w: 2, h: 2, go: 'verbshire', label: 'Go into English', tag: 'English', colour: 'english', sign: [17, 0.5] },
-    { id: 'to_fossil_falls', x: 33, y: 13, w: 1, h: 2, go: 'fossil_falls', label: 'Go into Science', tag: 'Science', colour: 'science', sign: [32.5, 10.9] },
+    { id: 'to_fossil_falls', x: 33, y: 13, w: 1, h: 2, go: 'fossil_falls', label: 'Go into Science', tag: 'Science', colour: 'science', sign: [32.5, 11.0] },
     { id: 'to_trophy', x: 12, y: 4, w: 1, h: 2, go: 'trophy', label: 'Go into the Trophy room', tag: 'Trophy room', colour: 'trophy', sign: [12.5, 4.4] },
     { id: 'to_bathroom', x: 21, y: 4, w: 1, h: 2, go: 'bathroom', label: 'Go into the Changing room', tag: 'Changing room', colour: 'bathroom', sign: [21.5, 4.4] },
     // Arcade cabinets: each pair is a spot ready to be wired to a mini game later.
