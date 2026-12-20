@@ -37,11 +37,15 @@ import { LOOK, FACT_PICS } from '../content/world/facts.js';
 import { residentGreeting } from '../content/world/owl.js';
 import { icon } from '../icons.js';
 import { inQuietHours } from '../data/usage.js';
+import { decorFor, decorShopId, dormOf, placedProps, placeItem, saveDorm } from '../data/dorm.js';
+import { getOwnedItemIds } from '../data/avatar.js';
+import { getStarBalance, buyItem } from '../data/rewards.js';
+import { PROPS } from '../world/sprites.js';
 import { dailyState, starsWaiting, collectTasks, handInLost, carrying, setCarrying, lostFor, DAILY_STARS, coinFor, coinFound, collectCoin, cheeseFor, cheeseSeen, collectCheese } from '../data/daily.js';
 import { localDay } from '../data/progress.js';
 import { bloomCount, lastSeenBloom, setSeenBloom } from '../data/bloom.js';
 import { canSpeak, speak } from '../engine/voice.js';
-import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, playRumble, playClink, playTwinkle, playGrow, playGloop, playPage, playJumble, playFlap, playClack, playShuffle, playFanfare, playTrickle, playSplash, playBell, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
+import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, playRumble, playClink, playTwinkle, playGrow, playGloop, playPage, playJumble, playFlap, playClack, playShuffle, playFanfare, playTrickle, playSplash, playBell, playCoins, playTada, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
 
 // The Map button's picture: a pixel pin over a map tile (16 x 16, drawn in code).
 const MAP_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="7" width="14" height="8" fill="#1d1b2a"/><rect x="2" y="8" width="12" height="6" fill="#6bbf59"/><rect x="2" y="10" width="12" height="1" fill="#4a9a45"/><rect x="6" y="8" width="1" height="6" fill="#4a9a45"/><rect x="10" y="8" width="1" height="6" fill="#4a9a45"/><rect x="10" y="12" width="4" height="2" fill="#6fc3e8"/><rect x="5" y="1" width="6" height="1" fill="#1d1b2a"/><rect x="4" y="2" width="8" height="5" fill="#1d1b2a"/><rect x="5" y="7" width="6" height="1" fill="#1d1b2a"/><rect x="6" y="8" width="4" height="1" fill="#1d1b2a"/><rect x="7" y="9" width="2" height="1" fill="#1d1b2a"/><rect x="5" y="2" width="6" height="1" fill="#e0523f"/><rect x="5" y="3" width="6" height="3" fill="#e0523f"/><rect x="6" y="6" width="4" height="1" fill="#e0523f"/><rect x="7" y="7" width="2" height="1" fill="#e0523f"/><rect x="6" y="3" width="2" height="2" fill="#ffffff"/></svg>';
@@ -113,6 +117,8 @@ export async function showWorld(child, opts = {}) {
   let museum = null;
   // Trophy room: whether today's gold coin is still hidden (false until checked, so it never shows offline).
   let coinHidden = false;
+  // The dorm's Decorate mode: outlines on the decoration spots, tap one to choose what goes there.
+  let decorating = Boolean(at && at.decorate);
 
   const leave = () => { if (current) current.stop(); current = null; onBack(); };
 
@@ -190,7 +196,12 @@ export async function showWorld(child, opts = {}) {
     if (near.open && near.open.startsWith('game_') && ambientBeat % 3 === 0) playBlips(2);
   }, 1000);
 
-  show(backTo(el('div', { class: 'world' }, canvas, hud, menuBtn, action, fade), askLeave));
+  // Decorate mode (dorm): a hint at the top and a Done button.
+  const decorBar = el('div', { class: 'dorm-decor-bar', hidden: true },
+    el('span', {}, 'Tap a glowing outline to decorate'),
+    el('button', { class: 'world-btn dorm-done', onclick: () => stopDecorating() }, 'Done'));
+
+  show(backTo(el('div', { class: 'world' }, canvas, hud, menuBtn, action, decorBar, fade), askLeave));
 
   // The Interact button shows what the nearby thing does.
   function setNear(spot) {
@@ -222,6 +233,7 @@ export async function showWorld(child, opts = {}) {
     if (spot.talk) return owlSays(spot, false);
     if (spot.open) return openStation(spot);
     if (spot.wardrobe) return openWardrobe();
+    if (spot.dormShop) return openDormBoard();
     if (spot.go) enter(spot.go, room.id);
     if (spot.game) openGame(spot);
   }
@@ -324,6 +336,8 @@ export async function showWorld(child, opts = {}) {
 
   // Swap rooms behind a quick fade. from: the room we came out of.
   function enter(id, from) {
+    // Leaving a room always ends Decorate mode.
+    decorating = false;
     const next = ROOMS[id] && forChild(ROOMS[id]);
     if (!next) return;
     // Look again at the trophies each time the trophy room is entered.
@@ -343,6 +357,7 @@ export async function showWorld(child, opts = {}) {
 
   function start(entry) {
     if (current) current.stop();
+    decorBar.hidden = !(decorating && room.decor);
     setNear(null);
     current = createWorld(canvas, images, dress(room), {
       entry,
@@ -354,6 +369,11 @@ export async function showWorld(child, opts = {}) {
       onWater: () => { if (!busy) playSplash(); },
       // Tapping the thing you are standing next to uses it straight away.
       onTap: (t) => {
+        // Decorate mode: tapping an outline opens its choices straight away, wherever the character is.
+        if (decorating && room.decor) {
+          const d = room.decor.find((s) => t.x >= s.x && t.x < s.x + s.w && t.y >= s.y && t.y < s.y + s.h);
+          if (d) { openDecorSpot(d); return false; }
+        }
         const near = current && current.near();
         if (near && t.x >= near.x && t.x < near.x + near.w && t.y >= near.y && t.y < near.y + near.h) {
           use(near);
@@ -387,6 +407,11 @@ export async function showWorld(child, opts = {}) {
   // hidden in quiet hours.
   function dress(r0) {
     let r = r0;
+    // The dorm: the child's placed decorations, and the outlines in Decorate mode.
+    if (r.decor) {
+      r = { ...r, props: [...r.props, ...placedProps(r.decor, dormOf(child))] };
+      if (decorating) r = { ...r, outlines: r.decor };
+    }
     // Today's secret cheese string, if it is hidden in this room and not found yet.
     if (cheeseHidden() && !inQuietHours(child)) {
       const c = cheeseFor(localDay());
@@ -735,6 +760,107 @@ export async function showWorld(child, opts = {}) {
     trophy: ['Coming soon!', 'This display is being set up. Your trophies will appear here soon.'],
   };
 
+  // ---------- Dorm ----------
+  // The pet shop easel: Decorate (Part D) and the pet shop (Part E, coming soon).
+  function openDormBoard() {
+    playPop();
+    let close = null;
+    const deco = el('button', { class: 'btn', onclick: () => { close(); startDecorating(); } }, 'Decorate my dorm');
+    const pets = el('button', { class: 'btn btn-ghost', disabled: true }, 'Pet shop: coming soon');
+    close = popup('Dorm shop', 'Make your dorm your own. Spend stars on pictures, furniture and things for pets.', el('div', { class: 'dorm-board-btns' }, deco, pets));
+  }
+
+  function startDecorating() {
+    const at2 = current ? current.position() : null;
+    again({ room: room.id, entry: at2 ? { x: at2.x, y: at2.y, dir: at2.dir } : null, decorate: true });
+  }
+  function stopDecorating() {
+    const at2 = current ? current.position() : null;
+    again({ room: room.id, entry: at2 ? { x: at2.x, y: at2.y, dir: at2.dir } : null });
+  }
+
+  // A small picture of an item for the shop tiles, drawn from the room art.
+  function decorThumb(item) {
+    const c = el('canvas', { class: 'dorm-thumb', width: 40, height: 40 });
+    const g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    const def = PROPS[item.props[0].name];
+    if (!def || !images) return c;
+    const sheet = images[def.sheet || 'props'];
+    const k = Math.max(1, Math.floor(Math.min(40 / def.w, 40 / def.h)));
+    g.drawImage(sheet, def.sx, def.sy, def.w, def.h, Math.floor((40 - def.w * k) / 2), Math.floor((40 - def.h * k) / 2), def.w * k, def.h * k);
+    return c;
+  }
+
+  // Choose what goes on one decoration spot: buy, place, move here or put away.
+  async function openDecorSpot(spot) {
+    if (busy) return;
+    busy = true;
+    let owned;
+    let balance;
+    try {
+      [owned, balance] = await Promise.all([getOwnedItemIds(child.id), getStarBalance(child.id)]);
+    } catch {
+      busy = false;
+      return popup('Decorate', 'Could not open the shop just now. Check the internet connection and try again.');
+    }
+    busy = false;
+    const dorm = dormOf(child);
+    const here = dorm.spots[spot.id] || null;
+    const items = decorFor(spot.id);
+    const note = el('p', { class: 'dorm-note' }, `You have ${balance} stars.`);
+    let close = null;
+    const tiles = items.map((item) => {
+      const has = owned.has(decorShopId(item.id));
+      const elsewhere = has && Object.entries(dorm.spots).find(([s, id]) => id === item.id && s !== spot.id);
+      const label = item.id === here ? 'Here now' : has ? (elsewhere ? 'Owned: move here' : 'Owned') : `${item.price} stars`;
+      const poor = !has && balance < item.price;
+      return el('button', { class: `dorm-tile${item.rare ? ' dorm-rare' : ''}${item.id === here ? ' dorm-here' : ''}`, onclick: () => choose(item, has) },
+        item.rare ? el('span', { class: 'dorm-ribbon' }, 'Rare') : null,
+        decorThumb(item),
+        el('span', { class: 'dorm-name' }, item.name),
+        el('span', { class: `dorm-price${poor ? ' dorm-poor' : ''}` }, label));
+    });
+    const putAway = here ? el('button', { class: 'btn btn-ghost', onclick: () => place(null) }, 'Put away') : null;
+    close = popup('Decorate', null, note, el('div', { class: 'dorm-grid' }, ...tiles), putAway);
+
+    async function place(itemId) {
+      try {
+        await saveDorm(child, placeItem(dorm, spot.id, itemId));
+      } catch (e) {
+        close();
+        return popup('Decorate', e.message === 'needs_patch'
+          ? 'The dorm needs a quick update from a grown-up before things can be placed. Anything you bought is safe.'
+          : 'Could not save just now. Check the internet connection and try again.');
+      }
+      close();
+      if (itemId) playTada(); else playPop();
+      startDecorating();
+    }
+
+    async function choose(item, has) {
+      if (item.id === here) return;
+      if (has) return place(item.id);
+      if (balance < item.price) {
+        note.textContent = `You need ${item.price - balance} more stars for the ${item.name.toLowerCase()}. You have ${balance}.`;
+        note.classList.add('dorm-poor');
+        return;
+      }
+      const ok = await confirmBox({ title: `Buy the ${item.name.toLowerCase()}?`, text: `This costs ${item.price} stars. You have ${balance}.`, confirmLabel: 'Buy' });
+      if (!ok) return;
+      try {
+        await buyItem(child.id, { id: decorShopId(item.id), price: item.price });
+      } catch (e) {
+        note.textContent = e.message === 'not_enough' ? 'You do not have enough stars for that yet.' : 'Could not buy just now. Check the internet connection and try again.';
+        note.classList.add('dorm-poor');
+        return;
+      }
+      playCoins();
+      refreshStars();
+      return place(item.id);
+    }
+  }
+
   function comingSoon(spot) {
     const [heading, text] = POPUPS[(spot && spot.popup) || 'door'];
     let done = false;
@@ -763,6 +889,7 @@ export async function showWorld(child, opts = {}) {
     if (seen !== null && bloom > seen && room.bloom) popup('The school is blooming!', 'You have mastered more units, so new plants, flowers and banners have appeared in the hall.');
     setSeenBloom(child.id, bloom);
     if (window.__worldTest) window.__enter = (id) => enter(id, room.id);
+    if (window.__worldTest) window.__decor = (id) => openDecorSpot((room.decor || []).find((d) => d.id === id));
   } catch {
     hud.append(message('Could not load the school pictures. Check the internet connection.'));
   }

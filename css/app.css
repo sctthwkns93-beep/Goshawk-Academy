@@ -910,3 +910,23 @@ button.star-chip { cursor: pointer; }
 .ov-bar { height: 10px; border-radius: 6px; background: var(--line); overflow: hidden; margin: 6px 0 4px; }
 .ov-bar-fill { height: 100%; border-radius: 6px; background: var(--accent); }
 .ov-year-note { font-size: 15px; }
+
+/* Dorm: Decorate mode bar and the decoration shop (js/screens/world.js, app/dorm-design.md). */
+.dorm-decor-bar { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 64px); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: calc(100% - 24px); padding: 8px 8px 8px 16px; border-radius: 16px; background: rgba(29, 27, 42, 0.85); color: #ffe08a; font-weight: 700; }
+.dorm-decor-bar[hidden] { display: none; }
+.dorm-done { background: #ffc94d; color: #3a2600; }
+.dorm-board-btns { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 12px; }
+.dorm-note { margin: 0 0 8px; }
+.dorm-note.dorm-poor { color: #c0392b; font-weight: 700; }
+.dorm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; margin: 4px 0 14px; max-height: 52vh; overflow-y: auto; }
+.dorm-tile { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border-radius: 14px; border: 3px solid #1d1b2a; background: #f4efe2; font: inherit; color: #1d1b2a; cursor: pointer; }
+.dorm-tile:active { transform: translateY(2px); }
+.dorm-here { border-color: #f2c14e; box-shadow: 0 0 0 3px #f2c14e inset; }
+.dorm-thumb { width: 64px; height: 64px; image-rendering: pixelated; }
+.dorm-name { font-weight: 700; font-size: 0.95rem; text-align: center; }
+.dorm-price { font-size: 0.9rem; }
+.dorm-price.dorm-poor { color: #c0392b; font-weight: 700; }
+.dorm-rare { background: linear-gradient(135deg, #3d2f10, #6b5317 45%, #3d2f10); border-color: #f2c14e; color: #fff4c8; }
+.dorm-rare::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 240, 180, 0.35) 50%, transparent 65%); background-size: 250% 100%; animation: wd-shine 2.8s linear infinite; pointer-events: none; }
+.dorm-ribbon { position: absolute; top: 8px; right: -24px; transform: rotate(35deg); padding: 2px 26px; background: #c0392b; color: #fff; font-size: 0.7rem; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .dorm-rare::after { animation: none; } }

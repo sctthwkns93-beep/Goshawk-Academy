@@ -547,6 +547,22 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(background, 0, 0);
 
+    // Glowing dashed outlines (room.outlines: x, y, w, h in tiles), for example the dorm's
+    // decoration spots in Decorate mode. They pulse gently.
+    if (room.outlines) {
+      const a = 0.55 + 0.35 * Math.sin(now / 380);
+      ctx.save();
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 2]);
+      for (const o of room.outlines) {
+        ctx.fillStyle = `rgba(255, 214, 90, ${(a * 0.22).toFixed(3)})`;
+        ctx.fillRect(o.x * TILE + 1, o.y * TILE + 1, o.w * TILE - 2, o.h * TILE - 2);
+        ctx.strokeStyle = `rgba(255, 214, 90, ${a.toFixed(3)})`;
+        ctx.strokeRect(o.x * TILE + 1.5, o.y * TILE + 1.5, o.w * TILE - 3, o.h * TILE - 3);
+      }
+      ctx.restore();
+    }
+
     if (marker) {
       const r = 3 + marker.t * 8;
       ctx.globalAlpha = Math.max(0, 1 - marker.t / 0.6);

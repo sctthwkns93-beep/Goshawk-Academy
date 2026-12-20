@@ -1344,6 +1344,56 @@ export const DRAWN = [
       for (const x of [12, 30]) { px(g, '#8c6034', x, 2); px(g, '#8c6034', x + 4, 5); }
     },
   },
+  // Dorm pet extras (decoration shop): a scratching post, a pet cushion and the rare gold pet palace.
+  {
+    name: 'pet_post', w: 14, h: 26,
+    draw(g) {
+      const K = '#2b2230', PURP = '#9670b4', PDARK = '#6e4f8c', ROPE = '#d6b882', RDARK = '#96643c';
+      px(g, 'rgba(0,0,0,0.16)', 1, 24, 13, 2);
+      px(g, K, 0, 20, 14, 5); px(g, PURP, 1, 21, 12, 3); px(g, PDARK, 1, 23, 12, 1);
+      px(g, K, 4, 5, 6, 16); px(g, ROPE, 5, 5, 4, 15);
+      for (let y = 7; y < 20; y += 3) px(g, RDARK, 5, y, 4, 1);
+      px(g, K, 0, 0, 13, 6); px(g, PURP, 1, 1, 11, 4); px(g, '#b896d2', 1, 1, 11, 1);
+      px(g, K, 10, 6, 1, 4); px(g, K, 9, 10, 3, 3); px(g, '#e4572e', 10, 11);
+    },
+  },
+  {
+    name: 'pet_cushion', w: 24, h: 12,
+    draw(g) {
+      const rows = [
+        '.....kkkkkkkkkkkkkk.....',
+        '...kkrrrrrrrrrrrrrrkk...',
+        '..krrrrrrrrrrrrrrrrrrk..',
+        '.krrrppppppppppppppprrk.',
+        'krrrppppppppppppppppprrk',
+        'krrpppppppppppppppppprrk',
+        'krrpppppppppppppppppprrk',
+        'krrrppppppppppppppppprrk',
+        '.krrrppppppppppppppprrk.',
+        '..krrrrrrrrrrrrrrrrrrk..',
+        '...kkddddddddddddddkk...',
+        '.....kkkkkkkkkkkkkk.....',
+      ];
+      const C = { k: '#2b2230', r: '#d64a4a', d: '#a83636', p: '#f08c82' };
+      rows.forEach((row, y) => [...row].forEach((ch, x) => { if (C[ch]) px(g, C[ch], x, y); }));
+    },
+  },
+  {
+    name: 'pet_palace', w: 32, h: 32,
+    draw(g) {
+      const K = '#2b2230', GOLD = '#e8b830', GL = '#ffe278', GD = '#aa7814', WALL = '#784aa0', WD = '#5c3880', DOOR = '#3c1e50';
+      px(g, 'rgba(0,0,0,0.16)', 3, 30, 27, 2);
+      px(g, K, 3, 14, 26, 17); px(g, WALL, 4, 15, 24, 14); px(g, WD, 4, 27, 24, 2); px(g, GD, 4, 29, 24, 1);
+      // Roof: a gold triangle with a dark edge.
+      for (let i = 0; i < 14; i++) { px(g, K, 2 + i, 14 - i, 28 - i * 2, 1); if (i < 13) px(g, GOLD, 3 + i, 14 - i, 26 - i * 2, 1); }
+      for (let i = 0; i < 8; i++) px(g, GL, 6 + i, 11 - i);
+      px(g, GD, 3, 14, 26, 1);
+      px(g, K, 14, 0, 4, 3); px(g, GOLD, 15, 0, 2, 2); px(g, GL, 15, 0);
+      // Arched door and two little gold windows.
+      px(g, K, 11, 18, 10, 12); px(g, K, 12, 17, 8, 1); px(g, DOOR, 12, 19, 8, 10); px(g, DOOR, 13, 18, 6, 1);
+      px(g, GL, 6, 18, 3, 3); px(g, GL, 23, 18, 3, 3); px(g, GD, 6, 21, 3, 1); px(g, GD, 23, 21, 3, 1);
+    },
+  },
   // The dorm: a white chalk paw on the pet shop easel (7 x 8).
   {
     name: 'paw_sign', w: 7, h: 8,

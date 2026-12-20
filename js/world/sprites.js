@@ -269,6 +269,10 @@ const DRAWN_BEHAVIOUR = {
   big_mirror: { block: [3, 1] },
   shower: { block: [2, 2], lift: 1, sort: -1 },
   changing_bench: { block: [3, 1] },
+  // Dorm pet extras from the decoration shop.
+  pet_post: { block: [1, 1] },
+  pet_cushion: { block: [0, 0], layer: 'floor' },
+  pet_palace: { block: [2, 1] },
   // The dorm's pet shop easel sign (drawn after the easel).
   paw_sign: { block: [0, 0], sort: 6 },
   ...Object.fromEntries(['calculator', 'ruler', 'pencil', 'rubber', 'sharpener', 'scissors', 'glue_stick', 'protractor', 'compass', 'pencil_case', 'highlighter', 'stapler'].map((id) => [`supply_${id}`, { block: [0, 0] }])),
