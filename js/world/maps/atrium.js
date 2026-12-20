@@ -29,8 +29,8 @@ export const ATRIUM = {
     'WWW............................WWW',
     'WWW............................WWW',
     '#................................#',
-    'D................................D',
-    'D................................D',
+    '#................................#',
+    '#................................#',
     '#................................#',
     '#................................#',
     '###............................###',
@@ -46,6 +46,7 @@ export const ATRIUM = {
   props: [
     // Corridor up to the English room.
     { name: 'arch_cream', x: 16, y: 0 },
+    { name: 'door_wood', x: 16, y: 0, oy: 9 },
     { name: 'window_tall', x: 14, y: 0 },
     { name: 'window_tall', x: 18, y: 0 },
     { name: 'plant', x: 14, y: 2 },
@@ -55,8 +56,8 @@ export const ATRIUM = {
     { name: 'notice_board', x: 3, y: 4 },
     // The left back door leads to the trophy room, the right one to the changing room. Each hall door
     // has a fixed sign above it (sign on its spot below), so the walls beside them are kept clear.
-    { name: 'door_glass', x: 12, y: 4 },
-    { name: 'door_glass', x: 21, y: 4 },
+    { name: 'door_wood', x: 12, y: 4, ox: -8, oy: 9 },
+    { name: 'door_wood', x: 21, y: 4, ox: -8, oy: 9 },
     // Mini game alcoves (top two): a window, a pair of arcade cabinets and a potted tree each.
     { name: 'window_tall', x: 6, y: 2 },
     { name: 'arcade_front_a', x: 8, y: 2 },
@@ -68,9 +69,9 @@ export const ATRIUM = {
     { name: 'window_tall', x: 26, y: 2 },
     // Side wings.
     { name: 'plant_small', x: 3, y: 11 },
-    // Side-on doors, slightly open, at the ends of the Maths (left) and Science (right) corridors.
-    { name: 'door_side_l', x: 0, y: 14 },
-    { name: 'door_side_r', x: 33, y: 14 },
+    // Maths (left) and Science (right) doors, in the wall above each wing.
+    { name: 'door_wood', x: 1, y: 10, ox: -8, oy: 9 },
+    { name: 'door_wood', x: 32, y: 10, ox: -8, oy: 9 },
     { name: 'palm_big', x: 1, y: 15 },
     { name: 'plant_small', x: 30, y: 11 },
     { name: 'palm_big', x: 31, y: 15 },
@@ -181,9 +182,9 @@ export const ATRIUM = {
   ],
   spots: [
     { id: 'notice', x: 3, y: 5, w: 3, h: 1, label: 'Read the notice board', daily: 'board' },
-    { id: 'to_sumerset', x: 0, y: 13, w: 1, h: 2, go: 'sumerset', label: 'Go into Maths', tag: 'Maths', colour: 'maths', sign: [1.5, 11.0] },
+    { id: 'to_sumerset', x: 1, y: 10, w: 1, h: 2, go: 'sumerset', label: 'Go into Maths', tag: 'Maths', colour: 'maths', sign: [1.5, 10.1] },
     { id: 'to_verbshire', x: 16, y: 0, w: 2, h: 2, go: 'verbshire', label: 'Go into English', tag: 'English', colour: 'english', sign: [17, 0.5] },
-    { id: 'to_fossil_falls', x: 33, y: 13, w: 1, h: 2, go: 'fossil_falls', label: 'Go into Science', tag: 'Science', colour: 'science', sign: [32.5, 11.0] },
+    { id: 'to_fossil_falls', x: 32, y: 10, w: 1, h: 2, go: 'fossil_falls', label: 'Go into Science', tag: 'Science', colour: 'science', sign: [32.5, 10.1] },
     { id: 'to_trophy', x: 12, y: 4, w: 1, h: 2, go: 'trophy', label: 'Go into the Trophy room', tag: 'Trophy room', colour: 'trophy', sign: [12.5, 4.4] },
     { id: 'to_bathroom', x: 21, y: 4, w: 1, h: 2, go: 'bathroom', label: 'Go into the Changing room', tag: 'Changing room', colour: 'bathroom', sign: [21.5, 4.4] },
     // Arcade cabinets: each pair is a spot ready to be wired to a mini game later.
@@ -199,9 +200,9 @@ export const ATRIUM = {
   start: { x: 16, y: 22, dir: 'up' },
   // Where the goshawk appears when it comes back from each room.
   entries: {
-    sumerset: { x: 1, y: 13, dir: 'right' },
+    sumerset: { x: 1, y: 12, dir: 'down' },
     verbshire: { x: 16, y: 2, dir: 'down' },
-    fossil_falls: { x: 32, y: 13, dir: 'left' },
+    fossil_falls: { x: 32, y: 12, dir: 'down' },
     trophy: { x: 12, y: 6, dir: 'down' },
     bathroom: { x: 21, y: 6, dir: 'down' },
   },

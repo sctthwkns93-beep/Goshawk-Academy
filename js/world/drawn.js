@@ -1212,48 +1212,53 @@ export const DRAWN = [
       for (let y = 0; y < 20; y++) for (let x = 0; x < 15; x++) if (at(x, y)) px(g, COL[at(x, y)], x + 1, y + 1);
     },
   },
-  // Hall doors (20 Dec 2026, Scott: use the brown framed double glass look of the tall windows).
-  // door_glass is front on (14 x 21, same size as the old wooden door); door_side_l and door_side_r
-  // are seen side on in the Maths and Science corridors, standing slightly open.
+  // Hall doors (20 Dec 2026, Scott approved, redrawn in pixel art from his own picture): a wooden double
+  // door, left leaf closed with a window, right leaf swung open, warm light and tiny children inside,
+  // and a patch of light on the floor. 22 x 32: the door is the top 23 rows, the light spill the rest.
   {
-    name: 'door_glass', w: 14, h: 21,
+    name: 'door_wood', w: 22, h: 32,
     draw(g) {
-      const EDGE = '#3a3a50', FRAME = '#9c786b', FLIGHT = '#b99e86', FDARK = '#916662', GLASS = '#d8d0e0', GLINT = '#f8f8f8', GLINT2 = '#ebe4f2', KNOB = '#46465e';
-      px(g, EDGE, 0, 0, 14, 21);
-      px(g, FRAME, 1, 1, 12, 19);
-      px(g, FLIGHT, 1, 1, 12, 1);
-      px(g, FDARK, 12, 1, 1, 19);
-      // Two glass leaves with a post between them.
-      for (const gx of [2, 8]) {
-        px(g, GLASS, gx, 3, 4, 13);
-        px(g, GLINT, gx + 2, 3, 1, 1); px(g, GLINT2, gx + 1, 4, 1, 1); px(g, GLINT, gx + 1, 5, 1, 1);
-        px(g, GLINT2, gx, 6, 1, 1);
-        px(g, GLINT, gx + 3, 9, 1, 1); px(g, GLINT2, gx + 2, 10, 1, 1); px(g, GLINT, gx + 1, 11, 1, 1);
+      const EDGE = '#3a3a50', W1 = '#ca8854', W2 = '#d9a16a', W3 = '#b35e3f', W4 = '#8f4a33', BRASS = '#f2c94c', BRASS2 = '#b98a2a', STEEL = '#aeb2c4', STEEL2 = '#80849a';
+      const GL = '#f6e3a6', GL2 = '#fff6d0', LIGHT = '#fff6c2', WARM = '#ffe38a', PEOPLE = '#d9a45c';
+      px(g, EDGE, 0, 0, 22, 23);
+      px(g, W1, 1, 1, 20, 21);
+      px(g, W2, 1, 1, 20, 1);            // top beam highlight
+      px(g, W3, 1, 2, 20, 1);
+      px(g, W4, 1, 21, 20, 1);
+      px(g, W3, 1, 3, 2, 18); px(g, W3, 19, 3, 2, 18); // jambs
+      px(g, W2, 1, 3, 1, 18);
+      // opening
+      px(g, EDGE, 2, 2, 18, 19);
+      // warm room inside
+      px(g, LIGHT, 3, 3, 16, 17); px(g, WARM, 3, 12, 16, 8);
+      // tiny silhouettes of children in the room
+      px(g, PEOPLE, 12, 11, 2, 2); px(g, PEOPLE, 11, 13, 4, 4);
+      px(g, PEOPLE, 16, 12, 2, 2); px(g, PEOPLE, 15, 14, 4, 3);
+      // left leaf, closed: x 3..10
+      px(g, EDGE, 3, 3, 9, 17); px(g, W1, 4, 4, 7, 15);
+      px(g, W2, 4, 4, 7, 1);
+      px(g, EDGE, 5, 5, 5, 6); px(g, GL, 6, 6, 3, 4); px(g, GL2, 6, 6, 1, 1); px(g, GL2, 7, 7, 1, 1); // window
+      px(g, W3, 5, 12, 2, 4); px(g, W3, 8, 12, 2, 4); px(g, W2, 5, 12, 2, 1); px(g, W2, 8, 12, 2, 1); // panels
+      px(g, STEEL, 4, 17, 7, 2); px(g, STEEL2, 4, 18, 7, 1); // kick plate
+      px(g, BRASS, 10, 10, 1, 3); px(g, BRASS2, 10, 12, 1, 1); // handle
+      // right leaf, swung open: a narrow slab seen at an angle, x 16..19
+      px(g, EDGE, 15, 3, 5, 17); px(g, W1, 16, 4, 3, 15);
+      px(g, W2, 16, 4, 3, 1);
+      px(g, EDGE, 16, 6, 3, 4); px(g, GL, 17, 7, 1, 2);
+      px(g, W3, 16, 12, 3, 4);
+      px(g, STEEL, 16, 17, 3, 2);
+      px(g, BRASS, 15, 10, 1, 2);
+      // sill and floor line
+      px(g, '#c9b78e', 2, 21, 18, 1);
+      // light on the floor
+      for (let i = 0; i < 6; i++) {
+        const w = 8 + i * 3;
+        g.globalAlpha = 0.6 - i * 0.09;
+        px(g, '#ffe38a', Math.round(11 - w / 2), 23 + i, w, 1);
       }
-      px(g, FRAME, 6, 3, 2, 13); px(g, FLIGHT, 6, 3, 1, 13); px(g, FDARK, 7, 3, 1, 13);
-      px(g, KNOB, 5, 9, 1, 3); px(g, KNOB, 8, 9, 1, 3);
-      // Wooden kick panels along the bottom.
-      px(g, FLIGHT, 2, 17, 10, 1); px(g, FDARK, 2, 19, 10, 1);
+      g.globalAlpha = 1;
     },
   },
-  ...[['door_side_l', false], ['door_side_r', true]].map(([name, flip]) => ({
-    name, w: 16, h: 32,
-    draw(g) {
-      const X = (x, w = 1) => (flip ? 16 - x - w : x);
-      const r = (c, x, y, w, h) => px(g, c, X(x, w), y, w, h);
-      const EDGE = '#3a3a50', FRAME = '#9c786b', FLIGHT = '#b99e86', FDARK = '#916662', GLASS = '#d8d0e0', GLINT = '#f8f8f8', DARKGAP = '#2f2a3a', SHADE = '#a79796';
-      // Door jambs top and bottom, and the dark gap of the room beyond.
-      r(EDGE, 0, 2, 3, 28); r(DARKGAP, 0, 3, 2, 26);
-      r(EDGE, 0, 0, 4, 4); r(FRAME, 0, 1, 3, 2); r(FLIGHT, 0, 1, 3, 1);
-      r(EDGE, 0, 28, 4, 4); r(FRAME, 0, 29, 3, 2); r(FDARK, 0, 30, 3, 1);
-      // Shadow the open leaf casts on the floor.
-      r(SHADE, 8, 8, 5, 20);
-      // The leaf, swung open and seen edge on: a narrow slab, a little higher at the hinge.
-      r(EDGE, 3, 3, 6, 24); r(FRAME, 4, 4, 4, 22); r(FLIGHT, 4, 4, 1, 22); r(FDARK, 7, 4, 1, 22);
-      r(GLASS, 5, 6, 2, 16); r(GLINT, 5, 7, 1, 2); r(GLINT, 6, 12, 1, 2);
-      r(EDGE, 9, 6, 1, 18);
-    },
-  })),
   // Atrium: side-on park benches that face the pond, in the colours of the pack's bench.
   // bench_side_r has its back on the left and faces right; bench_side_l is the mirror image.
   ...[['bench_side_r', false], ['bench_side_l', true]].map(([name, flip]) => ({
