@@ -12,7 +12,7 @@ const WALL_ROW = '#' + 'W'.repeat(W - 2) + '#';
 
 export const BATHROOM = {
   id: 'bathroom',
-  name: 'Bathroom',
+  name: 'Changing room',
   floor: 'blue_tiles',
   wall: 'tile_blue',
   grid: [

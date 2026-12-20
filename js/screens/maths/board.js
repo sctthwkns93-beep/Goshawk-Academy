@@ -1,4 +1,4 @@
-// The Maths board: the one menu behind the big blackboard in the Sumerset classroom.
+// The Maths board: the one menu behind the big blackboard in the Maths classroom.
 // Layout "F" (agreed with Scott 19 Dec 2026): rank card, today's lesson, topic dots per area
 // (tap an area for its chalk path), then free choice (Question of the day, Topic practice, Times
 // tables, Quick-fire, Word problems), which earns stars only. The shared board is in

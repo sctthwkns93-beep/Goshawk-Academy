@@ -1,9 +1,9 @@
 // Pupils' work board: one certificate for each Maths area, earned when every LESSON in that area
 // is passed (Maths progression, 19 Dec 2026), for the year shown on the Maths board (year chip;
-// default the child's own year, Year 3 uses Year 4 and Year 6 uses Year 5). Shown on paper in the workbook surface, and pinned on the board in Sumerset.
+// default the child's own year, Year 3 uses Year 4 and Year 6 uses Year 5). Shown on paper in the workbook surface, and pinned on the board in the Maths room.
 // Once earned a certificate stays, even if mastery later drops: it is saved in badges_earned as
 // 'cert.maths.y4.number' and so on. Resetting a child's progress in the parent area wipes them.
-// Science (subject: 'science', the Fossil Falls lab) works the same way with one certificate per
+// Science (subject: 'science', the Science lab) works the same way with one certificate per
 // unit of the child's topic year (five a year), saved as 'cert.science.y4.sound' and so on.
 // English (the English library, subject: 'english') has five: Grammar, Punctuation, Vocabulary,
 // Spelling and Reading, saved as 'cert.english.y4.spelling' and so on (see ENGLISH_CERT_AREAS).

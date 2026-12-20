@@ -115,7 +115,7 @@ PROPS = {
     'arcade_side_r3': ('bas', 32, 41 * 16 + 8, 24, 72, {'trim': True, 'largest': True}),
     # Reception desk (hospital sheet: the wooden counter with a computer, without its side pieces).
     'reception_desk': ('hos', 80, 8, 64, 38, {'trim': True}),
-    # Sumerset classroom (Classroom and library sheet, Birthday party bunting, Art frames).
+    # Maths classroom (Classroom and library sheet, Birthday party bunting, Art frames).
     'desk_a': ('cls', 34, 48, 30, 24, {'trim': True}),
     'desk_b': ('cls', 66, 48, 16, 24, {'trim': True}),
     'desk_c': ('cls', 38, 80, 26, 24, {'trim': True}),
@@ -140,7 +140,7 @@ PROPS = {
     'frame_b': ('art', 209, 72, 16, 20, {'trim': True}),
     'frame_c': ('art', 225, 72, 16, 20, {'trim': True}),
     'frame_d': ('art', 241, 72, 15, 20, {'trim': True}),
-    # Fossil Falls science lab (Hospital, Museum and Halloween sheets, animated objects).
+    # Science lab (Hospital, Museum and Halloween sheets, animated objects).
     'skeleton': ('hos', 0, 34 * 16, 16, 48, {'trim': True, 'largest': True}),
     'fossil_case': ('mus', 160, 1120, 32, 56, {'trim': True, 'largest': True}),
     'fossil_case_wide': ('mus', 160, 976, 48, 48, {'trim': True, 'largest': True}),
@@ -177,7 +177,7 @@ PROPS = {
     'frog_3': ('frog', 48, 0, 16, 16),
     'frog_4': ('frog', 64, 0, 16, 16),
     'frog_5': ('frog', 80, 0, 16, 16),
-    # Verbshire library (Classroom and library sheet, Living room lamps).
+    # English library (Classroom and library sheet, Living room lamps).
     'library_s': ('cls', 0, 420, 48, 56, {'trim': True, 'largest': True}),
     'library_m': ('cls', 50, 420, 62, 56, {'trim': True, 'largest': True}),
     'library_l': ('cls', 116, 420, 74, 56, {'trim': True, 'largest': True}),

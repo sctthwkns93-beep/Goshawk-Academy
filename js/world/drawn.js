@@ -1,4 +1,4 @@
-// Pictures drawn in code for the Sumerset classroom (the pack has no maths props).
+// Pictures drawn in code for the Maths classroom (the pack has no maths props).
 // Each one is a small pixel picture: name, w, h and a draw(g) that paints it onto a
 // canvas context with its top left at (0, 0). sprites.js packs them all into one sheet
 // so they work like pack props. Keep the pack style: a dark outline, flat colours.
@@ -401,7 +401,7 @@ export const DRAWN = [
     },
   },
 
-  // ---- Verbshire, the English library (app/english-room-design.md) ----
+  // ---- the English library (app/english-room-design.md) ----
   // The English board: same size and frame as the Maths and Science boards, with ABC, an open
   // book, speech marks and a pencil in chalk colours. Opens all the English learning.
   {
@@ -516,7 +516,7 @@ export const DRAWN = [
       }
     },
   },
-  // ---- Fossil Falls, the Science lab (app/science-room-design.md) ----
+  // ---- the Science lab (app/science-room-design.md) ----
   // The Science board: a wide blackboard with a flask, a planet, a leaf and a lightning bolt in
   // chalk colours. It will open all the Science learning (wired in a later step).
   {
@@ -659,7 +659,7 @@ export const DRAWN = [
     },
   },
 
-  // Fossil Falls experiments, part 2. Each sits on a 2 x 2 tile space; the engine draws what
+  // Science lab experiments, part 2. Each sits on a 2 x 2 tile space; the engine draws what
   // happens when it is tapped (FX in engine.js).
   // A model volcano on a little wooden table.
   {

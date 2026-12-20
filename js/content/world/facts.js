@@ -22,7 +22,7 @@ export const LOOK = {
       ['world.fact.musicbox.4', 'The highest note this music box plays is called top C. It is eight notes above the first note of the fanfare.'],
     ],
   },
-  // Verbshire, the English library (spots with look and fx).
+  // the English library (spots with look and fx).
   letters: {
     title: 'Magnetic letters',
     facts: [
@@ -72,7 +72,7 @@ export const LOOK = {
     ],
   },
 
-  // Fossil Falls experiments (spots with look and fx: tapping also plays an animation).
+  // Science lab experiments (spots with look and fx: tapping also plays an animation).
   fish: {
     title: 'The fish tank',
     facts: [

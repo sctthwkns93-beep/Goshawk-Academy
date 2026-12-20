@@ -124,7 +124,7 @@ export async function showWorld(child, opts = {}) {
   let stars = starCount(child);
   const starChip = el('button', { class: 'star-chip world-stars', 'aria-label': 'Your stars', onclick: () => {
     if (busy) return;
-    popup('Your stars', `You have ${stars.textContent} stars. Spend them in the Wardrobe at the bathroom mirror.`);
+    popup('Your stars', `You have ${stars.textContent} stars. Spend them in the Wardrobe at the changing room mirror.`);
   } }, icon('star'), stars);
   function refreshStars() {
     const fresh = starCount(child);

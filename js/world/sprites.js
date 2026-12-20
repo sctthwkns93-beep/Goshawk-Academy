@@ -77,7 +77,7 @@ const BEHAVIOUR = {
   pond: { block: [14, 6], layer: 'floor' },
   lily: { block: [0, 0], layer: 'floor' },
   lily_flower: { block: [0, 0], layer: 'floor' },
-  // Sumerset classroom, from the pack.
+  // Maths classroom, from the pack.
   desk_a: { block: [2, 1] },
   desk_b: { block: [1, 1] },
   desk_c: { block: [2, 1] },
@@ -102,7 +102,7 @@ const BEHAVIOUR = {
   frame_b: { block: [0, 0], layer: 'wall' },
   frame_c: { block: [0, 0], layer: 'wall' },
   frame_d: { block: [0, 0], layer: 'wall' },
-  // Fossil Falls science lab, from the pack.
+  // Science lab, from the pack.
   skeleton: { block: [1, 1] },
   fossil_case: { block: [2, 1] },
   fossil_case_wide: { block: [3, 1] },
@@ -130,7 +130,7 @@ const BEHAVIOUR = {
   // animations are added).
   ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`fish_tank_${i}`, { block: [2, 1] }])),
   ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [`frog_${i}`, { block: [1, 1] }])),
-  // Verbshire library, from the pack.
+  // English library, from the pack.
   library_s: { block: [3, 1] },
   library_m: { block: [4, 1] },
   library_l: { block: [5, 1] },
@@ -189,7 +189,7 @@ const DRAWN_BEHAVIOUR = {
   flytrap: { block: [1, 1] },
   mushroom: { block: [1, 1] },
   pitcher_plant: { block: [1, 1] },
-  // Verbshire, the English library.
+  // the English library.
   english_board: { block: [0, 0], layer: 'wall' },
   mr_inkwell: { block: [2, 1] },
   typewriter: { block: [2, 1] },

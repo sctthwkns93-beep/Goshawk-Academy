@@ -35,7 +35,14 @@ const BODY = 5; // half the width of the character's feet, for brushing past fur
 const TAG_NEAR = 2.5;
 const TAG_FAR = 4;
 
-// Name tag colours over doors: background, text.
+// Fixed door signs: a spot with sign: [x, y] (centre, in tiles) gets a plaque painted on the wall
+// in its tag colours, drawn with the room so it moves, scales and dims at night like the walls.
+// Spots with a sign never show the floating name tag. SIGN_TEXT and SIGN_H are world pixels.
+const SIGN_TEXT = 5.5;
+const SIGN_H = 11;
+const SIGN_PAD = 4;
+
+// Name tag colours over doors (and door signs): background, text.
 const TAG_COLOURS = {
   maths: ['#2ec4b6', '#06302c'],
   english: ['#ff7a59', '#3a1004'],
@@ -110,7 +117,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     g.fillRect(0, 0, W * TILE, H * TILE);
     const wall = WALLS[room.wall];
     // A room can lay a different floor in parts of it (room.floorAreas: x, y, w, h, floor),
-    // for example paving in the Fossil Falls greenhouse.
+    // for example paving in the Science room greenhouse.
     const floorAt = (x, y) => {
       const a = (room.floorAreas || []).find((f) => x >= f.x && x < f.x + f.w && y >= f.y && y < f.y + f.h);
       return FLOORS[(a && a.floor) || room.floor];
@@ -576,6 +583,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     for (const n of npcs.drawables()) items.push({ y: n.y, draw: () => n.draw(ctx, now) });
     items.sort((a, b) => a.y - b.y);
     for (const it of items) it.draw();
+    drawSigns();
     life.drawAir(ctx, now);
     drawPins();
     drawClocks(now);
@@ -823,7 +831,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
       }
       ctx.globalAlpha = 1;
     } },
-    // Verbshire: the magnetic letters fly off the wall, whirl round and land back in place.
+    // English room: the magnetic letters fly off the wall, whirl round and land back in place.
     letters: { ms: 2800, draw(e, t) {
       const bx = e.x;
       const by = e.y + 4;
@@ -838,7 +846,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
         LETTERS[l].forEach((row, j) => [...row].forEach((ch, n) => { if (ch === '#') ctx.fillRect(bx + lx + n, by + ly + j, 1, 1); }));
       });
     } },
-    // Verbshire: the book on the stand flaps up, flies a loop round the stand and lands again.
+    // English room: the book on the stand flaps up, flies a loop round the stand and lands again.
     book: { ms: 3600, draw(e, t) {
       const sx = e.x + 15;
       const sy = e.y + 4;
@@ -857,7 +865,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
       ctx.globalAlpha = 1;
       drawBook(Math.round(x), Math.round(y), flap);
     } },
-    // Verbshire: the typewriter's keys clatter and the paper rolls up with lines of typing.
+    // English room: the typewriter's keys clatter and the paper rolls up with lines of typing.
     typewriter: { ms: 3000, draw(e, t) {
       const x = e.x;
       const y = e.y + 1;
@@ -880,7 +888,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
         ctx.fillRect(x + 28, y + 3, 2, 2); ctx.fillRect(x + 30, y + 1, 1, 1); ctx.fillRect(x + 30, y + 5, 1, 1);
       }
     } },
-    // Verbshire: books hop out of the restless bookcase and land in other places.
+    // English room: books hop out of the restless bookcase and land in other places.
     bookcase: { ms: 3200, draw(e, t) {
       for (let i = 0; i < 6; i++) {
         const k = (t - i * 0.1) / 0.4;
@@ -1006,6 +1014,38 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
   }
 
   // Door names, drawn at screen size so the words stay sharp and readable.
+  // Door signs (see SIGN_TEXT): a framed plaque with a light top edge, a shaded bottom edge, a
+  // screw at each end and a soft shadow on the wall, lettered in Lexend so it stays sharp.
+  function drawSigns() {
+    ctx.setTransform(pixel, 0, 0, pixel, -cam.x * pixel, -cam.y * pixel);
+    ctx.font = `700 ${SIGN_TEXT}px Lexend, system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const s of spots) {
+      if (!s.sign || !s.tag) continue;
+      const [bg, fg] = TAG_COLOURS[s.colour] || TAG_COLOURS.hall;
+      const w = Math.round(ctx.measureText(s.tag).width) + SIGN_PAD * 2;
+      const x = Math.round(s.sign[0] * TILE - w / 2);
+      const y = Math.round(s.sign[1] * TILE - SIGN_H / 2);
+      ctx.fillStyle = 'rgba(29,27,42,0.28)';
+      ctx.fillRect(x + 1, y + 1, w, SIGN_H);
+      ctx.fillStyle = fg;
+      ctx.fillRect(x, y, w, SIGN_H);
+      ctx.fillStyle = bg;
+      ctx.fillRect(x + 1, y + 1, w - 2, SIGN_H - 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.fillRect(x + 1, y + 1, w - 2, 1);
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      ctx.fillRect(x + 1, y + SIGN_H - 2, w - 2, 1);
+      ctx.fillStyle = fg;
+      ctx.globalAlpha = 0.55;
+      ctx.fillRect(x + 2, y + 5, 1, 1);
+      ctx.fillRect(x + w - 3, y + 5, 1, 1);
+      ctx.globalAlpha = 1;
+      ctx.fillText(s.tag, x + w / 2, y + SIGN_H / 2 + 0.4);
+    }
+  }
+
   function drawTags() {
     const dpr = canvas.width / canvas.getBoundingClientRect().width || 1;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1014,7 +1054,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (const s of spots) {
-      if (!s.tag) continue;
+      if (!s.tag || s.sign) continue;
       // Names only appear when the goshawk is close, to encourage exploring:
       // fully shown within TAG_NEAR tiles, fading out by TAG_FAR tiles.
       const gapX = Math.max(s.x * TILE - walker.x, 0, walker.x - (s.x + s.w) * TILE);

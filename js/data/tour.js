@@ -32,7 +32,7 @@ export const LINES = {
   'tour.english': 'The English room, for reading, spelling and writing.',
   'tour.science': 'The Science room. Try experiments and find out how things work.',
   'tour.trophy': 'The trophy room. Your badges and cups go here.',
-  'tour.bathroom': 'The bathroom. That mirror is more than it looks.',
+  'tour.bathroom': 'The changing room. That mirror is more than it looks.',
   'tour.mirror': 'This is the Wardrobe. Spend your stars on new outfits here. First, let\'s make you!',
 };
 
@@ -98,7 +98,7 @@ export const STOPS = [
     path: [{ at: 0, x: 3, y: 8 }, { at: 3.5, x: 8, y: 4 }, { at: 7, x: 18, y: 9 }] },
   { id: 'trophy', room: 'trophy', title: 'Trophy room', caption: 'tour.trophy', seconds: 7, sound: 'twinkle',
     path: [{ at: 0, x: 14, y: 20 }, { at: 3.5, x: 14, y: 12 }, { at: 7, x: 14, y: 5 }] },
-  { id: 'bathroom', room: 'bathroom', title: 'Bathroom', caption: 'tour.bathroom', seconds: 6, sound: 'splash',
+  { id: 'bathroom', room: 'bathroom', title: 'Changing room', caption: 'tour.bathroom', seconds: 6, sound: 'splash',
     path: [{ at: 0, x: 10, y: 12 }, { at: 6, x: 10, y: 7 }] },
   { id: 'mirror', room: 'bathroom', caption: 'tour.mirror', seconds: 6.5, sound: 'sparkle', sparkle: 'mirror', stars: true,
     path: [{ at: 0, x: 10, y: 7 }, { at: 2, x: 10.5, y: 5 }] },

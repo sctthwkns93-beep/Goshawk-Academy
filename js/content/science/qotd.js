@@ -1,5 +1,5 @@
 // Science question of the day: one question a day for the whole family (each child answers it
-// once), on the Science board in Fossil Falls. Picked by the date, so every device shows the same
+// once), on the Science board in the Science room. Picked by the date, so every device shows the same
 // question on the same day. Pitched around Year 4, from across KS2 Science, so the whole family
 // can have a go. Stable ids for recorded audio later. UK spelling, no em dashes.
 // To add questions, add to the end of the list (never reorder: the day picks by position).

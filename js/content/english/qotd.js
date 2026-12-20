@@ -1,5 +1,5 @@
 // English question of the day: one question a day for the whole family (each child answers it
-// once), on the English board in Verbshire. Picked by the date, so every device shows the same
+// once), on the English board in the English room. Picked by the date, so every device shows the same
 // question on the same day. Pitched around Year 4: spelling, grammar, punctuation and vocabulary.
 // Stable ids for recorded audio later. UK spelling, no em dashes.
 // To add questions, add to the end of the list (never reorder: the day picks by position).

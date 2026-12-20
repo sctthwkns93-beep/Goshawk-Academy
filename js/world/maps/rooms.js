@@ -1,4 +1,4 @@
-// The three subject rooms. Sumerset (Maths) is a classroom; the others are still empty
+// The three subject rooms. Maths is a classroom; the others are still empty
 // (exhibits: app/world-exhibits.md). Same grid key as the atrium.
 import { ATRIUM } from './atrium.js';
 import { TROPHY_ROOM } from './trophy.js';
@@ -271,7 +271,7 @@ export const FOSSIL_FALLS = {
     { name: 'arcade_front_a', x: 4, y: 12 },
     // Right side: the bubbling beakers bench by the board.
     { name: 'lab_bottles', x: 14, y: 4 },
-    // Bottom: a lab desk with flasks, the dinosaur fossil and fossil cases (it is Fossil Falls).
+    // Bottom: a lab desk with flasks, the dinosaur fossil and fossil cases (it is the Science lab).
     { name: 'lab_desk_b', x: 5, y: 13 },
     { name: 'dino_fossil', x: 8, y: 13 },
     { name: 'cactus', x: 12, y: 14 },

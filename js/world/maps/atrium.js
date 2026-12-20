@@ -1,8 +1,8 @@
 // Goshawk Academy atrium: the grand entrance hall. Rooms open off it.
 // The right back door (a coming soon cone until 18 Dec 2026) now leads to the bathroom.
 // Layout B (chosen 15 Dec 2026, arcade cabinets added the same day): a central garden with a pond under a glass roof,
-// a wing to each side (Sumerset left, Fossil Falls right), a corridor up to
-// Verbshire, four alcoves for mini games, and the entrance foyer at the bottom.
+// a wing to each side (Maths left, Science right), a corridor up to
+// the English room, four alcoves for mini games, and the entrance foyer at the bottom.
 // Grid key: '#' outside the room, 'W' wall, '.' floor, 'D' doorway (floor in the border).
 // Props are placed by their top left tile (x, y).
 // Spots are things the goshawk can use: standing on or next to one shows the Interact button.
@@ -44,7 +44,7 @@ export const ATRIUM = {
     '##############WWWWWW##############',
   ],
   props: [
-    // Corridor up to Verbshire.
+    // Corridor up to the English room.
     { name: 'arch_cream', x: 16, y: 0 },
     { name: 'window_tall', x: 14, y: 0 },
     { name: 'window_tall', x: 18, y: 0 },
@@ -53,10 +53,8 @@ export const ATRIUM = {
     // Back wall of the hall: tall windows, the trophy room door (left) and a coming soon door (right).
     // Left of the back wall: the school notice board and a locker row on the right.
     { name: 'notice_board', x: 3, y: 4 },
-    { name: 'hang_plant_wall', x: 11, y: 4 },
-    { name: 'hang_plant_wall', x: 13, y: 4 },
-    { name: 'hang_plant_wall', x: 22, y: 4 },
-    // The left back door leads to the trophy room, the right one to the bathroom.
+    // The left back door leads to the trophy room, the right one to the changing room. Each hall door
+    // has a fixed sign above it (sign on its spot below), so the walls beside them are kept clear.
     { name: 'door', x: 12, y: 4 },
     { name: 'door', x: 21, y: 4 },
     // Mini game alcoves (top two): a window, a pair of arcade cabinets and a potted tree each.
@@ -69,10 +67,8 @@ export const ATRIUM = {
     { name: 'arcade_front_a', x: 25, y: 2 },
     { name: 'window_tall', x: 26, y: 2 },
     // Side wings.
-    { name: 'window_tall', x: 0, y: 10 },
     { name: 'plant_small', x: 2, y: 11 },
     { name: 'palm_big', x: 1, y: 15 },
-    { name: 'window_tall', x: 32, y: 10 },
     { name: 'plant_small', x: 31, y: 11 },
     { name: 'palm_big', x: 31, y: 15 },
     // The garden: pond, lily pads, hedges, flower beds and benches.
@@ -150,7 +146,7 @@ export const ATRIUM = {
     { at: 8, props: [{ name: 'flower_tub', x: 21, y: 18 }] },
     { at: 9, props: [{ name: 'flower_tub', x: 4, y: 14 }] },
     { at: 10, props: [{ name: 'flower_tub', x: 29, y: 15 }], butterflies: [{ x: 26, y: 11, w: 5, h: 4 }] },
-    // English (16 Dec 2026): the corridor up to Verbshire fills with flowers, then the garden.
+    // English (16 Dec 2026): the corridor up to the English room fills with flowers, then the garden.
     { at: 11, props: [{ name: 'flower_tub', x: 14, y: 4 }] },
     { at: 12, props: [{ name: 'flower_tub', x: 19, y: 4 }] },
     { at: 13, props: [{ name: 'tree_pot', x: 11, y: 7 }] },
@@ -182,11 +178,11 @@ export const ATRIUM = {
   ],
   spots: [
     { id: 'notice', x: 3, y: 5, w: 3, h: 1, label: 'Read the notice board', daily: 'board' },
-    { id: 'to_sumerset', x: 0, y: 13, w: 1, h: 2, go: 'sumerset', label: 'Go into Maths', tag: 'Maths', colour: 'maths' },
-    { id: 'to_verbshire', x: 16, y: 0, w: 2, h: 2, go: 'verbshire', label: 'Go into English', tag: 'English', colour: 'english' },
-    { id: 'to_fossil_falls', x: 33, y: 13, w: 1, h: 2, go: 'fossil_falls', label: 'Go into Science', tag: 'Science', colour: 'science' },
-    { id: 'to_trophy', x: 12, y: 4, w: 1, h: 2, go: 'trophy', label: 'Go into the Trophy room', tag: 'Trophy room', colour: 'trophy' },
-    { id: 'to_bathroom', x: 21, y: 4, w: 1, h: 2, go: 'bathroom', label: 'Go into the Bathroom', tag: 'Bathroom', colour: 'bathroom' },
+    { id: 'to_sumerset', x: 0, y: 13, w: 1, h: 2, go: 'sumerset', label: 'Go into Maths', tag: 'Maths', colour: 'maths', sign: [1.5, 11.3] },
+    { id: 'to_verbshire', x: 16, y: 0, w: 2, h: 2, go: 'verbshire', label: 'Go into English', tag: 'English', colour: 'english', sign: [17, 0.5] },
+    { id: 'to_fossil_falls', x: 33, y: 13, w: 1, h: 2, go: 'fossil_falls', label: 'Go into Science', tag: 'Science', colour: 'science', sign: [32.5, 11.3] },
+    { id: 'to_trophy', x: 12, y: 4, w: 1, h: 2, go: 'trophy', label: 'Go into the Trophy room', tag: 'Trophy room', colour: 'trophy', sign: [12.5, 4.4] },
+    { id: 'to_bathroom', x: 21, y: 4, w: 1, h: 2, go: 'bathroom', label: 'Go into the Changing room', tag: 'Changing room', colour: 'bathroom', sign: [21.5, 4.4] },
     // Arcade cabinets: each pair is a spot ready to be wired to a mini game later.
     { id: 'game_1', x: 8, y: 4, w: 2, h: 1, soon: true, label: 'Look at the arcade machines', popup: 'game' },
     { id: 'game_2', x: 24, y: 4, w: 2, h: 1, soon: true, label: 'Look at the arcade machines', popup: 'game' },

@@ -239,7 +239,7 @@
 }
 #app[data-surface] .answer-btn { overflow-wrap: anywhere; }
 
-/* ---- English (Verbshire) ---- */
+/* ---- English room ---- */
 /* Activity tiles (the Spelling menu) become rows on a surface, like the board's own menu, so
    all three fit on a phone. */
 #app[data-surface] .activity-grid { display: flex; flex-direction: column; gap: clamp(8px, 1.5dvh, 14px); width: 100%; max-width: 760px; margin: 0 auto; }
@@ -269,7 +269,7 @@
 #app[data-surface] .feedback-line > * { min-width: 0; }
 /* English questions are words, not numbers: word-sized prompts (the big number size made short
    instructions wrap to three lines on phones), a question card that never shrinks, bigger tap
-   words on tablets, and sentence choices that keep a readable height. Only in Verbshire
+   words on tablets, and sentence choices that keep a readable height. Only in the English room
    (#app[data-room="english"], set by js/surface.js). */
 #app[data-surface][data-room="english"] .question-card { flex-shrink: 0; }
 #app[data-surface][data-room="english"] .question-prompt,

@@ -1,5 +1,5 @@
-// What the room residents say: the owl teacher in Sumerset, Dr Axel in Fossil Falls and
-// Mr Inkwell in Verbshire.
+// What the room residents say: the owl teacher in Maths, Dr Axel in Science and
+// Mr Inkwell in English.
 // The owl teacher: She greets the child by name with good morning,
 // good afternoon or good evening, by the time on the device. Each line has a stable id for a
 // recorded voice later (the name is said separately). UK spelling, no em dashes.
@@ -26,14 +26,14 @@ export function owlGreeting(name, date = new Date(), turn = 0) {
   return { id: `${gid}+${aid}`, text: `${hello}, ${name}! ${more}` };
 }
 
-// Dr Axel, the axolotl scientist in Fossil Falls (spot talk: 'axel').
+// Dr Axel, the axolotl scientist in the Science room (spot talk: 'axel').
 const AXEL_AFTER = [
   ['world.axel.after.1', 'Welcome to my laboratory! The Science board is ready when you are.'],
   ['world.axel.after.2', 'Tap the experiments around the lab to see what they do.'],
   ['world.axel.after.3', 'Did you know axolotls can grow back a lost leg? Science is amazing!'],
 ];
 
-// Mr Inkwell, the octopus English teacher in Verbshire (spot talk: 'inkwell').
+// Mr Inkwell, the octopus English teacher in the English room (spot talk: 'inkwell').
 const INKWELL_AFTER = [
   ['world.inkwell.after.1', 'Welcome to English! Everything you need is on the English board.'],
   ['world.inkwell.after.2', 'Fancy a story? Curl up on a beanbag in the reading nook.'],
