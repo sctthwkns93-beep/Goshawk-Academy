@@ -3,6 +3,8 @@
 // and places it on one decoration spot at a time. Placements are saved in child_profiles.dorm
 // (patch 007) as { spots: { <spot id>: <item id> } }. Pets are added in Part E.
 import { supabase } from '../supabase.js';
+import { fixedId } from './ids.js';
+import { addStarsLocally } from './rewards.js';
 
 // Which items fit which spots (spot ids are in js/world/maps/bathroom.js, decor).
 const WALL = ['wall_1', 'wall_2', 'wall_3'];
@@ -75,4 +77,57 @@ export async function saveDorm(child, dorm) {
     throw error;
   }
   child.dorm = dorm;
+}
+
+// ---------- Pets (Part E) ----------
+// Bought with stars at the Dorm shop, then named. One of each kind. The budgie and fish tank
+// arrive in Part E2. Saved in dorm.pets: { cat: { name, arrived } }.
+export const PETS = [
+  { kind: 'budgie', name: 'Budgie', price: 100, soon: true },
+  { kind: 'cat', name: 'Cat', price: 200, names: ['Whiskers', 'Mittens', 'Luna', 'Pepper', 'Socks'] },
+  { kind: 'fish', name: 'Fish tank', price: 200, soon: true },
+  { kind: 'dog', name: 'Dog', price: 500, names: ['Biscuit', 'Buddy', 'Rolo', 'Daisy', 'Scout'] },
+];
+export const petShopId = (kind) => `dorm_pet_${kind}`;
+export const petsOf = (dorm) => (dorm && dorm.pets && typeof dorm.pets === 'object' ? dorm.pets : {});
+
+// A pet's name: 1 to 12 letters, spaces, hyphens or apostrophes. Returns the tidy name or null.
+export function cleanPetName(text) {
+  const name = String(text || '').replace(/\s+/g, ' ').trim();
+  return /^[A-Za-z][A-Za-z '\-]{0,11}$/.test(name) ? name : null;
+}
+
+export function addPet(dorm, kind, name, day) {
+  return { ...dorm, pets: { ...petsOf(dorm), [kind]: { name, arrived: day } } };
+}
+
+// Where pets nap and wander in the dorm, and the npcs entries for the room (js/world/npcs.js).
+const WANDER = [
+  { x: 9, y: 5 }, { x: 11, y: 8 }, { x: 13, y: 6 }, { x: 15, y: 8 }, { x: 17, y: 5 },
+  { x: 19, y: 8 }, { x: 21, y: 6 }, { x: 22, y: 9 }, { x: 16, y: 10 }, { x: 10, y: 10 },
+];
+export function petNpcs(room, dorm) {
+  const pets = petsOf(dorm);
+  const bowls = room.petPlaces && room.petPlaces.bowls;
+  const out = [];
+  if (pets.cat) out.push({ kind: 'pet', species: 'cat', id: 'pet_cat', name: pets.cat.name, bowls, wander: WANDER,
+    spot: dorm.spots.pet_bed ? { x: 22, y: 12 } : { x: 20, y: 8 } });
+  if (pets.dog) out.push({ kind: 'pet', species: 'dog', id: 'pet_dog', name: pets.dog.name, bowls, wander: WANDER,
+    spot: { x: 16, y: 8 } });
+  return out;
+}
+
+// The care star: 1 star the first time each pet is looked after each day. The fixed id means it
+// can never be paid twice, even from two devices. Returns true when a star was paid now.
+export async function petCareStar(childId, kind, day) {
+  const ref = `pet:${day}:${kind}`;
+  const had = await supabase.from('star_transactions').select('ref').eq('child_id', childId).eq('ref', ref).limit(1);
+  if (had.error) throw had.error;
+  if (had.data.length) return false;
+  const { error } = await supabase.from('star_transactions').upsert(
+    { id: fixedId(`${childId}|${ref}`), child_id: childId, amount: 1, reason: 'bonus', ref },
+    { onConflict: 'id', ignoreDuplicates: true });
+  if (error) throw error;
+  addStarsLocally(childId, 1);
+  return true;
 }

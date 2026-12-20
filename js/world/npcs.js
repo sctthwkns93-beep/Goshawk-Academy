@@ -3,6 +3,8 @@
 // Classmates walk a slow loop and tell a two part joke when tapped. The cat naps on the floor
 // (room.npcs spot, or on a bench if a bench is given), wanders now and then, and sometimes follows the goshawk for a while.
 // A robot vacuum (kind 'robot', trophy room) trundles round its route like a classmate, drawn in code.
+// Dorm pets (kind 'pet', species cat or dog) run over to greet the child on arrival, then wander and
+// nap like the school cat. Tapping one calls onPet (feed and play); care(id, what) makes it eat or play.
 import { TILE } from './sprites.js';
 
 const KID = { w: 16, h: 32, frames: 6, order: ['right', 'up', 'left', 'down'] };
@@ -23,15 +25,23 @@ const NAP_FRAMES = 12;
 // On the floor (spot) the 16 high nap frame sits on the bottom of its tile.
 const NAP_DX = -8; // the bench is 2 tiles wide, so its centre is 16 across; minus half the 48 wide frame
 const NAP_DY = -7;
+// Dorm pets: the dog's rows, nap frame sizes, and how long eating and playing last.
+const DOG_WALK_Y = { right: 176, left: 192 };
+const DOG_NAP_Y = 208;
+const NAP_W = { cat: 48, dog: 24 };
+const EAT_MS = 3500;
+const PLAY_MS = 2600;
+const sideOnly = (n) => n.kind === 'cat' || n.kind === 'pet';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-export function createNpcs(room, { image, walkable, findPath }) {
+export function createNpcs(room, { image, walkable, findPath, onPet }) {
   const tileOf = (n) => ({ x: Math.floor(n.x / TILE), y: Math.floor(n.y / TILE) });
   const centre = (t) => ({ x: t.x * TILE + TILE / 2, y: t.y * TILE + TILE / 2 });
   const list = (image ? room.npcs || [] : []).map((d, i) => {
     if (d.kind === 'cat') return makeCat(d);
+    if (d.kind === 'pet') return makePet(d);
     const route = (d.route || []).filter((t) => walkable(t.x, t.y));
     const first = centre(route[(i * 2) % Math.max(route.length, 1)] || d.route[0]);
     return {
@@ -49,6 +59,17 @@ export function createNpcs(room, { image, walkable, findPath }) {
       wander: (d.wander || []).filter((t) => walkable(t.x, t.y)),
       state: 'nap', timer: rand(25000, 50000), wanders: 0, x: 0, y: 0, dir: 'right', path: [], wait: 0,
       clock: 0, moving: false, hold: 0, followFor: 0, retarget: 0,
+    };
+  }
+
+  // A dorm pet starts on its nap tile and runs over to greet the child straight away.
+  function makePet(d) {
+    const c = centre(d.spot);
+    return {
+      kind: 'pet', species: d.species, id: d.id, name: d.name, spot: d.spot, drop: d.spot,
+      wander: (d.wander || []).filter((t) => walkable(t.x, t.y)), bowls: d.bowls || null,
+      state: 'greet', timer: 0, wanders: 0, x: c.x, y: c.y, dir: 'right', path: [], wait: rand(200, 700),
+      clock: 0, moving: false, hold: 0, followFor: 0, retarget: 0, hearts: 0, hop: 0, eat: 0,
     };
   }
 
@@ -70,7 +91,7 @@ export function createNpcs(room, { image, walkable, findPath }) {
       const next = n.path[0];
       const dx = next.x - n.x;
       const dy = next.y - n.y;
-      if (n.kind === 'cat') {
+      if (sideOnly(n)) {
         if (dx) n.dir = dx > 0 ? 'right' : 'left';
       } else if (Math.abs(dx) > Math.abs(dy)) n.dir = dx > 0 ? 'right' : 'left';
       else if (dy) n.dir = dy > 0 ? 'down' : 'up';
@@ -87,7 +108,7 @@ export function createNpcs(room, { image, walkable, findPath }) {
   function faceTowards(n, p) {
     const dx = p.x - n.x;
     const dy = p.y - n.y;
-    if (n.kind === 'cat') n.dir = dx >= 0 ? 'right' : 'left';
+    if (sideOnly(n)) n.dir = dx >= 0 ? 'right' : 'left';
     else if (Math.abs(dx) > Math.abs(dy)) n.dir = dx > 0 ? 'right' : 'left';
     else n.dir = dy > 0 ? 'down' : 'up';
   }
@@ -163,14 +184,69 @@ export function createNpcs(room, { image, walkable, findPath }) {
     n.wait = rand(2500, 6000);
   }
 
+  // A tile next to the child that the pet is not already on.
+  function besidePlayer(n, p) {
+    const here = tileOf(n);
+    const near = [];
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+      const t = { x: p.x + dx, y: p.y + dy };
+      if ((dx || dy) && walkable(t.x, t.y)) near.push(t);
+    }
+    near.sort((a, b) => Math.hypot(a.x - here.x, a.y - here.y) - Math.hypot(b.x - here.x, b.y - here.y));
+    return near[0] || null;
+  }
+
+  function updatePet(n, dt, player) {
+    const ms = dt * 1000;
+    n.clock += ms;
+    if (n.hearts > 0) n.hearts -= ms;
+    if (n.hop > 0) { n.hop -= ms; n.moving = false; if (n.hop <= 0) { n.state = 'wander'; n.wait = rand(1500, 3000); } return; }
+    if (n.state === 'eat') {
+      if (n.path.length) { step(n, dt, CAT_SPEED + 10); return; }
+      n.moving = false;
+      if (n.bowls) faceTowards(n, centre({ x: n.bowls.x + 1, y: n.bowls.y }));
+      n.eat -= ms;
+      if (n.eat <= 0) { n.hearts = 1600; n.state = 'wander'; n.wait = rand(1500, 3000); }
+      return;
+    }
+    if (n.state === 'greet') {
+      if (n.wait > 0) { n.wait -= ms; return; }
+      const p = tileOf(player);
+      const at = tileOf(n);
+      if (Math.max(Math.abs(p.x - at.x), Math.abs(p.y - at.y)) <= 1 && !n.path.length) {
+        n.moving = false; faceTowards(n, player); n.hold = 2500; n.hearts = 2000; n.state = 'wander'; n.wait = rand(2000, 4000); return;
+      }
+      if (n.path.length) { step(n, dt, CAT_SPEED + 14); return; }
+      const t = besidePlayer(n, p);
+      if (!t || !goTo(n, t)) { n.state = 'wander'; n.wait = 1000; }
+      return;
+    }
+    updateCat(n, dt, player);
+  }
+
+  // Feed (walk to the bowls and eat) or play (hop about with hearts). From the care pop-up.
+  function care(id, what, player) {
+    const n = list.find((k) => k.kind === 'pet' && k.id === id);
+    if (!n) return;
+    if (n.state === 'nap') { const c = centre(n.drop); n.x = c.x; n.y = c.y; }
+    n.hold = 0; n.homing = false; n.path = [];
+    if (what === 'feed' && n.bowls) {
+      n.state = 'eat'; n.eat = EAT_MS;
+      goTo(n, { x: n.bowls.x + (n.species === 'dog' ? 1 : 0), y: n.bowls.y });
+    } else {
+      n.state = 'play'; n.hop = PLAY_MS; n.hearts = PLAY_MS; faceTowards(n, player);
+    }
+  }
+
   function update(dt, player) {
-    for (const n of list) (n.kind === 'cat' ? updateCat : updateKid)(n, dt, player);
+    for (const n of list) (n.kind === 'cat' ? updateCat : n.kind === 'pet' ? updatePet : updateKid)(n, dt, player);
     if (bubble && performance.now() > bubble.until) bubble = null;
   }
 
   // Where a napping cat is drawn (top left of its 48 x 16 frame).
   const napAt = (n) => {
-    if (n.spot) return { x: n.spot.x * TILE + TILE / 2 - 24, y: (n.spot.y + 1) * TILE - 15 };
+    const half = (NAP_W[n.species] || 48) / 2;
+    if (n.spot) return { x: n.spot.x * TILE + TILE / 2 - half, y: (n.spot.y + 1) * TILE - 15 };
     const w = n.bench.w || 2;
     const h = n.bench.h || 1;
     // Centred along the seat; on a two tile tall bench the cat lies across the middle of the seat.
@@ -229,18 +305,55 @@ export function createNpcs(room, { image, walkable, findPath }) {
     ctx.drawImage(image, f * 16, CAT_WALK_Y[n.dir] || CAT_WALK_Y.right, 16, 16, Math.round(n.x - 8), Math.round(n.y + TILE / 2 - 14), 16, 16);
   }
 
+  // Little pink hearts rising over a happy pet.
+  function drawHearts(n, ctx, now, topY) {
+    if (n.hearts <= 0) return;
+    ctx.fillStyle = '#ff6f9c';
+    for (let i = 0; i < 3; i++) {
+      const t = ((now / 900) + i / 3) % 1;
+      const x = Math.round(n.x - 5 + i * 5 + Math.sin(now / 200 + i) * 1.5);
+      const y = Math.round(topY - 2 - t * 12);
+      ctx.globalAlpha = 1 - t;
+      ctx.fillRect(x, y, 1, 1); ctx.fillRect(x + 2, y, 1, 1);
+      ctx.fillRect(x - 1, y + 1, 5, 1); ctx.fillRect(x, y + 2, 3, 1); ctx.fillRect(x + 1, y + 3, 1, 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawPet(n, ctx, now) {
+    const dog = n.species === 'dog';
+    if (n.state === 'nap') {
+      const at = napAt(n);
+      if (dog) ctx.drawImage(image, (Math.floor(now / 900) % 2) * 24, DOG_NAP_Y, 24, 16, at.x, at.y, 24, 16);
+      else ctx.drawImage(image, (Math.floor(now / 220) % NAP_FRAMES) * 48, CAT_NAP_Y, 48, 16, at.x, at.y, 48, 16);
+      return;
+    }
+    const eating = n.state === 'eat' && !n.path.length;
+    const f = n.moving ? Math.floor(n.clock / CAT_STEP_MS) % 4 : eating ? (Math.floor(now / 250) % 2) * 2 : 0;
+    const lift = n.hop > 0 ? Math.round(Math.abs(Math.sin(now / 120)) * 4) : 0;
+    const dip = eating ? 1 : 0;
+    ctx.fillStyle = 'rgba(0,0,0,0.16)';
+    ctx.beginPath();
+    ctx.ellipse(n.x, n.y + 6, dog ? 6 : 5, 1.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    const rows = dog ? DOG_WALK_Y : CAT_WALK_Y;
+    const top = Math.round(n.y + TILE / 2 - (dog ? 16 : 14) - lift + dip);
+    ctx.drawImage(image, f * 16, rows[n.dir] || rows.right, 16, 16, Math.round(n.x - 8), top, 16, 16);
+    drawHearts(n, ctx, now, top);
+  }
+
   // Things to draw among the props, sorted by the feet.
   function drawables() {
     return list.map((n) => ({
-      y: n.kind === 'cat' && n.state === 'nap' ? (n.spot ? n.spot.y + 1 : n.bench.y + (n.bench.h || 1)) * TILE + 1 : n.y + TILE / 2,
-      draw: (ctx, now) => (n.kind === 'cat' ? drawCat(n, ctx, now) : n.kind === 'robot' ? drawRobot(n, ctx, now) : drawKid(n, ctx)),
+      y: sideOnly(n) && n.state === 'nap' ? (n.spot ? n.spot.y + 1 : n.bench.y + (n.bench.h || 1)) * TILE + 1 : n.y + TILE / 2,
+      draw: (ctx, now) => (n.kind === 'cat' ? drawCat(n, ctx, now) : n.kind === 'pet' ? drawPet(n, ctx, now) : n.kind === 'robot' ? drawRobot(n, ctx, now) : drawKid(n, ctx)),
     }));
   }
 
   // The box a finger can hit, in world pixels (a little generous for small fingers).
   function box(n) {
-    if (n.kind === 'cat') {
-      if (n.state === 'nap') { const a = napAt(n); return { x: a.x + 8, y: a.y, w: 32, h: 16 }; }
+    if (sideOnly(n)) {
+      if (n.state === 'nap') { const a = napAt(n); const w = NAP_W[n.species] || 48; return { x: a.x + (w > 24 ? 8 : 0), y: a.y, w: w > 24 ? 32 : 24, h: 16 }; }
       return { x: n.x - 9, y: n.y + TILE / 2 - 16, w: 18, h: 16 };
     }
     if (n.kind === 'robot') return { x: n.x - 8, y: n.y - 4, w: 16, h: 12 };
@@ -252,6 +365,10 @@ export function createNpcs(room, { image, walkable, findPath }) {
     for (const n of list) {
       const b = box(n);
       if (wx < b.x - 3 || wx > b.x + b.w + 3 || wy < b.y - 3 || wy > b.y + b.h + 3) continue;
+      if (n.kind === 'pet') {
+        if (onPet) onPet({ id: n.id, species: n.species, name: n.name });
+        return true;
+      }
       let lines;
       if (n.kind === 'cat') {
         lines = n.state === 'nap' ? ['Zzz...'] : [pick(['Meow!', 'Purr...', 'Mew!'])];
@@ -289,6 +406,7 @@ export function createNpcs(room, { image, walkable, findPath }) {
   return {
     update, drawables, tap, currentBubble,
     // For tests.
+    care,
     debug: () => list.map((n) => ({ id: n.id, kind: n.kind, state: n.state, x: Math.floor(n.x / TILE), y: Math.floor(n.y / TILE), moving: n.moving })),
     count: () => list.length,
   };

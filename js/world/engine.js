@@ -59,7 +59,7 @@ const isFloor = (c) => c === '.' || c === 'D';
 // tour: true is the intro tour's camera-only mode (js/screens/tour.js): no character is drawn, taps
 // do nothing, and aim(x, y) points the camera (world pixels). zoom (tour only) shows the room
 // closer (above 1) or further away (below 1) than usual.
-export function createWorld(canvas, images, room, { onTap, onNear, entry, onSplash, onWater, quiet, tour = false, zoom = 1 } = {}) {
+export function createWorld(canvas, images, room, { onTap, onNear, entry, onSplash, onWater, onPet, quiet, tour = false, zoom = 1 } = {}) {
   const W = room.grid[0].length;
   const H = room.grid.length;
   const ctx = canvas.getContext('2d');
@@ -96,7 +96,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
   const walkable = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !solid[y][x];
 
   // Classmates and the school cat (room.npcs, see npcs.js).
-  const npcs = createNpcs(room, { image: images.npcs, walkable, findPath });
+  const npcs = createNpcs(room, { image: images.npcs, walkable, findPath, onPet });
 
   // Time of day (rooms with room.daylight): a soft tint, lamps in the evening, fading sunbeams.
   const skyNow = () => (room.daylight ? dayState(worldHour(), Boolean(quiet && quiet())) : null);
@@ -1413,6 +1413,8 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     // Tour mode: look at this place (world pixels). The camera stops at the room's edges as usual.
     aim(x, y) { walker.x = x; walker.y = y; walker.path = []; },
     npcs: () => npcs.debug(),
+    // Dorm pets: feed or play (npcs.js care).
+    care: (id, what) => npcs.care(id, what, walker),
     sky: () => sky && { ...sky, beams },
   };
 }

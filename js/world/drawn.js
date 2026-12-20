@@ -1394,6 +1394,15 @@ export const DRAWN = [
       px(g, GL, 6, 18, 3, 3); px(g, GL, 23, 18, 3, 3); px(g, GD, 6, 21, 3, 1); px(g, GD, 23, 21, 3, 1);
     },
   },
+  // Dorm: a food bowl and a water bowl, shown once the child has a cat or dog (15 x 6).
+  {
+    name: 'pet_bowls', w: 15, h: 6,
+    draw(g) {
+      const rows = ['.kkkkk...kkkkk.', 'kfffffk.kwwwwwk', 'kcCcCck.kcCcCck', '.kccck...kccck.', '..kkk.....kkk..', '...............'];
+      const C = { k: '#2b2230', f: '#96643c', w: '#5aa8e6', c: '#d64a4a', C: '#f08c82' };
+      rows.forEach((row, y) => [...row].forEach((ch, x) => { if (C[ch]) px(g, C[ch], x, y); }));
+    },
+  },
   // The dorm: a white chalk paw on the pet shop easel (7 x 8).
   {
     name: 'paw_sign', w: 7, h: 8,

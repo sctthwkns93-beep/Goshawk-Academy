@@ -37,7 +37,7 @@ import { LOOK, FACT_PICS } from '../content/world/facts.js';
 import { residentGreeting } from '../content/world/owl.js';
 import { icon } from '../icons.js';
 import { inQuietHours } from '../data/usage.js';
-import { decorFor, decorShopId, dormOf, placedProps, placeItem, saveDorm } from '../data/dorm.js';
+import { decorFor, decorShopId, dormOf, placedProps, placeItem, saveDorm, PETS, petShopId, petsOf, cleanPetName, addPet, petNpcs, petCareStar } from '../data/dorm.js';
 import { getOwnedItemIds } from '../data/avatar.js';
 import { getStarBalance, buyItem } from '../data/rewards.js';
 import { PROPS } from '../world/sprites.js';
@@ -364,6 +364,8 @@ export async function showWorld(child, opts = {}) {
       // Quiet hours show as dusk in rooms that follow the clock.
       quiet: () => inQuietHours(child),
       onNear: setNear,
+      // Tapping a dorm pet: feed or play.
+      onPet: (p) => openPetCare(p),
       // A fish landing back in the pond, heard only from nearby. Tapping the water: a plop.
       onSplash: (at) => { if (!busy && tilesFrom(current.position(), { x: at.x, y: at.y, w: 0, h: 0 }) <= 7) playSplash(); },
       onWater: () => { if (!busy) playSplash(); },
@@ -409,7 +411,14 @@ export async function showWorld(child, opts = {}) {
     let r = r0;
     // The dorm: the child's placed decorations, and the outlines in Decorate mode.
     if (r.decor) {
-      r = { ...r, props: [...r.props, ...placedProps(r.decor, dormOf(child))] };
+      const dorm = dormOf(child);
+      r = { ...r, props: [...r.props, ...placedProps(r.decor, dorm)] };
+      // Pets: the cat and dog live here, with food and water bowls once there is one.
+      const pets = petNpcs(r, dorm);
+      if (pets.length) {
+        const b = r.petPlaces.bowls;
+        r = { ...r, npcs: [...(r.npcs || []), ...pets], props: [...r.props, { name: 'pet_bowls', x: b.x, y: b.y, ox: 8, oy: 5 }] };
+      }
       if (decorating) r = { ...r, outlines: r.decor };
     }
     // Today's secret cheese string, if it is hidden in this room and not found yet.
@@ -766,8 +775,136 @@ export async function showWorld(child, opts = {}) {
     playPop();
     let close = null;
     const deco = el('button', { class: 'btn', onclick: () => { close(); startDecorating(); } }, 'Decorate my dorm');
-    const pets = el('button', { class: 'btn btn-ghost', disabled: true }, 'Pet shop: coming soon');
+    const pets = el('button', { class: 'btn', onclick: () => { close(); openPetShop(); } }, 'Pet shop');
     close = popup('Dorm shop', 'Make your dorm your own. Spend stars on pictures, furniture and things for pets.', el('div', { class: 'dorm-board-btns' }, deco, pets));
+  }
+
+  // The pet shop: buy a pet with stars, then give it a name. One of each kind.
+  async function openPetShop() {
+    if (busy) return;
+    busy = true;
+    let owned;
+    let balance;
+    try {
+      [owned, balance] = await Promise.all([getOwnedItemIds(child.id), getStarBalance(child.id)]);
+    } catch {
+      busy = false;
+      return popup('Pet shop', 'Could not open the pet shop just now. Check the internet connection and try again.');
+    }
+    busy = false;
+    const pets = petsOf(dormOf(child));
+    const note = el('p', { class: 'dorm-note' }, `You have ${balance} stars. Pets love a visit every day, and nothing bad happens if you miss one.`);
+    let close = null;
+    const tiles = PETS.map((pet) => {
+      const has = owned.has(petShopId(pet.kind));
+      const label = pet.soon ? 'Coming soon' : pets[pet.kind] ? pets[pet.kind].name : has ? 'Owned' : `${pet.price} stars`;
+      const poor = !pet.soon && !has && balance < pet.price;
+      return el('button', { class: `dorm-tile${pet.soon ? ' dorm-soon' : ''}`, disabled: pet.soon, onclick: () => choose(pet, has) },
+        petThumb(pet.kind),
+        el('span', { class: 'dorm-name' }, pet.name),
+        el('span', { class: `dorm-price${poor ? ' dorm-poor' : ''}` }, label));
+    });
+    close = popup('Pet shop', null, note, el('div', { class: 'dorm-grid' }, ...tiles));
+
+    async function choose(pet, has) {
+      if (pets[pet.kind]) { note.textContent = `${pets[pet.kind].name} already lives here. Tap them in the room to say hello.`; note.classList.remove('dorm-poor'); return; }
+      if (!has) {
+        if (balance < pet.price) {
+          note.textContent = `You need ${pet.price - balance} more stars for a ${pet.name.toLowerCase()}. You have ${balance}.`;
+          note.classList.add('dorm-poor');
+          return;
+        }
+        const ok = await confirmBox({ title: `Buy a ${pet.name.toLowerCase()}?`, text: `This costs ${pet.price} stars. You have ${balance}.`, confirmLabel: 'Buy' });
+        if (!ok) return;
+        try {
+          await buyItem(child.id, { id: petShopId(pet.kind), price: pet.price });
+        } catch (e) {
+          note.textContent = e.message === 'not_enough' ? 'You do not have enough stars for that yet.' : 'Could not buy just now. Check the internet connection and try again.';
+          note.classList.add('dorm-poor');
+          return;
+        }
+        playCoins();
+        refreshStars();
+      }
+      close();
+      const name = await askPetName(pet);
+      try {
+        await saveDorm(child, addPet(dormOf(child), pet.kind, name, localDay()));
+      } catch (e) {
+        return popup('Pet shop', e.message === 'needs_patch'
+          ? 'The dorm needs a quick update from a grown-up first. Your pet is bought and safe, and will move in after that.'
+          : 'Could not save just now. Check the internet connection and try again. Your pet is bought and safe.');
+      }
+      playTada();
+      // Back into the room: the new pet runs over to say hello.
+      const at2 = current ? current.position() : null;
+      again({ room: room.id, entry: at2 ? { x: at2.x, y: at2.y, dir: at2.dir } : null });
+    }
+  }
+
+  // A picture of a pet for the shop tiles (the walking frame, or a simple drawing for later pets).
+  function petThumb(kind) {
+    const c = el('canvas', { class: 'dorm-thumb', width: 40, height: 40 });
+    const g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    const rows = { cat: 128, dog: 176 };
+    if (images && rows[kind] !== undefined) g.drawImage(images.npcs, 0, rows[kind], 16, 16, 4, 4, 32, 32);
+    else { g.fillStyle = '#c8c3d6'; g.font = '24px sans-serif'; g.textAlign = 'center'; g.fillText('?', 20, 28); }
+    return c;
+  }
+
+  // Name a new pet. Resolves with the name (a suggested name if left empty).
+  function askPetName(pet) {
+    return new Promise((resolve) => {
+      const suggest = pet.names[Math.floor(Math.random() * pet.names.length)];
+      const input = el('input', { class: 'dorm-name-input', type: 'text', maxlength: 12, value: suggest, 'aria-label': 'Pet name', autocomplete: 'off' });
+      const err = el('p', { class: 'dorm-note' }, 'Up to 12 letters.');
+      let done = false;
+      const finish = () => {
+        const name = cleanPetName(input.value);
+        if (!name) { err.textContent = 'Use letters only, up to 12.'; err.classList.add('dorm-poor'); return; }
+        if (done) return; done = true; forget(); overlay.remove(); resolve(name);
+      };
+      const forget = openPopup(() => { if (done) return; done = true; overlay.remove(); resolve(suggest); });
+      const overlay = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true' },
+        el('div', { class: 'dialog' },
+          el('h2', {}, `Name your ${pet.name.toLowerCase()}`),
+          petThumb(pet.kind), input, err,
+          el('div', { class: 'row' }, el('button', { class: 'btn', onclick: finish }, 'Welcome home!'))));
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') finish(); });
+      document.body.append(overlay);
+      setTimeout(() => { input.focus(); input.select(); }, 50);
+    });
+  }
+
+  // Tapping a pet: say hello, feed or play. The first care each day gives 1 star (never twice).
+  function openPetCare(pet) {
+    if (busy) return;
+    playPop();
+    let close = null;
+    const line = el('p', { class: 'dorm-note' }, pet.species === 'dog' ? `${pet.name} wags their tail. They are so happy to see you!` : `${pet.name} purrs and rubs against your legs.`);
+    const act = (what) => async () => {
+      close();
+      if (current) current.care(pet.id, what);
+      try {
+        if (await petCareStar(child.id, pet.species, localDay())) {
+          playCoins(2);
+          refreshStars();
+          toastStar(`+1 star for looking after ${pet.name}!`);
+        }
+      } catch { /* offline: no star this time, the pet is still happy */ }
+    };
+    close = popup(pet.name, null, line,
+      el('div', { class: 'dorm-board-btns' },
+        el('button', { class: 'btn', onclick: act('feed') }, 'Feed'),
+        el('button', { class: 'btn', onclick: act('play') }, 'Play')));
+  }
+
+  // A short message near the top that fades by itself.
+  function toastStar(text) {
+    const t = el('div', { class: 'dorm-toast' }, text);
+    document.querySelector('.world')?.append(t);
+    setTimeout(() => t.remove(), 2600);
   }
 
   function startDecorating() {
@@ -890,6 +1027,7 @@ export async function showWorld(child, opts = {}) {
     setSeenBloom(child.id, bloom);
     if (window.__worldTest) window.__enter = (id) => enter(id, room.id);
     if (window.__worldTest) window.__decor = (id) => openDecorSpot((room.decor || []).find((d) => d.id === id));
+    if (window.__worldTest) { window.__petShop = openPetShop; window.__petCare = openPetCare; }
   } catch {
     hud.append(message('Could not load the school pictures. Check the internet connection.'));
   }
