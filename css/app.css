@@ -108,7 +108,7 @@ button, input { font: inherit; }
 
 /* Dialog */
 .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
-.dialog { background: var(--card); border-radius: 20px; padding: 24px; max-width: 420px; width: 100%; }
+.dialog { background: var(--card); border-radius: 20px; padding: 24px; max-width: 420px; width: 100%; max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; }
 .dialog h2 { margin-top: 0; }
 
 @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
@@ -719,7 +719,20 @@ button.star-chip { cursor: pointer; }
 .notice-text { flex: 1; font-weight: 600; }
 .notice-task.is-done .notice-text { opacity: 0.75; }
 .notice-star { font-weight: 800; color: #b8860b; }
-.notice-bonus { font-weight: 600; margin-bottom: 0; }
+.notice-bonus { font-weight: 600; margin: 8px 0 0; }
+.notice-note { font-size: 0.92rem; margin: 6px 0 0; opacity: 0.85; }
+/* Short screens (a phone held sideways): tighter rows so the board fits without scrolling. */
+@media (max-height: 560px) {
+  .notice-list { gap: 5px; margin: 8px 0; }
+  .notice-task { padding: 3px 10px; gap: 10px; }
+  .notice-tick { width: 22px; height: 22px; border-width: 2px; }
+  .notice-task .btn-small { min-height: 34px; padding: 4px 14px; }
+  .dialog:has(.notice-list) { padding: 14px 20px; }
+  .dialog:has(.notice-list) h2 { font-size: 1.1rem; margin-bottom: 2px; }
+  .dialog:has(.notice-list) p { margin-top: 4px; font-size: 0.85rem; line-height: 1.3; }
+  .dialog:has(.notice-list) .row { margin-top: 8px; }
+  .dialog:has(.notice-list) .row .btn { min-height: 38px; padding: 6px 22px; }
+}
 
 /* School map button and full screen map (js/world/minimap.js). */
 .world-map-btn { position: absolute; left: 16px; bottom: calc(env(safe-area-inset-bottom) + 18px); }
