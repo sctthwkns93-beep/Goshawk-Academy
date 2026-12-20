@@ -50,7 +50,7 @@ export const ATRIUM = {
     { name: 'window_tall', x: 14, y: 0 },
     { name: 'window_tall', x: 18, y: 0 },
     { name: 'plant', x: 14, y: 2 },
-    { name: 'plant', x: 19, y: 2 },
+    { name: 'plant', x: 18, y: 2 },
     // Back wall of the hall: tall windows, the trophy room door (left) and a coming soon door (right).
     // Left of the back wall: the school notice board and a locker row on the right.
     { name: 'notice_board', x: 3, y: 4 },
