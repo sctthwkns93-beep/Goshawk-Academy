@@ -155,6 +155,9 @@ const BEHAVIOUR = {
 
 // How each code drawn prop (drawn.js) behaves, same meaning as BEHAVIOUR.
 const DRAWN_BEHAVIOUR = {
+  door_glass: { block: [0, 0], layer: 'wall' },
+  door_side_l: { block: [0, 0], layer: 'floor' },
+  door_side_r: { block: [0, 0], layer: 'floor' },
   bench_side_r: { block: [1, 2] },
   bench_side_l: { block: [1, 2] },
   desk_top: { block: [0, 0] },

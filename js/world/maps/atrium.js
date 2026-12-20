@@ -55,8 +55,8 @@ export const ATRIUM = {
     { name: 'notice_board', x: 3, y: 4 },
     // The left back door leads to the trophy room, the right one to the changing room. Each hall door
     // has a fixed sign above it (sign on its spot below), so the walls beside them are kept clear.
-    { name: 'door', x: 12, y: 4 },
-    { name: 'door', x: 21, y: 4 },
+    { name: 'door_glass', x: 12, y: 4 },
+    { name: 'door_glass', x: 21, y: 4 },
     // Mini game alcoves (top two): a window, a pair of arcade cabinets and a potted tree each.
     { name: 'window_tall', x: 6, y: 2 },
     { name: 'arcade_front_a', x: 8, y: 2 },
@@ -68,6 +68,9 @@ export const ATRIUM = {
     { name: 'window_tall', x: 26, y: 2 },
     // Side wings.
     { name: 'plant_small', x: 3, y: 11 },
+    // Side-on doors, slightly open, at the ends of the Maths (left) and Science (right) corridors.
+    { name: 'door_side_l', x: 0, y: 14 },
+    { name: 'door_side_r', x: 33, y: 14 },
     { name: 'palm_big', x: 1, y: 15 },
     { name: 'plant_small', x: 30, y: 11 },
     { name: 'palm_big', x: 31, y: 15 },

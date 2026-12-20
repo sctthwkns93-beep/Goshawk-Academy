@@ -1212,6 +1212,48 @@ export const DRAWN = [
       for (let y = 0; y < 20; y++) for (let x = 0; x < 15; x++) if (at(x, y)) px(g, COL[at(x, y)], x + 1, y + 1);
     },
   },
+  // Hall doors (20 Dec 2026, Scott: use the brown framed double glass look of the tall windows).
+  // door_glass is front on (14 x 21, same size as the old wooden door); door_side_l and door_side_r
+  // are seen side on in the Maths and Science corridors, standing slightly open.
+  {
+    name: 'door_glass', w: 14, h: 21,
+    draw(g) {
+      const EDGE = '#3a3a50', FRAME = '#9c786b', FLIGHT = '#b99e86', FDARK = '#916662', GLASS = '#d8d0e0', GLINT = '#f8f8f8', GLINT2 = '#ebe4f2', KNOB = '#46465e';
+      px(g, EDGE, 0, 0, 14, 21);
+      px(g, FRAME, 1, 1, 12, 19);
+      px(g, FLIGHT, 1, 1, 12, 1);
+      px(g, FDARK, 12, 1, 1, 19);
+      // Two glass leaves with a post between them.
+      for (const gx of [2, 8]) {
+        px(g, GLASS, gx, 3, 4, 13);
+        px(g, GLINT, gx + 2, 3, 1, 1); px(g, GLINT2, gx + 1, 4, 1, 1); px(g, GLINT, gx + 1, 5, 1, 1);
+        px(g, GLINT2, gx, 6, 1, 1);
+        px(g, GLINT, gx + 3, 9, 1, 1); px(g, GLINT2, gx + 2, 10, 1, 1); px(g, GLINT, gx + 1, 11, 1, 1);
+      }
+      px(g, FRAME, 6, 3, 2, 13); px(g, FLIGHT, 6, 3, 1, 13); px(g, FDARK, 7, 3, 1, 13);
+      px(g, KNOB, 5, 9, 1, 3); px(g, KNOB, 8, 9, 1, 3);
+      // Wooden kick panels along the bottom.
+      px(g, FLIGHT, 2, 17, 10, 1); px(g, FDARK, 2, 19, 10, 1);
+    },
+  },
+  ...[['door_side_l', false], ['door_side_r', true]].map(([name, flip]) => ({
+    name, w: 16, h: 32,
+    draw(g) {
+      const X = (x, w = 1) => (flip ? 16 - x - w : x);
+      const r = (c, x, y, w, h) => px(g, c, X(x, w), y, w, h);
+      const EDGE = '#3a3a50', FRAME = '#9c786b', FLIGHT = '#b99e86', FDARK = '#916662', GLASS = '#d8d0e0', GLINT = '#f8f8f8', DARKGAP = '#2f2a3a', SHADE = '#a79796';
+      // Door jambs top and bottom, and the dark gap of the room beyond.
+      r(EDGE, 0, 2, 3, 28); r(DARKGAP, 0, 3, 2, 26);
+      r(EDGE, 0, 0, 4, 4); r(FRAME, 0, 1, 3, 2); r(FLIGHT, 0, 1, 3, 1);
+      r(EDGE, 0, 28, 4, 4); r(FRAME, 0, 29, 3, 2); r(FDARK, 0, 30, 3, 1);
+      // Shadow the open leaf casts on the floor.
+      r(SHADE, 8, 8, 5, 20);
+      // The leaf, swung open and seen edge on: a narrow slab, a little higher at the hinge.
+      r(EDGE, 3, 3, 6, 24); r(FRAME, 4, 4, 4, 22); r(FLIGHT, 4, 4, 1, 22); r(FDARK, 7, 4, 1, 22);
+      r(GLASS, 5, 6, 2, 16); r(GLINT, 5, 7, 1, 2); r(GLINT, 6, 12, 1, 2);
+      r(EDGE, 9, 6, 1, 18);
+    },
+  })),
   // Atrium: side-on park benches that face the pond, in the colours of the pack's bench.
   // bench_side_r has its back on the left and faces right; bench_side_l is the mirror image.
   ...[['bench_side_r', false], ['bench_side_l', true]].map(([name, flip]) => ({
