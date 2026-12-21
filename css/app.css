@@ -11,8 +11,6 @@ body {
   line-height: 1.5;
   color: var(--text);
   background-color: var(--bg);
-  background-image: var(--bg-image);
-  background-size: var(--bg-size);
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
 }
