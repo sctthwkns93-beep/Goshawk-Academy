@@ -20,6 +20,7 @@
 //   reviewCard: (results) => node, with review: draw the list a different way
 //   playAgain: () => {},           used by "Play again" instead of repeating this config
 //   perRight: 2,                   stars per right answer if not the usual 1 (reading)
+// A question with again: true is marked as one missed last time (lessons).
 // A question with passage: { id, title, text, poem } shows the text beside or above it (reading).
 // The passage is only read aloud when its speaker is tapped.
 //   adaptive: true,                false = fixed difficulty (for example quick-fire by year group)
@@ -241,6 +242,7 @@ async function startActivity(config) {
     let ticker = null;
     const lookBox = q.look ? el('div', { class: 'card centre-text look-card', hidden: true }) : null;
     const questionCard = el('div', { class: `question-card${q.picture ? ' has-picture' : ''}`, 'data-question-id': q.id },
+      q.again ? el('p', { class: 'question-again', 'data-audio-id': 'lesson.again' }, 'You missed this one last time') : null,
       q.picture ? picture(q.picture) : null,
       el('div', { class: 'question-line' },
         el('p', { class: `question-prompt${q.prompt.length > 40 ? ' question-long' : ''}` }, q.prompt),

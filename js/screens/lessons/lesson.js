@@ -10,13 +10,15 @@
 // Passing again: normal stars only. Playing the last of today's lessons to the end (pass or
 // not) adds the daily LESSON_STARS.todaysSetDone bonus once a day (js/data/today.js).
 import { el, show, screen, message } from '../../ui.js';
-import { icon, featherPicture } from '../../icons.js';
+import { icon, featherPicture, rankPicture } from '../../icons.js';
 import { runActivity } from '../../engine/runner.js';
-import { LESSON, lessonStars, passMarkFor, feathersFor } from '../../balance.js';
+import { LESSON, lessonStars, passMarkFor, feathersFor, rankFor } from '../../balance.js';
 import { treasuresWaiting } from '../../data/treasure-hunt.js';
 import { lessonSubject, lessonActivity, lessonLevel, lessonsFor, isPass, lessonPassFor, passId, noteLessonLocally, getLessonProgress } from '../../data/lessons.js';
 import { lessonRunOptions, lessonBlocked, lessonSurface } from './options.js';
 import { switchSurface } from '../../surface.js';
+import { missedQuestions, keepMissed } from '../../data/missed.js';
+import { playFanfare } from '../../engine/sounds.js';
 import { LESSON_END } from '../../data/feedback-messages.js';
 import { localDay } from '../../data/progress.js';
 import { completesToday, markPlayed, todayBonusFor, markBonusPaid } from '../../data/today.js';
@@ -45,6 +47,21 @@ export async function startLesson(subject, child, topicId, { progress = null, on
   const day = localDay();
   const playedToEnd = (finished, total) => finished && total === LESSON.questions;
 
+  // The rank this first pass would move the child up to, or null.
+  const rankNow = rankFor(feathersFor(passedInYear, yearLessons.length));
+  const rankThen = rankFor(feathersFor(passedInYear + 1, yearLessons.length));
+  const newRank = !alreadyPassed && rankThen !== rankNow ? rankThen : null;
+
+  // Questions missed last time come first (js/data/missed.js), then new ones.
+  const again = topic.kind ? [] : missedQuestions(child.id, topicId);
+  const asked = new Map(); // every question asked this time, by id
+  function nextQuestion({ level, index }) {
+    const old = again.shift();
+    const q = old ? { ...old, again: true } : S.question(topic, level, seen, index);
+    asked.set(q.id, q);
+    return q;
+  }
+
   function outcome({ right, total, finished }) {
     const passed = finished && total === LESSON.questions && isPass(right, LESSON.questions);
     const first = passed && !alreadyPassed;
@@ -60,6 +77,11 @@ export async function startLesson(subject, child, topicId, { progress = null, on
     else line = el('p', { class: 'end-note', 'data-audio-id': 'lesson.need' }, `You need ${passMark} right first time to pass.`);
     const lines = [line];
     if (setDone) lines.push(el('p', { class: 'end-today', 'data-audio-id': 'lesson.today_done' }, icon('check'), `Today's lessons done! +${stars.todaysSetDone} bonus stars`));
+    if (first && newRank) {
+      lines.push(el('div', { class: 'end-rank', role: 'status' },
+        rankPicture(newRank.id, 'end-rank-pic'),
+        el('div', {}, el('p', { class: 'end-rank-up' }, 'New rank!'), el('p', { class: 'end-rank-name' }, `${S.name}: ${newRank.name}`))));
+    }
     const payload = passed ? { lessonPass: lessonPassFor(subject, child.id, topicId), details } : { details };
     if (setDone) payload.extraStars = [todayBonusFor(subject, child.id, day)];
     return {
@@ -89,15 +111,20 @@ export async function startLesson(subject, child, topicId, { progress = null, on
     reviewCard: extra.reviewCard,
     perRight: extra.perRight,
     details: { lesson: true, ...(extra.details || {}) },
-    nextQuestion: ({ level, index }) => S.question(topic, level, seen, index),
+    nextQuestion,
     result: outcome,
-    onFinish: ({ right, total }) => {
+    onFinish: ({ right, total, results }) => {
       const passed = total === LESSON.questions && isPass(right, LESSON.questions);
       if (total === LESSON.questions) {
         const setDone = completesToday(subject, child.id, topic.year, topicId, day);
         markPlayed(subject, child.id, topic.year, topicId, day);
         if (setDone) markBonusPaid(subject, child.id, day);
       }
+      if (!topic.kind) {
+        const missed = passed ? [] : results.filter((r) => !r.correct).map((r) => asked.get(r.questionId)).filter(Boolean);
+        keepMissed(child.id, topicId, missed.map(({ again: _, ...q }) => q));
+      }
+      if (passed && newRank) setTimeout(playFanfare, 600);
       noteLessonLocally(subject, child.id, topicId, right, passed);
       if (passed) known.passed.add(id);
       if (right > best) known.best.set(topicId, right);

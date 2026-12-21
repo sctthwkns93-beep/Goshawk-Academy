@@ -10,7 +10,7 @@
 //   afterLoad(body)             optional, runs once the board is drawn (for example the Question of the day tick)
 //   reopen options              year, onBack
 import { el, show, screen, openPopup } from '../../ui.js';
-import { icon, featherPicture } from '../../icons.js';
+import { icon, rankPicture } from '../../icons.js';
 import { applyTheme } from '../../themes.js';
 import { getLessonProgress, yearSummary, lessonYears, subjectYearFor, rememberSubjectYear } from '../../data/lessons.js';
 import { getToday } from '../../data/today.js';
@@ -87,7 +87,7 @@ function rankCard(s) {
   const into = next ? Math.min(1, s.feathers / next.feathers) : 1;
   const words = next ? `${s.feathers} of ${next.feathers} feathers to ${next.name}` : `${s.feathers} feathers. Year ${s.year} mastered!`;
   return el('section', { class: 'pm-rank', 'aria-label': 'Your rank' },
-    el('div', { class: 'pm-rank-badge' }, featherPicture('pm-feather')),
+    el('div', { class: 'pm-rank-badge' }, rankPicture(s.rank.id, 'pm-feather')),
     el('div', { class: 'pm-rank-main' },
       el('div', { class: 'pm-rank-top' },
         el('span', { class: 'pm-rank-name' }, s.rank.name),

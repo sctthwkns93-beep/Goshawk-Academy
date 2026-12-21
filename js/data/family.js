@@ -1,6 +1,7 @@
 // Everything the app reads or writes about the family, children and PIN.
 import { supabase } from '../supabase.js';
 import { lessonCacheKeys } from './lessons.js';
+import { forgetMissed } from './missed.js';
 
 function check({ data, error }) {
   if (error) throw error;
@@ -80,6 +81,7 @@ export async function resetChildProgress(childId) {
   }
   // Fishing rounds stay: the collection album works out its fish page from them (Scott, 21 Dec 2026).
   check(await supabase.from('sessions').delete().eq('child_id', childId).neq('activity', 'game_fishing'));
+  forgetMissed(childId);
   // Results still waiting on this device to be sent would bring old progress back: drop them.
   try {
     const box = JSON.parse(localStorage.getItem('goshawk.outbox') || '[]');

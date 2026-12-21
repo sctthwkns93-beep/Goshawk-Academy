@@ -34,6 +34,16 @@ export function icon(name) {
   return span;
 }
 
+// Rank pictures (img/ui/rank-<id>.png, ids in RANKS, js/balance.js). Scott is making these in Gemini to
+// match the feather. Add an id here once its picture is in the folder; until then the feather shows.
+const RANK_PICTURES = [];
+export const hasRankPicture = (rankId) => RANK_PICTURES.includes(rankId);
+export function rankPicture(rankId, className) {
+  const img = featherPicture(className);
+  if (hasRankPicture(rankId)) img.src = `img/ui/rank-${rankId}.png`;
+  return img;
+}
+
 // The feather picture (img/ui/feather.png, Scott's own design, 19 Dec 2026): a round badge used for
 // feathers on the Maths board and the lesson end screen. className sets the size (see css).
 export function featherPicture(className = 'feather-pic') {

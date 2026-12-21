@@ -190,13 +190,8 @@ export const ATRIUM = {
     { id: 'to_verbshire', x: 20, y: 0, w: 2, h: 2, go: 'verbshire', label: 'Go into English', tag: 'English', colour: 'english', sign: [21, 0.5] },
     { id: 'to_trophy', x: 16, y: 4, w: 1, h: 2, go: 'trophy', label: 'Go into the Trophy room', tag: 'Trophy room', colour: 'trophy', sign: [16.5, 4.4] },
     { id: 'to_bathroom', x: 25, y: 4, w: 1, h: 2, go: 'bathroom', label: 'Go into the Dorm', tag: 'Dorm', colour: 'bathroom', sign: [25.5, 4.4] },
-    // Arcade cabinets: each pair is a spot ready to be wired to a mini game later.
-    { id: 'game_1', x: 12, y: 4, w: 2, h: 1, soon: true, label: 'Look at the arcade machines', popup: 'game' },
-    { id: 'game_2', x: 28, y: 4, w: 2, h: 1, soon: true, label: 'Look at the arcade machines', popup: 'game' },
-    { id: 'game_3', x: 8, y: 21, w: 2, h: 1, soon: true, label: 'Look at the arcade machine', popup: 'game' },
-    { id: 'game_4', x: 11, y: 21, w: 2, h: 1, soon: true, label: 'Look at the arcade machine', popup: 'game' },
-    { id: 'game_5', x: 29, y: 21, w: 2, h: 1, soon: true, label: 'Look at the arcade machine', popup: 'game' },
-    { id: 'game_6', x: 32, y: 21, w: 2, h: 1, soon: true, label: 'Look at the arcade machine', popup: 'game' },
+    // The six pairs of arcade cabinets are scenery until a game is made for them (Scott, 21 Dec 2026).
+    // To bring one to life, add a spot here with game: and a matching entry in GAMES (js/screens/world.js).
     // The fishing game: the strip above the pond. No name tag, so it is something to find.
     { id: 'fishing', x: 19, y: 9, w: 4, h: 1, game: 'fishing', plaza: true, label: 'Go fishing' },
   ],

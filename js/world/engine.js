@@ -674,6 +674,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry
     drawGlints();
     drawConfetti();
     drawGlow(now);
+    drawGuide(now);
     drawNight(now);
     drawTags();
     drawBubble();
@@ -1075,9 +1076,49 @@ export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry
 
   // A small bouncing "!" bubble over spots marked glow: true (the Maths board), so the child
   // can see where to go. Hidden while the walker is next to that spot.
+  // The guide: a gold arrow bouncing over the place to go next (setGuide). When that place is out of
+  // view, the arrow sits at the edge of the screen and points towards it.
+  let guide = null;
+  function drawGuide(now) {
+    if (!guide || guide === near) return;
+    const door = Boolean(guide.go);
+    const x = (guide.x + guide.w / 2) * TILE;
+    const y = guide.y * TILE + (door ? 24 : 2); // over the door itself, below its sign
+    const m = 20;
+    const ex = clamp(x, cam.x + m, cam.x + viewW - m);
+    const ey = clamp(y, cam.y + m + 14, cam.y + viewH - m - 14);
+    const away = Math.abs(ex - x) > 8 || Math.abs(ey - y) > 24;
+    const angle = away ? Math.atan2(y - ey, x - ex) : Math.PI / 2;
+    const bob = calm ? 0 : Math.sin(now / 220) * 2.5;
+    ctx.save();
+    ctx.translate(Math.round(ex), Math.round(away ? ey : y - 8));
+    ctx.rotate(angle);
+    ctx.translate(Math.round(bob), 0);
+    const shape = (grow) => {
+      ctx.beginPath();
+      ctx.moveTo(9 + grow, 0); ctx.lineTo(0, -8 - grow); ctx.lineTo(0, -3 - grow); ctx.lineTo(-8 - grow, -3 - grow);
+      ctx.lineTo(-8 - grow, 3 + grow); ctx.lineTo(0, 3 + grow); ctx.lineTo(0, 8 + grow);
+      ctx.closePath();
+      ctx.fill();
+    };
+    ctx.fillStyle = '#2b2230';
+    shape(1.5);
+    ctx.fillStyle = '#ffd34d';
+    shape(0);
+    ctx.restore();
+  }
+
+  // Walk to a spot (a door is walked through) as if the child had tapped it.
+  function walkToSpot(s) {
+    const door = doors.find((d) => d.spot === s);
+    if (door) { walkTo(doorTile(door)); doorTap = door; return; }
+    doorTap = null;
+    walkTo({ x: s.x + Math.floor(s.w / 2), y: s.y + s.h });
+  }
+
   function drawGlow(now) {
     for (const s of spots) {
-      if (!s.glow || s === near) continue;
+      if (!s.glow || s === near || s === guide) continue;
       const bob = Math.round(Math.sin(now / 260) * 2);
       const cx = Math.round((s.x + s.w / 2) * TILE);
       const top = s.y * TILE - 13 + bob;
@@ -1477,6 +1518,9 @@ export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry
     glint,
     burst,
     walkTo,
+    // The guide arrow (a spot's id, or null for none), and walking there.
+    setGuide(id) { guide = spots.find((s) => s.id === id) || null; },
+    goToSpot(id) { const s = spots.find((x) => x.id === id); if (s) walkToSpot(s); },
     near: () => near,
     setPins,
     // For tests: where the walker is, in tiles.

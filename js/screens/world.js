@@ -46,6 +46,7 @@ import { decorItem, decorFor, decorShopId, dormOf, placedProps, placeItem, saveD
 import { getOwnedItemIds } from '../data/avatar.js';
 import { dailyState, starsWaiting, collectTasks, nextMilestone, STREAK, handInLost, carrying, setCarrying, lostFor, DAILY_STARS, coinFor, coinFound, collectCoin, cheeseFor, cheeseSeen, collectCheese } from '../data/daily.js';
 import { localDay } from '../data/progress.js';
+import { nextLesson } from '../data/next-lesson.js';
 import { bloomCount, lastSeenBloom, setSeenBloom } from '../data/bloom.js';
 import { canSpeak, speak } from '../engine/voice.js';
 import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, playRumble, playClink, playTwinkle, playGrow, playGloop, playPage, playJumble, playFlap, playClack, playShuffle, playFanfare, playTrickle, playSplash, playBell, playCoins, playTada, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
@@ -86,6 +87,16 @@ const STATIONS = {
   word_problems: (child, opts) => showWordProblems(child, opts),
   quickfire: (child, opts) => showQuickfireSetup(child, opts),
 };
+
+// The rooms the map offers, in the colours of their door signs.
+const MAP_ROOMS = [
+  { id: 'atrium', name: 'Hall', colour: 'hall' },
+  { id: 'sumerset', name: 'Maths', colour: 'maths' },
+  { id: 'verbshire', name: 'English', colour: 'english' },
+  { id: 'fossil_falls', name: 'Science', colour: 'science' },
+  { id: 'trophy', name: 'Trophy room', colour: 'trophy' },
+  { id: 'bathroom', name: 'Dorm', colour: 'bathroom' },
+];
 
 let current = null;
 // Treasures already hinted at since the app was opened.
@@ -155,7 +166,40 @@ export async function showWorld(child, opts = {}) {
   // Switch profile (js/world/menu.js). Room sounds are this device only; the family setting still applies.
   const menuBtn = el('button', { class: 'world-btn world-map-btn world-menu-btn', 'aria-label': 'Menu', onclick: openMenu },
     el('span', { class: 'world-map-icon', 'aria-hidden': 'true', html: MAP_ICON }), el('span', { class: 'world-menu-word' }, 'Menu'));
-  const hud = el('div', { class: 'world-hud' }, title, starChip);
+  // The next lesson (js/data/next-lesson.js): a button that walks the child to it, room by room, and a
+  // gold arrow over the way there. Tapping the floor takes over again.
+  let next = null;
+  let guiding = false;
+  const nextBtn = el('button', { class: 'world-btn world-next', hidden: true, onclick: () => {
+    if (!current || busy || !next) return;
+    guiding = true;
+    walkGuide();
+  } });
+  // The spot to head for from this room: the board, the subject's door, or the way back to the hall.
+  function guideSpot() {
+    if (!next || inQuietHours(child)) return null;
+    const wanted = room.id === next.room ? (s) => s.open === `${next.subject}_board`
+      : room.id === 'atrium' ? (s) => s.go === next.room : (s) => s.go === 'atrium';
+    return (room.spots || []).find(wanted) || null;
+  }
+  function showGuide() {
+    const s = guideSpot();
+    nextBtn.hidden = !s || decorating;
+    if (s) nextBtn.replaceChildren(icon('compass'), el('span', {}, `Next lesson: ${next.name}`));
+    if (current) current.setGuide(s && !decorating ? s.id : null);
+  }
+  function walkGuide() {
+    const s = guideSpot();
+    if (s && current) current.goToSpot(s.id); else guiding = false;
+  }
+  // Straight to a room from the map, arriving at its door.
+  function goToRoom(id) {
+    if (!current || busy || id === room.id) return;
+    guiding = false;
+    enter(id, id === 'atrium' ? room.id : 'atrium');
+  }
+
+  const hud = el('div', { class: 'world-hud' }, title, nextBtn, starChip);
 
   function openMenu() {
     if (!current || busy) return;
@@ -165,7 +209,7 @@ export async function showWorld(child, opts = {}) {
       child, room: dress(room), at: here,
       soundOn: worldSoundsOn,
       onSound: () => setWorldSounds(!worldSoundsOn()),
-      onMap: () => { if (current && !busy) openMap(dress(room), current.position()); },
+      onMap: () => { if (current && !busy) openMap(dress(room), current.position(), { rooms: MAP_ROOMS, onGo: goToRoom }); },
       // The tour again (it can be skipped this time), then back to where the child was standing.
       onTour: () => {
         stopHere();
@@ -367,6 +411,7 @@ export async function showWorld(child, opts = {}) {
       start(entry);
       fade.classList.remove('on');
       busy = false;
+      if (guiding) walkGuide();
     }, 220);
   }
 
@@ -392,6 +437,7 @@ export async function showWorld(child, opts = {}) {
       onWater: () => { if (!busy) playSplash(); },
       // Tapping the thing you are standing next to uses it straight away.
       onTap: (t) => {
+        guiding = false; // the child is choosing their own way
         // Decorate mode: tapping an outline opens its choices straight away, wherever the character is.
         if (decorating && room.decor) {
           const d = room.decor.find((s) => t.x >= s.x && t.x < s.x + s.w && t.y >= s.y && t.y < s.y + s.h);
@@ -406,6 +452,7 @@ export async function showWorld(child, opts = {}) {
       },
     });
     if (window.__worldTest) window.__world = current;
+    showGuide();
     if (room.id === 'trophy') loadTrophies();
     // Pin up the child's certificates on the work board, if this room has one.
     if ((room.props || []).some((p) => p.name === 'work_board')) {
@@ -1138,6 +1185,7 @@ export async function showWorld(child, opts = {}) {
     if (!canvas.isConnected) return;
     start((at && at.entry) || room.start);
     hintTreasure();
+    nextLesson(child).then((n) => { if (canvas.isConnected) { next = n; showGuide(); } }).catch(() => { /* no pointer this time */ });
     // New decorations since last time: say so once.
     const seen = lastSeenBloom(child.id);
     if (seen !== null && bloom > seen && room.bloom) popup('The school is blooming!', 'You have mastered more units, so new plants, flowers and banners have appeared in the hall.');

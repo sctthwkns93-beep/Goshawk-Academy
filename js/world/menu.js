@@ -59,7 +59,7 @@ export function openWorldMenu({ child, room, at, soundOn, onSound, onMap, onTour
   // Small map: tap it for the full screen map.
   const canvas = el('canvas', { class: 'wm-map-canvas', 'aria-hidden': 'true' });
   const mapBox = el('button', { class: 'wm-map', 'aria-label': `Open the map of ${room.name}`, onclick: after(onMap) },
-    canvas, el('span', { class: 'wm-map-hint' }, 'Tap for the big map'));
+    canvas, el('span', { class: 'wm-map-hint' }, 'Tap to go to a room'));
 
   const timeLeft = el('p', { class: 'time-left wm-time' });
   if (child.daily_limit_minutes) {

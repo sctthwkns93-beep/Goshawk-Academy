@@ -1,4 +1,5 @@
-// The school map: a full screen, view only picture of the room the child is in.
+// The school map: a full screen picture of the room the child is in, with a button for every room so
+// a child can go straight there (Scott, 21 Dec 2026). Tapping a door on the picture works too.
 // Drawn from the room's grid, props and tagged spots, so it follows any change to a room.
 import { TAG_COLOURS } from './engine.js';
 import { el, openPopup } from '../ui.js';
@@ -7,8 +8,9 @@ import { PROPS, TILE } from './sprites.js';
 // The same colours as the door signs, so a new kind of room is right on both.
 const coloursFor = (spot) => TAG_COLOURS[spot.colour] || TAG_COLOURS.hall;
 
-// at: the tile the goshawk is standing on. Returns a function that closes the map.
-export function openMap(room, at) {
+// at: the tile the character is standing on. rooms: [{ id, name, colour }] to offer, onGo(id): what a
+// room button does (the map closes first). Returns a function that closes the map.
+export function openMap(room, at, { rooms = [], onGo = null } = {}) {
   const canvas = el('canvas', { class: 'world-map-canvas', role: 'img' });
   const places = (room.spots || []).filter((s) => s.tag);
   canvas.setAttribute('aria-label', `Map of ${room.name}. Places: ${places.map((s) => s.tag).join(', ')}.`);
@@ -26,7 +28,25 @@ export function openMap(room, at) {
       el('h2', {}, room.name),
       el('button', { class: 'world-btn', onclick: close }, 'Close')),
     el('div', { class: 'world-map-body' }, canvas),
+    onGo ? el('div', { class: 'world-map-go', role: 'group', 'aria-label': 'Go to a room' }, ...rooms.map((r) => {
+      const [fill, ink] = coloursFor(r);
+      const here = r.id === room.id;
+      return el('button', { class: 'world-map-room', style: `background:${fill};color:${ink}`, disabled: here, onclick: () => go(r.id) }, here ? `${r.name} (here)` : r.name);
+    })) : null,
     el('p', { class: 'world-map-key' }, el('span', { class: 'world-map-dot', 'aria-hidden': 'true' }), 'You are here'));
+
+  function go(id) { close(); onGo(id); }
+  if (onGo) {
+    canvas.addEventListener('click', (e) => {
+      const r = canvas.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width) * room.grid[0].length;
+      const y = ((e.clientY - r.top) / r.height) * room.grid.length;
+      // Within two tiles of a door or its name, which is drawn just below it.
+      const door = places.filter((s) => s.go).map((s) => ({ s, d: Math.hypot(x - (s.x + s.w / 2), y - (s.y + s.h)) }))
+        .sort((a, b) => a.d - b.d)[0];
+      if (door && door.d < 2.5) go(door.s.go);
+    });
+  }
 
   function draw() { drawMap(canvas, room, at, canvas.parentElement.getBoundingClientRect()); }
 
