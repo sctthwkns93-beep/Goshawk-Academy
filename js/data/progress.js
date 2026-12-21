@@ -15,17 +15,35 @@ export function localDay(date = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+// The level a topic starts at when its first ever answers come from a lesson or a game, which do
+// not set one themselves: the level just answered if that went well, else the usual starting level.
+// (Before 21 Dec 2026 these started at level 1, so a passed lesson still showed as "Working towards"
+// and practice began far too easy.)
+const FIRST_LEVEL = 3;
+function firstLevel(answers) { // [{ c: right or not, l: level }]
+  const level = Number(answers[0] && answers[0].l) || 1;
+  if (level <= FIRST_LEVEL) return level;
+  return answers.filter((r) => r.c).length / answers.length >= 0.8 ? level : FIRST_LEVEL;
+}
+
+// Rows saved by that older version are put right as they are read: level 1, although the newest
+// answer was to a much harder question.
+function repaired(row) {
+  const recent = row.recent || [];
+  return Number(row.level) === 1 && recent.length && recent[0].l > FIRST_LEVEL ? { ...row, level: firstLevel(recent) } : row;
+}
+
 export async function getTopicProgress(childId, subject, topicId) {
   const rows = check(await supabase.from('topic_progress').select('*')
     .eq('child_id', childId).eq('subject', subject).eq('topic_id', topicId).limit(1));
-  return rows[0] || null;
+  return rows[0] ? repaired(rows[0]) : null;
 }
 
 // Every topic row for a child in a subject, as a Map of topic ID to row.
 export async function getAllTopicProgress(childId, subject) {
   const rows = check(await supabase.from('topic_progress').select('topic_id, level, attempts, correct, recent')
     .eq('child_id', childId).eq('subject', subject));
-  return new Map(rows.map((r) => [r.topic_id, r]));
+  return new Map(rows.map((r) => [r.topic_id, repaired(r)]));
 }
 
 // payload comes from the engine: see buildPayload in js/engine/runner.js
@@ -96,7 +114,7 @@ async function saveTopics(p) {
       child_id: p.childId,
       subject: p.subject,
       topic_id: topicId,
-      level: p.levels[topicId] ?? (row ? row.level : 1),
+      level: p.levels[topicId] ?? (row ? row.level : firstLevel(newest)),
       attempts,
       correct,
       avg_time_ms: Math.round((oldTime + newTime) / attempts),

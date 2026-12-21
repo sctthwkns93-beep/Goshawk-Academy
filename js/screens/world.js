@@ -2,7 +2,7 @@
 // Part 1b: the hall plus three empty subject rooms, doors, and the Interact button.
 import { el, show, backTo, message, openPopup, confirmBox } from '../ui.js';
 import { applyTheme } from '../themes.js';
-import { loadImages } from '../world/sprites.js';
+import { loadImages, PROPS } from '../world/sprites.js';
 import { characterOf, characterSheets, needsCharacter } from '../world/character.js';
 import { showWardrobe } from './wardrobe.js';
 import { createWorld } from '../world/engine.js';
@@ -17,7 +17,7 @@ import { treasureSprite } from '../content/treasures.js';
 import { spriteUrl } from '../content/fishing-art.js';
 import { petPicture } from '../world/pet-pictures.js';
 import { ALBUM_STARS } from '../balance.js';
-import { getEarnedBadges } from '../data/rewards.js';
+import { getEarnedBadges, getStarBalance, buyItem } from '../data/rewards.js';
 import { checkBadges } from '../data/badge-check.js';
 import { badgeMedal } from './badge-popup.js';
 import { openMap } from '../world/minimap.js';
@@ -44,8 +44,6 @@ import { icon } from '../icons.js';
 import { inQuietHours } from '../data/usage.js';
 import { decorItem, decorFor, decorShopId, dormOf, placedProps, placeItem, saveDorm, PETS, petShopId, petsOf, cleanPetName, addPet, petNpcs, petCareStar } from '../data/dorm.js';
 import { getOwnedItemIds } from '../data/avatar.js';
-import { getStarBalance, buyItem } from '../data/rewards.js';
-import { PROPS } from '../world/sprites.js';
 import { dailyState, starsWaiting, collectTasks, nextMilestone, STREAK, handInLost, carrying, setCarrying, lostFor, DAILY_STARS, coinFor, coinFound, collectCoin, cheeseFor, cheeseSeen, collectCheese } from '../data/daily.js';
 import { localDay } from '../data/progress.js';
 import { bloomCount, lastSeenBloom, setSeenBloom } from '../data/bloom.js';
@@ -57,7 +55,7 @@ const MAP_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" sh
 
 // Which fact each object shows next (kept while the app is open, so tapping again moves on).
 const factTurn = new Map();
-// Rooms whose teacher has already said hello since the app was opened.
+// Rooms whose teacher has already said hello to each child since the app was opened.
 const greeted = new Set();
 let owlTurn = 0;
 
@@ -147,6 +145,12 @@ export async function showWorld(child, opts = {}) {
     stars.replaceWith(fresh);
     stars = fresh;
   }
+  // An activity can still be saving when the child walks back in: show its stars once they land.
+  function onSaved() {
+    if (canvas.isConnected) refreshStars();
+    else window.removeEventListener('goshawk-saved', onSaved);
+  }
+  window.addEventListener('goshawk-saved', onSaved);
   // The Menu (bottom left): small map, stars, weekly flame, time left, room sounds, Settings and
   // Switch profile (js/world/menu.js). Room sounds are this device only; the family setting still applies.
   const menuBtn = el('button', { class: 'world-btn world-map-btn world-menu-btn', 'aria-label': 'Menu', onclick: openMenu },
@@ -353,6 +357,7 @@ export async function showWorld(child, opts = {}) {
     // Look again at the trophies each time the trophy room is entered.
     if (id === 'trophy') trophyLoad = null;
     busy = true;
+    closeFact(); // a teacher's hello stays in their own room
     fade.classList.add('on');
     setTimeout(() => {
       if (!canvas.isConnected) return;
@@ -410,8 +415,9 @@ export async function showWorld(child, opts = {}) {
       });
     }
     const teacher = (room.spots || []).find((s) => s.talk);
-    if (teacher && !greeted.has(room.id)) {
-      greeted.add(room.id);
+    const hello = `${child.id}|${room.id}`;
+    if (teacher && !greeted.has(hello)) {
+      greeted.add(hello);
       owlSays(teacher, true);
     }
   }
@@ -969,7 +975,7 @@ export async function showWorld(child, opts = {}) {
         if (!name) { err.textContent = 'Use letters only, up to 12.'; err.classList.add('dorm-poor'); return; }
         if (done) return; done = true; forget(); overlay.remove(); resolve(name);
       };
-      const forget = openPopup(() => { if (done) return; done = true; overlay.remove(); resolve(suggest); });
+      const forget = openPopup(() => { if (done) return; done = true; forget(); overlay.remove(); resolve(suggest); });
       const overlay = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true' },
         el('div', { class: 'dialog' },
           el('h2', {}, pet.kind === 'fish' ? 'Name your fish' : `Name your ${pet.name.toLowerCase()}`),

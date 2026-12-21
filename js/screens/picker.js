@@ -14,6 +14,8 @@ import { loadIntro, startBackdrop } from './intro.js';
 // onPlay(child) runs when a child is chosen. onParent opens the parent area (PIN first).
 export async function showPicker({ onPlay, onParent }) {
   applyTheme(DEFAULT_THEME);
+  let forget = null; // closes "Who's playing?" with the device back button
+  const parents = () => { if (forget) { forget(); forget = null; } onParent(); };
   const sky = el('canvas', { class: 'launch-sky', 'aria-hidden': 'true' });
   const pick = el('main', { class: 'launch-pick' });
   show(el('div', { class: 'launch' }, sky,
@@ -21,16 +23,15 @@ export async function showPicker({ onPlay, onParent }) {
       el('img', { class: 'launch-crest', src: 'img/brand/crest.png', width: '128', height: '144', alt: '', draggable: 'false' }),
       el('h1', { class: 'launch-title' }, 'Goshawk Academy')),
     pick,
-    el('button', { class: 'launch-parents', 'aria-label': 'Parent area', onclick: onParent }, icon('settings'), el('span', {}, 'Parents')),
+    el('button', { class: 'launch-parents', 'aria-label': 'Parent area', onclick: parents }, icon('settings'), el('span', {}, 'Parents')),
   ));
 
   loadIntro().catch(() => {});
   // The loading screen stays until the school has been drawn (or six seconds, if the pictures are slow).
   Promise.race([startBackdrop(sky), new Promise((ok) => { setTimeout(ok, 6000); })]).then(() => setTimeout(bootDone, 100));
-  const loading = getChildren();
+  let loading = getChildren();
   loading.catch(() => {});
 
-  let forget = null;
   const start = (child) => {
     for (const b of pick.querySelectorAll('button')) b.disabled = true;
     if (forget) { forget(); forget = null; }
@@ -51,7 +52,13 @@ export async function showPicker({ onPlay, onParent }) {
     try {
       children = await loading;
     } catch {
-      pick.replaceChildren(message('Could not load profiles. Check the internet connection.'));
+      pick.replaceChildren(el('div', { class: 'card picker-empty' },
+        message('Could not load profiles. Check the internet connection.'),
+        el('button', { class: 'btn', onclick: (event) => {
+          loading = getChildren();
+          loading.catch(() => {});
+          choose(event.currentTarget);
+        } }, 'Try again')));
       return;
     }
     if (!children.length) {

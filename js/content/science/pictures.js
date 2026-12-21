@@ -51,7 +51,6 @@ function arrow(x1, y1, x2, y2) {
 // circuit({ top: [...], bottom: [...], labels: { 0: 'A' } }) draws a loop of wire.
 // Parts: 'cell', 'bulb', 'switch-open', 'switch-closed', 'buzzer', 'motor', 'gap', or
 // { gap: 'coin' } for an object bridging a gap. Parts are numbered top first, then bottom.
-const PART_W = 70;
 
 function cell(x, y) {
   return `<rect x="${x - 28}" y="${y - 14}" width="50" height="28" rx="5" fill="${FILL}" stroke="${LINE}" stroke-width="3"/>`

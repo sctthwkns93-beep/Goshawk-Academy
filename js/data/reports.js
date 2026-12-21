@@ -1,6 +1,8 @@
 // Data for the parent area: session history and best scores for one child.
 // Only small fields are read (never the full list of answers), so it stays quick.
 import { supabase } from '../supabase.js';
+import { allRows } from './rows.js';
+import { LESSON_SUBJECTS } from './lesson-subjects.js';
 import { findTopic } from '../content/maths/topics/index.js';
 import { findTopic as findEnglishTopic } from '../content/english/topics.js';
 import { SCIENCE_PAIRS_PACKS } from '../content/science/games.js';
@@ -37,7 +39,7 @@ export async function hasOlderSessions(childId, before) {
 
 // Best scores across every finished session (for the progress highlights).
 export async function getHighlights(childId) {
-  const rows = check(await supabase.from('sessions')
+  const rows = await allRows(() => supabase.from('sessions')
     .select('activity, topic_id, questions, correct, finished:details->>finished, turns:details->>turns, seconds:details->>seconds, table:details->>table, passage:details->>passage')
     .eq('child_id', childId).neq('subject', 'plaza').eq('details->>finished', 'true'));
   const of = (activity) => rows.filter((r) => r.activity === activity);
@@ -56,7 +58,7 @@ export async function getHighlights(childId) {
     english: {
       quickfire: most(of('english_quickfire')),
       spellingTest: most(of('english_spelling_test')),
-      passages: new Set(of('english_reading').map((r) => r.passage).filter(Boolean)).size,
+      passages: new Set([...of('english_reading'), ...of('english_lesson')].map((r) => r.passage).filter(Boolean)).size,
       swoop: most(of('english_game_swoop')),
       pairs: turnsOf('english_game_pairs'),
       nest: nestOf('english_game_nest'),
@@ -108,6 +110,11 @@ const NAMES = {
 };
 
 export function activityName(s) {
+  const lesson = Object.values(LESSON_SUBJECTS).find((x) => x.activity === s.activity);
+  if (lesson) {
+    const topic = lesson.findTopic(s.topic_id);
+    return topic ? `${lesson.name} lesson: ${topic.name}` : `${lesson.name} lesson`;
+  }
   const base = NAMES[s.activity] || s.activity;
   if (s.activity === 'practice' && s.topic_id) {
     const topic = findTopic(s.topic_id);

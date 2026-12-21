@@ -43,7 +43,7 @@ const SIGN_H = 11;
 const SIGN_PAD = 4;
 
 // Name tag colours over doors (and door signs): background, text.
-const TAG_COLOURS = {
+export const TAG_COLOURS = {
   maths: ['#2ec4b6', '#06302c'],
   english: ['#ff7a59', '#3a1004'],
   science: ['#ffc94d', '#4a3200'],

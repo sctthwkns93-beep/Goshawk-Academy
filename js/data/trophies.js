@@ -3,6 +3,7 @@
 // (a light for each finished page), and the child's own best scores. All read from data that already exists.
 // The whole room will be redesigned later (Scott, 18 Dec 2026), so the rules live here in one place.
 import { supabase } from '../supabase.js';
+import { allRows } from './rows.js';
 import { certificateState } from '../screens/maths/certificates.js';
 import { loadAlbum, pageCount, PAGE_IDS } from './album.js';
 import { getHighlights } from './reports.js';
@@ -38,7 +39,7 @@ function check({ data, error }) {
 }
 
 async function starsEarned(childId) {
-  const rows = check(await supabase.from('star_transactions').select('amount').eq('child_id', childId).gt('amount', 0));
+  const rows = await allRows(() => supabase.from('star_transactions').select('amount').eq('child_id', childId).gt('amount', 0));
   return rows.reduce((n, r) => n + r.amount, 0);
 }
 

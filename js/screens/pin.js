@@ -26,7 +26,8 @@ function pinPad({ prompt, onComplete, extra = null }) {
     if (digits.length === PIN_LENGTH) {
       locked = true;
       const pin = digits;
-      const error = await onComplete(pin);
+      let error;
+      try { error = await onComplete(pin); } catch { error = 'Could not check just now. Check the internet connection and try again.'; }
       digits = '';
       locked = false;
       redraw();

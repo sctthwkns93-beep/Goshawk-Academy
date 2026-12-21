@@ -3,6 +3,7 @@
 import { supabase } from '../supabase.js';
 import { el, show, screen, message, confirmBox, busy } from '../ui.js';
 import { getChildren, addChild, updateChild, deleteChild, getSoundOn, setSoundOn, resetChildProgress, changePassword } from '../data/family.js';
+import { dropPending } from '../data/outbox.js';
 import { setSoundEnabled } from '../engine/sounds.js';
 import { showChangePin } from './pin.js';
 import { showChildReport } from './parent-child.js';
@@ -188,7 +189,7 @@ function showChildForm({ child = null, onDone }) {
         confirmLabel: 'Delete', danger: true,
       });
       if (!ok) return;
-      try { await deleteChild(child.id); onDone(); }
+      try { await deleteChild(child.id); dropPending(child.id); onDone(); }
       catch { msgArea.append(message('Could not delete. Check the internet connection.')); }
     } }, 'Delete this profile') : null,
   );

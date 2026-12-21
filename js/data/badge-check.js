@@ -3,17 +3,11 @@
 // Badges missed while offline are caught up the next time it runs.
 import { supabase } from '../supabase.js';
 import { BADGES } from './badges.js';
-import { isMastered } from '../engine/adaptive.js';
-import { TOPIC_EXPECTED_LEVEL } from '../content/maths/topics/index.js';
+import { allRows } from './rows.js';
 import { wordStatus } from './spelling.js';
 import { price, itemId } from './wardrobe.js';
 import { characterOf } from '../world/character.js';
 import { accentOf } from './accent.js';
-
-// English topics that count towards the mastery badges: topic practice topics and reading.
-export const ENGLISH_MASTERY_TOPIC = /^english\.(y\d\.[a-z0-9]+|reading\.y\d)$/;
-// Science topics that count towards the mastery badges: topic practice topics only.
-export const SCIENCE_MASTERY_TOPIC = /^science\.y\d\.[a-z0-9]+$/;
 
 function check({ data, error }) {
   if (error) throw error;
@@ -30,18 +24,18 @@ export function weekStart(day) {
 
 export async function childStats(child) {
   const [sessions, days, stars, items, topics, lessonPasses, englishPasses, sciencePasses] = await Promise.all([
-    supabase.from('sessions').select('activity, subject, correct, questions, finished:details->>finished, table:details->>table, turns:details->>turns, passage:details->>passage').eq('child_id', child.id).neq('subject', 'plaza'),
-    supabase.from('activity_days').select('day').eq('child_id', child.id),
-    supabase.from('star_transactions').select('amount').eq('child_id', child.id).gt('amount', 0),
-    supabase.from('owned_items').select('item_id').eq('child_id', child.id),
-    supabase.from('topic_progress').select('topic_id, level, recent').eq('child_id', child.id).in('subject', ['maths', 'english', 'science']),
+    allRows(() => supabase.from('sessions').select('activity, subject, correct, questions, finished:details->>finished, table:details->>table, turns:details->>turns, passage:details->>passage').eq('child_id', child.id).neq('subject', 'plaza')),
+    supabase.from('activity_days').select('day').eq('child_id', child.id).then(check),
+    allRows(() => supabase.from('star_transactions').select('amount').eq('child_id', child.id).gt('amount', 0)),
+    supabase.from('owned_items').select('item_id').eq('child_id', child.id).then(check),
+    supabase.from('topic_progress').select('topic_id, level, recent').eq('child_id', child.id).in('subject', ['maths', 'english', 'science']).then(check),
     // Maths lessons passed, any year (Maths progression, 19 Dec 2026: replaces Maths topic mastery).
-    supabase.from('badges_earned').select('badge_id').eq('child_id', child.id).like('badge_id', 'lesson.maths.%'),
+    supabase.from('badges_earned').select('badge_id').eq('child_id', child.id).like('badge_id', 'lesson.maths.%').then(check),
     // English lessons passed, any year (English progression, 19 Dec 2026).
-    supabase.from('badges_earned').select('badge_id').eq('child_id', child.id).like('badge_id', 'lesson.english.%'),
+    supabase.from('badges_earned').select('badge_id').eq('child_id', child.id).like('badge_id', 'lesson.english.%').then(check),
     // Science lessons passed, any year (Science progression, 19 Dec 2026).
-    supabase.from('badges_earned').select('badge_id').eq('child_id', child.id).like('badge_id', 'lesson.science.%'),
-  ].map((q) => q.then(check)));
+    supabase.from('badges_earned').select('badge_id').eq('child_id', child.id).like('badge_id', 'lesson.science.%').then(check),
+  ]);
 
   const done = sessions.filter((s) => String(s.finished) === 'true');
   const perWeek = new Map();

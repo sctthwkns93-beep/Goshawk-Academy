@@ -14,6 +14,7 @@
 import { supabase } from '../supabase.js';
 import { passMarkFor, feathersFor, rankFor, lessonStars, RANKS } from '../balance.js';
 import { fixedId } from './ids.js';
+import { allRows } from './rows.js';
 import { LESSON_SUBJECTS, SUBJECT_IDS, lessonSubject } from './lesson-subjects.js';
 
 export { LESSON_SUBJECTS, SUBJECT_IDS, lessonSubject };
@@ -55,9 +56,6 @@ export function subjectYearFor(subject, child) {
 export function rememberSubjectYear(subject, child, year) {
   try { localStorage.setItem(lessonSubject(subject).yearKey + child.id, String(year)); } catch { /* not important */ }
 }
-// Maths only, kept so older code keeps working.
-export const mathsYearFor = (child) => subjectYearFor('maths', child);
-export const rememberMathsYear = (child, year) => rememberSubjectYear('maths', child, year);
 
 // Every lesson for a year, in order: by area, then the topic order in the topic files.
 // Each: { id (saved pass id), topicId, topic, name, year, area (area key), order }.
@@ -135,12 +133,11 @@ export async function getLessonProgress(subject, childId) {
   try {
     const [passRows, sessionRows] = await Promise.all([
       supabase.from('badges_earned').select('badge_id').eq('child_id', childId).like('badge_id', `lesson.${subject}.%`),
-      supabase.from('sessions').select('topic_id, correct').eq('child_id', childId).eq('activity', lessonActivity(subject)),
+      allRows(() => supabase.from('sessions').select('topic_id, correct').eq('child_id', childId).eq('activity', lessonActivity(subject))),
     ]);
     if (passRows.error) throw passRows.error;
-    if (sessionRows.error) throw sessionRows.error;
     passRows.data.forEach((r) => passed.add(r.badge_id));
-    sessionRows.data.forEach((r) => addBest(best, r.topic_id, Number(r.correct) || 0));
+    sessionRows.forEach((r) => addBest(best, r.topic_id, Number(r.correct) || 0));
   } catch {
     offline = true;
     const c = readCache(subject, childId);

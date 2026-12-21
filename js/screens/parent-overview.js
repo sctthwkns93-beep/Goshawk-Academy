@@ -5,6 +5,7 @@
 import { el, message } from '../ui.js';
 import { icon } from '../icons.js';
 import { supabase } from '../supabase.js';
+import { allRows } from '../data/rows.js';
 import { localDay } from '../data/progress.js';
 import { SUBJECT_IDS, lessonSubject } from '../data/lesson-subjects.js';
 import { getLessonProgress, yearSummary, lessonYears } from '../data/lessons.js';
@@ -28,8 +29,8 @@ export async function starStats(child) {
   const longest = Math.max(...PARENT_STAR_DAYS);
   const from = dayStart(longest - 1);
   const [earned, recent, days] = await Promise.all([
-    supabase.from('star_transactions').select('amount').eq('child_id', child.id).gt('amount', 0).then(check),
-    supabase.from('star_transactions').select('amount, created_at').eq('child_id', child.id).gt('amount', 0).gte('created_at', from.toISOString()).then(check),
+    allRows(() => supabase.from('star_transactions').select('amount').eq('child_id', child.id).gt('amount', 0)),
+    allRows(() => supabase.from('star_transactions').select('amount, created_at').eq('child_id', child.id).gt('amount', 0).gte('created_at', from.toISOString())),
     supabase.from('activity_days').select('day').eq('child_id', child.id).gte('day', localDay(from)).then(check),
   ]);
   // A child added recently is averaged over the days since they were added (today counts as 1).

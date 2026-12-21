@@ -73,7 +73,7 @@ export async function resetPinWithPassword(password, newPin) {
 
 // ----- Reset a child's progress -----
 // Clears topic levels, session history, learning days and badges. Keeps stars, bought items,
-// the goshawk's outfit, settings and today's time-limit count. Cannot be undone.
+// the child's character, settings and today's time-limit count. Cannot be undone.
 export async function resetChildProgress(childId) {
   for (const table of ['badges_earned', 'activity_days', 'topic_progress']) {
     check(await supabase.from(table).delete().eq('child_id', childId));

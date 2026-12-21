@@ -26,7 +26,6 @@ const CAT_NAP_Y = 160;
 const NAP_FRAMES = 12;
 // Where the napping cat sits on a bench, from the bench's top left tile.
 // On the floor (spot) the 16 high nap frame sits on the bottom of its tile.
-const NAP_DX = -8; // the bench is 2 tiles wide, so its centre is 16 across; minus half the 48 wide frame
 const NAP_DY = -7;
 // Dorm pets: the dog's rows, nap frame sizes, and how long eating and playing last.
 const DOG_WALK_Y = { right: 176, left: 192 };

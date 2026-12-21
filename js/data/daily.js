@@ -26,7 +26,6 @@ export { DAILY_STARS, STREAK };
 // earned after every STREAK.shieldEvery days in a row, and only one is held at a time. A second
 // missed day in a row (or a missed day with no shield) starts again at day 1. Milestones (day 7, 14,
 // 21, 30) pay once per child, ever, and day 7 and 30 also give a streak-only dorm item.
-export const streakStars = () => STREAK.daily;
 
 // Days in a row, from the days learnt (YYYY-MM-DD strings), replaying every day from the first.
 // Today is not counted as missed until it is over, so a streak still shows until the day is missed.
@@ -64,39 +63,47 @@ export async function currentStreak(childId, now = new Date()) {
     const { data, error } = await supabase.from('activity_days').select('day').eq('child_id', childId).gte('day', from);
     if (error) throw error;
     const days = data.map((r) => r.day);
-    if (pendingSessions(childId, today).length) days.push(today);
+    if (pendingSessions(childId, today).some((s) => s.finished)) days.push(today); // as on the server: finished ones only
     return streakFrom(days, today);
   } catch { return null; }
 }
 
-// Milestone prizes not yet paid for this streak length. Each is { day, stars, item? }.
 // The next milestone not yet won, for the notice board ("3 more days to ..."), or null.
 export const nextMilestone = (length, paid) => STREAK.milestones.find((m) => m.day > length && !paid.includes(m.day)) || null;
 
+// Milestone prizes not yet paid for this streak length. Each is { day, stars, item? }.
 export const milestonesDue = (length, paid) => STREAK.milestones.filter((m) => length >= m.day && !paid.has(m.day));
 
 // Each day has one Maths, one English and one Science task, picked from these lists by date.
 // activities: which saved activity names count (leave out to count any activity in the subject).
 // go: the room to walk to for it.
+// Lessons count too (Scott's lessons replaced most of the older activities on 19 Dec 2026): lesson says
+// which ones, from the lesson's session. Reading and Spelling lessons only count for their own tasks.
+const isReading = (s) => Boolean(s.passage);
+const isSpelling = (s) => /\.spelling\./.test(s.topic_id || '');
 const POOLS = {
   maths: [
     { id: 'maths_any', text: 'Do any Maths activity', go: 'sumerset' },
     { id: 'maths_tables', text: 'Practise your times tables', go: 'sumerset', activities: ['mtc', 'tables_practice'] },
     { id: 'maths_quick', text: 'Play a Maths quick-fire round', go: 'sumerset', activities: ['quickfire'] },
-    { id: 'maths_topic', text: 'Practise a Maths topic', go: 'sumerset', activities: ['practice', 'mixed_practice', 'word_problems'] },
+    { id: 'maths_topic', text: 'Practise a Maths topic', go: 'sumerset', activities: ['practice', 'mixed_practice', 'word_problems'], lesson: () => true },
   ],
   english: [
     { id: 'english_any', text: 'Do any English activity', go: 'verbshire' },
-    { id: 'english_spell', text: 'Take a spelling test', go: 'verbshire', activities: ['english_spelling_test'] },
-    { id: 'english_read', text: 'Read a story and answer the questions', go: 'verbshire', activities: ['english_reading'] },
-    { id: 'english_topic', text: 'Practise some grammar or punctuation', go: 'verbshire', activities: ['english_practice', 'english_mixed_practice', 'english_quickfire'] },
+    { id: 'english_spell', text: 'Take a spelling test', go: 'verbshire', activities: ['english_spelling_test'], lesson: isSpelling },
+    { id: 'english_read', text: 'Read a story and answer the questions', go: 'verbshire', activities: [], lesson: isReading },
+    { id: 'english_topic', text: 'Practise some grammar or punctuation', go: 'verbshire', activities: ['english_practice', 'english_mixed_practice', 'english_quickfire'], lesson: (s) => !isReading(s) && !isSpelling(s) },
   ],
   science: [
     { id: 'science_any', text: 'Do any Science activity', go: 'fossil_falls' },
     { id: 'science_quick', text: 'Play a Science quick-fire round', go: 'fossil_falls', activities: ['science_quickfire'] },
-    { id: 'science_topic', text: 'Practise a Science topic', go: 'fossil_falls', activities: ['science_practice', 'science_mixed_practice'] },
+    { id: 'science_topic', text: 'Practise a Science topic', go: 'fossil_falls', activities: ['science_practice', 'science_mixed_practice', 'science_sort'], lesson: () => true },
   ],
 };
+
+// Does this session (subject, activity, topic_id, passage) finish this task?
+const counts = (task, s) => s.subject === task.subject && (!task.activities || task.activities.includes(s.activity)
+  || Boolean(task.lesson && s.activity === `${task.subject}_lesson` && task.lesson(s)));
 
 // Lost property: what turns up and where. Places must be open floor in the atrium.
 export const LOST_ITEMS = [
@@ -149,7 +156,7 @@ function pendingSessions(childId, day) {
   try {
     return JSON.parse(localStorage.getItem('goshawk.outbox') || '[]')
       .filter((p) => p.childId === childId && p.day === day && p.results && p.results.length)
-      .map((p) => ({ subject: p.subject, activity: p.activity }));
+      .map((p) => ({ subject: p.subject, activity: p.activity, topic_id: p.topicId, passage: p.details && p.details.passage, finished: p.finished }));
   } catch { return []; }
 }
 
@@ -172,7 +179,7 @@ export async function dailyState(childId, now = new Date(), { plaza = true } = {
   try {
     const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const [sessions, stars] = await Promise.all([
-      supabase.from('sessions').select('subject, activity, questions, duration_seconds, fish:details->>fish')
+      supabase.from('sessions').select('subject, activity, topic_id, questions, duration_seconds, fish:details->>fish, passage:details->>passage')
         .eq('child_id', childId).gte('started_at', midnight.toISOString()),
       supabase.from('star_transactions').select('ref').eq('child_id', childId).like('ref', `daily:${day}:%`),
     ]);
@@ -186,7 +193,7 @@ export async function dailyState(childId, now = new Date(), { plaza = true } = {
       t.claimed = claimed.has(ref(day, t.id));
       if (t.kind === 'fish') t.done = fished;
       else if (t.kind === 'cheese') { t.done = t.claimed || cheeseSeen(childId, day); t.claimed = t.done; } // paid when picked up, never at the board
-      else t.done = done.some((s) => s.subject === t.subject && (!t.activities || t.activities.includes(s.activity)));
+      else t.done = done.some((s) => counts(t, s));
     }
     state.bonusClaimed = claimed.has(ref(day, 'all'));
     state.lostReturned = claimed.has(ref(day, 'lost'));
@@ -236,7 +243,7 @@ export async function collectTasks(childId, state) {
     }
   }
   if (state.streak.playedToday && !state.streak.claimed) {
-    const amount = streakStars(state.streak.length);
+    const amount = STREAK.daily;
     await pay(childId, state.day, 'streak', amount);
     state.streak.claimed = true;
     added += amount;

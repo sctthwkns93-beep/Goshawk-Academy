@@ -112,9 +112,11 @@ async function startActivity(config) {
   const round = Boolean(config.roundSeconds);
   const count = round ? ROUND_MAX : (config.count || 10);
   applyTheme(child.theme);
-  show(backTo(el('div', { class: 'screen' }, el('main', { class: 'screen-body centre-text' }, el('p', { class: 'bar-note' }, 'Getting ready'))), config.onExit));
+  const loading = backTo(el('div', { class: 'screen' }, el('main', { class: 'screen-body centre-text' }, el('p', { class: 'bar-note' }, 'Getting ready'))), config.onExit);
+  show(loading);
 
   const level = await startingLevel(config);
+  if (!document.body.contains(loading)) return; // Went back while loading.
   const tracker = createLevelTracker(level, { quickfire: mode === 'quickfire', secondsPerQuestion: config.secondsPerQuestion });
 
   const state = {
@@ -143,6 +145,7 @@ async function startActivity(config) {
 
   // Stars for this activity (also used on the end screen).
   function earned(finished) {
+    if (!state.results.length) return 0; // nothing answered, so nothing is saved
     const right = state.results.filter((r) => r.correct).length;
     const newBest = typeof config.best === 'number' && right > config.best && right > 0;
     const perfect = Boolean(config.perfectBonus) && right === state.results.length && right > 0;

@@ -1,6 +1,7 @@
-// Rewards data: stars, buying items and badges. Streaks are added in the second half of Phase 7.
+// Rewards data: stars, buying items and badges. The daily streak is in js/data/daily.js.
 import { supabase } from '../supabase.js';
 import { STARS } from '../balance.js';
+import { fixedId } from './ids.js';
 
 // ---------- Stars ----------
 // How many stars things earn: the amounts live in js/balance.js (one place for every balance number).
@@ -50,28 +51,28 @@ export function addStarsLocally(childId, amount) {
 
 // ---------- Buying items ----------
 
-function newId() {
-  if (crypto.randomUUID) return crypto.randomUUID();
-  return '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) =>
-    (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
-}
-
 // Buy an item. Needs a connection. Returns the new balance.
-// The item is recorded first, so buying the same thing twice can never charge twice.
+// The stars are paid first, under a fixed id for this child and item, then the item is recorded. If
+// the connection drops in between, buying again carries on from there: never free, never charged twice.
 export async function buyItem(childId, item) {
-  const balance = await getStarBalance(childId);
-  if (balance < item.price) throw new Error('not_enough');
-  const owned = await supabase.from('owned_items').insert({ child_id: childId, item_id: item.id });
-  if (owned.error) {
-    if (owned.error.code === '23505') return balance; // already owned
-    throw owned.error;
+  const id = fixedId(`${childId}|buy|${item.id}`);
+  const read = async (query) => { const { data, error } = await query; if (error) throw error; return data.length > 0; };
+  const [balance, owned, paid] = await Promise.all([
+    getStarBalance(childId),
+    read(supabase.from('owned_items').select('item_id').eq('child_id', childId).eq('item_id', item.id)),
+    read(supabase.from('star_transactions').select('id').eq('id', id)),
+  ]);
+  if (owned) return balance;
+  const due = paid ? 0 : item.price;
+  if (balance < due) throw new Error('not_enough');
+  if (due > 0) {
+    const pay = await supabase.from('star_transactions').insert({ id, child_id: childId, amount: -due, reason: 'purchase', ref: item.id });
+    if (pay.error && pay.error.code !== '23505') throw pay.error;
   }
-  if (item.price > 0) {
-    const paid = await supabase.from('star_transactions').insert({ id: newId(), child_id: childId, amount: -item.price, reason: 'purchase', ref: item.id });
-    if (paid.error) throw paid.error;
-  }
-  cache(childId, balance - item.price);
-  return balance - item.price;
+  const got = await supabase.from('owned_items').insert({ child_id: childId, item_id: item.id });
+  if (got.error && got.error.code !== '23505') throw got.error;
+  cache(childId, balance - due);
+  return balance - due;
 }
 
 // ---------- Badges ----------

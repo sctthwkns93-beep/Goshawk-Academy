@@ -57,9 +57,14 @@ export function showRest(child, { onBack, until }) {
 
 // Runs start() if the child can play now; otherwise shows the right screen.
 // onBack: where the device back button goes from that screen.
+// The check can take a moment, and children tap twice: only the latest tap starts anything.
+let latest = 0;
 export async function guardPlay(child, start, { onBack }) {
+  latest += 1;
+  const mine = latest;
   let status;
-  try { status = await playStatus(child); } catch { start(); return; }
+  try { status = await playStatus(child); } catch { status = { quiet: false, timeUp: false }; }
+  if (mine !== latest) return;
   if (status.quiet) { showRest(child, { onBack, until: status.until }); return; }
   if (status.timeUp) { showTimesUp(child, { onBack, retry: () => guardPlay(child, start, { onBack }) }); return; }
   start();

@@ -1,10 +1,11 @@
 // The school map: a full screen, view only picture of the room the child is in.
 // Drawn from the room's grid, props and tagged spots, so it follows any change to a room.
+import { TAG_COLOURS } from './engine.js';
 import { el, openPopup } from '../ui.js';
 import { PROPS, TILE } from './sprites.js';
 
-const FILL = { maths: '#2ec4b6', english: '#ff7a59', science: '#ffc94d', soon: '#8f8a9c', hall: '#ffffff', trophy: '#f2c14e' };
-const INK = { maths: '#06302c', english: '#3a1004', science: '#4a3200', soon: '#ffffff', hall: '#1d1b2a', trophy: '#3a2a00' };
+// The same colours as the door signs, so a new kind of room is right on both.
+const coloursFor = (spot) => TAG_COLOURS[spot.colour] || TAG_COLOURS.hall;
 
 // at: the tile the goshawk is standing on. Returns a function that closes the map.
 export function openMap(room, at) {
@@ -71,22 +72,22 @@ export function drawMap(canvas, room, at, box, { small = false } = {}) {
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   for (const s of places) {
-    const colour = s.colour || 'hall';
-    block(s.x, s.y, s.w, s.h, FILL[colour]);
+    const [fill, ink] = coloursFor(s);
+    block(s.x, s.y, s.w, s.h, fill);
     const w = g.measureText(s.tag).width + 12;
     const h = size + 8;
     const x = Math.max(w / 2, Math.min(W * t - w / 2, (s.x + s.w / 2) * t));
     // Just below the spot, or above it near the bottom edge.
     let y = (s.y + s.h) * t + h / 2 + 2;
     if (y > H * t - h / 2) y = s.y * t - h / 2 - 2;
-    g.fillStyle = FILL[colour];
+    g.fillStyle = fill;
     g.strokeStyle = '#1d1b2a';
     g.lineWidth = 2;
     g.beginPath();
     if (g.roundRect) g.roundRect(x - w / 2, y - h / 2, w, h, 6); else g.rect(x - w / 2, y - h / 2, w, h);
     g.fill();
     g.stroke();
-    g.fillStyle = INK[colour];
+    g.fillStyle = ink;
     g.fillText(s.tag, x, y + 1);
   }
 

@@ -1,6 +1,7 @@
 // Saved progress for the fishing game: the school supplies a child has found.
 // The sessions themselves (time, catches) go through saveActivity like every other game.
 import { supabase } from '../supabase.js';
+import { allRows } from './rows.js';
 
 // The same table also holds the album's lost treasures, saved with 'treasure_' in front of the id.
 const TREASURE = 'treasure_';
@@ -37,9 +38,8 @@ export async function getFishingFinds(childId) {
 // Worked out from the lengths saved with every fishing round (details.catches), so no extra table.
 // Returns a Map of fish id to { cm, count }. Throws if it cannot be read.
 export async function readFishRecords(childId) {
-  const { data, error } = await supabase.from('sessions').select('details')
-    .eq('child_id', childId).eq('activity', 'game_fishing');
-  if (error) throw error;
+  const data = await allRows(() => supabase.from('sessions').select('details')
+    .eq('child_id', childId).eq('activity', 'game_fishing'));
   const records = new Map();
   for (const row of data) {
     for (const c of (row.details && row.details.catches) || []) noteCatch(records, c.id, c.cm);

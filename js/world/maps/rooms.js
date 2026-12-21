@@ -8,9 +8,8 @@ const BACK = { label: 'Back to the hall', tag: 'Hall', colour: 'hall', go: 'atri
 
 // Maths, to the left of the hall: a traditional primary classroom (design in app/maths-room-design.md).
 // 22 x 16 tiles. The wide Maths board on the back wall is the focus: it opens every Maths learning
-// screen (js/screens/maths/board.js). The three arcade cabinets (games) are still "being set up"
-// spots (soon: true, popup: 'station'). Its way out is on the right.
-const STATION = { popup: 'station', soon: true, colour: 'maths' };
+// screen (js/screens/maths/board.js). The three arcade cabinets play the Maths games.
+// Its way out is on the right.
 export const SUMERSET = {
   id: 'sumerset',
   name: 'Maths',
