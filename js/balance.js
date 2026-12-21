@@ -90,6 +90,9 @@ export const DAILY_STARS = {
   coin: 1, // the gold coin hidden in the trophy room
 };
 
+// Collection album: a one-off bonus the first time each page is finished (js/data/album.js).
+export const ALBUM_STARS = { fish: 100, supplies: 100, pets: 100, treasures: 200 };
+
 // Daily streak: day 1 = step stars, day 2 = 2 x step and so on up to capDay, then the same
 // each day while the streak lasts. A missed day starts again at day 1.
 export const STREAK = { step: 5, capDay: 7 };

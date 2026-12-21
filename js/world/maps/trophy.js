@@ -1,7 +1,7 @@
 // The trophy room: a small museum through the left of the two back doors in the hall.
 // Layout agreed with Scott on 18 Dec 2026 (design A2): 28 x 24 tiles, the same on both sides.
 // A walkway of floor runs along the whole back wall (behind the plants and the cabinet).
-// A red carpet runs up the middle from the door at the bottom to the school supplies cabinet on
+// A red carpet runs up the middle from the door at the bottom to the album cabinet on
 // the back wall, past the big star (stars earned) and the three subject cups.
 // Four badge areas, each a block of four glass cases with a tile of floor between every row:
 // Maths (top left), English (top right), Science (bottom left), Academy badges (bottom right).
@@ -10,7 +10,6 @@
 // Every display starts empty and fills as the child earns things (filled in by world.js,
 // trophyDress: a trophy prop stands on the case for each badge earned).
 import { BADGES } from '../../data/badges.js';
-import { SUPPLIES } from '../../content/fishing-art.js';
 
 const W = 28;
 const FLOOR_ROW = '#' + '.'.repeat(W - 2) + '#';
@@ -49,11 +48,11 @@ export const TROPHY_ROOM = {
   ],
   props: [
     { name: 'carpet_runner', x: 12, y: 5 },
-    // Back wall: Maths and English certificates, the supplies cabinet in the middle, then
+    // Back wall: Maths and English certificates, the album cabinet in the middle, then
     // Science certificates and the best scores.
     { name: 'cert_board_maths', x: 2, y: 1 },
     { name: 'cert_board_english', x: 7, y: 1 },
-    { name: 'supply_cabinet', x: 12, y: 1 },
+    { name: 'album_cabinet', x: 12, y: 1 },
     { name: 'cert_board_science', x: 17, y: 1 },
     { name: 'score_board', x: 22, y: 1 },
     // Down the middle of the carpet.
@@ -66,7 +65,7 @@ export const TROPHY_ROOM = {
     { name: 'window_side', x: 0, y: 16 },
     { name: 'window_side_r', x: 27, y: 7 },
     { name: 'window_side_r', x: 27, y: 16 },
-    // A small plant either side of the supplies cabinet.
+    // A small plant either side of the album cabinet.
     { name: 'pot_plant_b', x: 11, y: 3 },
     { name: 'pot_plant_b', x: 16, y: 3 },
     // Either side of the door: the golden goshawk statue and the music box.
@@ -103,7 +102,7 @@ export const TROPHY_ROOM = {
     })),
     { id: 'fx_statue', x: 10, y: 20, w: 2, h: 2, label: 'Polish the statue', look: 'statue', fx: 'statue' },
     { id: 'fx_musicbox', x: 16, y: 20, w: 2, h: 2, label: 'Wind up the music box', look: 'musicbox', fx: 'musicbox', factDelay: 2400 },
-    { id: 'supplies', x: 12, y: 3, w: 4, h: 2, label: 'Look at the school supplies', tag: 'School supplies', colour: 'trophy', museum: 'supplies' },
+    { id: 'album', x: 12, y: 3, w: 4, h: 2, label: 'Open the album', tag: 'Album', tagDown: 19, colour: 'trophy', museum: 'album' },
     { id: 'star', x: 13, y: 9, w: 2, h: 3, label: 'Look at the star', tag: 'Stars', colour: 'trophy', museum: 'star' },
     { id: 'cups', x: 12, y: 15, w: 4, h: 2, label: 'Look at the cups', tag: 'Mastery cups', colour: 'trophy', museum: 'cups' },
     // The certificate boards open the same certificates page as the classrooms' work boards.
@@ -164,9 +163,9 @@ export function museumProps(state) {
       out.push({ name: `cert_pin_${(a.colour || '#3f7fe0').slice(1)}`, x: bx, y: 1, ox: 6 + (i % 3) * 18, oy: 4 + Math.floor(i / 3) * 10 });
     });
   }
-  // School supplies in the cabinet's cubbies (4 across, 3 shelves), in the fishing game's order.
-  SUPPLIES.forEach((sp, i) => {
-    if (state.finds && state.finds.has(sp.id)) out.push({ name: `supply_${sp.id}`, x: 12, y: 1, ox: 4 + (i % 4) * 14, oy: 10 + Math.floor(i / 4) * 14, sort: 49 });
+  // A lamp along the top of the album cabinet for each finished page: fish, supplies, pets, treasures.
+  ['fish', 'supplies', 'pets', 'treasures'].forEach((page, i) => {
+    if ((state.goldPages || []).includes(page)) out.push({ name: 'album_lamp', x: 12, y: 1, ox: 5 + i * 13, oy: 1, sort: 49 });
   });
   // Best scores board: a line lights up for each subject's quick-fire best.
   const b = state.bests;

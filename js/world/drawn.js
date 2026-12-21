@@ -3,8 +3,6 @@
 // canvas context with its top left at (0, 0). sprites.js packs them all into one sheet
 // so they work like pack props. Keep the pack style: a dark outline, flat colours.
 
-import { SUPPLIES, supplySprite } from '../content/fishing-art.js';
-
 const K = '#2b2230';
 const WOOD = '#c98f4f';
 const WOOD_L = '#e0aa64';
@@ -107,6 +105,32 @@ export const LETTERS = {
 // The letters on the magnetic letter wall: letter, x, y, colour. The engine jumbles these.
 export const LETTER_WALL = [['W', 3, 4, BLUE], ['O', 10, 5, RED], ['R', 16, 4, GREEN], ['D', 22, 5, ORANGE], ['S', 25, 12, PURPLE],
   ['Z', 4, 12, YELLOW], ['A', 12, 13, TEAL], ['E', 18, 12, RED], ['B', 7, 19, PURPLE], ['C', 15, 20, BLUE], ['A', 22, 19, GREEN]];
+
+// The album cabinet in the trophy room, in the crest's navy and gold.
+const NAVY = '#17315e';
+const NAVY_D = '#10213f';
+const GOLD = '#f2b632';
+const GOLD_D = '#b97f12';
+const STAR = ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..#####..', '.###.###.', '.#.....#.'];
+
+// An unlit lamp: one for each page of the album.
+function lamp(g, x, y) { px(g, K, x + 1, y, 5, 7); px(g, K, x, y + 1, 7, 5); px(g, '#6b5a45', x + 1, y + 1, 5, 5); px(g, '#857158', x + 2, y + 2, 2, 1); }
+
+// The cabinet's carved top, with a lamp for each page.
+function cabinetTop(g) {
+  px(g, K, 3, 1, 58, 11); px(g, WOOD, 4, 2, 56, 9); px(g, WOOD_L, 4, 2, 56, 1);
+  px(g, K, 0, 9, 64, 3); px(g, WOOD_L, 1, 10, 62, 1);
+  [9, 22, 35, 48].forEach((x) => lamp(g, x, 2));
+}
+
+// The album itself, closed and standing up, 22 x 26.
+function albumClosed(g, x, y) {
+  box(g, x, y, 22, 26, NAVY);
+  px(g, '#2b4f8f', x + 1, y + 1, 20, 1); px(g, NAVY_D, x + 1, y + 1, 3, 24); px(g, GOLD, x + 4, y + 1, 1, 24);
+  px(g, '#fbf6e9', x + 5, y + 23, 16, 2); px(g, '#d9c69a', x + 5, y + 24, 16, 1);
+  px(g, GOLD, x + 18, y + 1, 3, 3); px(g, GOLD, x + 18, y + 20, 3, 3); px(g, NAVY, x + 18, y + 3, 1, 1); px(g, NAVY, x + 18, y + 20, 1, 1);
+  glyph(g, STAR, x + 8, y + 7, 1, GOLD); px(g, '#ffe08a', x + 12, y + 7, 1, 3);
+}
 
 export const DRAWN = [
   // The Maths board: a wide class blackboard with the four operation signs, the one place that
@@ -897,20 +921,32 @@ export const DRAWN = [
       px(g, '#8f5a36', 1, 30, 62, 1);
     },
   },
-  // The school supplies cabinet from the fishing game: three wooden shelves, four cubbies each.
+  // The album cabinet (design A, chosen by Scott 21 Dec 2026): a glass display case with the album on
+  // a red cushion, two drawers, and a lamp along the top for each page (lit by album_lamp, below).
   {
-    name: 'supply_cabinet', w: 64, h: 56,
+    name: 'album_cabinet', w: 64, h: 56,
     draw(g) {
-      box(g, 0, 0, 64, 54, WOOD_D);
-      px(g, WOOD, 1, 1, 62, 3);
-      px(g, '#5b3a24', 3, 5, 58, 43);
-      for (let r = 0; r < 3; r++) {
-        px(g, WOOD_L, 3, 18 + r * 14, 58, 2);
-        for (let c = 0; c < 4; c++) px(g, '#43291a', 6 + c * 14, 13 + r * 14, 9, 3);
-      }
-      px(g, WOOD, 1, 49, 62, 4);
-      px(g, 'rgba(0,0,0,0.18)', 2, 54, 62, 2);
+      cabinetTop(g);
+      // Glass front: a lit navy alcove with the album standing on a red cushion.
+      box(g, 0, 11, 64, 44, WOOD_D); px(g, WOOD, 1, 12, 62, 1); px(g, WOOD, 1, 12, 2, 42); px(g, '#7d5029', 61, 12, 2, 42);
+      box(g, 5, 14, 54, 31, NAVY_D);
+      for (let y = 0; y < 29; y++) { const w = 10 + Math.round(y * 1.1); px(g, '#24457f', 32 - w / 2, 15 + y, w, 1); }
+      px(g, 'rgba(0,0,0,0.25)', 6, 15, 52, 2);
+      albumClosed(g, 21, 15);
+      px(g, K, 14, 40, 36, 5); px(g, '#c8323c', 15, 41, 34, 3); px(g, '#ef6a6a', 15, 41, 34, 1); px(g, GOLD, 14, 43, 1, 2); px(g, GOLD, 49, 43, 1, 2);
+      // Glints on the glass.
+      px(g, 'rgba(255,255,255,0.35)', 9, 17, 2, 12); px(g, 'rgba(255,255,255,0.35)', 12, 17, 1, 7); px(g, 'rgba(255,255,255,0.25)', 54, 30, 2, 11);
+      px(g, GOLD, 5, 14, 54, 1); px(g, GOLD_D, 5, 44, 54, 1);
+      // Two drawers with gold knobs.
+      box(g, 4, 46, 27, 8, WOOD); box(g, 33, 46, 27, 8, WOOD); px(g, WOOD_L, 5, 47, 25, 1); px(g, WOOD_L, 34, 47, 25, 1);
+      px(g, GOLD, 16, 49, 3, 2); px(g, GOLD, 45, 49, 3, 2);
+      px(g, 'rgba(0,0,0,0.18)', 2, 55, 62, 1);
     },
+  },
+  // A lit lamp for each finished page of the album (drawn over the unlit ones on the cabinet).
+  {
+    name: 'album_lamp', w: 7, h: 7,
+    draw(g) { px(g, GOLD_D, 1, 0, 5, 7); px(g, GOLD_D, 0, 1, 7, 5); px(g, '#ffd95e', 1, 1, 5, 5); px(g, '#fff6c9', 2, 2, 2, 2); },
   },
   // A tall white plinth for the big star in the middle of the room.
   {
@@ -1109,14 +1145,6 @@ export const DRAWN = [
     name: 'score_lit', w: 11, h: 4,
     draw(g) { px(g, YELLOW, 0, 0, 11, 4); px(g, '#fff0b8', 1, 1, 4, 1); },
   },
-  // The school supplies found while fishing, small enough for the cabinet's cubbies.
-  ...SUPPLIES.map((sp) => ({
-    name: `supply_${sp.id}`, w: 11, h: 11,
-    draw(g) {
-      g.imageSmoothingEnabled = false;
-      g.drawImage(supplySprite(sp.id), 0, 0, 18, 18, 0, 0, 11, 11);
-    },
-  })),
   // The golden goshawk statue on a stone pedestal (its wings flap when tapped: FX statue).
   {
     name: 'goshawk_statue', w: 26, h: 32,

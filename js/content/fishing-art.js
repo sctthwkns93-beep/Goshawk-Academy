@@ -4,7 +4,7 @@
 
 const OUTLINE = '#2f3142';
 
-function canvasOf(w, h) {
+export function canvasOf(w, h) {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
@@ -12,7 +12,7 @@ function canvasOf(w, h) {
 }
 
 // Small drawing helpers on a 1:1 pixel canvas.
-function pen(ctx) {
+export function pen(ctx) {
   const px = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); };
   const rect = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
   // A straight line of single pixels (Bresenham).
@@ -41,7 +41,7 @@ function pen(ctx) {
 }
 
 // Adds a one pixel dark outline around everything drawn (up, down, left and right).
-function outline(canvas) {
+export function outline(canvas) {
   const ctx = canvas.getContext('2d');
   const { width: w, height: h } = canvas;
   const data = ctx.getImageData(0, 0, w, h);

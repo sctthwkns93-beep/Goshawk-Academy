@@ -167,7 +167,7 @@ function showChildForm({ child = null, onDone }) {
     editing ? el('button', { type: 'button', class: 'btn btn-danger-ghost btn-wide', onclick: async () => {
       const first = await confirmBox({
         title: `Reset ${child.nickname}'s progress?`,
-        text: 'This clears topic levels, history, learning days and badges. Stars, Wardrobe items and settings are kept.',
+        text: 'This clears topic levels, history, learning days and badges. Stars, Wardrobe items, the dorm, the collection album (with fishing history) and settings are kept.',
         confirmLabel: 'Reset', danger: true,
       });
       if (!first) return;

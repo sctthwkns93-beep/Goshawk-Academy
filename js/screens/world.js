@@ -11,7 +11,9 @@ import { accentOf } from '../data/accent.js';
 import { ROOMS } from '../world/maps/rooms.js';
 import { CASES, trophyProps, museumProps, trophyGlintAt } from '../world/maps/trophy.js';
 import { museumState, starStep, STAR_STEPS, CUP_SUBJECTS } from '../data/trophies.js';
-import { SUPPLIES, supplySprite, spriteUrl } from '../content/fishing-art.js';
+import { openAlbumFor } from './album.js';
+import { petPicture } from '../world/pet-pictures.js';
+import { ALBUM_STARS } from '../balance.js';
 import { getEarnedBadges } from '../data/rewards.js';
 import { checkBadges } from '../data/badge-check.js';
 import { badgeMedal } from './badge-popup.js';
@@ -708,8 +710,24 @@ export async function showWorld(child, opts = {}) {
     return close;
   }
 
-  // The star, the cups, the supplies cabinet and the best scores board: a close look at each.
+  // The collection album, from its cabinet. A page finished since last time pays its stars, so the
+  // star count, the big star and the cabinet's lights are brought up to date when it closes.
+  function openAlbum() {
+    playPage();
+    openAlbumFor(child, { startPage: 'fish', images, onClose: ({ paid }) => {
+      if (!paid.length || !canvas.isConnected) return;
+      refreshStars();
+      if (museum) {
+        museum.goldPages = [...new Set([...(museum.goldPages || []), ...paid])];
+        if (museum.stars != null) { museum.stars += paid.reduce((n, p) => n + ALBUM_STARS[p], 0); museum.star = starStep(museum.stars); }
+      }
+      if (room.id === 'trophy') restartHere();
+    } });
+  }
+
+  // The star, the cups, the album cabinet and the best scores board: a close look at each.
   function openMuseum(kind) {
+    if (kind === 'album') return openAlbum();
     const m = museum;
     const offline = () => { trophyLoad = null; loadTrophies(); return popup('Not just now', 'Could not check this just now. Check the internet connection and try again.'); };
     if (!m) return offline();
@@ -735,16 +753,6 @@ export async function showWorld(child, opts = {}) {
             row(s.name, `${have} (${c.done} of ${c.total} lessons passed${next})`),
             ...ranks.map((r) => row(`${s.name} Year ${r.year}`, `${r.rank.name}, ${r.feathers} feathers`)),
           ];
-        })));
-    }
-    if (kind === 'supplies') {
-      const finds = m.finds || new Map();
-      return popup('School supplies', `Found while fishing at the pond: ${finds.size} of ${SUPPLIES.length}.`,
-        el('div', { class: 'supply-grid' }, ...SUPPLIES.map((sp) => {
-          const at = finds.get(sp.id);
-          return el('div', { class: `supply-tile${at ? '' : ' is-hidden'}` },
-            el('img', { src: spriteUrl(supplySprite(sp.id), 4), alt: '' }),
-            el('span', {}, at ? sp.name[0].toUpperCase() + sp.name.slice(1) : '???'));
         })));
     }
     if (kind === 'scores') {
@@ -849,18 +857,8 @@ export async function showWorld(child, opts = {}) {
 
   // A picture of a pet for the shop tiles (the walking frame, or a simple drawing for later pets).
   function petThumb(kind) {
-    const c = el('canvas', { class: 'dorm-thumb', width: 40, height: 40 });
-    const g = c.getContext('2d');
-    g.imageSmoothingEnabled = false;
-    const rows = { cat: 128, dog: 176 };
-    const tank = PROPS.fish_tank_0;
-    if (images && rows[kind] !== undefined) g.drawImage(images.npcs, 0, rows[kind], 16, 16, 4, 4, 32, 32);
-    else if (images && kind === 'fish' && tank) g.drawImage(images.props, tank.sx, tank.sy, tank.w, tank.h, 4, 4, 32, 32);
-    else if (kind === 'budgie') {
-      const B = ['....kkk.....', '...kyyyk....', '...kyykyo...', '..kgyyyk....', '..kggggGk...', '..kgGgggk...', '...kgggk....', '....kGk.....'];
-      const C = { k: '#2b2230', y: '#f6d646', o: '#f08c28', g: '#5cbe5a', G: '#378c46' };
-      B.forEach((row, j) => [...row].forEach((ch, i) => { if (C[ch]) { g.fillStyle = C[ch]; g.fillRect(2 + i * 3, 8 + j * 3, 3, 3); } }));
-    }
+    const c = petPicture(kind, images);
+    c.className = 'dorm-thumb';
     return c;
   }
 

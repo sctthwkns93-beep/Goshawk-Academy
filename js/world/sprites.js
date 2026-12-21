@@ -228,7 +228,9 @@ const DRAWN_BEHAVIOUR = {
   // The trophy room.
   // Each case lights up from inside in the evening (rooms with daylight).
   trophy_case: { block: [4, 2], light: { x: 32, y: 9, r: 30 } },
-  supply_cabinet: { block: [4, 1] },
+  // The alcove glows in the evening, like the cases.
+  album_cabinet: { block: [4, 1], light: { x: 32, y: 28, r: 34 } },
+  album_lamp: { block: [0, 0] },
   star_plinth: { block: [2, 1] },
   cup_plinths: { block: [4, 1] },
   carpet_runner: { block: [0, 0], layer: 'floor' },
@@ -277,7 +279,6 @@ const DRAWN_BEHAVIOUR = {
   budgie_perch: { block: [1, 1] },
   // The dorm's pet shop easel sign (drawn after the easel).
   paw_sign: { block: [0, 0], sort: 6 },
-  ...Object.fromEntries(['calculator', 'ruler', 'pencil', 'rubber', 'sharpener', 'scissors', 'glue_stick', 'protractor', 'compass', 'pencil_case', 'highlighter', 'stapler'].map((id) => [`supply_${id}`, { block: [0, 0] }])),
 };
 
 // Where each drawn prop sits on the custom sheet (the cone takes the top left corner).

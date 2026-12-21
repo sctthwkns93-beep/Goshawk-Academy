@@ -75,13 +75,15 @@ export async function resetPinWithPassword(password, newPin) {
 // Clears topic levels, session history, learning days and badges. Keeps stars, bought items,
 // the goshawk's outfit, settings and today's time-limit count. Cannot be undone.
 export async function resetChildProgress(childId) {
-  for (const table of ['badges_earned', 'activity_days', 'sessions', 'topic_progress']) {
+  for (const table of ['badges_earned', 'activity_days', 'topic_progress']) {
     check(await supabase.from(table).delete().eq('child_id', childId));
   }
+  // Fishing rounds stay: the collection album works out its fish page from them (Scott, 21 Dec 2026).
+  check(await supabase.from('sessions').delete().eq('child_id', childId).neq('activity', 'game_fishing'));
   // Results still waiting on this device to be sent would bring old progress back: drop them.
   try {
     const box = JSON.parse(localStorage.getItem('goshawk.outbox') || '[]');
-    localStorage.setItem('goshawk.outbox', JSON.stringify(box.filter((p) => p.childId !== childId)));
+    localStorage.setItem('goshawk.outbox', JSON.stringify(box.filter((p) => p.childId !== childId || p.activity === 'game_fishing')));
     localStorage.removeItem(`goshawk.week.${childId}`);
     lessonCacheKeys(childId).forEach((k) => localStorage.removeItem(k)); // device copies of passed lessons
   } catch { /* nothing stored */ }

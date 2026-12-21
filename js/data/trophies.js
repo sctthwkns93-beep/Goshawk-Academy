@@ -1,10 +1,10 @@
 // Everything the trophy room shows apart from the badges (js/world/maps/trophy.js):
-// the big star (stars earned), the three subject cups, certificates, school supplies found
-// while fishing, and the child's own best scores. All read from data that already exists.
+// the big star (stars earned), the three subject cups, certificates, the album cabinet
+// (a light for each finished page), and the child's own best scores. All read from data that already exists.
 // The whole room will be redesigned later (Scott, 18 Dec 2026), so the rules live here in one place.
 import { supabase } from '../supabase.js';
 import { certificateState } from '../screens/maths/certificates.js';
-import { getFishingFinds } from './fishing.js';
+import { loadAlbum, pageCount, PAGE_IDS } from './album.js';
 import { getHighlights } from './reports.js';
 import { getLessonProgress, yearSummary, lessonYears, subjectYearFor } from './lessons.js';
 
@@ -81,12 +81,12 @@ async function ranksFor(child, subject) {
 // Everything at once. Parts that cannot load are left null, so the rest still shows.
 export async function museumState(child) {
   const safe = (p) => p.catch(() => null);
-  const [stars, maths, english, science, finds, bests, saved, rMaths, rEnglish, rScience] = await Promise.all([
+  const [stars, maths, english, science, album, bests, saved, rMaths, rEnglish, rScience] = await Promise.all([
     safe(starsEarned(child.id)),
     safe(certificateState(child, 'maths')),
     safe(certificateState(child, 'english')),
     safe(certificateState(child, 'science')),
-    getFishingFinds(child.id),
+    safe(loadAlbum(child)),
     safe(getHighlights(child.id)),
     savedCups(child.id),
     safe(ranksFor(child, 'maths')),
@@ -99,7 +99,7 @@ export async function museumState(child) {
   if (toSave.length) {
     try { await supabase.from('badges_earned').upsert(toSave, { onConflict: 'child_id,badge_id', ignoreDuplicates: true }); } catch { /* saved next visit */ }
   }
-  return { stars, star: stars == null ? null : starStep(stars), certs, cups, finds, bests, ranks: { maths: rMaths, english: rEnglish, science: rScience } };
+  return { stars, star: stars == null ? null : starStep(stars), certs, cups, finds: album && album.supplies, goldPages: album ? PAGE_IDS.filter((p) => pageCount(album, p).full) : [], bests, ranks: { maths: rMaths, english: rEnglish, science: rScience } };
 }
 
 export function starStep(stars) {

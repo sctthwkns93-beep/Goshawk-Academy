@@ -13,8 +13,8 @@ import { saveOrKeep } from '../data/outbox.js';
 import { accentOf, accentShades, handleShades } from '../data/accent.js';
 import { tintImages } from '../world/accent-tint.js';
 import { localDay } from '../data/progress.js';
-import { getFishingFinds, getFishRecords, noteCatch } from '../data/fishing.js';
-import { openFishBook } from './fish-book.js';
+import { getFishingFinds, readFishRecords, noteCatch } from '../data/fishing.js';
+import { openAlbumFor } from './album.js';
 import { FISHING, pickCatch, withArticle, newReel, stepReel, reelLevelOf } from '../content/fishing.js';
 import { FISH, SUPPLIES, fishSprite, supplySprite, spriteUrl } from '../content/fishing-art.js';
 
@@ -58,13 +58,15 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
   const floatColour = accentShades(accent) ? accentShades(accent).base : '#e4572e';
   const loading = showLoading(onExit);
   let images, pack;
+  let recordsKnown = false; // false when the earlier catches could not be read (offline)
   try {
     let saved;
     let look;
     let past;
     [images, pack, saved, look, past] = await Promise.all([loadImages(), loadImage(PACK_SHEET), getFishingFinds(child.id),
-      characterSheets(characterOf(child)).catch(() => null), records ? Promise.resolve(records) : getFishRecords(child.id)]);
-    records = past; // kept between rounds so the fish book is up to date without asking again
+      characterSheets(characterOf(child)).catch(() => null), records ? Promise.resolve(records) : readFishRecords(child.id).catch(() => null)]);
+    recordsKnown = !!past;
+    records = past || new Map(); // kept between rounds so the album is up to date without asking again
     if (look) images = { ...images, idle: look.idle, run: look.run };
     images = tintImages(images, accentOf(child));
     saved.forEach((_, id) => found.add(id)); // supplies found on earlier visits
@@ -121,13 +123,16 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
   const canvas = el('canvas', { class: 'fishing-canvas', 'aria-label': 'The pond. Tap to cast your line.' });
   const castBtn = el('button', { class: 'btn fishing-cast', hidden: true }, 'Cast');
 
+  // The collection album at its fish page, with this visit's catches included.
+  const openAlbum = () => openAlbumFor(child, { startPage: 'fish', found, records: recordsKnown ? records : null, images });
+
   const intro = el('div', { class: 'fishing-intro card centre-text' },
     el('h2', {}, 'Go fishing'),
     el('p', {}, 'Tap to cast your line. When the float dips under the water, tap again to hook the fish.'),
     el('p', {}, 'Then hold your finger down to lift the green bar, and let go to drop it. Keep the fish inside the bar until the meter fills up.'),
     el('p', {}, `You have ${S.roundSeconds} seconds. The fish always go back in the pond. Who knows what else you might pull up?`),
     el('div', { class: 'row' },
-      el('button', { class: 'btn btn-ghost', onclick: () => openFishBook(child, records) }, 'Fish book'),
+      el('button', { class: 'btn btn-ghost', onclick: () => openAlbum() }, 'Album'),
       el('button', { class: 'btn', onclick: begin }, 'Start fishing')));
 
   const stage = el('div', { class: 'fishing-stage' }, canvas, castBtn, intro);
@@ -268,17 +273,17 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
     let heading, text, button;
     if (isFish && got.fish.id === 'golden_koi') {
       heading = `Wow! You caught ${withArticle(name)}!`;
-      text = `It is ${got.cm} cm long, the rarest fish in the pond. ${got.record === 'record' ? '' : 'A new fish for your fish book! '}Back it goes, shining all the way.`;
+      text = `It is ${got.cm} cm long, the rarest fish in the pond. ${got.record === 'record' ? '' : 'A new fish for your album! '}Back it goes, shining all the way.`;
       button = 'Throw it back';
     } else if (isFish) {
       heading = `You caught ${withArticle(name)}!`;
       text = `It is ${got.cm} cm long. Into the pond it goes. Keep fishing!`;
-      if (got.record === 'new') text = `It is ${got.cm} cm long. A new fish for your fish book!`;
+      if (got.record === 'new') text = `It is ${got.cm} cm long. A new fish for your album!`;
       else if (got.record === 'record') text = `It is ${got.cm} cm long. Your biggest ${name} yet.`;
       button = 'Throw it back';
     } else if (got.isNew) {
       heading = `You found ${withArticle(name)}!`;
-      text = 'It is a new school supply for your collection.';
+      text = 'It is a new school supply for your album.';
       button = 'Brilliant';
     } else {
       heading = `${capital(withArticle(name))} again!`;
@@ -671,7 +676,7 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
       day: localDay(startedAt),
       results: [],
       levels: {},
-      // catches: every fish landed with its length, for the fish book and records.
+      // catches: every fish caught with its length, for the album and records.
       details: { casts, fish: caught.filter((c) => c.kind === 'fish').length, supplies: supplies.length, found: supplies,
         escaped: misses, catches: caught.filter((c) => c.kind === 'fish').map((c) => ({ id: c.fish.id, cm: c.cm })) },
       fishingFinds: supplies.map((id) => ({ itemId: id, foundAt: foundAt[id] })),
@@ -703,11 +708,11 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
       lines: [
         el('p', { class: 'end-score' }, `You caught ${fishCount} fish in ${S.roundSeconds} seconds`),
         supplyLine,
-        el('button', { class: 'btn btn-ghost', onclick: () => openFishBook(child, records) }, 'Fish book'),
+        el('button', { class: 'btn btn-ghost', onclick: () => openAlbum() }, 'Album'),
       ],
       stars: 0,
       saving: saveRound(true),
-      onAgain: () => playFishing(child, { onExit, found, records, rng, settings }),
+      onAgain: () => playFishing(child, { onExit, found, records: recordsKnown ? records : null, rng, settings }),
       onExit,
     });
   }
