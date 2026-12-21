@@ -1010,3 +1010,5 @@ button.star-chip { cursor: pointer; }
 .rain-words { margin: 6px 0; font-size: 17px; }
 @media (max-width: 480px) { .rain-drop { width: 62px; height: 62px; font-size: 34px; } }
 @media (prefers-reduced-motion: reduce) { .rain-slots.is-complete { animation: none; } }
+.rain-target { margin: 0; text-align: center; font-size: 17px; font-weight: 600; color: #cfe0ff; flex: none; }
+.rain-target.is-ahead { color: #ffd34d; }

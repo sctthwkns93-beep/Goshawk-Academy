@@ -3,18 +3,19 @@
 // character one step down the track; a wrong tap makes them stumble for a moment. The other lanes
 // hold "ghosts" (the child's own best run and their brothers' and sisters' best runs, replayed step
 // by step), and computer pupils fill any lanes left. Times go on the family leaderboard (Part B).
-import { el, show, backTo, confirmBox, openPopup } from '../ui.js';
+import { el, show, backTo, confirmBox } from '../ui.js';
 import { icon } from '../icons.js';
-import { characterOf, characterSheets, characterPreview } from '../world/character.js';
+import { characterOf, characterSheets } from '../world/character.js';
 import { WALKER } from '../world/sprites.js';
 import { playCorrect, playWrong, playTick, playWhoosh } from '../engine/sounds.js';
 import { guarded, showGameEnd, showLoading, newId, bestLine } from './maths/games/kit.js';
 import { saveOrKeep } from '../data/outbox.js';
 import { addStarsLocally } from '../data/rewards.js';
-import { getChildren } from '../data/family.js';
 import { localDay } from '../data/progress.js';
 import { accentOf, accentShades } from '../data/accent.js';
-import { readRaces, bestRace, thisWeek, leaderboard, raceStars, starsToday, RACER_ACTIVITY } from '../data/racer.js';
+import { readRaces, bestRace, RACER_ACTIVITY } from '../data/racer.js';
+import { thisWeek, arcadeStars, starsToday } from '../data/arcade.js';
+import { familyOf, showLeaderboard } from './arcade-board.js';
 import { RACER, makeQuestions, pupilSplits, progressAt, timeText } from '../content/racer.js';
 
 const PLACES = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
@@ -25,8 +26,7 @@ async function playRacerNow(child, { onExit, rng = Math.random }) {
   const loading = showLoading(onExit);
   let mine, pupils, family, races;
   try {
-    family = await getChildren().catch(() => [child]);
-    if (!family.some((c) => c.id === child.id)) family = [child, ...family];
+    family = await familyOf(child);
     [mine, pupils, races] = await Promise.all([
       characterSheets(characterOf(child)),
       Promise.all(RACER.pupils.map((p) => characterSheets(p.look))),
@@ -295,7 +295,7 @@ async function playRacerNow(child, { onExit, rng = Math.random }) {
     const weekBest = bestRace(weekRaces);
     const isNew = !best || finishMs < best.ms;
     const topWeek = !weekBest || finishMs < weekBest.ms;
-    const stars = raceStars({ ms: finishMs, myBest: best, weekBest, earnedToday: races ? starsToday(races, child.id) : 0 });
+    const stars = arcadeStars({ isNew, topWeek, earnedToday: races ? starsToday(races, child.id) : 0 });
     const saving = saveRace(true, place, stars);
     if (races) races.push({ childId: child.id, ms: finishMs, splits: me.splits.slice(), at: startedAt.toISOString(), stars });
     setTimeout(() => { if (!over) showEnd({ place, saving, stars, isNew, topWeek }); }, 1400);
@@ -364,37 +364,7 @@ async function playRacerNow(child, { onExit, rng = Math.random }) {
     onExit();
   }
 
-  // The family leaderboard, in a pop-up: this week (resets on Monday) or all time.
-  function showBoard() {
-    let tab = 'week';
-    let done = false;
-    const close = () => { if (done) return; done = true; forget(); overlay.remove(); };
-    const forget = openPopup(close);
-    const list = el('ol', { class: 'racer-board' });
-    const tabs = ['week', 'all'].map((t) => el('button', { class: 'racer-tab', 'aria-pressed': String(t === tab), onclick: () => { tab = t; fill(); } }, t === 'week' ? 'This week' : 'All time'));
-    function fill() {
-      tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(['week', 'all'][i] === tab)));
-      const rows = leaderboard(family, tab === 'week' ? thisWeek(races) : races);
-      list.replaceChildren(...rows.map((row, i) => {
-        const pic = el('span', { class: 'racer-board-pic', 'aria-hidden': 'true' });
-        characterPreview(characterOf(row.child)).then((c) => pic.append(c)).catch(() => {});
-        return el('li', { class: `racer-board-row${row.child.id === child.id ? ' is-me' : ''}` },
-          el('span', { class: 'racer-board-pos' }, row.race ? (i === 0 ? icon('star') : String(i + 1)) : '-'),
-          pic,
-          el('span', { class: 'racer-board-name' }, row.child.nickname),
-          el('span', { class: 'racer-board-time' }, row.race ? timeText(row.race.ms) : 'No race yet'));
-      }));
-    }
-    const overlay = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Leaderboard' },
-      el('div', { class: 'dialog racer-board-card' },
-        el('h2', {}, 'Leaderboard'),
-        el('div', { class: 'racer-tabs' }, ...tabs),
-        list,
-        el('p', { class: 'hint' }, 'The weekly board starts again every Monday.'),
-        el('div', { class: 'row' }, el('button', { class: 'btn', onclick: close }, 'Close'))));
-    fill();
-    document.body.append(overlay);
-  }
+  const showBoard = () => showLeaderboard({ child, family, goes: races, pickBest: bestRace, text: (r) => timeText(r.ms), none: 'No race yet' });
 
   // Keys 1, 2 and 3 pick an answer on a laptop.
   const onKey = (e) => {

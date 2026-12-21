@@ -8,7 +8,10 @@ import { canSpeak, speak, stopSpeaking } from '../engine/voice.js';
 import { playTick, playWrong, playCorrect, wakeSound } from '../engine/sounds.js';
 import { guarded, showGameEnd, showLoading, newId, bestLine } from './maths/games/kit.js';
 import { saveOrKeep } from '../data/outbox.js';
+import { addStarsLocally } from '../data/rewards.js';
 import { localDay } from '../data/progress.js';
+import { thisWeek, arcadeStars, starsToday } from '../data/arcade.js';
+import { familyOf, showLeaderboard } from './arcade-board.js';
 import { readGoes, bestGo, LETTERS_ACTIVITY } from '../data/letter-rain.js';
 import { LETTER_RAIN as S, shuffledWords, nextLetter, scoreFor } from '../content/letter-rain.js';
 
@@ -16,9 +19,11 @@ const COLOURS = ['#ff7a59', '#2ec4b6', '#5ab4e0', '#c38bff', '#ffc94d', '#7fd069
 
 async function playLetterRainNow(child, { onExit, rng = Math.random }) {
   const loading = showLoading(onExit);
-  const goes = await readGoes(child.id).catch(() => null); // offline: no best score shown, the game still runs
+  const family = await familyOf(child);
+  const goes = await readGoes(family.map((c) => c.id)).catch(() => null); // offline: no best score or leaderboard, the game still runs
   if (!document.body.contains(loading)) return; // Went back while it was loading.
-  const best = goes ? bestGo(goes) : null;
+  const best = goes ? bestGo(goes.filter((g) => g.childId === child.id)) : null;
+  const weekBest = goes ? bestGo(thisWeek(goes)) : null;
 
   // ---- State ----
   let state = 'intro'; // intro, look (the word is showing), rain, done
@@ -48,6 +53,7 @@ async function playLetterRainNow(child, { onExit, rng = Math.random }) {
   const scoreEl = el('span', { class: 'round-score' }, '0 points');
   const clock = el('span', { class: 'activity-count' }, `${S.seconds}s`);
   const fill = el('span', { class: 'time-fill' });
+  const target = el('p', { class: 'rain-target' });
   const slots = el('div', { class: 'rain-slots', 'aria-live': 'polite' });
   const sky = el('div', { class: 'rain-sky' });
   const flash = el('div', { class: 'rain-flash', 'aria-hidden': 'true' });
@@ -59,7 +65,9 @@ async function playLetterRainNow(child, { onExit, rng = Math.random }) {
     el('p', { 'data-audio-id': 'letters.intro.1' }, 'Look at the word and remember it. Then tap the falling letters in the right order to spell it.'),
     el('p', { 'data-audio-id': 'letters.intro.2' }, `You have ${S.seconds} seconds. A wrong letter costs you 2 seconds!`),
     best ? el('p', { class: 'racer-best' }, icon('star'), `Your best score: ${best.score}`) : null,
-    el('button', { class: 'btn', onclick: begin }, 'Start'));
+    el('div', { class: 'row' },
+      goes ? el('button', { class: 'btn btn-ghost', onclick: () => showBoard() }, 'Leaderboard') : null,
+      el('button', { class: 'btn rain-start', onclick: begin }, 'Start')));
 
   const stage = el('div', { class: 'rain-stage' }, sky, flash, intro);
   const node = backTo(el('div', { class: 'screen activity rain' },
@@ -69,6 +77,7 @@ async function playLetterRainNow(child, { onExit, rng = Math.random }) {
       el('span', { class: 'bar-spacer' })),
     el('main', { class: 'screen-body activity-body rain-body' },
       el('div', { class: 'time-bar' }, fill),
+      weekBest ? target : null,
       slots,
       stage,
       el('div', { class: 'rain-helps' }, hearBtn, lookBtn))), exit);
@@ -114,6 +123,17 @@ async function playLetterRainNow(child, { onExit, rng = Math.random }) {
     slots.replaceChildren(...[...word].map((ch, i) => el('span', { class: `rain-slot${i < at ? ' is-done' : i === at && state === 'rain' ? ' is-next' : ''}` },
       i < at || state === 'look' ? ch : '\u00a0')));
     scoreEl.textContent = `${score()} ${score() === 1 ? 'point' : 'points'}`;
+    drawTarget();
+  }
+
+  // The family's best score this week, until this go passes it.
+  function drawTarget() {
+    if (!weekBest) return;
+    const holder = family.find((c) => c.id === weekBest.childId);
+    const ahead = score() > weekBest.score;
+    target.classList.toggle('is-ahead', ahead);
+    target.textContent = ahead ? "You're in the lead this week!"
+      : `Score to beat this week: ${weekBest.score} (${weekBest.childId === child.id ? 'you' : holder ? holder.nickname : 'family'})`;
   }
 
   function lose() {
@@ -212,18 +232,26 @@ async function playLetterRainNow(child, { onExit, rng = Math.random }) {
     state = 'done';
     stopAll();
     clearDrops();
-    const isNew = !best || score() > best.score;
-    const saving = save(true);
+    const total = score();
+    const isNew = !best || total > best.score;
+    const topWeek = total > 0 && (!weekBest || total > weekBest.score);
+    // Nothing for a go with no points, so leaving it running never earns stars.
+    const stars = total > 0 ? arcadeStars({ isNew, topWeek, earnedToday: goes ? starsToday(goes, child.id) : 0 }) : 0;
+    const saving = save(true, stars);
+    if (goes) goes.push({ childId: child.id, score: total, at: startedAt.toISOString(), stars });
     showGameEnd({
       child,
-      title: spelled.length >= 6 ? 'Super spelling!' : spelled.length >= 3 ? 'Great spelling!' : 'Good try!',
+      title: goes && topWeek && family.length > 1 ? 'Top of the board!' : spelled.length >= 6 ? 'Super spelling!' : spelled.length >= 3 ? 'Great spelling!' : 'Good try!',
       lines: [
         el('p', { class: 'end-score' }, `You scored ${score()} ${score() === 1 ? 'point' : 'points'}`),
         goes && (score() > 0 || best) ? bestLine({ isNew, first: !best, text: best ? `Your best score: ${best.score}` : null }) : null,
+        goes && topWeek && family.length > 1 ? el('p', { class: 'end-best end-best-new' }, icon('star'), 'Top score in the family this week!') : null,
         spelled.length ? el('p', { class: 'rain-words' }, el('strong', {}, `Words spelled (${spelled.length}): `), spelled.join(', ')) : null,
         slips.length ? el('p', { class: 'rain-words' }, el('strong', {}, 'Look at these again: '), slips.join(', ')) : null,
+        total > 0 && !stars ? el('p', { class: 'end-score muted' }, "You've earned today's Letter Rain stars. Play again for fun, or to beat your score!") : null,
+        goes ? el('button', { class: 'btn btn-ghost', onclick: () => showBoard() }, 'Leaderboard') : null,
       ],
-      stars: 0,
+      stars,
       saving,
       onAgain: () => playLetterRain(child, { onExit, rng }),
       onExit,
@@ -232,12 +260,13 @@ async function playLetterRainNow(child, { onExit, rng = Math.random }) {
 
   // Saves the go (its time counts towards the daily limit). Safe to call twice.
   // Kept on the device and sent later if the connection is down.
-  function save(finished) {
+  function save(finished, stars = 0) {
     if (saved || !startedAt) return Promise.resolve(false);
     saved = true;
     const endedAt = new Date();
+    if (stars > 0) addStarsLocally(child.id, stars);
     return saveOrKeep({
-      stars: { id: newId(), amount: 0 },
+      stars: { id: newId(), amount: stars },
       sessionId,
       childId: child.id,
       subject: 'plaza',
@@ -251,9 +280,11 @@ async function playLetterRainNow(child, { onExit, rng = Math.random }) {
       day: localDay(startedAt),
       results: [],
       levels: {},
-      details: { score: score(), letters, words: spelled, slips, wrong, looks },
+      details: { score: score(), letters, words: spelled, slips, wrong, looks, stars },
     });
   }
+
+  const showBoard = () => showLeaderboard({ child, family, goes, pickBest: bestGo, text: (g) => `${g.score} ${g.score === 1 ? 'point' : 'points'}` });
 
   async function exit() {
     if (over) return;
@@ -322,6 +353,7 @@ async function playLetterRainNow(child, { onExit, rng = Math.random }) {
     };
   }
   drawClock();
+  drawTarget();
   requestAnimationFrame(frame);
 }
 
