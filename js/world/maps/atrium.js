@@ -190,10 +190,13 @@ export const ATRIUM = {
     { id: 'to_verbshire', x: 20, y: 0, w: 2, h: 2, go: 'verbshire', label: 'Go into English', tag: 'English', colour: 'english', sign: [21, 0.5] },
     { id: 'to_trophy', x: 16, y: 4, w: 1, h: 2, go: 'trophy', label: 'Go into the Trophy room', tag: 'Trophy room', colour: 'trophy', sign: [16.5, 4.4] },
     { id: 'to_bathroom', x: 25, y: 4, w: 1, h: 2, go: 'bathroom', label: 'Go into the Dorm', tag: 'Dorm', colour: 'bathroom', sign: [25.5, 4.4] },
-    // Arcade cabinets: the left pair at the top runs the Times tables racer (app/arcade-design.md).
+    // Arcade cabinets: the left pair at the top runs the Times tables racer, the right pair Letter Rain
+    // (app/arcade-design.md). Scott plans to move these two to the Maths and English rooms later: move
+    // the spot to that room's map (any room can hold a game: spot).
     // The others are scenery until a game is made for them. To bring one to life, add a spot here
     // with game: and a matching entry in GAMES (js/screens/world.js).
     { id: 'racer', x: 12, y: 4, w: 2, h: 1, game: 'racer', plaza: true, label: 'Play Times tables racer', tag: 'Racer', colour: 'arcade', sign: [13, 2.2] },
+    { id: 'letters', x: 28, y: 4, w: 2, h: 1, game: 'letters', plaza: true, label: 'Play Letter Rain', tag: 'Letter Rain', colour: 'arcade', sign: [29, 2.2] },
     // The fishing game: the strip above the pond. No name tag, so it is something to find.
     { id: 'fishing', x: 19, y: 9, w: 4, h: 1, game: 'fishing', plaza: true, label: 'Go fishing' },
   ],

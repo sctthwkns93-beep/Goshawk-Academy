@@ -982,3 +982,31 @@ button.star-chip { cursor: pointer; }
 .racer-board-pic canvas { width: 24px; height: 48px; image-rendering: pixelated; image-rendering: crisp-edges; }
 .racer-board-name { flex: 1; font-weight: 700; }
 .racer-board-time { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Letter Rain (arcade spelling game, app/arcade-design.md). */
+.screen.rain { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; background: #1d2b45; color: #fff; }
+.rain-body { display: flex; flex-direction: column; gap: 10px; min-height: 0; max-width: none; padding: 0; }
+.rain-body .time-bar { margin: 0 20px; background: rgba(255, 255, 255, 0.25); flex: none; }
+.rain-slots { display: flex; justify-content: center; gap: clamp(4px, 1vw, 10px); padding: 0 12px; min-height: 66px; flex: none; }
+.rain-slot { width: clamp(34px, 9.5vw, 58px); height: 62px; display: grid; place-items: center; border-radius: 12px; background: rgba(255, 255, 255, 0.12); border-bottom: 5px solid rgba(255, 255, 255, 0.45); font-size: clamp(28px, 7vw, 42px); font-weight: 700; box-sizing: border-box; }
+.rain-slot.is-next { border-bottom-color: #ffd34d; background: rgba(255, 211, 77, 0.2); }
+.rain-slot.is-done { background: #4cb86b; border-bottom-color: #2f8a49; }
+.rain-slots.is-showing .rain-slot:not(.is-done) { background: #fff; color: #1d1b2a; border-bottom-color: #ffd34d; }
+.rain-slots.is-complete { animation: rain-hop 0.4s ease-out; }
+@keyframes rain-hop { 40% { transform: translateY(-10px) scale(1.05); } }
+.rain-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: linear-gradient(#24385c, #3f6fa0); touch-action: none; user-select: none; -webkit-user-select: none; }
+.rain-sky { position: absolute; inset: 0; }
+.rain-drop { position: absolute; top: 0; width: 68px; height: 68px; padding: 0; border: 4px solid #fff; border-radius: 50%; color: #1d1b2a; font: inherit; font-size: 38px; font-weight: 700; line-height: 1; touch-action: none; will-change: transform; }
+.rain-drop.is-right, .rain-drop.is-wrong { transition: opacity 0.25s, scale 0.25s; opacity: 0; pointer-events: none; }
+.rain-drop.is-right { scale: 1.5; }
+.rain-drop.is-wrong { scale: 0.6; background: #e5484d !important; }
+.rain-flash { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%); font-size: 34px; font-weight: 800; color: #ffb3b5; text-shadow: 0 3px 0 #1d1b2a; opacity: 0; pointer-events: none; white-space: nowrap; }
+.rain-flash.on { animation: rain-flash 0.9s ease-out; }
+@keyframes rain-flash { 0% { opacity: 1; } 60% { opacity: 1; } 100% { opacity: 0; } }
+.rain-intro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92%, 460px); color: var(--text); user-select: none; }
+.rain-helps { display: flex; justify-content: center; gap: 12px; flex: none; padding: 0 12px calc(env(safe-area-inset-bottom) + 12px); }
+.rain-help { display: inline-flex; align-items: center; gap: 8px; }
+.rain-help .icon svg { width: 20px; height: 20px; }
+.rain-words { margin: 6px 0; font-size: 17px; }
+@media (max-width: 480px) { .rain-drop { width: 62px; height: 62px; font-size: 34px; } }
+@media (prefers-reduced-motion: reduce) { .rain-slots.is-complete { animation: none; } }
