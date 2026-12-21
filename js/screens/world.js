@@ -24,6 +24,7 @@ import { openMap } from '../world/minimap.js';
 import { openWorldMenu, starCount } from '../world/menu.js';
 import { showTour } from './tour.js';
 import { playFishing } from './fishing.js';
+import { playRacer } from './racer.js';
 import { setSurface, clearSurface } from '../surface.js';
 import { showTopics } from './maths/topics.js';
 import { showTimesTables } from './maths/mtc.js';
@@ -61,7 +62,7 @@ const greeted = new Set();
 let owlTurn = 0;
 
 // Plaza mini games a spot can start (the spot's `game` field names one).
-const GAMES = { fishing: playFishing };
+const GAMES = { fishing: playFishing, racer: playRacer };
 
 // Classroom stations a spot can open (the spot's `open` field names one) inside a learning
 // surface (`surface`). Each gets the child and { onBack, area } and shows the normal screens.
