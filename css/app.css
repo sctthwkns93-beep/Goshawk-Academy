@@ -1012,3 +1012,16 @@ button.star-chip { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .rain-slots.is-complete { animation: none; } }
 .rain-target { margin: 0; text-align: center; font-size: 17px; font-weight: 600; color: #cfe0ff; flex: none; }
 .rain-target.is-ahead { color: #ffd34d; }
+
+/* Flappy Bear (hall arcade game, app/arcade-design.md). The sky fills the whole screen. */
+.screen.bear { position: relative; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; background: #6fb7e9; }
+.bear-stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.bear-canvas { display: block; width: 100%; height: 100%; }
+.bear-stop { position: absolute; left: 14px; top: calc(env(safe-area-inset-top) + 12px); background: rgba(29, 27, 42, 0.6); color: #fff; }
+.bear-score { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 58px); text-align: center; font-size: 72px; font-weight: 800; line-height: 1; color: #fff; text-shadow: 0 4px 0 #1d1b2a, 0 0 6px #1d1b2a; pointer-events: none; }
+.bear-target { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 14px); transform: translateX(-50%); margin: 0; padding: 5px 14px; border-radius: 999px; background: rgba(29, 27, 42, 0.65); white-space: nowrap; font-size: 16px; font-weight: 700; color: #fff; pointer-events: none; }
+.bear-target:empty { display: none; }
+.bear-target.is-ahead { color: #ffd34d; }
+@media (max-width: 480px) { .bear-target { font-size: 13px; padding: 5px 10px; left: calc(50% + 28px); } }
+.bear-hint { position: absolute; left: 0; right: 0; top: 66%; margin: 0; text-align: center; font-size: 34px; font-weight: 800; color: #fff; text-shadow: 0 3px 0 #1d1b2a; pointer-events: none; }
+.bear-intro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92%, 440px); user-select: none; }

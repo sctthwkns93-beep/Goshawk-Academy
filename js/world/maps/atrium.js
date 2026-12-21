@@ -190,11 +190,11 @@ export const ATRIUM = {
     { id: 'to_verbshire', x: 20, y: 0, w: 2, h: 2, go: 'verbshire', label: 'Go into English', tag: 'English', colour: 'english', sign: [21, 0.5] },
     { id: 'to_trophy', x: 16, y: 4, w: 1, h: 2, go: 'trophy', label: 'Go into the Trophy room', tag: 'Trophy room', colour: 'trophy', sign: [16.5, 4.4] },
     { id: 'to_bathroom', x: 25, y: 4, w: 1, h: 2, go: 'bathroom', label: 'Go into the Dorm', tag: 'Dorm', colour: 'bathroom', sign: [25.5, 4.4] },
-    // The arcade cabinets here are scenery for now: Scott wants general fun games in the hall (the
-    // Times tables racer and Letter Rain moved to the Maths and English rooms, 21 Dec 2026). To bring
-    // one to life, add a spot with game: and a matching entry in GAMES (js/screens/world.js), for example
-    // { id, x: 12, y: 4, w: 2, h: 1, game, plaza: true, label, tag, colour: 'arcade', sign: [13, 2.2] }
-    // (left pair) or x: 28, sign: [29, 2.2] (right pair).
+    // Arcade cabinets: general fun games go here (learning games live in the subject rooms). The left
+    // pair at the top is Flappy Bear (app/arcade-design.md); the others are scenery for now. To bring
+    // one to life, add a spot with game: and a matching entry in GAMES (js/screens/world.js). For the
+    // right pair use x: 28 and sign: [29, 2.2].
+    { id: 'bear', x: 12, y: 4, w: 2, h: 1, game: 'bear', plaza: true, label: 'Play Flappy Bear', tag: 'Flappy Bear', colour: 'arcade', sign: [13, 2.2] },
     // The fishing game: the strip above the pond. No name tag, so it is something to find.
     { id: 'fishing', x: 19, y: 9, w: 4, h: 1, game: 'fishing', plaza: true, label: 'Go fishing' },
   ],
