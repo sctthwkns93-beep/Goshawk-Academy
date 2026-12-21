@@ -44,3 +44,33 @@ export function showLeaderboard({ child, family, goes, pickBest, text, none = 'N
   fill();
   document.body.append(overlay);
 }
+
+// The Leaderboard button on a game's end screen.
+export const boardButton = (open) => el('button', { class: 'btn btn-ghost arcade-board-btn', onclick: open }, icon('trophy'), 'Leaderboard');
+
+// The start screen shared by the arcade games: what to do, the family's top 3 this week (tap it for
+// the full leaderboard) and Start. It covers the whole play area and scrolls if the screen is short,
+// so nothing is ever cut off. className: the game's own name for it.
+// lines: [[audio id, text], ...]. best: a line about the child's own best, or null.
+// goes: null when they could not be read (offline), which leaves the leaderboard out.
+export function gameIntro({ className, title, lines, best, family, goes, pickBest, text, start, onStart, startClass = '', openBoard }) {
+  const top = goes ? leaderboard(family, thisWeek(goes), pickBest).filter((r) => r.go).slice(0, 3) : [];
+  const board = goes ? el('button', { class: 'arcade-mini', 'aria-label': 'Open the leaderboard', onclick: openBoard },
+    el('span', { class: 'arcade-mini-title' }, icon('trophy'), 'Leaderboard'),
+    el('span', { class: 'arcade-mini-when' }, 'This week'),
+    ...(top.length
+      ? top.map((r, i) => el('span', { class: 'arcade-mini-row' },
+        el('span', { class: 'arcade-mini-pos' }, String(i + 1)),
+        el('span', { class: 'arcade-mini-name' }, r.child.nickname),
+        el('span', { class: 'arcade-mini-score' }, text(r.go))))
+      : [el('span', { class: 'arcade-mini-none' }, 'Nobody yet. Be the first!')]),
+    el('span', { class: 'arcade-mini-more' }, 'See everyone')) : null;
+  return el('div', { class: `arcade-intro ${className}` },
+    el('div', { class: `card arcade-intro-card${board ? ' has-board' : ''}` },
+      el('div', { class: 'arcade-intro-words' },
+        el('h2', {}, title),
+        ...lines.map(([id, words]) => el('p', { 'data-audio-id': id }, words)),
+        best ? el('p', { class: 'racer-best' }, icon('star'), best) : null),
+      board,
+      el('button', { class: `btn arcade-start ${startClass}`, onclick: onStart }, start)));
+}

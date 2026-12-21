@@ -708,7 +708,7 @@ button.star-chip { cursor: pointer; }
 }
 .fishing-status.quiet { background: transparent; }
 .fishing-cast { position: absolute; right: 14px; bottom: calc(env(safe-area-inset-bottom) + 14px); min-width: 150px; font-size: 22px; padding: 14px 26px; }
-.fishing-intro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92%, 440px); }
+.fishing-intro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92%, 440px); max-height: calc(100% - 16px); margin: 0; overflow-y: auto; }
 .fishing-find { display: block; margin: 8px auto; width: 160px; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
 
 /* Atrium notice board: today's tasks (Phase E). */
@@ -952,7 +952,6 @@ button.star-chip { cursor: pointer; }
 .racer-body { display: flex; flex-direction: column; gap: 8px; min-height: 0; max-width: none; padding: 0; }
 .racer-stage { position: relative; flex: 1 1 50%; min-height: 150px; overflow: hidden; }
 .racer-canvas { display: block; width: 100%; height: 100%; }
-.racer-intro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92%, 460px); color: var(--text); }
 .racer-best { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; }
 .racer-best .icon svg { width: 20px; height: 20px; color: #e0a800; }
 .racer-count { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); font-size: 96px; font-weight: 800; color: #ffd34d; text-shadow: 0 4px 0 #1d1b2a; pointer-events: none; }
@@ -969,7 +968,6 @@ button.star-chip { cursor: pointer; }
 .racer-note { margin: 10px 0 0; min-height: 26px; font-size: 18px; font-weight: 600; color: #ffd0a8; }
 @media (max-height: 560px) { .racer-q { font-size: 38px; min-height: 44px; margin-bottom: 8px; } .racer-choice { min-height: 64px; font-size: 32px; } }
 @media (prefers-reduced-motion: reduce) { .racer-count.pop, .racer-choice.is-wrong { animation: none; } }
-.racer-ghost-note { font-size: 15px; opacity: 0.75; }
 .racer-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
 .racer-tab { flex: 1; min-height: 44px; border-radius: 12px; border: 2px solid var(--line); background: transparent; color: var(--text); font: inherit; font-weight: 600; }
 .racer-tab[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
@@ -1003,7 +1001,6 @@ button.star-chip { cursor: pointer; }
 .rain-flash { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%); font-size: 34px; font-weight: 800; color: #ffb3b5; text-shadow: 0 3px 0 #1d1b2a; opacity: 0; pointer-events: none; white-space: nowrap; }
 .rain-flash.on { animation: rain-flash 0.9s ease-out; }
 @keyframes rain-flash { 0% { opacity: 1; } 60% { opacity: 1; } 100% { opacity: 0; } }
-.rain-intro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92%, 460px); color: var(--text); user-select: none; }
 .rain-helps { display: flex; justify-content: center; gap: 12px; flex: none; padding: 0 12px calc(env(safe-area-inset-bottom) + 12px); }
 .rain-help { display: inline-flex; align-items: center; gap: 8px; }
 .rain-help .icon svg { width: 20px; height: 20px; }
@@ -1024,4 +1021,34 @@ button.star-chip { cursor: pointer; }
 .bear-target.is-ahead { color: #ffd34d; }
 @media (max-width: 480px) { .bear-target { font-size: 13px; padding: 5px 10px; left: calc(50% + 28px); } }
 .bear-hint { position: absolute; left: 0; right: 0; top: 66%; margin: 0; text-align: center; font-size: 34px; font-weight: 800; color: #fff; text-shadow: 0 3px 0 #1d1b2a; pointer-events: none; }
-.bear-intro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92%, 440px); user-select: none; }
+
+/* Start screen shared by the arcade games (gameIntro, js/screens/arcade-board.js). */
+.racer-body, .rain-body { position: relative; }
+.arcade-intro { position: absolute; inset: 0; z-index: 3; display: flex; padding: 14px; overflow-y: auto; overscroll-behavior: contain; background: rgba(15, 24, 42, 0.62); color: var(--text); touch-action: pan-y; }
+.bear-intro { padding-top: calc(env(safe-area-inset-top) + 68px); }
+.arcade-intro-card { margin: auto; width: 100%; max-width: 460px; padding: 24px; display: grid; gap: 18px; text-align: center; user-select: none; -webkit-user-select: none; }
+.arcade-intro-card h2 { font-size: 26px; font-weight: 700; margin: 0 0 10px; }
+.arcade-intro-words p { margin: 0 0 8px; font-size: 18px; line-height: 1.4; }
+.arcade-intro-words p:last-child { margin-bottom: 0; }
+.arcade-intro .racer-best { margin-top: 12px; }
+.arcade-start { position: sticky; bottom: 0; z-index: 1; width: 100%; margin: 0; min-height: 60px; font-size: 24px; font-weight: 700; }
+.arcade-mini { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; width: 100%; padding: 14px 16px; border: 3px solid #ffd34d; border-radius: 18px; background: #17315e; color: #fff; font: inherit; text-align: left; }
+.arcade-mini:active { transform: translateY(2px); }
+.arcade-mini-title { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; color: #ffd34d; }
+.arcade-mini-title .icon svg, .arcade-board-btn .icon svg { width: 24px; height: 24px; display: block; }
+.arcade-mini-when { font-size: 15px; opacity: 0.85; }
+.arcade-mini-row, .arcade-mini-none, .arcade-mini-more { grid-column: 1 / -1; }
+.arcade-mini-row { display: flex; gap: 10px; padding: 7px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.12); font-size: 17px; font-weight: 600; }
+.arcade-mini-pos { width: 18px; color: #ffd34d; font-weight: 800; }
+.arcade-mini-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arcade-mini-score { font-variant-numeric: tabular-nums; }
+.arcade-mini-none { font-size: 17px; padding: 6px 0; }
+.arcade-mini-more { justify-self: end; font-size: 15px; font-weight: 600; text-decoration: underline; }
+.arcade-board-btn { display: inline-flex; align-items: center; gap: 8px; }
+@media (min-width: 640px) {
+  .arcade-intro-card.has-board { max-width: 680px; grid-template-columns: 1fr 1fr; align-items: center; }
+  .arcade-intro-card.has-board .arcade-start { grid-column: 1 / -1; }
+}
+@media (max-height: 480px) { .arcade-intro-card { padding: 14px 18px; gap: 10px; } .arcade-intro-words p { font-size: 16px; } .arcade-start { min-height: 50px; } .bear-intro { padding-top: 14px; } .arcade-mini-row { padding: 4px 10px; } }
+.bear-stop { z-index: 4; }
+.racer .round-score, .racer .activity-count { white-space: nowrap; }

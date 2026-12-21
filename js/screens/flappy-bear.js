@@ -11,7 +11,7 @@ import { localDay } from '../data/progress.js';
 import { accentOf, accentShades } from '../data/accent.js';
 import { thisWeek, arcadeStars, starsToday } from '../data/arcade.js';
 import { readFlights, bestFlight, BEAR_ACTIVITY } from '../data/flappy-bear.js';
-import { familyOf, showLeaderboard } from './arcade-board.js';
+import { familyOf, showLeaderboard, gameIntro, boardButton } from './arcade-board.js';
 import { BEAR as S, newFlight } from '../content/flappy-bear.js';
 
 const STEP = 1 / 120; // the flying moves in small equal steps, so fast and slow devices play the same
@@ -61,6 +61,8 @@ function oval(g, cx, top, w, h, shade) {
   }
 }
 
+const treesText = (n) => `${n} ${n === 1 ? 'tree' : 'trees'}`;
+
 async function playBearNow(child, { onExit, rng = Math.random }) {
   const loading = showLoading(onExit);
   const family = await familyOf(child);
@@ -90,14 +92,16 @@ async function playBearNow(child, { onExit, rng = Math.random }) {
   const scoreEl = el('div', { class: 'bear-score', hidden: true }, '0');
   const target = el('p', { class: 'bear-target' });
   const hint = el('p', { class: 'bear-hint', hidden: true }, 'Tap to fly!');
-  const intro = el('div', { class: 'bear-intro card centre-text' },
-    el('h2', {}, 'Flappy Bear'),
-    el('p', { 'data-audio-id': 'bear.intro.1' }, 'Tap to float up. Stop tapping to drift down.'),
-    el('p', { 'data-audio-id': 'bear.intro.2' }, 'Fly between the trees and the beehives. One bump and the balloon pops!'),
-    best ? el('p', { class: 'racer-best' }, icon('star'), `Your best score: ${best.score}`) : null,
-    el('div', { class: 'row' },
-      goes ? el('button', { class: 'btn btn-ghost', onclick: () => showBoard() }, 'Leaderboard') : null,
-      el('button', { class: 'btn bear-start', onclick: begin }, 'Start')));
+  const intro = gameIntro({
+    className: 'bear-intro', title: 'Flappy Bear', family, goes, pickBest: bestFlight, text: (g) => treesText(g.score),
+    lines: [
+      ['bear.intro.1', 'Tap to float up. Stop tapping to drift down.'],
+      ['bear.intro.2', 'Fly between the trees and the beehives. One bump and the balloon pops!'],
+    ],
+    best: best ? `Your best score: ${best.score}` : null,
+    start: 'Start', onStart: begin, startClass: 'bear-start', openBoard: () => showBoard(),
+  });
+
   const stage = el('div', { class: 'bear-stage' }, canvas, scoreEl, hint, intro);
   const node = backTo(el('div', { class: 'screen activity bear' },
     stage,
@@ -152,7 +156,7 @@ async function playBearNow(child, { onExit, rng = Math.random }) {
         goes && (score > 0 || best) ? bestLine({ isNew, first: !best, text: best ? `Your best score: ${best.score}` : null }) : null,
         top ? el('p', { class: 'end-best end-best-new' }, icon('star'), 'Top score in the family this week!') : null,
         score > 0 && !stars ? el('p', { class: 'end-score muted' }, "You've earned today's Flappy Bear stars. Play again for fun, or to beat your score!") : null,
-        goes ? el('button', { class: 'btn btn-ghost', onclick: () => showBoard() }, 'Leaderboard') : null,
+        goes ? boardButton(() => showBoard()) : null,
       ],
       stars,
       saving,
@@ -187,7 +191,7 @@ async function playBearNow(child, { onExit, rng = Math.random }) {
     });
   }
 
-  const showBoard = () => showLeaderboard({ child, family, goes, pickBest: bestFlight, text: (g) => `${g.score} ${g.score === 1 ? 'tree' : 'trees'}` });
+  const showBoard = () => showLeaderboard({ child, family, goes, pickBest: bestFlight, text: (g) => treesText(g.score) });
 
   async function exit() {
     if (over) return;

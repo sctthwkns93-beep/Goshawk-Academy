@@ -15,7 +15,7 @@ import { localDay } from '../data/progress.js';
 import { accentOf, accentShades } from '../data/accent.js';
 import { readRaces, bestRace, RACER_ACTIVITY } from '../data/racer.js';
 import { thisWeek, arcadeStars, starsToday } from '../data/arcade.js';
-import { familyOf, showLeaderboard } from './arcade-board.js';
+import { familyOf, showLeaderboard, gameIntro, boardButton } from './arcade-board.js';
 import { RACER, makeQuestions, pupilSplits, progressAt, timeText } from '../content/racer.js';
 
 const PLACES = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
@@ -93,17 +93,18 @@ async function playRacerNow(child, { onExit, rng = Math.random }) {
   const buttons = [0, 1, 2].map((i) => el('button', { class: 'racer-choice', disabled: true, onclick: () => answer(i) }, ''));
   const note = el('p', { class: 'racer-note', role: 'status' }, '\u00a0');
 
-  const intro = el('div', { class: 'racer-intro card centre-text' },
-    el('h2', {}, 'Times tables racer'),
-    el('p', { 'data-audio-id': 'racer.intro.1' }, `Answer ${RACER.questions} times tables as fast as you can. Every right answer runs you further down the track.`),
-    el('p', { 'data-audio-id': 'racer.intro.2' }, 'Tap the right answer. A wrong answer makes you trip over!'),
-    best ? el('p', { class: 'racer-best' }, icon('star'), `Your best time: ${timeText(best.ms)}`) : null,
-    runners.some((r) => r.ghost) ? el('p', { class: 'racer-ghost-note' }, 'See-through runners are ghosts of the best races so far.') : null,
-    el('div', { class: 'row' },
-      races ? el('button', { class: 'btn btn-ghost', onclick: () => showBoard() }, 'Leaderboard') : null,
-      el('button', { class: 'btn', onclick: begin }, 'Ready, steady...')));
+  const intro = gameIntro({
+    className: 'racer-intro', title: 'Times tables racer', family, goes: races, pickBest: bestRace, text: (r) => timeText(r.ms),
+    lines: [
+      ['racer.intro.1', `Answer ${RACER.questions} times tables as fast as you can.`],
+      ['racer.intro.2', 'Right answers make you run. A wrong one makes you trip!'],
+      ...(runners.some((r) => r.ghost) ? [['racer.intro.3', 'The see-through runners are ghosts of the best races so far.']] : []),
+    ],
+    best: best ? `Your best time: ${timeText(best.ms)}` : null,
+    start: 'Start', onStart: begin, openBoard: () => showBoard(),
+  });
 
-  const stage = el('div', { class: 'racer-stage' }, canvas, bigCount, intro);
+  const stage = el('div', { class: 'racer-stage' }, canvas, bigCount);
   const node = backTo(el('div', { class: 'screen activity racer' },
     el('header', { class: 'bar' },
       el('button', { class: 'icon-btn', 'aria-label': 'Stop', onclick: exit }, icon('close')),
@@ -111,7 +112,8 @@ async function playRacerNow(child, { onExit, rng = Math.random }) {
       el('span', { class: 'bar-spacer' })),
     el('main', { class: 'screen-body activity-body racer-body' },
       stage,
-      el('div', { class: 'racer-panel' }, qText, el('div', { class: 'racer-choices' }, ...buttons), note))), exit);
+      el('div', { class: 'racer-panel' }, qText, el('div', { class: 'racer-choices' }, ...buttons), note),
+      intro)), exit);
   show(node);
 
   // ---- Drawing: the canvas is drawn at full screen resolution, sprites scaled with sharp pixels ----
@@ -314,7 +316,7 @@ async function playRacerNow(child, { onExit, rng = Math.random }) {
         races && topWeek && family.length > 1 ? el('p', { class: 'end-best end-best-new' }, icon('star'), 'Fastest in the family this week!') : null,
         el('p', { class: 'end-score' }, wrong === 0 ? 'A perfect run with no trips!' : `You tripped ${wrong} ${wrong === 1 ? 'time' : 'times'}.`),
         capped ? el('p', { class: 'end-score muted' }, "You've earned today's racing stars. Race again for fun, or to beat your time!") : null,
-        races ? el('button', { class: 'btn btn-ghost', onclick: () => showBoard() }, 'Leaderboard') : null,
+        races ? boardButton(() => showBoard()) : null,
       ],
       stars,
       saving,

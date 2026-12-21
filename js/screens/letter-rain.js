@@ -11,11 +11,13 @@ import { saveOrKeep } from '../data/outbox.js';
 import { addStarsLocally } from '../data/rewards.js';
 import { localDay } from '../data/progress.js';
 import { thisWeek, arcadeStars, starsToday } from '../data/arcade.js';
-import { familyOf, showLeaderboard } from './arcade-board.js';
+import { familyOf, showLeaderboard, gameIntro, boardButton } from './arcade-board.js';
 import { readGoes, bestGo, LETTERS_ACTIVITY } from '../data/letter-rain.js';
 import { LETTER_RAIN as S, shuffledWords, nextLetter, scoreFor } from '../content/letter-rain.js';
 
 const COLOURS = ['#ff7a59', '#2ec4b6', '#5ab4e0', '#c38bff', '#ffc94d', '#7fd069'];
+
+const pointsText = (n) => `${n} ${n === 1 ? 'point' : 'points'}`;
 
 async function playLetterRainNow(child, { onExit, rng = Math.random }) {
   const loading = showLoading(onExit);
@@ -60,16 +62,17 @@ async function playLetterRainNow(child, { onExit, rng = Math.random }) {
   const hearBtn = canSpeak() ? el('button', { class: 'btn btn-small rain-help', disabled: true, onclick: () => speak(word) }, icon('speaker'), 'Hear it') : null;
   const lookBtn = el('button', { class: 'btn btn-small rain-help', disabled: true, onclick: lookAgain }, 'Look again (2 seconds)');
 
-  const intro = el('div', { class: 'rain-intro card centre-text' },
-    el('h2', {}, 'Letter Rain'),
-    el('p', { 'data-audio-id': 'letters.intro.1' }, 'Look at the word and remember it. Then tap the falling letters in the right order to spell it.'),
-    el('p', { 'data-audio-id': 'letters.intro.2' }, `You have ${S.seconds} seconds. A wrong letter costs you 2 seconds!`),
-    best ? el('p', { class: 'racer-best' }, icon('star'), `Your best score: ${best.score}`) : null,
-    el('div', { class: 'row' },
-      goes ? el('button', { class: 'btn btn-ghost', onclick: () => showBoard() }, 'Leaderboard') : null,
-      el('button', { class: 'btn rain-start', onclick: begin }, 'Start')));
+  const intro = gameIntro({
+    className: 'rain-intro', title: 'Letter Rain', family, goes, pickBest: bestGo, text: (g) => pointsText(g.score),
+    lines: [
+      ['letters.intro.1', 'Remember the word, then tap the falling letters in order to spell it.'],
+      ['letters.intro.2', `You have ${S.seconds} seconds. A wrong letter costs you 2 seconds!`],
+    ],
+    best: best ? `Your best score: ${best.score}` : null,
+    start: 'Start', onStart: begin, startClass: 'rain-start', openBoard: () => showBoard(),
+  });
 
-  const stage = el('div', { class: 'rain-stage' }, sky, flash, intro);
+  const stage = el('div', { class: 'rain-stage' }, sky, flash);
   const node = backTo(el('div', { class: 'screen activity rain' },
     el('header', { class: 'bar' },
       el('button', { class: 'icon-btn', 'aria-label': 'Stop', onclick: exit }, icon('close')),
@@ -80,7 +83,8 @@ async function playLetterRainNow(child, { onExit, rng = Math.random }) {
       weekBest ? target : null,
       slots,
       stage,
-      el('div', { class: 'rain-helps' }, hearBtn, lookBtn))), exit);
+      el('div', { class: 'rain-helps' }, hearBtn, lookBtn),
+      intro)), exit);
   show(node);
 
   // ---- Flow ----
@@ -249,7 +253,7 @@ async function playLetterRainNow(child, { onExit, rng = Math.random }) {
         spelled.length ? el('p', { class: 'rain-words' }, el('strong', {}, `Words spelled (${spelled.length}): `), spelled.join(', ')) : null,
         slips.length ? el('p', { class: 'rain-words' }, el('strong', {}, 'Look at these again: '), slips.join(', ')) : null,
         total > 0 && !stars ? el('p', { class: 'end-score muted' }, "You've earned today's Letter Rain stars. Play again for fun, or to beat your score!") : null,
-        goes ? el('button', { class: 'btn btn-ghost', onclick: () => showBoard() }, 'Leaderboard') : null,
+        goes ? boardButton(() => showBoard()) : null,
       ],
       stars,
       saving,
@@ -284,7 +288,7 @@ async function playLetterRainNow(child, { onExit, rng = Math.random }) {
     });
   }
 
-  const showBoard = () => showLeaderboard({ child, family, goes, pickBest: bestGo, text: (g) => `${g.score} ${g.score === 1 ? 'point' : 'points'}` });
+  const showBoard = () => showLeaderboard({ child, family, goes, pickBest: bestGo, text: (g) => pointsText(g.score) });
 
   async function exit() {
     if (over) return;
