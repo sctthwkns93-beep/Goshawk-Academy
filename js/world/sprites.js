@@ -231,6 +231,8 @@ const DRAWN_BEHAVIOUR = {
   // The alcove glows in the evening, like the cases.
   album_cabinet: { block: [4, 1], light: { x: 32, y: 28, r: 34 } },
   album_lamp: { block: [0, 0] },
+  streak_flame_pic: { block: [0, 0], layer: 'wall' },
+  streak_lamp: { block: [1, 1], light: { x: 6, y: 6, r: 44 } },
   star_plinth: { block: [2, 1] },
   cup_plinths: { block: [4, 1] },
   carpet_runner: { block: [0, 0], layer: 'floor' },

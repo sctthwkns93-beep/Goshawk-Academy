@@ -948,6 +948,46 @@ export const DRAWN = [
     name: 'album_lamp', w: 7, h: 7,
     draw(g) { px(g, GOLD_D, 1, 0, 5, 7); px(g, GOLD_D, 0, 1, 7, 5); px(g, '#ffd95e', 1, 1, 5, 5); px(g, '#fff6c9', 2, 2, 2, 2); },
   },
+  // Streak rewards (21 Dec 2026): a framed flame picture (day 7) and a golden flame lamp (day 30).
+  // They cannot be bought; the dorm shop shows them as "Streak reward" once won.
+  {
+    name: 'streak_flame_pic', w: 24, h: 19,
+    draw(g) {
+      box(g, 0, 0, 24, 19, GOLD);
+      px(g, '#ffe08a', 1, 1, 22, 1); px(g, GOLD_D, 1, 17, 22, 1);
+      box(g, 3, 3, 18, 13, '#1f3566');
+      px(g, '#2b4f8f', 4, 4, 16, 1);
+      // The flame: orange outside, yellow middle, a pale core.
+      const rows = [
+        '.......o.......',
+        '......oo.......',
+        '......ooo..o...',
+        '.....ooyoo.oo..',
+        '...o.oyyyooo...',
+        '...ooyyyyyyo...',
+        '..ooyyywyyyoo..',
+        '..oyyywwwyyyo..',
+        '..oyyywwwyyyo..',
+        '...oyyywyyyo...',
+        '....ooooooo....',
+      ];
+      const c = { o: '#f0622e', y: '#ffc23d', w: '#fff3c8' };
+      rows.forEach((r, j) => [...r].forEach((ch, i) => { if (c[ch]) px(g, c[ch], 4 + i, 4 + j); }));
+      px(g, '#fff6c9', 2, 2, 2, 1);
+    },
+  },
+  {
+    name: 'streak_lamp', w: 12, h: 30,
+    draw(g) {
+      // Gold shade with a small flame on the front.
+      px(g, K, 2, 0, 8, 1); px(g, K, 1, 1, 10, 9);
+      px(g, '#ffd95e', 2, 2, 8, 7); px(g, '#fff6c9', 2, 2, 2, 5); px(g, GOLD, 8, 3, 2, 6);
+      px(g, '#f0622e', 5, 3, 2, 1); px(g, '#f0622e', 4, 4, 4, 3); px(g, '#ffc23d', 5, 5, 2, 2); px(g, '#f0622e', 5, 7, 2, 1);
+      // Gold pole and base.
+      px(g, K, 5, 10, 2, 15); px(g, GOLD, 5, 11, 1, 13);
+      px(g, K, 1, 25, 10, 5); px(g, GOLD_D, 2, 26, 8, 3); px(g, GOLD, 2, 26, 8, 1);
+    },
+  },
   // A tall white plinth for the big star in the middle of the room.
   {
     name: 'star_plinth', w: 36, h: 28,

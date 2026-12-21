@@ -70,6 +70,9 @@ export async function currentStreak(childId, now = new Date()) {
 }
 
 // Milestone prizes not yet paid for this streak length. Each is { day, stars, item? }.
+// The next milestone not yet won, for the notice board ("3 more days to ..."), or null.
+export const nextMilestone = (length, paid) => STREAK.milestones.find((m) => m.day > length && !paid.includes(m.day)) || null;
+
 export const milestonesDue = (length, paid) => STREAK.milestones.filter((m) => length >= m.day && !paid.has(m.day));
 
 // Each day has one Maths, one English and one Science task, picked from these lists by date.
@@ -165,7 +168,7 @@ export async function dailyState(childId, now = new Date(), { plaza = true } = {
   const tasks = tasksFor(day, { plaza }).map((t) => ({ ...t, done: false, claimed: false }));
   const lost = lostFor(day);
   const state = { day, tasks, lost, lostReturned: false, bonusClaimed: false, offline: false,
-    streak: { length: 0, playedToday: false, claimed: false, shield: false, saved: null, due: [], gotItems: [] } };
+    streak: { length: 0, playedToday: false, claimed: false, shield: false, saved: null, due: [], gotItems: [], paid: [] } };
   try {
     const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const [sessions, stars] = await Promise.all([
@@ -192,7 +195,7 @@ export async function dailyState(childId, now = new Date(), { plaza = true } = {
       const mine = await supabase.from('star_transactions').select('ref').eq('child_id', childId).like('ref', 'streak:%');
       if (mine.error) throw mine.error;
       const paid = new Set(mine.data.map((r) => Number(r.ref.split(':')[1])));
-      state.streak = { ...run, claimed: claimed.has(ref(day, 'streak')), due: run.playedToday ? milestonesDue(run.length, paid) : [], gotItems: [] };
+      state.streak = { ...run, claimed: claimed.has(ref(day, 'streak')), due: run.playedToday ? milestonesDue(run.length, paid) : [], gotItems: [], paid: [...paid] };
     }
     if (state.lostReturned) setCarrying(childId, false, day);
   } catch {
@@ -246,6 +249,7 @@ export async function collectTasks(childId, state) {
       state.streak.gotItems.push(m.item);
     }
     await payRef(childId, `streak:${m.day}`, m.stars);
+    state.streak.paid.push(m.day);
     added += m.stars;
   }
   state.streak.due = [];

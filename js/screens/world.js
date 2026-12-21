@@ -42,11 +42,11 @@ import { LOOK, FACT_PICS } from '../content/world/facts.js';
 import { residentGreeting } from '../content/world/owl.js';
 import { icon } from '../icons.js';
 import { inQuietHours } from '../data/usage.js';
-import { decorFor, decorShopId, dormOf, placedProps, placeItem, saveDorm, PETS, petShopId, petsOf, cleanPetName, addPet, petNpcs, petCareStar } from '../data/dorm.js';
+import { decorItem, decorFor, decorShopId, dormOf, placedProps, placeItem, saveDorm, PETS, petShopId, petsOf, cleanPetName, addPet, petNpcs, petCareStar } from '../data/dorm.js';
 import { getOwnedItemIds } from '../data/avatar.js';
 import { getStarBalance, buyItem } from '../data/rewards.js';
 import { PROPS } from '../world/sprites.js';
-import { dailyState, starsWaiting, collectTasks, handInLost, carrying, setCarrying, lostFor, DAILY_STARS, coinFor, coinFound, collectCoin, cheeseFor, cheeseSeen, collectCheese } from '../data/daily.js';
+import { dailyState, starsWaiting, collectTasks, nextMilestone, STREAK, handInLost, carrying, setCarrying, lostFor, DAILY_STARS, coinFor, coinFound, collectCoin, cheeseFor, cheeseSeen, collectCheese } from '../data/daily.js';
 import { localDay } from '../data/progress.js';
 import { bloomCount, lastSeenBloom, setSeenBloom } from '../data/bloom.js';
 import { canSpeak, speak } from '../engine/voice.js';
@@ -526,8 +526,14 @@ export async function showWorld(child, opts = {}) {
       daily = await dailyState(child.id, new Date(), { plaza: child.plaza_games_on !== false });
       if (daily.offline) note = 'Could not check your tasks. Check the internet connection.';
       else if (starsWaiting(daily)) {
+        const won = daily.streak.due.slice();
         const stars = await collectTasks(child.id, daily);
         if (stars) { note = `Well done! You collected ${stars} ${stars === 1 ? 'star' : 'stars'}.`; playTwinkle(); }
+        for (const m of won) {
+          note += ` Day ${m.day} streak prize: ${m.stars} stars`;
+          note += m.item ? ` and the ${decorItem(m.item).name.toLowerCase()} for your dorm!` : '!';
+        }
+        if (won.some((m) => m.item)) playTada();
       }
     } catch {
       note = 'Could not collect your stars just now. Try again later.';
@@ -545,7 +551,32 @@ export async function showWorld(child, opts = {}) {
         el('button', { class: 'btn btn-small', onclick: () => { close(); if (t.go !== room.id) enter(t.go, room.id); } }, 'Go')));
     close = popup('Today\'s tasks', note,
       el('ul', { class: 'notice-list' }, ...rows),
-      el('p', { class: 'notice-bonus' }, all ? `All done! Bonus: +${DAILY_STARS.allTasks} stars.` : `Finish every task for a bonus of ${DAILY_STARS.allTasks} stars.`));
+      el('p', { class: 'notice-bonus' }, all ? `All done! Bonus: +${DAILY_STARS.allTasks} stars.` : `Finish every task for a bonus of ${DAILY_STARS.allTasks} stars.`),
+      daily && !daily.offline ? streakBox(daily.streak) : null);
+  }
+
+  // The streak part of the notice board: today's streak stars, the shield and the next prize.
+  function streakBox(st) {
+    const days = `${st.length} ${st.length === 1 ? 'day' : 'days'}`;
+    const lines = [];
+    const now = new Date();
+    const yesterday = localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+    if (st.saved === yesterday) lines.push('Your shield saved your streak!');
+    else if (st.shield) lines.push('You have a streak shield. If you miss a day, it keeps your streak safe.');
+    const next = nextMilestone(st.length, st.paid || []);
+    if (next) {
+      const left = next.day - st.length;
+      const prize = next.item ? `the ${decorItem(next.item).name.toLowerCase()}` : `${next.stars} bonus stars`;
+      lines.push(`${left} more ${left === 1 ? 'day' : 'days'} to ${prize}.`);
+    }
+    if (!st.playedToday) lines.push('Finish a learning activity today to keep it going.');
+    return el('div', { class: `notice-streak${st.playedToday ? ' is-done' : ''}` },
+      el('div', { class: 'notice-streak-top' },
+        icon('flame'),
+        st.shield ? el('span', { class: 'notice-shield', title: 'Streak shield' }, icon('shield')) : null,
+        el('span', { class: 'notice-text' }, st.length ? `Daily streak: ${days}` : 'Start a daily streak today'),
+        el('span', { class: `notice-star${st.playedToday ? '' : ' notice-star-todo'}` }, `+${STREAK.daily}`)),
+      ...lines.map((t) => el('p', { class: 'notice-streak-line' }, t)));
   }
 
   // A simple popup with an OK button. Returns a function that closes it.
@@ -1017,16 +1048,16 @@ export async function showWorld(child, opts = {}) {
     busy = false;
     const dorm = dormOf(child);
     const here = dorm.spots[spot.id] || null;
-    const items = decorFor(spot.id);
+    const items = decorFor(spot.id).filter((item) => !item.streak || owned.has(decorShopId(item.id)));
     const note = el('p', { class: 'dorm-note' }, `You have ${balance} stars.`);
     let close = null;
     const tiles = items.map((item) => {
       const has = owned.has(decorShopId(item.id));
       const elsewhere = has && Object.entries(dorm.spots).find(([s, id]) => id === item.id && s !== spot.id);
-      const label = item.id === here ? 'Here now' : has ? (elsewhere ? 'Owned: move here' : 'Owned') : `${item.price} stars`;
+      const label = item.id === here ? 'Here now' : has ? (elsewhere ? 'Owned: move here' : (item.streak ? 'Streak reward' : 'Owned')) : `${item.price} stars`;
       const poor = !has && balance < item.price;
-      return el('button', { class: `dorm-tile${item.rare ? ' dorm-rare' : ''}${item.id === here ? ' dorm-here' : ''}`, onclick: () => choose(item, has) },
-        item.rare ? el('span', { class: 'dorm-ribbon' }, 'Rare') : null,
+      return el('button', { class: `dorm-tile${item.rare || item.streak ? ' dorm-rare' : ''}${item.id === here ? ' dorm-here' : ''}`, onclick: () => choose(item, has) },
+        item.rare ? el('span', { class: 'dorm-ribbon' }, 'Rare') : item.streak ? el('span', { class: 'dorm-ribbon' }, 'Streak') : null,
         decorThumb(item),
         el('span', { class: 'dorm-name' }, item.name),
         el('span', { class: `dorm-price${poor ? ' dorm-poor' : ''}` }, label));

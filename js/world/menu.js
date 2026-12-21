@@ -28,7 +28,9 @@ export function weekFlame(child) {
     if (!run) return;
     text.textContent = run.length ? `Daily streak: ${run.length}` : 'Daily streak';
     chip.classList.toggle('week-lit', run.length > 0);
-    chip.setAttribute('aria-label', `Daily streak: ${run.length} ${run.length === 1 ? 'day' : 'days'} in a row`);
+    // A shield held (one missed day forgiven) shows beside the flame.
+    if (run.shield && !chip.querySelector('.week-shield')) chip.insertBefore(el('span', { class: 'week-shield', title: 'Streak shield' }, icon('shield')), chip.children[1]);
+    chip.setAttribute('aria-label', `Daily streak: ${run.length} ${run.length === 1 ? 'day' : 'days'} in a row${run.shield ? ', shield ready' : ''}`);
   });
   return chip;
 }

@@ -35,6 +35,10 @@ export const DECOR = [
   { id: 'scratch_post', name: 'Scratching post', price: 100, spots: ['post'], props: [{ name: 'pet_post', x: 0, y: 0 }] },
   { id: 'pet_cushion', name: 'Pet cushion', price: 100, spots: ['pet_bed'], props: [{ name: 'pet_cushion', x: 0, y: 0, oy: -2 }] },
   { id: 'pet_palace', name: 'Gold pet palace', price: 500, rare: true, spots: ['palace'], props: [{ name: 'pet_palace', x: 0, y: 0 }] },
+  // Streak rewards: never sold, given at streak day 7 and day 30 (js/data/daily.js). Hidden in the
+  // shop until owned.
+  { id: 'streak_flame', name: 'Streak flame picture', price: 0, streak: true, spots: WALL, props: [{ name: 'streak_flame_pic', x: 0, y: 0, ox: 4, oy: 1 }] },
+  { id: 'streak_lamp', name: 'Golden flame lamp', price: 0, streak: true, spots: ['lamp'], props: [{ name: 'streak_lamp', x: 0, y: 0 }] },
 ];
 
 const BY_ID = Object.fromEntries(DECOR.map((d) => [d.id, d]));
