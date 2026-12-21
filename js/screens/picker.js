@@ -10,6 +10,7 @@ import { icon } from '../icons.js';
 import { bootDone } from '../boot.js';
 import { renderCharacter } from '../avatar.js';
 import { loadIntro, startBackdrop } from './intro.js';
+import { onNewVersion, update } from '../data/updates.js';
 
 // onPlay(child) runs when a child is chosen. onParent opens the parent area (PIN first).
 export async function showPicker({ onPlay, onParent }) {
@@ -25,6 +26,17 @@ export async function showPicker({ onPlay, onParent }) {
     pick,
     el('button', { class: 'launch-parents', 'aria-label': 'Parent area', onclick: parents }, icon('settings'), el('span', {}, 'Parents')),
   ));
+
+  // "New version ready" shows only here, so it never interrupts a lesson or a game.
+  const banner = el('button', { class: 'launch-update', onclick: () => {
+    banner.disabled = true;
+    banner.textContent = 'Updating...';
+    update();
+  } }, 'New version ready. Tap to update');
+  const stop = onNewVersion(() => {
+    if (!sky.isConnected) { stop(); return; }
+    sky.parentElement.append(banner);
+  });
 
   loadIntro().catch(() => {});
   // The loading screen stays until the school has been drawn (or six seconds, if the pictures are slow).

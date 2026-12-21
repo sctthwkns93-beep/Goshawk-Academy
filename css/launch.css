@@ -34,6 +34,12 @@
 }
 .launch-parents svg { width: 26px; height: 26px; stroke: var(--crest-gold); }
 .launch-parents:active { transform: scale(0.96); }
+.launch-update {
+  position: fixed; top: calc(env(safe-area-inset-top) + 12px); left: 50%; transform: translateX(-50%); z-index: 5;
+  width: max-content; max-width: calc(100% - 24px); min-height: 48px; padding: 8px 20px;
+  border: 3px solid var(--crest-navy); border-radius: 999px; background: var(--crest-gold); color: var(--crest-navy);
+  font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
 .launch-note { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
 .launch-brand { display: flex; flex-direction: column; align-items: center; }
 .launch-crest { width: 256px; height: auto; image-rendering: pixelated; user-select: none; -webkit-user-select: none; }
