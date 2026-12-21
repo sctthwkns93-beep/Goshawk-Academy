@@ -222,7 +222,7 @@ export async function showWorld(child, opts = {}) {
 
   function use(spot) {
     if (!spot || busy) return;
-    if (!spot.go && current && current.sparkle) current.sparkle(spot);
+    if (current && current.sparkle) current.sparkle(spot);
     if (spot.daily) return useDaily(spot);
     if (spot.trophyCase) return openCase(spot);
     if (spot.museum) return openMuseum(spot.museum);
@@ -245,7 +245,6 @@ export async function showWorld(child, opts = {}) {
     if (spot.open) return openStation(spot);
     if (spot.wardrobe) return openWardrobe();
     if (spot.dormShop) return openDormBoard();
-    if (spot.go) enter(spot.go, room.id);
     if (spot.game) openGame(spot);
   }
 
@@ -375,6 +374,12 @@ export async function showWorld(child, opts = {}) {
       // Quiet hours show as dusk in rooms that follow the clock.
       quiet: () => inQuietHours(child),
       onNear: setNear,
+      // Walking into a door, or tapping it, goes through (not while a pop-up is open).
+      onDoor: (spot) => {
+        if (busy || document.querySelector('.overlay')) return false;
+        enter(spot.go, room.id);
+        return true;
+      },
       // Tapping a dorm pet: feed or play.
       onPet: (p) => openPetCare(p),
       // A fish landing back in the pond, heard only from nearby. Tapping the water: a plop.

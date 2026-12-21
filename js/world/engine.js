@@ -59,7 +59,7 @@ const isFloor = (c) => c === '.' || c === 'D';
 // tour: true is the intro tour's camera-only mode (js/screens/tour.js): no character is drawn, taps
 // do nothing, and aim(x, y) points the camera (world pixels). zoom (tour only) shows the room
 // closer (above 1) or further away (below 1) than usual.
-export function createWorld(canvas, images, room, { onTap, onNear, entry, onSplash, onWater, onPet, quiet, tour = false, zoom = 1 } = {}) {
+export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry, onSplash, onWater, onPet, quiet, tour = false, zoom = 1 } = {}) {
   const W = room.grid[0].length;
   const H = room.grid.length;
   const ctx = canvas.getContext('2d');
@@ -270,6 +270,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     let best = null;
     let bestD = Infinity;
     for (const s of spots) {
+      if (s.go) continue; // doors have no button: walk in or tap them (see Doors)
       if (tx >= s.x - 1 && tx <= s.x + s.w && ty >= s.y - 1 && ty <= s.y + s.h) {
         const d = Math.abs(tx + 0.5 - (s.x + s.w / 2)) + Math.abs(ty + 0.5 - (s.y + s.h / 2));
         if (d < bestD) { best = s; bestD = d; }
@@ -338,8 +339,67 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     return true;
   }
 
+  // ---------- Doors ----------
+  // A child goes through a door by walking into it or tapping it; there is no button. Two kinds:
+  // a gap at the edge of a room (walkable doorway tiles), and a door drawn on a wall, where the
+  // character stands on the floor below it and pushes up, or keeps a finger on the door.
+  const doors = spots.filter((s) => s.go).map((s) => {
+    const gap = walkable(s.x, s.y);
+    const left = s.x * TILE;
+    const right = (s.x + s.w) * TILE;
+    const foot = (s.y + s.h) * TILE;
+    return { spot: s, gap, left, right, foot, mid: (left + right) / 2 };
+  });
+  let doorTap = null; // the door the child tapped, while the character walks to it
+  let doorPush = 0; // how long the character has been pushing up at a wall door
+  let leaving = false; // going through: fingers are ignored until the next room opens
+
+  // The door (or its sign) at a place in the room, with a little room to spare for small fingers.
+  function doorAt(x, y) {
+    return doors.find((d) => {
+      const s = d.spot;
+      if (x >= d.left - 8 && x < d.right + 8 && y >= s.y * TILE - (d.gap ? 8 : 4) && y < d.foot + (d.gap ? 8 : 2)) return true;
+      return Boolean(s.sign) && Math.abs(x - s.sign[0] * TILE) < 24 && Math.abs(y - s.sign[1] * TILE) < 7;
+    }) || null;
+  }
+
+  // The tile to walk to for a door: the doorway itself, or the floor just below a wall door.
+  function doorTile(d) {
+    const s = d.spot;
+    const tx = clamp(Math.floor(walker.x / TILE), s.x, s.x + s.w - 1);
+    return d.gap ? { x: tx, y: clamp(Math.floor(walker.y / TILE), s.y, s.y + s.h - 1) } : { x: tx, y: s.y + s.h };
+  }
+
+  const inGap = (x, y) => doors.some((d) => d.gap && x >= d.spot.x && x < d.spot.x + d.spot.w && y >= d.spot.y && y < d.spot.y + d.spot.h);
+  const atDoor = (d) => (d.gap
+    ? walker.x >= d.left && walker.x < d.right && walker.y >= d.spot.y * TILE && walker.y < d.foot
+    : walker.x >= d.left - 8 && walker.x <= d.right + 4 && walker.y >= d.foot && walker.y <= d.foot + 12);
+
+  function checkDoors(dt) {
+    if (tour || leaving || !onDoor) return;
+    const d = doors.find(atDoor);
+    if (!d) { doorPush = 0; return; }
+    let go = d.gap || (doorTap === d && !walker.path.length);
+    if (!go && touch && touch.follow) {
+      // Pushing up at a wall door, not brushing past it.
+      const to = worldAt(touch.x, touch.y);
+      const up = d.foot - to.y;
+      const wanted = up > 6 && (doorAt(to.x, to.y) === d || walker.y - to.y > 2 * Math.abs(to.x - walker.x));
+      doorPush = wanted ? doorPush + dt : 0;
+      go = doorPush > 0.12;
+    }
+    // The screen says no while a pop-up is open; it is asked again on the next frame.
+    if (!go || onDoor(d.spot) === false) return;
+    leaving = true;
+    slide = null;
+    doorTap = null;
+    // A step into the doorway while the screen fades.
+    walker.path = d.gap ? [] : [{ x: d.mid, y: d.foot + 6 }, { x: d.mid, y: d.foot - 6 }];
+  }
+
   function follow(dt) {
     slide = null;
+    if (leaving) return;
     if (!touch) return;
     if (!touch.follow) {
       if (performance.now() - touch.at < HOLD_MS) return;
@@ -358,7 +418,8 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     if (replan > 0 && walker.path.length) return;
     replan = 0.12;
     const from = { x: Math.floor(walker.x / TILE), y: Math.floor(walker.y / TILE) };
-    const tile = { x: Math.floor(to.x / TILE), y: Math.floor(to.y / TILE) };
+    const door = doorAt(to.x, to.y);
+    const tile = door ? doorTile(door) : { x: Math.floor(to.x / TILE), y: Math.floor(to.y / TILE) };
     const path = walkable(tile.x, tile.y) ? findPath(from, tile) : null;
     if (path && path.length && path.length <= dist / TILE + 6) {
       const points = path.map((t) => ({ x: t.x * TILE + TILE / 2, y: t.y * TILE + TILE / 2 }));
@@ -411,7 +472,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
       const key = c.x + ',' + c.y;
       if (seen.has(key)) continue;
       seen.add(key);
-      if (walkable(c.x, c.y)) return c;
+      if (walkable(c.x, c.y) && !inGap(c.x, c.y)) return c; // a tap beside a doorway must not leave the room
       if (seen.size > W * H) break;
       for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
         const n = { x: c.x + dx, y: c.y + dy };
@@ -1330,6 +1391,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     update(dt);
+    checkDoors(dt);
     const now2 = findNear();
     if (now2 !== near) {
       near = now2;
@@ -1341,12 +1403,20 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
   }
 
   function tap(clientX, clientY) {
+    if (leaving) return;
+    doorTap = null;
     const at = worldAt(clientX, clientY);
     const t = { x: Math.floor(at.x / TILE), y: Math.floor(at.y / TILE) };
     if (life.tapWater(at.x, at.y) && onWater) onWater();
     // Tapping a classmate or the cat: a joke or a meow, and the goshawk stays put.
     if (npcs.tap(at.x, at.y, walker)) return;
     if (onTap && onTap(t) === false) return;
+    const door = onDoor ? doorAt(at.x, at.y) : null;
+    if (door) {
+      walkTo(doorTile(door));
+      doorTap = door;
+      return;
+    }
     walkTo(t);
   }
 
@@ -1365,6 +1435,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     touch.y = e.clientY;
     if (!touch.moved && Math.hypot(touch.x - touch.startX, touch.y - touch.startY) > DRAG_PIXELS) {
       touch.moved = true;
+      doorTap = null;
       touch.follow = true;
     }
   }
@@ -1374,7 +1445,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, entry, onSpla
     const was = touch;
     touch = null;
     slide = null;
-    if (was.follow) walker.path = []; // the finger lifted: stop here
+    if (was.follow && !leaving) walker.path = []; // the finger lifted: stop here
     if (e.type === 'pointerup' && !was.moved && performance.now() - was.at < TAP_MS) tap(was.x, was.y);
   }
 
