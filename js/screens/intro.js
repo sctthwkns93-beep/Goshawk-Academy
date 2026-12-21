@@ -13,7 +13,10 @@ const DOOR = { x: 214, y: 246, w: 26, h: 54 };     // left door leaf; the right 
 const PONDS = [[58, 330], [350, 330]];             // top left of each fountain frame
 const FOUNTAIN = { w: 72, h: 64, frames: 8, ms: 90 };
 const VIEW = { x: 240, y: 265 };                   // what the wide shot looks at
-const HOME = { x: 240, y: 250, zoom: 1 };          // the launch screen's live background view
+const HOME = { x: 240, y: 250, zoom: 1 };          // the launch screen's view if no crest is found
+const BADGE = { x: 240, y: 185, w: 64 };           // the crest on the building (centre, width), see tools/draw-school.py
+const LAUNCH_ZOOM = 1.2;                           // how close the launch background is (1 = whole width)
+let launchLook = null;                             // the launch background's view, so Play starts from it
 const CLOUD = { x: 284, y: 16, w: 136, h: 52 };    // one cloud in clouds.png, reused close to the camera
 const LIGHT = '#fff3d0';                           // the warm light in the doorway
 
@@ -151,9 +154,32 @@ export async function startBackdrop(canvas) {
     g.imageSmoothingEnabled = false;
   };
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const draw = () => { outside.draw(0); g.clearRect(0, 0, w, h); place(g, w, h, outside.scene, HOME); };
+  // The launch crest is sized to the building's crest at this zoom, and the view is placed so the
+  // building's crest sits exactly under it, whatever the screen.
+  const crest = document.querySelector('.launch-crest');
+  const look = () => {
+    const cover = Math.max(w, h) / SIZE;
+    if (!crest || !crest.isConnected) return { ...HOME, scale: cover * HOME.zoom };
+    const want = `${Math.round(BADGE.w * cover * LAUNCH_ZOOM)}px`;
+    if (crest.style.width !== want) crest.style.width = want;
+    const r = crest.getBoundingClientRect();
+    const scale = r.width / BADGE.w;
+    return {
+      x: BADGE.x + (w / 2 - (r.left + r.width / 2)) / scale,
+      y: BADGE.y + (h / 2 - (r.top + r.height / 2)) / scale,
+      zoom: scale / cover, scale,
+    };
+  };
+  const draw = () => {
+    outside.draw(0);
+    g.clearRect(0, 0, w, h);
+    launchLook = look();
+    g.fillStyle = '#0b3d5c'; g.fillRect(0, 0, w, h);
+    g.drawImage(outside.scene, w / 2 - launchLook.x * launchLook.scale, h / 2 - launchLook.y * launchLook.scale, SIZE * launchLook.scale, SIZE * launchLook.scale);
+  };
   fit();
   canvas.classList.add('ready');
+  if (canvas.parentElement) canvas.parentElement.classList.add('sky-live');
   if (still) {
     // Give the children a moment to load, then hold one picture.
     draw();
@@ -235,7 +261,8 @@ export async function flyThrough({ openSchool, crestBox = null, time = TIME, pat
     // From the launch screen: first rise from its view up into the sky, then drop as usual.
     if (live && t < time.tilt[0]) {
       const up = smooth(clamp(t / time.tilt[0]));
-      look = { x: HOME.x, y: mix(HOME.y, 120, up), zoom: HOME.zoom * (1.3 / HOME.zoom) ** up };
+      const from = launchLook || HOME;
+      look = { x: mix(from.x, VIEW.x, up), y: mix(from.y, 120, up), zoom: from.zoom * (1.3 / from.zoom) ** up };
     }
     if (path && t > time.tilt[1]) look = along(path, t - time.tilt[1]);
     const wide = cover * look.zoom;
