@@ -71,3 +71,19 @@ export function starsToday(races, childId, now = new Date()) {
   const today = localDay(now);
   return races.filter((r) => r.childId === childId && localDay(new Date(r.at)) === today).reduce((n, r) => n + r.stars, 0);
 }
+
+// For the parent area: one child's times, and the facts they tripped on most in their last
+// TROUBLE_RACES races (stopped races count, so nothing they struggled with is lost).
+export const TROUBLE_RACES = 10;
+export async function racerSummary(childId) {
+  const [races, rows] = await Promise.all([
+    readRaces(childId),
+    allRows(() => supabase.from('sessions').select('id, started_at, details').eq('child_id', childId).eq('activity', RACER_ACTIVITY)),
+  ]);
+  const counts = new Map();
+  rows.sort((a, b) => new Date(b.started_at) - new Date(a.started_at)).slice(0, TROUBLE_RACES)
+    .forEach((r) => ((r.details && r.details.missed) || []).forEach((id) => counts.set(id, (counts.get(id) || 0) + 1)));
+  const trouble = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 8)
+    .map(([id]) => id.replace('racer.q.', '').replace('x', ' × '));
+  return { count: races.length, best: bestRace(races), weekBest: bestRace(thisWeek(races)), trouble };
+}
