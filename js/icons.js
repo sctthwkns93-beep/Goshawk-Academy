@@ -34,9 +34,9 @@ export function icon(name) {
   return span;
 }
 
-// Rank pictures (img/ui/rank-<id>.png, ids in RANKS, js/balance.js). Scott is making these in Gemini to
-// match the feather. Add an id here once its picture is in the folder; until then the feather shows.
-const RANK_PICTURES = [];
+// Rank pictures (img/ui/rank-<id>.png, ids in RANKS, js/balance.js). made by Scott in Gemini to match
+// the feather. A rank not listed here shows the feather instead.
+const RANK_PICTURES = ['egg', 'hatchling', 'nestling', 'fledgling', 'mastery'];
 export const hasRankPicture = (rankId) => RANK_PICTURES.includes(rankId);
 export function rankPicture(rankId, className) {
   const img = featherPicture(className);
