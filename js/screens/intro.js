@@ -179,7 +179,8 @@ export async function startBackdrop(canvas) {
   const look = () => {
     const cover = Math.max(w, h) / SIZE;
     if (!crest || !crest.isConnected) return { ...HOME, scale: cover * HOME.zoom };
-    const scale = Math.max(Math.min(h / LAUNCH.showH, w / LAUNCH.showW), h / SIZE, LAUNCH.minScale);
+    // Never zoomed out past the screen's width, so there is no blurred strip at the sides.
+    const scale = Math.max(Math.min(h / LAUNCH.showH, w / LAUNCH.showW), h / SIZE, w / SIZE, LAUNCH.minScale);
     const want = `${Math.round(BADGE.w * scale)}px`;
     if (crest.style.width !== want) crest.style.width = want;
     const gap = `${Math.round(SIGN_GAP * scale)}px`;
