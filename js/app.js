@@ -52,6 +52,7 @@ function goSchool(child) {
     const crest = document.querySelector('.launch-crest');
     playIntro({
       crestBox: crest ? crest.getBoundingClientRect() : null,
+      live: Boolean(document.querySelector('.launch-sky.ready')),
       openSchool: () => openWorld(child),
     });
   }, { onBack: goPicker });

@@ -6,12 +6,14 @@
 import { el, openPopup } from '../ui.js';
 import { playWhoosh, playDoors } from '../engine/sounds.js';
 import { dayState, worldHour } from '../world/daylight.js';
+import { outsideLife } from '../world/outside-life.js';
 
 const SIZE = 480;                                  // the school picture is square
 const DOOR = { x: 214, y: 246, w: 26, h: 54 };     // left door leaf; the right one mirrors it at x 240
 const PONDS = [[58, 330], [350, 330]];             // top left of each fountain frame
 const FOUNTAIN = { w: 72, h: 64, frames: 8, ms: 90 };
 const VIEW = { x: 240, y: 265 };                   // what the wide shot looks at
+const HOME = { x: 240, y: 250, zoom: 1 };          // the launch screen's live background view
 const CLOUD = { x: 284, y: 16, w: 136, h: 52 };    // one cloud in clouds.png, reused close to the camera
 const LIGHT = '#fff3d0';                           // the warm light in the doorway
 
@@ -83,8 +85,99 @@ function picture(w, h) {
 
 // openSchool() shows the school and resolves once it is ready. crestBox is where the crest sits on
 // the launch screen, so the animation picks up from exactly there.
-export function playIntro({ openSchool, crestBox = null }) {
-  return flyThrough({ openSchool, crestBox });
+// The school picture with its life (walking children, birds, stars, fountains), drawn into a 480 x
+// 480 canvas. open is how far the doors have slid apart (0 to 1). Shared by the launch screen
+// background and the fly-through.
+function outsideScene(art, dark) {
+  const [scene, sg] = picture(SIZE, SIZE);
+  const life = outsideLife();
+  function paint(on, key, ...place) {
+    const base = on.globalAlpha;
+    if (dark < 1) on.drawImage(art[key], ...place);
+    if (dark > 0) {
+      on.globalAlpha = base * dark;
+      on.drawImage(art[`${key}_night`], ...place);
+      on.globalAlpha = base;
+    }
+  }
+  function draw(open = 0) {
+    sg.clearRect(0, 0, SIZE, SIZE);
+    paint(sg, 'sky', 0, 0);
+    life.sky(sg, dark);
+    const drift = Math.round(life.drift());
+    paint(sg, 'clouds', drift, 0); paint(sg, 'clouds', drift - SIZE, 0);
+    life.air(sg, dark);
+    paint(sg, 'school', 0, 0);
+    const f = Math.floor(performance.now() / FOUNTAIN.ms) % FOUNTAIN.frames;
+    for (const [x, y] of PONDS) paint(sg, 'fountain', f * FOUNTAIN.w, 0, FOUNTAIN.w, FOUNTAIN.h, x, y, FOUNTAIN.w, FOUNTAIN.h);
+    // The leaves slide behind the glass either side, so only what is left in the doorway is drawn.
+    const left = DOOR.w - Math.round(open * (DOOR.w - 2));
+    paint(sg, 'door', DOOR.w - left, 0, left, DOOR.h, DOOR.x, DOOR.y, left, DOOR.h);
+    sg.save();
+    sg.translate(DOOR.x + DOOR.w * 2, DOOR.y); sg.scale(-1, 1);
+    paint(sg, 'door', DOOR.w - left, 0, left, DOOR.h, 0, 0, left, DOOR.h);
+    sg.restore();
+    life.ground(sg, dark);
+  }
+  return { scene, draw, paint };
+}
+
+// Puts the picture on screen looking at look ({ x, y, zoom }), never past its edges.
+function place(g, w, h, scene, look, scale = Math.max(w, h) / SIZE * look.zoom) {
+  const halfW = w / 2 / scale;
+  const halfH = h / 2 / scale;
+  const x = Math.min(SIZE - halfW, Math.max(halfW, look.x));
+  const y = Math.min(SIZE - halfH, Math.max(halfH, look.y));
+  g.drawImage(scene, w / 2 - x * scale, h / 2 - y * scale, SIZE * scale, SIZE * scale);
+}
+
+// The launch screen's live background: the school with its life, gently moving. Play then flies on
+// from exactly this view (flyThrough with live: true). Stops by itself once the canvas leaves the
+// page; pauses while the fly-through covers it. A still picture if the device asks for less motion.
+export async function startBackdrop(canvas) {
+  let art;
+  try { art = await loadIntro(); } catch { return; }
+  if (!canvas.isConnected) return;
+  const g = canvas.getContext('2d');
+  const dark = dayState(worldHour()).dark;
+  const outside = outsideScene(art, dark);
+  let w = 0;
+  let h = 0;
+  const fit = () => {
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
+    g.setTransform(ratio, 0, 0, ratio, 0, 0);
+    g.imageSmoothingEnabled = false;
+  };
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const draw = () => { outside.draw(0); g.clearRect(0, 0, w, h); place(g, w, h, outside.scene, HOME); };
+  fit();
+  canvas.classList.add('ready');
+  if (still) {
+    // Give the children a moment to load, then hold one picture.
+    draw();
+    setTimeout(draw, 1500);
+    const again = () => { if (!canvas.isConnected) { window.removeEventListener('resize', again); return; } fit(); draw(); };
+    window.addEventListener('resize', again);
+    return;
+  }
+  window.addEventListener('resize', fit);
+  let odd = false;
+  const frame = () => {
+    if (!canvas.isConnected) { window.removeEventListener('resize', fit); return; }
+    odd = !odd;
+    // 30 frames a second is plenty for pixel art and kinder to batteries; nothing is drawn while
+    // the fly-through is on top.
+    if (odd && !document.querySelector('.intro')) draw();
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+// live: the launch screen's moving background is showing, so the flight starts from that view.
+export function playIntro({ openSchool, crestBox = null, live = false }) {
+  return flyThrough({ openSchool, crestBox, live });
 }
 
 // The fly-through itself. Options used by the intro tour:
@@ -93,7 +186,7 @@ export function playIntro({ openSchool, crestBox = null }) {
 //   sounds: [{ at, sound }] with sound one of whoosh, whoosh_soft, doors.
 //   skippable: false means taps, keys and Back do nothing (first viewing of the tour).
 //   extras: elements laid over the picture (the tour's captions); onTime(t) is called every frame.
-export async function flyThrough({ openSchool, crestBox = null, time = TIME, path = null, sounds: soundList = null, skippable = true, extras = [], onTime = null }) {
+export async function flyThrough({ openSchool, crestBox = null, time = TIME, path = null, sounds: soundList = null, skippable = true, extras = [], onTime = null, live = false }) {
   let art;
   // A slow connection never holds the child up: after a moment, go straight in.
   try { art = await Promise.race([loadIntro(), new Promise((_, no) => { setTimeout(no, 2500); })]); } catch { openSchool(); return; }
@@ -103,11 +196,11 @@ export async function flyThrough({ openSchool, crestBox = null, time = TIME, pat
   const box = skippable
     ? el('div', { class: 'intro', role: 'button', tabindex: '0', 'aria-label': 'Skip the opening' }, canvas, hint, ...extras)
     : el('div', { class: 'intro', tabindex: '-1' }, canvas, ...extras);
+  if (live) box.classList.add('live');
   document.body.append(box);
   box.focus({ preventScroll: true });
 
   const g = canvas.getContext('2d');
-  const [scene, sg] = picture(SIZE, SIZE);
   const [shield, hg] = picture(art.crest.width, art.crest.height);   // the crest with a growing hole
   const [shape, pg] = picture(art.crest.width, art.crest.height);    // the hole: the shield's own outline
   pg.drawImage(art.crest, 0, 0);
@@ -126,68 +219,47 @@ export async function flyThrough({ openSchool, crestBox = null, time = TIME, pat
 
   // The same clock as the foyer: 0 in full day, 1 at night.
   const dark = dayState(worldHour()).dark;
-  // Draws a picture as it looks at this time of day.
-  function paint(on, key, ...place) {
-    if (dark < 1) on.drawImage(art[key], ...place);
-    if (dark > 0) {
-      on.globalAlpha = dark;
-      on.drawImage(art[`${key}_night`], ...place);
-      on.globalAlpha = 1;
-    }
-  }
+  const outside = outsideScene(art, dark);
+  const { scene, paint } = outside;
 
   let ready = null;
   const begin = () => { ready = ready || Promise.resolve().then(openSchool).catch(() => {}); return ready; };
 
-  function drawScene(t) {
-    sg.clearRect(0, 0, SIZE, SIZE);
-    paint(sg, 'sky', 0, 0);
-    const drift = Math.round(t * 3);
-    paint(sg, 'clouds', drift, 0); paint(sg, 'clouds', drift - SIZE, 0);
-    paint(sg, 'school', 0, 0);
-    const f = Math.floor((t * 1000) / FOUNTAIN.ms) % FOUNTAIN.frames;
-    for (const [x, y] of PONDS) paint(sg, 'fountain', f * FOUNTAIN.w, 0, FOUNTAIN.w, FOUNTAIN.h, x, y, FOUNTAIN.w, FOUNTAIN.h);
-    // The leaves slide behind the glass either side, so only what is left in the doorway is drawn.
-    const left = DOOR.w - Math.round(smooth(part(t, time.doors)) * (DOOR.w - 2));
-    paint(sg, 'door', DOOR.w - left, 0, left, DOOR.h, DOOR.x, DOOR.y, left, DOOR.h);
-    sg.save();
-    sg.translate(DOOR.x + DOOR.w * 2, DOOR.y); sg.scale(-1, 1);
-    paint(sg, 'door', DOOR.w - left, 0, left, DOOR.h, 0, 0, left, DOOR.h);
-    sg.restore();
-  }
-
   function drawView(t) {
-    drawScene(t);
+    outside.draw(smooth(part(t, time.doors)));
     const cover = Math.max(w, h) / SIZE;
     const down = smooth(part(t, time.tilt));
     const swoop = part(t, time.swoop) ** 2 * (3 - 2 * part(t, time.swoop));
     // Where the wide shot looks: dropping from the sky, then (tour only) sweeping across the front.
     let look = { x: VIEW.x, y: mix(120, VIEW.y, down), zoom: mix(1.3, 1, down) };
+    // From the launch screen: first rise from its view up into the sky, then drop as usual.
+    if (live && t < time.tilt[0]) {
+      const up = smooth(clamp(t / time.tilt[0]));
+      look = { x: HOME.x, y: mix(HOME.y, 120, up), zoom: HOME.zoom * (1.3 / HOME.zoom) ** up };
+    }
     if (path && t > time.tilt[1]) look = along(path, t - time.tilt[1]);
     const wide = cover * look.zoom;
     const close = Math.max(w, h) / 44;                               // the doorway fills the screen
     const scale = wide * (close / wide) ** swoop;
     const into = 1 - (1 - swoop) ** 2;
-    let x = mix(look.x, VIEW.x, into);
-    let y = mix(look.y, DOOR.y + 28, into);
-    // Never look past the edge of the picture.
-    const halfW = w / 2 / scale;
-    const halfH = h / 2 / scale;
-    x = Math.min(SIZE - halfW, Math.max(halfW, x));
-    y = Math.min(SIZE - halfH, Math.max(halfH, y));
-    g.drawImage(scene, w / 2 - x * scale, h / 2 - y * scale, SIZE * scale, SIZE * scale);
+    place(g, w, h, scene, { x: mix(look.x, VIEW.x, into), y: mix(look.y, DOOR.y + 28, into) }, scale);
 
     // Near clouds: they fill the view, then slide outwards as the camera passes between them.
     const c = part(t, time.clouds);
-    if (c < 1) {
+    // From the launch screen they gather as the view lifts, instead of being there from the start.
+    const gather = live ? smooth(part(t, [time.crest[0], time.clouds[0]])) : 1;
+    if (c < 1 && gather > 0) {
       const go = c * c;
+      g.globalAlpha = gather;
       for (const [cx, cy, size] of [[-0.1, -0.3, 3.4], [0.12, 0.02, 3.8], [-0.14, 0.26, 4.2], [0.1, 0.5, 4.4], [-0.45, 0, 3.4], [0.5, 0.3, 3.6]]) {
         const s = cover * size * (0.75 + go * 1.6);
         const away = 1 + go * 9;
         const px = w / 2 + (cx * away + Math.sign(cx) * go * 1.1) * Math.max(w, h) * 0.6;
         const py = h / 2 + cy * (1 + go * 2) * h * 0.9;
         paint(g, 'clouds', CLOUD.x, CLOUD.y, CLOUD.w, CLOUD.h, px - (CLOUD.w * s) / 2, py - (CLOUD.h * s) / 2, CLOUD.w * s, CLOUD.h * s);
+        g.globalAlpha = gather;
       }
+      g.globalAlpha = 1;
     }
   }
 
@@ -196,9 +268,13 @@ export async function flyThrough({ openSchool, crestBox = null, time = TIME, pat
     const past = part(t, time.crest);
     if (past < 1) {
       // Sky blue fades in over the launch screen; the school view shows through the hole in the crest.
-      g.globalAlpha = part(t, time.cover);
-      g.fillStyle = '#0b3d5c'; g.fillRect(0, 0, w, h);
-      g.globalAlpha = 1;
+      // From the live launch screen the view is already all around, so it simply carries on.
+      if (live) drawView(t);
+      else {
+        g.globalAlpha = part(t, time.cover);
+        g.fillStyle = '#0b3d5c'; g.fillRect(0, 0, w, h);
+        g.globalAlpha = 1;
+      }
       const from = crestBox || { x: w / 2 - 160, y: h / 2 - 180, width: 320, height: 360 };
       const start = from.width / art.crest.width;
       const end = (Math.max(w, h) / art.crest.width) * 3.2;
@@ -213,7 +289,12 @@ export async function flyThrough({ openSchool, crestBox = null, time = TIME, pat
       const hole = smooth(part(t, time.hole)) * 0.86;
       hg.globalCompositeOperation = 'copy';
       hg.drawImage(art.crest, 0, 0);
-      if (hole > 0) {
+      if (hole > 0 && live) {
+        const hw = shape.width * hole;
+        const hh = shape.height * hole;
+        hg.globalCompositeOperation = 'destination-out';
+        hg.drawImage(shape, (shape.width - hw) / 2, (shape.height - hh) / 2, hw, hh);
+      } else if (hole > 0) {
         // Everything inside the hole: the view, cut to the shield's shape.
         const hw = shape.width * hole;
         const hh = shape.height * hole;

@@ -1,18 +1,20 @@
 // Launch screen: the school crest, a button for each child, then Play. The cog opens the parent area.
+// Behind it, the school outside with children walking about (startBackdrop in intro.js).
 import { el, show, message } from '../ui.js';
 import { getChildren } from '../data/family.js';
 import { applyTheme } from '../themes.js';
 import { DEFAULT_THEME } from '../config.js';
 import { icon } from '../icons.js';
 import { renderCharacter } from '../avatar.js';
-import { loadIntro } from './intro.js';
+import { loadIntro, startBackdrop } from './intro.js';
 
 // onPlay(child) runs when Play is tapped. onParent opens the parent area (PIN first).
 export async function showPicker({ onPlay, onParent }) {
   applyTheme(DEFAULT_THEME);
   const row = el('div', { class: 'launch-children' }, el('p', { class: 'launch-note' }, 'Loading'));
   const playSlot = el('div', { class: 'launch-play' });
-  show(el('div', { class: 'launch' },
+  const sky = el('canvas', { class: 'launch-sky', 'aria-hidden': 'true' });
+  show(el('div', { class: 'launch' }, sky,
     el('header', { class: 'launch-brand' },
       el('img', { class: 'launch-crest', src: 'img/brand/crest.png', width: '128', height: '144', alt: '', draggable: 'false' }),
       el('h1', { class: 'launch-title' }, 'Goshawk Academy')),
@@ -21,6 +23,7 @@ export async function showPicker({ onPlay, onParent }) {
   ));
 
   loadIntro().catch(() => {});
+  startBackdrop(sky);
 
   let children;
   try {
