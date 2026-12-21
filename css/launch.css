@@ -13,7 +13,26 @@
 .launch-title { text-shadow: 0 2px 0 var(--crest-navy, #0b3d5c), 0 0 12px rgba(11, 61, 92, 0.85); }
 /* Over the live background the building's own sign shows the name, so the title keeps its space
    (and is still read out by screen readers) but is not drawn. */
-.launch.sky-live .launch-title { color: transparent; text-shadow: none; }
+.launch.sky-live .launch-title { color: transparent; text-shadow: none; margin: 0; overflow: hidden; }
+/* Over the live background the crest is moved to sit exactly on the building's crest (--sky-shift,
+   set by startBackdrop); Play then sits over the front doors. */
+.launch.sky-live { gap: 10px; }
+.launch.sky-live .launch-brand, .launch.sky-live .launch-pick { transform: translateY(var(--sky-shift, 0px)); }
+.launch-who { margin: 0; padding: 6px 18px; border-radius: 999px; background: rgba(11, 61, 92, 0.82); color: #fff; font-size: 22px; font-weight: 600; box-shadow: inset 0 0 0 2px var(--crest-gold); animation: launch-pop 0.25s ease-out; }
+.launch-pick.who .launch-children { animation: launch-pop 0.25s ease-out; }
+.launch-back {
+  min-height: 44px; padding: 6px 22px; border: 2px solid #fff; border-radius: 999px; background: rgba(11, 61, 92, 0.82);
+  color: #fff; font: inherit; font-size: 18px; font-weight: 600; cursor: pointer;
+}
+/* Parents: a clear navy and gold button, bottom right. */
+.launch-parents {
+  position: fixed; right: calc(env(safe-area-inset-right) + 16px); bottom: calc(env(safe-area-inset-bottom) + 16px);
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 18px 6px 12px;
+  border: 3px solid var(--crest-gold); border-radius: 999px; background: var(--crest-navy); color: #fff;
+  font: inherit; font-size: 18px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.launch-parents svg { width: 26px; height: 26px; stroke: var(--crest-gold); }
+.launch-parents:active { transform: scale(0.96); }
 .launch-note { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
 .launch-brand { display: flex; flex-direction: column; align-items: center; }
 .launch-crest { width: 256px; height: auto; image-rendering: pixelated; user-select: none; -webkit-user-select: none; }
@@ -41,7 +60,6 @@
 }
 .launch-play-icon { width: 0; height: 0; border-left: 16px solid currentColor; border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
 @keyframes launch-pop { from { transform: scale(0.6); opacity: 0; } }
-.launch-settings { width: 52px; height: 52px; padding: 0; justify-content: center; }
 
 /* Tablets */
 @media (min-width: 700px) and (min-height: 760px) {

@@ -15,7 +15,8 @@ const FOUNTAIN = { w: 72, h: 64, frames: 8, ms: 90 };
 const VIEW = { x: 240, y: 265 };                   // what the wide shot looks at
 const HOME = { x: 240, y: 250, zoom: 1 };          // the launch screen's view if no crest is found
 const BADGE = { x: 240, y: 185, w: 64 };           // the crest on the building (centre, width), see tools/draw-school.py
-const LAUNCH_ZOOM = 1.2;                           // how close the launch background is (1 = whole width)
+const LAUNCH = { showH: 360, showW: 340, minScale: 1.5, lookY: 220 }; // the launch view: picture pixels of height (and width) to show, and the height it centres on
+const SIGN_GAP = 26;                               // picture pixels from the crest's foot to just under the sign
 let launchLook = null;                             // the launch background's view, so Play starts from it
 const CLOUD = { x: 284, y: 16, w: 136, h: 52 };    // one cloud in clouds.png, reused close to the camera
 const LIGHT = '#fff3d0';                           // the warm light in the doorway
@@ -125,12 +126,27 @@ function outsideScene(art, dark) {
   return { scene, draw, paint };
 }
 
-// Puts the picture on screen looking at look ({ x, y, zoom }), never past its edges.
-function place(g, w, h, scene, look, scale = Math.max(w, h) / SIZE * look.zoom) {
+// Puts the picture on screen looking at look ({ x, y, zoom }), never past its edges. When the screen
+// is wider (or taller) than the whole picture at this size, the picture stays centred on the view and
+// the spare space is filled with a soft, blurred copy of it.
+const [haze, hz] = picture(60, 60);
+// free: look exactly where asked even if that shows past an edge (the haze fills it).
+function place(g, w, h, scene, look, scale = Math.max(w, h) / SIZE * look.zoom, free = false) {
   const halfW = w / 2 / scale;
   const halfH = h / 2 / scale;
-  const x = Math.min(SIZE - halfW, Math.max(halfW, look.x));
-  const y = Math.min(SIZE - halfH, Math.max(halfH, look.y));
+  const wide = halfW * 2 > SIZE;
+  const tall = halfH * 2 > SIZE;
+  const x = wide || free ? look.x : Math.min(SIZE - halfW, Math.max(halfW, look.x));
+  const y = tall || free ? look.y : Math.min(SIZE - halfH, Math.max(halfH, look.y));
+  if (wide || tall || x - halfW < 0 || x + halfW > SIZE || y - halfH < 0 || y + halfH > SIZE) {
+    hz.imageSmoothingEnabled = true;
+    hz.drawImage(scene, 0, 0, 60, 60);
+    const cover = Math.max(w, h) * 1.15;
+    g.imageSmoothingEnabled = true;
+    g.drawImage(haze, (w - cover) / 2, (h - cover) / 2, cover, cover);
+    g.imageSmoothingEnabled = false;
+    g.fillStyle = 'rgba(11, 61, 92, 0.25)'; g.fillRect(0, 0, w, h);
+  }
   g.drawImage(scene, w / 2 - x * scale, h / 2 - y * scale, SIZE * scale, SIZE * scale);
 }
 
@@ -157,25 +173,33 @@ export async function startBackdrop(canvas) {
   // The launch crest is sized to the building's crest at this zoom, and the view is placed so the
   // building's crest sits exactly under it, whatever the screen.
   const crest = document.querySelector('.launch-crest');
+  const title = document.querySelector('.launch-title');
+  const launch = canvas.parentElement;
+  let shift = 0;
   const look = () => {
     const cover = Math.max(w, h) / SIZE;
     if (!crest || !crest.isConnected) return { ...HOME, scale: cover * HOME.zoom };
-    const want = `${Math.round(BADGE.w * cover * LAUNCH_ZOOM)}px`;
+    const scale = Math.max(Math.min(h / LAUNCH.showH, w / LAUNCH.showW), h / SIZE, LAUNCH.minScale);
+    const want = `${Math.round(BADGE.w * scale)}px`;
     if (crest.style.width !== want) crest.style.width = want;
+    const gap = `${Math.round(SIGN_GAP * scale)}px`;
+    if (title && title.style.height !== gap) title.style.height = gap;
+    // Move the crest (and everything under it) up or down so it lands on the building's crest
+    // when the view is centred on LAUNCH.lookY.
+    // Centre on LAUNCH.lookY, unless that would show past the top or bottom of the picture.
+    const halfH = h / 2 / scale;
+    const y = halfH * 2 > SIZE ? LAUNCH.lookY : Math.min(SIZE - halfH, Math.max(halfH, LAUNCH.lookY));
     const r = crest.getBoundingClientRect();
-    const scale = r.width / BADGE.w;
-    return {
-      x: BADGE.x + (w / 2 - (r.left + r.width / 2)) / scale,
-      y: BADGE.y + (h / 2 - (r.top + r.height / 2)) / scale,
-      zoom: scale / cover, scale,
-    };
+    const target = h / 2 + (BADGE.y - y) * scale;
+    const next = Math.round(target - (r.top + r.height / 2 - shift));
+    if (next !== shift) { shift = next; launch.style.setProperty('--sky-shift', `${shift}px`); }
+    return { x: BADGE.x + (w / 2 - (r.left + r.width / 2)) / scale, y, zoom: scale / cover, scale };
   };
   const draw = () => {
     outside.draw(0);
-    g.clearRect(0, 0, w, h);
     launchLook = look();
     g.fillStyle = '#0b3d5c'; g.fillRect(0, 0, w, h);
-    g.drawImage(outside.scene, w / 2 - launchLook.x * launchLook.scale, h / 2 - launchLook.y * launchLook.scale, SIZE * launchLook.scale, SIZE * launchLook.scale);
+    place(g, w, h, outside.scene, launchLook, launchLook.scale, true);
   };
   fit();
   canvas.classList.add('ready');
@@ -269,7 +293,8 @@ export async function flyThrough({ openSchool, crestBox = null, time = TIME, pat
     const close = Math.max(w, h) / 44;                               // the doorway fills the screen
     const scale = wide * (close / wide) ** swoop;
     const into = 1 - (1 - swoop) ** 2;
-    place(g, w, h, scene, { x: mix(look.x, VIEW.x, into), y: mix(look.y, DOOR.y + 28, into) }, scale);
+    // While rising from the launch view, look exactly where it did, so the first frame matches it.
+    place(g, w, h, scene, { x: mix(look.x, VIEW.x, into), y: mix(look.y, DOOR.y + 28, into) }, scale, live && t < time.tilt[0]);
 
     // Near clouds: they fill the view, then slide outwards as the camera passes between them.
     const c = part(t, time.clouds);
