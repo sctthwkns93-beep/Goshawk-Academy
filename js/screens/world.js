@@ -132,7 +132,8 @@ export async function showWorld(child, opts = {}) {
   const leave = () => { if (current) current.stop(); current = null; onBack(); };
 
   const canvas = el('canvas', { class: 'world-canvas', 'aria-label': 'The school. Tap the floor to walk there.' });
-  const title = el('p', { class: 'world-title' }, room.name);
+  // The room's name is not shown (Scott, 21 Dec 2026), only read out by screen readers.
+  const title = el('p', { class: 'world-title', role: 'status' }, room.name);
   const fade = el('div', { class: 'world-fade' });
   const action = el('button', { class: 'world-action', hidden: true, onclick: () => use(current && current.near()) });
   // Stars, always in the top right. Tapping says where to spend them.

@@ -666,7 +666,7 @@ button.star-chip { cursor: pointer; }
 .world-hud > * { pointer-events: auto; }
 .world-btn { min-height: 44px; padding: 8px 16px; border-radius: 14px; border: 3px solid #1d1b2a; background: #2f3f9e; color: #fff; font: inherit; font-weight: 700; font-size: 1.05rem; box-shadow: 0 3px 0 #1d1b2a; cursor: pointer; }
 .world-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1d1b2a; }
-.world-title { margin: 0; padding: 6px 14px; border-radius: 12px; background: rgba(29, 27, 42, 0.75); color: #fff; font-weight: 700; pointer-events: none; }
+.world-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .world-action { position: absolute; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 18px); min-height: 60px; max-width: calc(100% - 32px); padding: 12px 24px; border-radius: 18px; border: 3px solid #1d1b2a; background: #ffc94d; color: #3a2600; font: inherit; font-weight: 800; font-size: 1.2rem; box-shadow: 0 4px 0 #1d1b2a; cursor: pointer; animation: world-pop 0.18s ease-out; }
 .world-action:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d1b2a; }
 @keyframes world-pop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
@@ -756,7 +756,6 @@ button.star-chip { cursor: pointer; }
 /* Leave room for the Map button so a long Interact label does not cover it. */
 /* Keep the school's top bar and Map button on one line when the phone uses large text. */
 .world-btn { white-space: nowrap; flex: none; font-size: min(1.05rem, 4.4vw); }
-.world-title { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: min(1rem, 4.4vw); }
 
 /* School stars (top right) and the Menu (bottom left button and panel, js/world/menu.js). */
 .world-stars { margin-left: auto; flex: none; border: 3px solid #1d1b2a; background: #fffaf0; color: #2b2230; box-shadow: 0 3px 0 #1d1b2a; font-size: min(20px, 5vw); }

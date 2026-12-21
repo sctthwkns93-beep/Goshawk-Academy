@@ -7,6 +7,7 @@ import { getChildren } from '../data/family.js';
 import { applyTheme } from '../themes.js';
 import { DEFAULT_THEME } from '../config.js';
 import { icon } from '../icons.js';
+import { bootDone } from '../boot.js';
 import { renderCharacter } from '../avatar.js';
 import { loadIntro, startBackdrop } from './intro.js';
 
@@ -24,7 +25,8 @@ export async function showPicker({ onPlay, onParent }) {
   ));
 
   loadIntro().catch(() => {});
-  startBackdrop(sky);
+  // The loading screen stays until the school has been drawn (or six seconds, if the pictures are slow).
+  Promise.race([startBackdrop(sky), new Promise((ok) => { setTimeout(ok, 6000); })]).then(() => setTimeout(bootDone, 100));
   const loading = getChildren();
   loading.catch(() => {});
 

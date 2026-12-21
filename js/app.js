@@ -1,6 +1,7 @@
 // Decides which screen to show based on sign-in state.
 import { supabase } from './supabase.js';
 import { el, show } from './ui.js';
+import { bootStep } from './boot.js';
 import { showLogin, showNewPassword } from './screens/login.js';
 import { showSetPin, showEnterPin } from './screens/pin.js';
 import { showPicker } from './screens/picker.js';
@@ -19,6 +20,7 @@ import { guardPlay, setLimitActions } from './screens/limits.js';
 import { clearSurface } from './surface.js';
 
 let recovering = false;
+bootStep(0.5);   // every script has arrived
 
 // Parent area always needs the PIN. Leaving it returns to the profile picker,
 // because profiles may have been added, changed or removed.
@@ -69,12 +71,14 @@ setLimitActions({ onSwitch: goPicker });
 async function route(session) {
   if (recovering) return;
   if (!session) return showLogin();
+  bootStep(0.65);
   try {
     if (!(await hasPin())) {
       return showSetPin({ onDone: () => showParentArea({ onExit: goPicker }) });
     }
     getSoundOn().then(setSoundEnabled).catch(() => {});
     flush();
+    bootStep(0.8);
     goPicker();
   } catch {
     show(el('div', { class: 'centre card' },

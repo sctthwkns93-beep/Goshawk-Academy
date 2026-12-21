@@ -1,4 +1,5 @@
 // Small helpers for building screens without a framework.
+import { bootDone } from './boot.js';
 
 // el('button', { class: 'btn', onclick: fn }, 'Label', childEl)
 export function el(tag, attrs = {}, ...children) {
@@ -91,6 +92,8 @@ export function show(...nodes) {
     history.back();
   }
   r.replaceChildren(...nodes);
+  // The first screen replaces the loading screen. The launch screen does it itself, once its picture is drawn.
+  if (!r.querySelector('.launch')) bootDone();
   r.scrollTop = 0;
   const first = r.querySelector('[autofocus]');
   if (first) first.focus();
