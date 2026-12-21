@@ -226,7 +226,7 @@ export function showWardrobe(child, { first = false, backdrop = null, onDone, on
         class: `wd-dot${cat.colourOf(trying) === col ? ' wd-on' : ''}`, 'aria-label': `Colour ${col}`,
         onclick: () => { trying = cat.set(trying, style, col); peek(); redraw(); drawSide(); },
       });
-      partColour(cat.key, style, col).then((c) => { dot.style.background = c; });
+      partColour(cat.key, style, col, cols[0] === col ? cols[1] : cols[0]).then((c) => { dot.style.background = c; });
       return dot;
     }) : []));
     const mine = isOwned(owned, cat.key, style);

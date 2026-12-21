@@ -82,27 +82,41 @@ export async function characterPreview(character, dir = 'down') {
   return c;
 }
 
-// The main colour of one part (for the Wardrobe's colour dots): the commonest bright colour in
-// its front facing frame. kind: 'hair', 'outfit' or 'acc'.
+// The main colour of one part (for the Wardrobe's colour dots). It is the commonest colour among
+// the pixels that CHANGE between colour versions (compared with a reference version), so shared
+// parts such as trousers or skin never decide the dot. kind: 'hair', 'outfit' or 'acc'.
 const colourCache = new Map();
-export function partColour(kind, style, colour) {
-  const key = `${kind}${style}_${colour}`;
+function frontPixels(kind, style, colour) {
+  const file = { hair: `hair/h${style}_${colour}`, outfit: `outfit/o${style}_${colour}`, acc: `acc/a${style}_${colour}` }[kind];
+  return load(`${BASE}${file}.png`).then((img) => {
+    const c = document.createElement('canvas');
+    c.width = 16;
+    c.height = 32;
+    const g = c.getContext('2d');
+    g.drawImage(img, 48, 0, 16, 32, 0, 0, 16, 32);
+    return g.getImageData(0, 0, 16, 32).data;
+  });
+}
+export function partColour(kind, style, colour, ref) {
+  const key = `${kind}${style}_${colour}_${ref || ''}`;
   if (!colourCache.has(key)) {
-    const file = { hair: `hair/h${style}_${colour}`, outfit: `outfit/o${style}_${colour}`, acc: `acc/a${style}_${colour}` }[kind];
-    colourCache.set(key, load(`${BASE}${file}.png`).then((img) => {
-      const c = document.createElement('canvas');
-      c.width = 16;
-      c.height = 32;
-      const g = c.getContext('2d');
-      g.drawImage(img, 48, 0, 16, 32, 0, 0, 16, 32);
-      const d = g.getImageData(0, 0, 16, 32).data;
-      const count = new Map();
-      for (let i = 0; i < d.length; i += 4) {
-        if (d[i + 3] < 200 || d[i] + d[i + 1] + d[i + 2] < 150) continue;
-        const k = `${d[i]},${d[i + 1]},${d[i + 2]}`;
-        count.set(k, (count.get(k) || 0) + 1);
-      }
-      const best = [...count.entries()].sort((a, b) => b[1] - a[1])[0];
+    colourCache.set(key, Promise.all([
+      frontPixels(kind, style, colour),
+      ref && ref !== colour ? frontPixels(kind, style, ref).catch(() => null) : null,
+    ]).then(([d, o]) => {
+      const tally = (onlyChanged) => {
+        const count = new Map();
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] < 200) continue;
+          if (onlyChanged) {
+            if (o[i + 3] >= 200 && o[i] === d[i] && o[i + 1] === d[i + 1] && o[i + 2] === d[i + 2]) continue;
+          } else if (d[i] + d[i + 1] + d[i + 2] < 150) continue;
+          const k = `${d[i]},${d[i + 1]},${d[i + 2]}`;
+          count.set(k, (count.get(k) || 0) + 1);
+        }
+        return [...count.entries()].sort((x, y) => y[1] - x[1])[0];
+      };
+      const best = (o && tally(true)) || tally(false);
       return best ? `rgb(${best[0]})` : '#888';
     }));
   }
