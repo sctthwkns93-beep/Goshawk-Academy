@@ -20,30 +20,47 @@ import { hash, fixedId } from './ids.js';
 // Star amounts live in js/balance.js (one place for every balance number).
 export { DAILY_STARS, STREAK };
 
-// Daily streak (Scott, 19 Dec 2026): every day in a row with a finished learning activity pays
-// more. Day 1 = 5 stars, day 2 = 10, day 3 = 15 and so on, up to day 7 (35 stars), then 35 a day
-// while the streak lasts. A missed day starts again at day 1. Collected at the notice board.
-export const streakStars = (day) => STREAK.step * Math.min(Math.max(day, 1), STREAK.capDay);
+// Daily streak (Scott, 19 Dec 2026, reworked 21 Dec 2026): every day in a row with a finished
+// learning activity pays a flat STREAK.daily stars, collected at the notice board. A shield forgives
+// one missed day: the streak carries on but that day does not add to the number. A new shield is
+// earned after every STREAK.shieldEvery days in a row, and only one is held at a time. A second
+// missed day in a row (or a missed day with no shield) starts again at day 1. Milestones (day 7, 14,
+// 21, 30) pay once per child, ever, and day 7 and 30 also give a streak-only dorm item.
+export const streakStars = () => STREAK.daily;
 
-// Days in a row, from the days learnt (YYYY-MM-DD strings). If today is not in the list yet, the
-// run is counted back from yesterday, so a streak is still shown until the day is missed.
+// Days in a row, from the days learnt (YYYY-MM-DD strings), replaying every day from the first.
+// Today is not counted as missed until it is over, so a streak still shows until the day is missed.
+// Returns the length, whether today is done, whether a shield is held now, and the last day a
+// shield covered (null if none), so the screen can say "Your shield saved your streak!".
 export function streakFrom(days, today) {
   const set = new Set(days);
   const playedToday = set.has(today);
-  const [y, m, d] = today.split('-').map(Number);
-  let n = 0;
-  for (let back = playedToday ? 0 : 1; ; back += 1) {
-    if (!set.has(localDay(new Date(y, m - 1, d - back)))) break;
-    n += 1;
+  const first = [...set].filter((d) => d <= today).sort()[0];
+  let length = 0;
+  let shield = false;
+  let saved = null;
+  if (first) {
+    const [y, m, d] = first.split('-').map(Number);
+    const [ty, tm, td] = today.split('-').map(Number);
+    const end = new Date(ty, tm - 1, td).getTime();
+    for (let t = new Date(y, m - 1, d); t.getTime() <= end; t = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1)) {
+      const day = localDay(t);
+      if (set.has(day)) {
+        length += 1;
+        if (length % STREAK.shieldEvery === 0) shield = true;
+      } else if (day !== today && length > 0) {
+        if (shield) { shield = false; saved = day; } else length = 0;
+      }
+    }
   }
-  return { length: n, playedToday };
+  return { length, playedToday, shield, saved };
 }
 
 // The child's streak now. Never throws: offline gives null.
 export async function currentStreak(childId, now = new Date()) {
   try {
     const today = localDay(now);
-    const from = localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 120));
+    const from = localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 400));
     const { data, error } = await supabase.from('activity_days').select('day').eq('child_id', childId).gte('day', from);
     if (error) throw error;
     const days = data.map((r) => r.day);
@@ -51,6 +68,9 @@ export async function currentStreak(childId, now = new Date()) {
     return streakFrom(days, today);
   } catch { return null; }
 }
+
+// Milestone prizes not yet paid for this streak length. Each is { day, stars, item? }.
+export const milestonesDue = (length, paid) => STREAK.milestones.filter((m) => length >= m.day && !paid.has(m.day));
 
 // Each day has one Maths, one English and one Science task, picked from these lists by date.
 // activities: which saved activity names count (leave out to count any activity in the subject).
@@ -145,7 +165,7 @@ export async function dailyState(childId, now = new Date(), { plaza = true } = {
   const tasks = tasksFor(day, { plaza }).map((t) => ({ ...t, done: false, claimed: false }));
   const lost = lostFor(day);
   const state = { day, tasks, lost, lostReturned: false, bonusClaimed: false, offline: false,
-    streak: { length: 0, playedToday: false, claimed: false } };
+    streak: { length: 0, playedToday: false, claimed: false, shield: false, saved: null, due: [], gotItems: [] } };
   try {
     const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const [sessions, stars] = await Promise.all([
@@ -168,7 +188,12 @@ export async function dailyState(childId, now = new Date(), { plaza = true } = {
     state.bonusClaimed = claimed.has(ref(day, 'all'));
     state.lostReturned = claimed.has(ref(day, 'lost'));
     const run = await currentStreak(childId, now);
-    if (run) state.streak = { ...run, claimed: claimed.has(ref(day, 'streak')) };
+    if (run) {
+      const mine = await supabase.from('star_transactions').select('ref').eq('child_id', childId).like('ref', 'streak:%');
+      if (mine.error) throw mine.error;
+      const paid = new Set(mine.data.map((r) => Number(r.ref.split(':')[1])));
+      state.streak = { ...run, claimed: claimed.has(ref(day, 'streak')), due: run.playedToday ? milestonesDue(run.length, paid) : [], gotItems: [] };
+    }
     if (state.lostReturned) setCarrying(childId, false, day);
   } catch {
     state.offline = true;
@@ -180,12 +205,15 @@ export async function dailyState(childId, now = new Date(), { plaza = true } = {
 export function starsWaiting(state) {
   if (state.offline) return false;
   const tasks = state.tasks.some((t) => t.done && !t.claimed);
-  const streak = state.streak.playedToday && !state.streak.claimed;
+  const streak = (state.streak.playedToday && !state.streak.claimed) || state.streak.due.length > 0;
   return tasks || streak || (state.tasks.every((t) => t.done) && !state.bonusClaimed);
 }
 
 async function pay(childId, day, what, amount) {
-  const r = ref(day, what);
+  return payRef(childId, ref(day, what), amount);
+}
+
+async function payRef(childId, r, amount) {
   const { error } = await supabase.from('star_transactions').upsert(
     { id: fixedId(`${childId}|${r}`), child_id: childId, amount, reason: 'bonus', ref: r },
     { onConflict: 'id', ignoreDuplicates: true });
@@ -210,6 +238,17 @@ export async function collectTasks(childId, state) {
     state.streak.claimed = true;
     added += amount;
   }
+  // Milestones: the dorm item first (safe to repeat), then the stars, whose record marks it as paid.
+  for (const m of state.streak.due) {
+    if (m.item) {
+      const owned = await supabase.from('owned_items').insert({ child_id: childId, item_id: `dorm_item_${m.item}` });
+      if (owned.error && owned.error.code !== '23505') throw owned.error;
+      state.streak.gotItems.push(m.item);
+    }
+    await payRef(childId, `streak:${m.day}`, m.stars);
+    added += m.stars;
+  }
+  state.streak.due = [];
   if (state.tasks.every((t) => t.done) && !state.bonusClaimed) {
     await pay(childId, state.day, 'all', DAILY_STARS.allTasks);
     state.bonusClaimed = true;

@@ -100,9 +100,20 @@ export const TREASURE_HUNT = {
   sureBy: 3, // always by this many passes in a subject without one
 };
 
-// Daily streak: day 1 = step stars, day 2 = 2 x step and so on up to capDay, then the same
-// each day while the streak lasts. A missed day starts again at day 1.
-export const STREAK = { step: 5, capDay: 7 };
+// Daily streak (reworked 21 Dec 2026): a flat amount for every day in a row, a shield that forgives
+// one missed day (a new one after every shieldEvery days in a row, one held at a time), and
+// one-off milestone prizes. A milestone pays once per child, ever. item is a streak-only dorm item
+// (id in js/data/dorm.js), which cannot be bought.
+export const STREAK = {
+  daily: 10,
+  shieldEvery: 7,
+  milestones: [
+    { day: 7, stars: 100, item: 'streak_flame' },
+    { day: 14, stars: 50 },
+    { day: 21, stars: 50 },
+    { day: 30, stars: 300, item: 'streak_lamp' },
+  ],
+};
 
 // Parent area Overview: average stars per day over these periods (days, counting today). Every
 // calendar day counts, so days off count as zero (Scott, 19 Dec 2026). A child added more recently
