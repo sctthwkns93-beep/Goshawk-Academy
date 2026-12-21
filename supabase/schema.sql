@@ -193,6 +193,28 @@ create table public.fishing_finds (
   primary key (child_id, item_id)
 );
 
+-- Reset a child to a fresh start in one step (patch 008).
+create or replace function public.reset_child(p_child_id uuid)
+returns void
+language plpgsql security definer
+set search_path = public
+as $$
+begin
+  if not public.is_my_child(p_child_id) then raise exception 'Not your child'; end if;
+  delete from public.topic_progress where child_id = p_child_id;
+  delete from public.sessions where child_id = p_child_id;
+  delete from public.activity_days where child_id = p_child_id;
+  delete from public.star_transactions where child_id = p_child_id;
+  delete from public.owned_items where child_id = p_child_id;
+  delete from public.badges_earned where child_id = p_child_id;
+  delete from public.fishing_finds where child_id = p_child_id;
+  update public.child_profiles set avatar = '{}'::jsonb, dorm = '{}'::jsonb, updated_at = now() where id = p_child_id;
+end
+$$;
+
+revoke all on function public.reset_child(uuid) from public, anon;
+grant execute on function public.reset_child(uuid) to authenticated;
+
 -- ---------------------------------------------------------------------
 -- 6. Parent PIN (stored hashed; never readable by the app)
 -- ---------------------------------------------------------------------

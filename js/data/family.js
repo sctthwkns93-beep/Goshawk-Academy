@@ -1,6 +1,5 @@
 // Everything the app reads or writes about the family, children and PIN.
 import { supabase } from '../supabase.js';
-import { lessonCacheKeys } from './lessons.js';
 import { forgetMissed } from './missed.js';
 
 function check({ data, error }) {
@@ -72,22 +71,24 @@ export async function resetPinWithPassword(password, newPin) {
   return true;
 }
 
-// ----- Reset a child's progress -----
-// Clears topic levels, session history, learning days and badges. Keeps stars, bought items,
-// the child's character, settings and today's time-limit count. Cannot be undone.
-export async function resetChildProgress(childId) {
-  for (const table of ['badges_earned', 'activity_days', 'topic_progress']) {
-    check(await supabase.from(table).delete().eq('child_id', childId));
-  }
-  // Fishing rounds stay: the collection album works out its fish page from them (Scott, 21 Dec 2026).
-  check(await supabase.from('sessions').delete().eq('child_id', childId).neq('activity', 'game_fishing'));
+// ----- Reset a child to a fresh start -----
+// Wipes everything the child has done (patch 008, reset_child): lessons, history, badges, stars,
+// Wardrobe and dorm items, the character, dorm, album and race times. Next Play starts as a new
+// pupil (make a character, then the intro tour). Keeps the name, year group and the parent's
+// settings, and today's time used. Cannot be undone (Scott, 21 Dec 2026).
+export async function resetChild(childId) {
+  check(await supabase.rpc('reset_child', { p_child_id: childId }));
   forgetMissed(childId);
-  // Results still waiting on this device to be sent would bring old progress back: drop them.
   try {
+    // Results still waiting on this device to be sent would bring old progress back: drop them.
     const box = JSON.parse(localStorage.getItem('goshawk.outbox') || '[]');
-    localStorage.setItem('goshawk.outbox', JSON.stringify(box.filter((p) => p.childId !== childId || p.activity === 'game_fishing')));
-    localStorage.removeItem(`goshawk.week.${childId}`);
-    lessonCacheKeys(childId).forEach((k) => localStorage.removeItem(k)); // device copies of passed lessons
+    localStorage.setItem('goshawk.outbox', JSON.stringify(box.filter((p) => p.childId !== childId)));
+    // Every copy kept on this device for the child, except today's time used and extra minutes.
+    const keep = [`goshawk.usage.${childId}.`, `goshawk.extra.${childId}.`];
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('goshawk.') && k.includes(childId) && !keep.some((x) => k.startsWith(x))) localStorage.removeItem(k);
+    }
   } catch { /* nothing stored */ }
 }
 

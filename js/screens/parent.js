@@ -1,8 +1,8 @@
 // Parent area: manage child profiles (including time limits, quiet hours and read aloud), sound,
 // change PIN, sign out. Each child's progress and session history: js/screens/parent-child.js.
 import { supabase } from '../supabase.js';
-import { el, show, screen, message, confirmBox, busy } from '../ui.js';
-import { getChildren, addChild, updateChild, deleteChild, getSoundOn, setSoundOn, resetChildProgress, changePassword } from '../data/family.js';
+import { el, show, screen, message, confirmBox, busy, openPopup } from '../ui.js';
+import { getChildren, addChild, updateChild, deleteChild, getSoundOn, setSoundOn, resetChild, changePassword } from '../data/family.js';
 import { dropPending } from '../data/outbox.js';
 import { setSoundEnabled } from '../engine/sounds.js';
 import { showChangePin } from './pin.js';
@@ -165,23 +165,37 @@ function showChildForm({ child = null, onDone }) {
     timeSection,
     msgArea,
     save,
-    editing ? el('button', { type: 'button', class: 'btn btn-danger-ghost btn-wide', onclick: async () => {
+    editing ? el('button', { type: 'button', class: 'btn btn-danger-ghost btn-wide', onclick: async (e) => {
+      // Three warnings before anything is wiped (Scott, 21 Dec 2026): what goes, that it is final,
+      // then typing the child's name.
+      const button = e.currentTarget; // read now: it is cleared once the event is over
+      const name = child.nickname;
       const first = await confirmBox({
-        title: `Reset ${child.nickname}'s progress?`,
-        text: 'This clears topic levels, history, learning days and badges. Stars, Wardrobe items, the dorm, the collection album (with fishing history) and settings are kept.',
-        confirmLabel: 'Reset', danger: true,
+        title: `Reset ${name} to a fresh start?`,
+        text: `This deletes EVERYTHING ${name} has done: lessons and topic levels, history, badges, all stars, Wardrobe items and their character, the dorm and pets, the collection album, fishing finds and race times. Next time they press Play they start again as a brand new pupil. Their name, year group and time settings are kept.`,
+        confirmLabel: 'Continue', danger: true,
       });
       if (!first) return;
-      const sure = await confirmBox({
-        title: 'Are you sure?',
-        text: `${child.nickname}'s progress cannot be brought back after this.`,
-        confirmLabel: 'Yes, reset', cancelLabel: 'Keep progress', danger: true,
+      const second = await confirmBox({
+        title: 'This cannot be undone',
+        text: `There is no way to bring back anything ${name} has done or earned. Are you completely sure?`,
+        confirmLabel: "Yes, I'm sure", cancelLabel: 'Keep everything', danger: true,
       });
-      if (!sure) return;
+      if (!second) return;
+      if (!(await typeNameToConfirm(name))) return;
       msgArea.replaceChildren();
-      try { await resetChildProgress(child.id); msgArea.append(message(`${child.nickname}'s progress has been reset.`, 'ok')); }
-      catch (err) { msgArea.append(message(`Could not reset. ${err?.message || 'Check the internet connection.'}`)); }
-    } }, 'Reset progress') : null,
+      await busy(button, async () => {
+        try {
+          await resetChild(child.id);
+          child.avatar = {};
+          child.dorm = {};
+          msgArea.append(message(`${name} has been reset to a fresh start.`, 'ok'));
+        } catch (err) {
+          const missing = /reset_child/.test(err?.message || '');
+          msgArea.append(message(missing ? 'Could not reset: the database needs patch 008 first.' : `Could not reset. ${err?.message || 'Check the internet connection.'} Nothing was deleted.`));
+        }
+      });
+    } }, 'Reset to a fresh start') : null,
     editing ? el('button', { type: 'button', class: 'btn btn-danger-ghost btn-wide', onclick: async () => {
       const ok = await confirmBox({
         title: `Delete ${child.nickname}?`,
@@ -226,4 +240,28 @@ function showChangePassword({ onDone }) {
     el('p', { class: 'hint' }, 'This is the password for the parent account (the email sign in used on every device). The PIN is separate.'),
     l1, current, l2, next, el('p', { class: 'hint' }, 'At least 8 characters.'), l3, again, msgArea, save);
   show(screen({ title: 'Change password', onBack: onDone }, el('div', { class: 'centre' }, form)));
+}
+
+// The last reset warning: the parent must type the child's name (any capitals) before Reset works.
+function typeNameToConfirm(name) {
+  return new Promise((resolve) => {
+    let done = false;
+    const close = (answer) => { if (done) return; done = true; forget(); overlay.remove(); resolve(answer); };
+    const forget = openPopup(() => close(false));
+    const matches = () => input.value.trim().toLowerCase() === name.trim().toLowerCase();
+    const go = el('button', { class: 'btn btn-danger', disabled: true, onclick: () => { if (matches()) close(true); } }, 'Reset now');
+    const input = el('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': `Type ${name} to confirm`,
+      oninput: () => { go.disabled = !matches(); },
+      onkeydown: (ev) => { if (ev.key === 'Enter' && matches()) close(true); } });
+    const overlay = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true' },
+      el('div', { class: 'dialog' },
+        el('h2', {}, 'Last check'),
+        el('p', {}, `Type ${name} below to reset everything.`),
+        input,
+        el('div', { class: 'row' },
+          el('button', { class: 'btn btn-ghost', onclick: () => close(false) }, 'Cancel'),
+          go)));
+    document.body.append(overlay);
+    input.focus();
+  });
 }
