@@ -9,6 +9,7 @@
 // drawn here over the perch and tank props: they flutter or dart about on arrival and when played with.
 import { TILE } from './sprites.js';
 import { PROP_AT } from './atlas.js';
+import { lineFor } from '../data/said.js';
 
 const KID = { w: 16, h: 32, frames: 6, order: ['right', 'up', 'left', 'down'] };
 const KID_SPEED = 26; // pixels per second, slower than the goshawk
@@ -47,10 +48,10 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
     const route = (d.route || []).filter((t) => walkable(t.x, t.y));
     const first = centre(route[(i * 2) % Math.max(route.length, 1)] || d.route[0]);
     return {
-      kind: d.kind === 'robot' ? 'robot' : 'kid', id: d.id, name: d.name, colour: d.colour, look: d.look || 0, jokes: d.jokes || [],
+      kind: d.kind === 'robot' ? 'robot' : 'kid', id: d.id, name: d.name, colour: d.colour, look: d.look || 0, jokes: d.jokes || [], special: d.special || null,
       route, stop: route.length ? (i * 2) % route.length : 0,
       x: first.x, y: first.y, dir: 'down', path: [], wait: rand(500, 3000), clock: 0, moving: false,
-      hold: 0, joke: { i: -1, step: 0, at: 0 },
+      hold: 0, joke: { entry: null, step: 0, at: 0 },
     };
   });
 
@@ -437,14 +438,14 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
       } else if (n.jokes.length) {
         // First tap: the question. Tap again soon: the answer. Later: a new joke.
         const j = n.joke;
-        if (j.step === 0 && j.i >= 0 && n.jokes[j.i][1] !== undefined && now - j.at < BUBBLE_MS + 2000) {
+        if (j.step === 0 && j.entry && j.entry[1] !== undefined && now - j.at < BUBBLE_MS + 2000) {
           j.step = 1;
         } else {
-          j.i = (j.i + 1 + Math.floor(Math.random() * 3)) % n.jokes.length;
+          j.entry = lineFor(n.id, n.jokes, n.special, (e) => e[0]);
           j.step = 0;
         }
         j.at = now;
-        lines = [n.jokes[j.i][j.step]];
+        lines = [j.entry[j.step]];
         n.hold = BUBBLE_MS;
         faceTowards(n, player);
       } else continue;

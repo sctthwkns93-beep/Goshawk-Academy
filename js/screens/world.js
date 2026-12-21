@@ -60,7 +60,6 @@ const MAP_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" sh
 const factTurn = new Map();
 // Rooms whose teacher has already said hello to each child since the app was opened.
 const greeted = new Set();
-let owlTurn = 0;
 
 // Plaza mini games a spot can start (the spot's `game` field names one).
 const GAMES = { fishing: playFishing, racer: playRacer, letters: playLetterRain };
@@ -329,7 +328,7 @@ export async function showWorld(child, opts = {}) {
   // The owl teacher says hello with the child's name. auto: shown on coming into the room, so
   // it stays until closed or for a few seconds, even when the goshawk is not next to her.
   function owlSays(spot, auto) {
-    const { name, id, text } = residentGreeting(spot.talk, child.nickname, new Date(), owlTurn++);
+    const { name, id, text } = residentGreeting(spot.talk, child);
     showCard(spot, name, id, text, auto);
     (VOICE[spot.talk] || playHoot)();
   }
