@@ -493,6 +493,9 @@ async function startActivity(config) {
       if (fresh.length && document.body.contains(endScreen)) showNewBadges(fresh);
     });
 
+    // onSaved(card): after a finished activity is saved, while its end screen is still up.
+    if (config.onSaved) saving.then((ok) => { if (ok && document.body.contains(endScreen)) config.onSaved(endScreen.querySelector('.end-card')); });
+
     if (config.onFinish) config.onFinish({ ...state, right, total, level: tracker.level, stars });
   }
 

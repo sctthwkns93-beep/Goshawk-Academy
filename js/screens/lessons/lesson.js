@@ -13,6 +13,7 @@ import { el, show, screen, message } from '../../ui.js';
 import { icon, featherPicture } from '../../icons.js';
 import { runActivity } from '../../engine/runner.js';
 import { LESSON, lessonStars, passMarkFor, feathersFor } from '../../balance.js';
+import { treasuresWaiting } from '../../data/treasure-hunt.js';
 import { lessonSubject, lessonActivity, lessonLevel, lessonsFor, isPass, lessonPassFor, passId, noteLessonLocally, getLessonProgress } from '../../data/lessons.js';
 import { lessonRunOptions, lessonBlocked, lessonSurface } from './options.js';
 import { switchSurface } from '../../surface.js';
@@ -100,6 +101,15 @@ export async function startLesson(subject, child, topicId, { progress = null, on
       noteLessonLocally(subject, child.id, topicId, right, passed);
       if (passed) known.passed.add(id);
       if (right > best) known.best.set(topicId, right);
+    },
+    // A first pass may have hidden a lost treasure in the school: say so, but not where.
+    onSaved: async (card) => {
+      if (alreadyPassed || !known.passed.has(id)) return;
+      try {
+        const waiting = await treasuresWaiting(child.id);
+        if (!waiting.some((w) => w.passId === id)) return;
+        card.querySelector('.end-actions').before(el('p', { class: 'end-treasure', role: 'status', 'data-audio-id': 'lesson.treasure' }, 'Something is sparkling somewhere in the school!'));
+      } catch { /* it is still there next time the school opens */ }
     },
     // Play again starts fresh, knowing this result, so a second pass never shows the bonus again.
     playAgain: () => startLesson(subject, child, topicId, { progress: known, onExit }),

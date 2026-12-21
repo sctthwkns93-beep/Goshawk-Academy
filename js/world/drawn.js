@@ -1198,6 +1198,23 @@ export const DRAWN = [
       px(g, '#fff0b8', 3, 2, 1, 2); px(g, '#c98a1e', 4, 3, 1, 3);
     },
   },
+  // A lost treasure waiting to be found (js/data/treasure-hunt.js): a gold sparkle, so what it is
+  // stays a surprise. The world adds twinkles on top.
+  {
+    name: 'treasure_glow', w: 20, h: 20,
+    draw(g) {
+      for (let y = 0; y < 20; y++) for (let x = 0; x < 20; x++) {
+        const r = Math.hypot(x - 9.5, y - 9.5);
+        if (r < 10) px(g, `rgba(255, 214, 84, ${(0.6 * (1 - r / 10)).toFixed(2)})`, x, y);
+      }
+      // A four pointed star with a dark edge, so it shows up on every floor.
+      const half = [0, 0, 1, 1, 2, 4, 6, 4, 2, 1, 1, 0, 0];
+      half.forEach((h, i) => px(g, K, 9 - h - 1, 3 + i, h * 2 + 3, 1));
+      px(g, K, 9, 2, 1, 15);
+      half.forEach((h, i) => px(g, GOLD, 9 - h, 3 + i, h * 2 + 1, 1));
+      px(g, '#ffe08a', 9, 4, 1, 11); px(g, '#ffe08a', 5, 9, 9, 1); px(g, '#ffffff', 8, 8, 3, 3);
+    },
+  },
   // The secret cheese string hidden somewhere in the school each day (js/data/daily.js). Made from
   // Scott's own drawing (20 Dec 2026), shrunk to 15 x 20 pixels with a hand picked palette and the
   // same dark outline as the other props. L M S D are cheese from light to dark, R r the red

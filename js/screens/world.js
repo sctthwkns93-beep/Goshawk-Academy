@@ -12,6 +12,9 @@ import { ROOMS } from '../world/maps/rooms.js';
 import { CASES, trophyProps, museumProps, trophyGlintAt } from '../world/maps/trophy.js';
 import { museumState, starStep, STAR_STEPS, CUP_SUBJECTS } from '../data/trophies.js';
 import { openAlbumFor } from './album.js';
+import { treasuresWaiting, treasurePlace, collectTreasure } from '../data/treasure-hunt.js';
+import { treasureSprite } from '../content/treasures.js';
+import { spriteUrl } from '../content/fishing-art.js';
 import { petPicture } from '../world/pet-pictures.js';
 import { ALBUM_STARS } from '../balance.js';
 import { getEarnedBadges } from '../data/rewards.js';
@@ -87,6 +90,8 @@ const STATIONS = {
 };
 
 let current = null;
+// Treasures already hinted at since the app was opened.
+const hinted = new Set();
 
 // onBack: leave the school (Switch profile, back to the launch screen).
 // onParent(back): the PIN then the parent area; back() returns to the school.
@@ -117,6 +122,8 @@ export async function showWorld(child, opts = {}) {
   let trophyLoad = null;
   // Trophy room: stars, cups, certificates, supplies and best scores (js/data/trophies.js).
   let museum = null;
+  // Lost treasures earned but not found yet, oldest first (js/data/treasure-hunt.js). One shows at a time.
+  let treasures = [];
   // Trophy room: whether today's gold coin is still hidden (false until checked, so it never shows offline).
   let coinHidden = false;
   // The dorm's Decorate mode: outlines on the decoration spots, tap one to choose what goes there.
@@ -220,6 +227,7 @@ export async function showWorld(child, opts = {}) {
     if (spot.museum) return openMuseum(spot.museum);
     if (spot.coin) return pickUpCoin();
     if (spot.cheese) return pickUpCheese();
+    if (spot.treasure) return pickUpTreasure();
     if (spot.soon) return comingSoon(spot);
     if (spot.look) {
       experiment(spot);
@@ -437,6 +445,12 @@ export async function showWorld(child, opts = {}) {
           spots: [...(r.spots || []), { id: 'cheese', x: c.place.x, y: c.place.y, w: 1, h: 1, label: 'Pick up the cheese string', cheese: true }] };
       }
     }
+    // A lost treasure, if one is waiting in this room.
+    const hiding = treasureHere(r.id);
+    if (hiding) {
+      r = { ...r, props: [...r.props, { name: 'treasure_glow', x: hiding.x, y: hiding.y, ox: -8, oy: -14 }],
+        spots: [...(r.spots || []), { id: 'treasure', x: hiding.x, y: hiding.y, w: 1, h: 1, label: 'See what is sparkling', treasure: true }] };
+    }
     if (r.id === 'trophy') {
       r = { ...r, props: [...r.props, ...(earned ? trophyProps(earned) : []), ...museumProps(museum)] };
       // Today's gold coin, if not found yet (hidden in quiet hours, like the other daily things).
@@ -610,6 +624,47 @@ export async function showWorld(child, opts = {}) {
     return !!t && !t.done && !cheeseSeen(child.id);
   }
 
+  // The tile of the treasure waiting in this room, or null (hidden in quiet hours, like the cheese string).
+  function treasureHere(roomId) {
+    if (!treasures.length || inQuietHours(child)) return null;
+    const at = treasurePlace(child.id, treasures[0].treasure);
+    return at.room === roomId ? at.place : null;
+  }
+
+  // A short message on arriving in the school, once for each treasure. It never says where to look.
+  function hintTreasure() {
+    if (!treasures.length || inQuietHours(child)) return;
+    const key = `${child.id}|${treasures[0].treasure.id}`;
+    if (hinted.has(key)) return;
+    hinted.add(key);
+    toastStar('Something is sparkling somewhere in the school!', { ms: 5000, wraps: true });
+  }
+
+  // Found: it goes in the album, with its picture and fun fact shown.
+  function pickUpTreasure() {
+    if (busy || !treasures.length) return;
+    busy = true;
+    const { treasure } = treasures[0];
+    collectTreasure(child.id, treasure).then(() => {
+      busy = false;
+      treasures = treasures.slice(1);
+      if (treasures.length) hinted.add(`${child.id}|${treasures[0].treasure.id}`); // said in the box below
+      playFanfare();
+      restartHere();
+      const close = popup(`You found a treasure: ${treasure.name}!`, treasure.fact,
+        treasures.length ? el('p', {}, 'Something else is sparkling somewhere in the school!') : null);
+      const box = [...document.querySelectorAll('.overlay .dialog')].pop();
+      if (box) {
+        box.classList.add('centre-text');
+        box.prepend(el('img', { class: 'treasure-found', alt: '', src: spriteUrl(treasureSprite(treasure.id), 6) }));
+        box.querySelector('.row').prepend(el('button', { class: 'btn btn-ghost', onclick: () => { close(); openAlbum('treasures'); } }, 'See it in the album'));
+      }
+    }).catch(() => {
+      busy = false;
+      popup('Leave it for now', 'The treasure cannot be picked up right now. Check the internet connection and try again.');
+    });
+  }
+
   // Today's secret cheese string: one star, once a day (js/data/daily.js).
   function pickUpCheese() {
     if (busy) return;
@@ -668,6 +723,9 @@ export async function showWorld(child, opts = {}) {
       const c = cheeseFor(localDay());
       if (c.room === room.id) current.glint(c.place.x * 16 + 8, c.place.y * 16 + 2);
     }
+    // A waiting treasure sparkles most of the time: it should be easy to see from across the room.
+    const hiding = treasureHere(room.id);
+    if (hiding && Math.random() < 0.7) current.sparkle({ x: hiding.x, y: hiding.y, w: 1, h: 1 });
     if (room.id !== 'trophy') return;
     // The hidden coin glints every few seconds, so a sharp eye can spot it.
     if (coinHidden && !inQuietHours(child) && Math.random() < 0.3) { const at = coinFor(localDay()); current.glint(at.x * 16 + 10, at.y * 16 + 6); }
@@ -712,9 +770,9 @@ export async function showWorld(child, opts = {}) {
 
   // The collection album, from its cabinet. A page finished since last time pays its stars, so the
   // star count, the big star and the cabinet's lights are brought up to date when it closes.
-  function openAlbum() {
+  function openAlbum(startPage = 'fish') {
     playPage();
-    openAlbumFor(child, { startPage: 'fish', images, onClose: ({ paid }) => {
+    openAlbumFor(child, { startPage, images, onClose: ({ paid }) => {
       if (!paid.length || !canvas.isConnected) return;
       refreshStars();
       if (museum) {
@@ -916,10 +974,10 @@ export async function showWorld(child, opts = {}) {
   }
 
   // A short message near the top that fades by itself.
-  function toastStar(text) {
-    const t = el('div', { class: 'dorm-toast' }, text);
+  function toastStar(text, { ms = 2600, wraps = false } = {}) {
+    const t = el('div', { class: `dorm-toast${wraps ? ' wraps' : ''}`, role: 'status' }, text);
     document.querySelector('.world')?.append(t);
-    setTimeout(() => t.remove(), 2600);
+    setTimeout(() => t.remove(), ms);
   }
 
   function startDecorating() {
@@ -1028,14 +1086,15 @@ export async function showWorld(child, opts = {}) {
 
   try {
     let look;
-    [images, daily, bloom, look] = await Promise.all([loadImages(), dailyState(child.id, new Date(), { plaza: child.plaza_games_on !== false }).catch(() => null), bloomCount(child),
-      characterSheets(characterOf(child)).catch(() => null)]);
+    [images, daily, bloom, look, treasures] = await Promise.all([loadImages(), dailyState(child.id, new Date(), { plaza: child.plaza_games_on !== false }).catch(() => null), bloomCount(child),
+      characterSheets(characterOf(child)).catch(() => null), treasuresWaiting(child.id).catch(() => [])]);
     // The child's own character walks the school (the stand-in walker if their layers fail to load).
     if (look) images = { ...images, idle: look.idle, run: look.run };
     // The child's theme colour on the small details (Original leaves them as drawn).
     images = tintImages(images, accentOf(child));
     if (!canvas.isConnected) return;
     start((at && at.entry) || room.start);
+    hintTreasure();
     // New decorations since last time: say so once.
     const seen = lastSeenBloom(child.id);
     if (seen !== null && bloom > seen && room.bloom) popup('The school is blooming!', 'You have mastered more units, so new plants, flowers and banners have appeared in the hall.');

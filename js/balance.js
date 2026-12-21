@@ -93,6 +93,13 @@ export const DAILY_STARS = {
 // Collection album: a one-off bonus the first time each page is finished (js/data/album.js).
 export const ALBUM_STARS = { fish: 100, supplies: 100, pets: 100, treasures: 200 };
 
+// Lost treasures (js/data/treasure-hunt.js): the first pass of a lesson may hide a treasure from that
+// subject somewhere in the school.
+export const TREASURE_HUNT = {
+  chance: 1 / 3, // each first pass
+  sureBy: 3, // always by this many passes in a subject without one
+};
+
 // Daily streak: day 1 = step stars, day 2 = 2 x step and so on up to capDay, then the same
 // each day while the streak lasts. A missed day starts again at day 1.
 export const STREAK = { step: 5, capDay: 7 };

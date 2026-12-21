@@ -249,6 +249,7 @@ const DRAWN_BEHAVIOUR = {
   music_box: { block: [2, 1] },
   gold_coin: { block: [0, 0], layer: 'floor' },
   cheese_string: { block: [0, 0], layer: 'floor' },
+  treasure_glow: { block: [0, 0], layer: 'floor', light: { x: 10, y: 10, r: 16 } },
   museum_star_l: { block: [0, 0] },
   plate_0: { block: [0, 0] },
   plate_1: { block: [0, 0] },

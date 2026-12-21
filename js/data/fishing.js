@@ -19,6 +19,14 @@ export async function readFinds(childId) {
   return { supplies, treasures };
 }
 
+// Save a lost treasure (js/data/treasure-hunt.js). Safe to repeat.
+export async function saveTreasure(childId, id) {
+  const { error } = await supabase.from('fishing_finds').upsert(
+    { child_id: childId, item_id: TREASURE + id, found_at: new Date().toISOString() },
+    { onConflict: 'child_id,item_id', ignoreDuplicates: true });
+  if (error) throw error;
+}
+
 // Just the school supplies, for the fishing game. If the table is not there yet (patch 003 not run)
 // or the device is offline, the game still plays: it just starts with nothing found.
 export async function getFishingFinds(childId) {

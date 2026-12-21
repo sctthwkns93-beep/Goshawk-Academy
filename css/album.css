@@ -103,3 +103,7 @@ button.album-card { cursor: pointer; }
 @keyframes album-shine { 0%, 45% { background-position: 130% 0; } 100% { background-position: -30% 0; } }
 @media (max-width: 600px) { .album-prize { margin-bottom: 12px; font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { .album-prize, .page-fish .rare:not(.unseen) { animation: none; } .page-fish .rare:not(.unseen) { background-image: none; } }
+
+/* A treasure just found in the school (js/screens/world.js). */
+.treasure-found { display: block; width: 132px; height: 132px; margin: 0 auto 12px; image-rendering: pixelated; }
+.treasure-found ~ .row { justify-content: center; }
