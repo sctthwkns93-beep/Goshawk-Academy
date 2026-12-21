@@ -118,8 +118,8 @@ function showChildForm({ child = null, onDone }) {
     el('p', { class: 'hint' }, 'The app rests at these times, for example after bedtime.'),
     quietTimes,
     el('label', { class: 'switch-row', for: 'read-switch' }, el('span', {}, 'Read questions aloud automatically'), readAloud),
-    el('label', { class: 'switch-row', for: 'plaza-switch' }, el('span', {}, 'Plaza mini games'), plazaGames),
-    el('p', { class: 'hint' }, 'The fishing game in the school hall, and any later plaza games. They count towards the daily time limit and quiet hours. Switch off to hide them.'),
+    el('label', { class: 'switch-row', for: 'plaza-switch' }, el('span', {}, 'Fishing and arcade games'), plazaGames),
+    el('p', { class: 'hint' }, 'The fishing game in the hall, Times tables racer (Maths room) and Letter Rain (English room), and any later hall games. They count towards the daily time limit and quiet hours. Switch off to hide them.'),
   ) : null;
 
   const save = el('button', { class: 'btn btn-wide', type: 'submit' }, editing ? 'Save changes' : 'Add child');

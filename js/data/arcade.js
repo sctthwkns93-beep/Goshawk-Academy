@@ -62,3 +62,14 @@ export function starsToday(goes, childId, now = new Date()) {
   const today = localDay(now);
   return goes.filter((g) => g.childId === childId && localDay(new Date(g.at)) === today).reduce((n, g) => n + g.stars, 0);
 }
+
+// For the parent area: what one child got wrong most often in their last TROUBLE_GOES goes of a
+// game, most often first (goes stopped early count, so nothing they struggled with is lost).
+export const TROUBLE_GOES = 10;
+export async function readTrouble(activity, childId, listOf) {
+  const rows = await allRows(() => supabase.from('sessions').select('id, started_at, details').eq('child_id', childId).eq('activity', activity));
+  const counts = new Map();
+  rows.sort((a, b) => new Date(b.started_at) - new Date(a.started_at)).slice(0, TROUBLE_GOES)
+    .forEach((r) => (listOf(r.details || {}) || []).forEach((x) => counts.set(x, (counts.get(x) || 0) + 1)));
+  return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([x]) => x);
+}

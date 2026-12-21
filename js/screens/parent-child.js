@@ -13,7 +13,9 @@ import { groupWords } from '../data/spelling.js';
 import { getAllTopicProgress, localDay } from '../data/progress.js';
 import { loadOverview } from './parent-overview.js';
 import { DECOR, PETS, dormOf, petsOf } from '../data/dorm.js';
-import { racerSummary, TROUBLE_RACES } from '../data/racer.js';
+import { racerSummary } from '../data/racer.js';
+import { lettersSummary } from '../data/letter-rain.js';
+import { TROUBLE_GOES } from '../data/arcade.js';
 import { timeText as raceTime } from '../content/racer.js';
 import { getSessions, hasOlderSessions, getHighlights, activityName, minutesText, scoreText } from '../data/reports.js';
 
@@ -201,6 +203,7 @@ async function loadProgress(child, body, { subject, report, year, changeYear, ch
           : el('p', { class: 'muted' }, 'Every topic is mastered. Brilliant!'))),
     subject === 'english' ? spellingCard(progress) : null,
     subject === 'maths' ? racerCard(child) : null,
+    subject === 'english' ? lettersCard(child) : null,
     dormCard(child),
     el('section', { class: 'card' },
       el('h2', {}, `All Year ${year} ${subjectWord} topics`),
@@ -236,26 +239,36 @@ function spellingCard(progress) {
       : el('p', { class: 'muted' }, 'No tricky words right now.'));
 }
 
-// Times tables racer (hall arcade game), view only. Fills itself in once the races are read.
-function racerCard(child) {
+// Arcade games, view only.
+const racerCard = (child) => arcadeCard({
+  title: 'Times tables racer', summary: racerSummary(child.id), text: (r) => raceTime(r.ms), noun: 'time', none: 'No race yet',
+  played: 'races finished', practise: 'Times tables to practise', hint: `Facts answered wrongly in the last ${TROUBLE_GOES} races, most often first. View only.`,
+});
+const lettersCard = (child) => arcadeCard({
+  title: 'Letter Rain', summary: lettersSummary(child.id), text: (g) => `${g.score} points`, noun: 'score', none: 'Not played yet',
+  played: 'goes finished', practise: 'Spellings to practise', hint: `Words with a wrong letter in the last ${TROUBLE_GOES} goes, most often first. View only.`,
+});
+
+// One arcade game: best this week, best ever, times played and what to practise. Fills itself in
+// once the goes are read.
+function arcadeCard({ title, summary, text, noun, none, played, practise, hint }) {
   const inside = el('div', {}, el('p', { class: 'muted' }, 'Loading'));
   const stat = (label, value) => el('div', { class: 'stat' },
     el('span', { class: 'stat-value' }, value),
     el('span', { class: 'stat-label' }, label));
-  racerSummary(child.id).then(({ count, best, weekBest, trouble }) => {
-    inside.replaceChildren(...[
+  summary.then(({ count, best, weekBest, trouble }) => {
+    inside.replaceChildren(
       el('div', { class: 'stat-grid' },
-        stat('best time this week', weekBest ? raceTime(weekBest.ms) : 'No race yet'),
-        stat('best time ever', best ? raceTime(best.ms) : 'No race yet'),
-        stat('races finished', String(count))),
-      el('h3', {}, 'Times tables to practise'),
+        stat(`best ${noun} this week`, weekBest ? text(weekBest) : none),
+        stat(`best ${noun} ever`, best ? text(best) : none),
+        stat(played, String(count))),
+      el('h3', {}, practise),
       trouble.length
         ? el('div', { class: 'tricky-words' }, ...trouble.map((f) => el('span', { class: 'tricky-word' }, f)))
-        : el('p', { class: 'muted' }, count ? 'No slips in recent races.' : 'Shows once they have raced.'),
-      el('p', { class: 'hint' }, `Facts answered wrongly in the last ${TROUBLE_RACES} races, most often first. View only.`),
-    ]);
-  }).catch(() => inside.replaceChildren(message('Could not load races. Check the internet connection.')));
-  return el('section', { class: 'card' }, el('h2', {}, icon('target'), 'Times tables racer'), inside);
+        : el('p', { class: 'muted' }, count ? 'No slips lately.' : 'Shows once they have played.'),
+      el('p', { class: 'hint' }, hint));
+  }).catch(() => inside.replaceChildren(message('Could not load this game. Check the internet connection.')));
+  return el('section', { class: 'card' }, el('h2', {}, icon('target'), title), inside);
 }
 
 // The child's dorm, view only: pets with arrival days and what is placed. Nothing here can be changed.

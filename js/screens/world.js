@@ -356,7 +356,8 @@ export async function showWorld(child, opts = {}) {
     busy = true;
     if (current) current.stop();
     current = null;
-    const entry = { x: spot.x + Math.floor(spot.w / 2), y: spot.y, dir: 'down' };
+    // The bottom of the spot: in front of a cabinet, never inside it.
+    const entry = { x: spot.x + Math.floor(spot.w / 2), y: spot.y + spot.h - 1, dir: 'down' };
     play(child, { onExit: () => again({ room: room.id, entry }) });
   }
 

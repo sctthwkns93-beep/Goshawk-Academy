@@ -8,7 +8,7 @@ const BACK = { label: 'Back to the hall', tag: 'Hall', colour: 'hall', go: 'atri
 
 // Maths, to the left of the hall: a traditional primary classroom (design in app/maths-room-design.md).
 // 22 x 16 tiles. The wide Maths board on the back wall is the focus: it opens every Maths learning
-// screen (js/screens/maths/board.js). The three arcade cabinets play the Maths games.
+// screen (js/screens/maths/board.js). The arcade cabinets play the Maths games.
 // Its way out is on the right.
 export const SUMERSET = {
   id: 'sumerset',
@@ -76,8 +76,10 @@ export const SUMERSET = {
     // Counting cubes and an abacus near the bottom of the room.
     { name: 'cubes', x: 9, y: 12 },
     { name: 'abacus', x: 11, y: 12 },
-    // Games corner: a rug, three arcade cabinets and a sign.
+    // Games corner: a rug, four arcade cabinets and a sign. The one on the left is the Times tables
+    // racer (app/arcade-design.md); plaza: hidden when a parent switches these games off.
     { name: 'rug_red', x: 2, y: 11 },
+    { name: 'arcade_front_b', x: 2, y: 10, plaza: true },
     { name: 'arcade_front_a', x: 3, y: 10 },
     { name: 'arcade_front_b', x: 4, y: 10 },
     { name: 'arcade_front_a', x: 5, y: 10 },
@@ -104,6 +106,7 @@ export const SUMERSET = {
     { id: 'look_books', x: 1, y: 6, w: 2, h: 1, label: 'Look at the books', look: 'books' },
     { id: 'look_cubes', x: 9, y: 12, w: 1, h: 1, label: 'Look at the cubes', look: 'cubes' },
     { id: 'look_abacus', x: 11, y: 12, w: 2, h: 1, label: 'Look at the abacus', look: 'abacus' },
+    { id: 'racer', x: 2, y: 10, w: 1, h: 3, label: 'Times tables racer', colour: 'maths', game: 'racer', plaza: true },
     { id: 'game_swoop', x: 3, y: 10, w: 1, h: 3, label: 'Goshawk Swoop', tag: 'Games', colour: 'maths', open: 'game_swoop', surface: 'arcade' },
     { id: 'game_pairs', x: 4, y: 10, w: 1, h: 3, label: 'Memory Pairs', colour: 'maths', open: 'game_pairs', surface: 'arcade' },
     { id: 'game_nest', x: 5, y: 10, w: 1, h: 3, label: 'Flight to the Nest', colour: 'maths', open: 'game_nest', surface: 'arcade' },
@@ -169,8 +172,9 @@ export const VERBSHIRE = {
     { name: 'library_m', x: 18, y: 10 },
     { name: 'books_loose', x: 22, y: 12 },
     { name: 'pot_plant_b', x: 24, y: 12 },
-    // Games corner.
+    // Games corner. The cabinet on the left is Letter Rain (app/arcade-design.md).
     { name: 'rug_red', x: 7, y: 11 },
+    { name: 'arcade_front_b', x: 7, y: 10, plaza: true },
     { name: 'arcade_front_a', x: 8, y: 10 },
     { name: 'arcade_front_b', x: 9, y: 10 },
     { name: 'arcade_front_a', x: 10, y: 10 },
@@ -195,6 +199,7 @@ export const VERBSHIRE = {
     { id: 'fx_book', x: 8, y: 5, w: 1, h: 2, label: 'Open the flying book', look: 'book', fx: 'book' },
     { id: 'fx_typewriter', x: 23, y: 5, w: 2, h: 2, label: 'Type something', look: 'typewriter', fx: 'typewriter', factDelay: 2700 },
     { id: 'fx_bookcase', x: 18, y: 11, w: 4, h: 3, label: 'Look at the restless bookcase', look: 'bookcase', fx: 'bookcase' },
+    { id: 'letters', x: 7, y: 10, w: 1, h: 3, label: 'Letter Rain', colour: 'english', game: 'letters', plaza: true },
     { id: 'game_swoop', x: 8, y: 10, w: 1, h: 3, label: 'Word Swoop', tag: 'Games', colour: 'english', open: 'game_swoop', surface: 'arcade' },
     { id: 'game_pairs', x: 9, y: 10, w: 1, h: 3, label: 'Word Pairs', colour: 'english', open: 'game_pairs', surface: 'arcade' },
     { id: 'game_nest', x: 10, y: 10, w: 1, h: 3, label: 'Flight to the Nest', colour: 'english', open: 'game_nest', surface: 'arcade' },
