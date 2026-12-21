@@ -49,7 +49,7 @@ export function showLogin({ mode = 'signin', notice = '' } = {}) {
     ),
   );
 
-  const logo = el('img', { class: 'login-logo', src: 'img/brand/goshawk-full.png', alt: 'Goshawk Academy goshawk', width: 277, height: 480 });
+  const logo = el('img', { class: 'login-logo', src: 'img/brand/crest.png', alt: 'Goshawk Academy crest', width: 128, height: 144 });
   show(screen({ title: 'Goshawk Academy' }, el('div', { class: 'centre' }, logo, form)));
 }
 
