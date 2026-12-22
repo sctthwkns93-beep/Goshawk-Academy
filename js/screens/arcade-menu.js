@@ -1,0 +1,182 @@
+// The menu on a room's arcade machine, styled like a real multi-game cabinet: a lit sign on top, a
+// list of games to pick from, a picture and a few words about the one picked, then Play.
+// Finishing or leaving a game comes back here; Leave goes back to the room.
+import { el, show, backTo } from '../ui.js';
+import { icon } from '../icons.js';
+import { playTick, playBlips, wakeSound } from '../engine/sounds.js';
+import { setSurface, clearSurface } from '../surface.js';
+import { getBestScore, getNestBest } from '../data/progress.js';
+import { leaderboard, thisWeek } from '../data/arcade.js';
+import { readRaces, bestRace } from '../data/racer.js';
+import { readGoes, bestGo } from '../data/letter-rain.js';
+import { readLabGoes, bestLab } from '../data/lab-rush.js';
+import { readFlights, bestFlight } from '../data/flappy-bear.js';
+import { timeText as raceTime } from '../content/racer.js';
+import { ARCADES, gamesOn } from '../content/arcades.js';
+import { TAG_COLOURS } from '../world/engine.js';
+import { familyOf } from './arcade-board.js';
+import { playRacer } from './racer.js';
+import { playLetterRain } from './letter-rain.js';
+import { playLabRush } from './lab-rush.js';
+import { playFlappyBear } from './flappy-bear.js';
+import { MATHS_SWOOP, playSwoop } from './maths/games/swoop.js';
+import { showPairsStart, MATHS_PAIRS } from './maths/games/pairs.js';
+import { MATHS_NEST, playNest, bestText } from './maths/games/nest.js';
+import { ENGLISH_SWOOP, ENGLISH_PAIRS, ENGLISH_NEST } from './english/games.js';
+import { SCIENCE_SWOOP, SCIENCE_PAIRS, SCIENCE_NEST } from './science/games.js';
+
+const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+// A game with a family leaderboard. It has its own start screen and look, so no cabinet frame.
+const family = (play, read, pick, text) => ({
+  play: (child, { onExit }) => play(child, { onExit }),
+  async facts(child) {
+    const everyone = await familyOf(child);
+    const goes = await read(everyone.map((c) => c.id));
+    const mine = pick(goes.filter((g) => g.childId === child.id));
+    const top = leaderboard(everyone, thisWeek(goes), pick)[0];
+    return {
+      best: mine ? text(mine) : null,
+      top: top && top.go ? `${top.child.nickname}, ${text(top.go)}` : 'Nobody yet. Be the first!',
+    };
+  },
+});
+
+// Swoop and Nest start straight from the menu. Pairs shows its own screen, to pick a pack of cards.
+const swoop = (game) => ({
+  framed: game.subject,
+  play: (child, { onExit, raw }) => playSwoop(child, { onExit, game, best: raw ?? null }),
+  async facts(child) {
+    const raw = await getBestScore({ childId: child.id, activity: game.activity });
+    return { raw, best: raw ? `${raw} right` : null };
+  },
+});
+const nest = (game) => ({
+  framed: game.subject,
+  play: (child, { onExit, raw }) => playNest(child, { onExit, game, best: raw ?? null }),
+  async facts(child) {
+    const raw = await getNestBest({ childId: child.id, activity: game.activity });
+    return { raw, best: raw ? bestText(raw) : null };
+  },
+});
+const pairs = (game) => ({
+  framed: game.subject,
+  play: (child, { onExit }) => showPairsStart(child, { onBack: onExit, game }),
+  facts: async () => ({ best: null, note: 'Pick a pack of cards, then play.' }),
+});
+
+const PLAY = {
+  racer: family(playRacer, readRaces, bestRace, (r) => raceTime(r.ms)),
+  letters: family(playLetterRain, readGoes, bestGo, (g) => count(g.score, 'point')),
+  lab: family(playLabRush, readLabGoes, bestLab, (g) => count(g.score, 'point')),
+  bear: family(playFlappyBear, readFlights, bestFlight, (g) => count(g.score, 'tree')),
+  maths_swoop: swoop(MATHS_SWOOP), maths_pairs: pairs(MATHS_PAIRS), maths_nest: nest(MATHS_NEST),
+  english_swoop: swoop(ENGLISH_SWOOP), english_pairs: pairs(ENGLISH_PAIRS), english_nest: nest(ENGLISH_NEST),
+  science_swoop: swoop(SCIENCE_SWOOP), science_pairs: pairs(SCIENCE_PAIRS), science_nest: nest(SCIENCE_NEST),
+};
+
+// The game last picked on each machine, by child, until the app is closed.
+const lastPicked = new Map();
+
+const picture = (game) => `img/arcade/${game.key}.jpg`;
+
+// arcade: a key of ARCADES. backdrop: a snapshot of the room, shown behind the framed games.
+export function showArcade(child, { arcade, backdrop = null, onBack }) {
+  clearSurface();
+  const { title, colour } = ARCADES[arcade];
+  const games = gamesOn(arcade, child);
+  const remember = `${child.id}|${arcade}`;
+  let picked = Math.max(0, games.findIndex((g) => g.key === lastPicked.get(remember)));
+  const facts = new Map(); // what is known about each game so far
+  let leaving = false;
+
+  const shot = el('img', { class: 'cab-shot', alt: '', width: '640', height: '480', draggable: 'false' });
+  const name = el('h2', { class: 'cab-name' });
+  const text = el('p', { class: 'cab-text' });
+  const scores = el('div', { class: 'cab-scores' });
+  const list = el('div', { class: 'cab-list', role: 'group', 'aria-label': 'Games' }, ...games.map((g, i) => el('button', {
+    class: 'cab-game', onclick: () => pick(i),
+  }, el('span', {}, g.name), g.board ? el('span', { class: 'cab-cup', title: 'Family leaderboard' }, icon('trophy')) : null)));
+  const [fill] = TAG_COLOURS[colour] || TAG_COLOURS.arcade;
+  const bulbs = () => el('span', { class: 'cab-bulbs', 'aria-hidden': 'true' }, el('i', {}), el('i', {}), el('i', {}));
+
+  const node = backTo(el('div', { class: `screen cab${games.length === 1 ? ' cab-single' : ''}`, style: `--marquee:${fill}` },
+    el('div', { class: 'cab-box' },
+      el('header', { class: 'cab-marquee' }, bulbs(), el('h1', {}, title), bulbs()),
+      el('main', { class: 'cab-screen' },
+        games.length > 1 ? list : null,
+        el('div', { class: 'cab-about', 'aria-live': 'polite' }, shot, name, text, scores)),
+      el('footer', { class: 'cab-panel' },
+        el('button', { class: 'cab-leave', onclick: leave }, 'Leave'),
+        el('span', { class: 'cab-stick', 'aria-hidden': 'true' }),
+        el('span', { class: 'cab-hint' }, games.length > 1 ? 'Pick a game, then press Play' : 'Press Play to start'),
+        el('button', { class: 'cab-play', onclick: play }, 'Play')))), leave);
+  show(node);
+  games.forEach((g) => { new Image().src = picture(g); }); // so picking one shows its picture at once
+  draw();
+
+  function pick(i) {
+    if (i === picked) return;
+    wakeSound();
+    playTick();
+    picked = i;
+    draw();
+  }
+
+  function draw() {
+    const g = games[picked];
+    [...list.children].forEach((b, i) => {
+      b.classList.toggle('on', i === picked);
+      b.setAttribute('aria-pressed', String(i === picked));
+    });
+    shot.src = picture(g);
+    name.textContent = g.name;
+    text.textContent = g.text;
+    drawScores();
+    if (!facts.has(g.key)) {
+      facts.set(g.key, null);
+      PLAY[g.key].facts(child).then((f) => { facts.set(g.key, f); drawScores(); }).catch(() => { /* offline: no scores shown */ });
+    }
+  }
+
+  function drawScores() {
+    const g = games[picked];
+    const f = facts.get(g.key);
+    scores.replaceChildren(...(!f ? [] : [
+      el('p', {}, icon('star'), f.note || (f.best ? `Your best: ${f.best}` : 'No score yet. Set your first one!')),
+      f.top ? el('p', {}, icon('trophy'), `Top this week: ${f.top}`) : null,
+    ].filter(Boolean)));
+  }
+
+  function play() {
+    if (leaving) return;
+    leaving = true;
+    stop();
+    wakeSound();
+    playBlips(4);
+    const g = games[picked];
+    lastPicked.set(remember, g.key);
+    const how = PLAY[g.key];
+    if (how.framed) setSurface('arcade', backdrop, how.framed);
+    const known = facts.get(g.key);
+    how.play(child, { onExit: () => showArcade(child, { arcade, backdrop, onBack }), raw: known ? known.raw : null });
+  }
+
+  function leave() {
+    if (leaving) return;
+    leaving = true;
+    stop();
+    onBack();
+  }
+
+  // On a laptop: the up and down arrows pick (Enter presses the button in focus, or Play).
+  function onKey(e) {
+    if (!document.body.contains(node)) { stop(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      pick((picked + (e.key === 'ArrowDown' ? 1 : games.length - 1)) % games.length);
+    } else if (e.key === 'Enter' && !(document.activeElement instanceof HTMLButtonElement)) play();
+  }
+  window.addEventListener('keydown', onKey);
+  function stop() { window.removeEventListener('keydown', onKey); }
+}

@@ -38,6 +38,3 @@ export const SCIENCE_NEST = {
   content: SCIENCE_TOPICS,
   instruction: { id: 'science.nest.instruction', text: 'Answer right to move one space. Reach the nest in as few questions as you can!' },
 };
-
-// Game settings by subject, for the arcade cabinets in the school rooms (js/screens/world.js).
-export const SCIENCE_GAMES = { game_swoop: SCIENCE_SWOOP, game_pairs: SCIENCE_PAIRS, game_nest: SCIENCE_NEST };

@@ -58,15 +58,14 @@ export const ATRIUM = {
     // has a fixed sign above it (sign on its spot below), so the walls beside them are kept clear.
     { name: 'door_wood', x: 16, y: 4, ox: -8, oy: 9 },
     { name: 'door_wood', x: 25, y: 4, ox: -8, oy: 9 },
-    // Mini game alcoves (top two): a window, a pair of arcade cabinets and a potted tree each.
+    // Top left alcove: the hall's one arcade machine, for the fun games (js/content/arcades.js).
     { name: 'window_tall', x: 10, y: 2 },
-    { name: 'arcade_front_a', x: 12, y: 2 },
-    { name: 'arcade_front_b', x: 13, y: 2 },
+    { name: 'arcade_hall', x: 12, y: 2, ox: -4, arcade: true, plaza: true },
     { name: 'tree_pot', x: 14, y: 3 },
+    // Top right alcove: a window between two trees.
     { name: 'tree_pot', x: 27, y: 3 },
-    { name: 'arcade_front_b', x: 28, y: 2 },
-    { name: 'arcade_front_a', x: 29, y: 2 },
-    { name: 'window_tall', x: 30, y: 2 },
+    { name: 'window_tall', x: 28, y: 2, ox: 8 },
+    { name: 'tree_pot', x: 31, y: 3 },
     // Side corridors.
     // Maths (left) and Science (right): a short corridor off each side of the hall. The door is in the
     // corridor's long wall (sign above it), with a window beside it and a tall potted tree at the far end.
@@ -114,11 +113,9 @@ export const ATRIUM = {
     // Lounge corners of the hall.
     { name: 'sofa_grey', x: 7, y: 18 },
     { name: 'sofa_grey', x: 32, y: 18 },
-    // Mini game alcoves (bottom two): a pair of cabinets facing each other in each.
-    { name: 'arcade_side_r1', x: 8, y: 20 },
-    { name: 'arcade_side_l1', x: 11, y: 20 },
-    { name: 'arcade_side_r3', x: 29, y: 19 },
-    { name: 'arcade_side_r2', x: 32, y: 20 },
+    // Bottom alcoves: a plant in each corner, otherwise left open.
+    { name: 'plant', x: 8, y: 20 },
+    { name: 'plant', x: 32, y: 20 },
     // Entrance foyer.
     { name: 'rug_gold', x: 19, y: 20 },
     { name: 'sofa_grey_r', x: 15, y: 20 },
@@ -190,11 +187,8 @@ export const ATRIUM = {
     { id: 'to_verbshire', x: 20, y: 0, w: 2, h: 2, go: 'verbshire', label: 'Go into English', tag: 'English', colour: 'english', sign: [21, 0.5] },
     { id: 'to_trophy', x: 16, y: 4, w: 1, h: 2, go: 'trophy', label: 'Go into the Trophy room', tag: 'Trophy room', colour: 'trophy', sign: [16.5, 4.4] },
     { id: 'to_bathroom', x: 25, y: 4, w: 1, h: 2, go: 'bathroom', label: 'Go into the Dorm', tag: 'Dorm', colour: 'bathroom', sign: [25.5, 4.4] },
-    // Arcade cabinets: general fun games go here (learning games live in the subject rooms). The left
-    // pair at the top is Flappy Bear (app/arcade-design.md); the others are scenery for now. To bring
-    // one to life, add a spot with game: and a matching entry in GAMES (js/screens/world.js). For the
-    // right pair use x: 28 and sign: [29, 2.2].
-    { id: 'bear', x: 12, y: 4, w: 2, h: 1, game: 'bear', plaza: true, label: 'Play Flappy Bear', tag: 'Flappy Bear', colour: 'arcade', sign: [13, 2.2] },
+    // The arcade machine: general fun games go on its menu (learning games are in the subject rooms).
+    { id: 'arcade', x: 12, y: 2, w: 2, h: 3, arcade: 'hall', plaza: true, label: 'Play the arcade', tag: 'Arcade', colour: 'arcade' },
     // The fishing game: the strip above the pond. No name tag, so it is something to find.
     { id: 'fishing', x: 19, y: 9, w: 4, h: 1, game: 'fishing', plaza: true, label: 'Go fishing' },
   ],

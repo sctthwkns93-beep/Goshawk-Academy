@@ -132,7 +132,43 @@ function albumClosed(g, x, y) {
   glyph(g, STAR, x + 8, y + 7, 1, GOLD); px(g, '#ffe08a', x + 12, y + 7, 1, 3);
 }
 
+// The arcade machine, one in each room (Scott, 22 Dec 2026): a lit sign in the room's colour, a screen,
+// and a control panel with a joystick and buttons.
+function arcadeMachine(name, light, dark) {
+  return {
+    name, w: 28, h: 42,
+    draw(g) {
+      box(g, 1, 0, 26, 42, '#3a2a63');
+      px(g, '#6a52a8', 2, 1, 2, 40);
+      px(g, '#2a1d4c', 24, 1, 2, 40);
+      // The sign.
+      box(g, 0, 0, 28, 10, light);
+      px(g, '#fff6d8', 2, 2, 24, 1);
+      px(g, dark, 6, 4, 16, 3);
+      [4, 23].forEach((x) => px(g, '#fff6d8', x, 5));
+      // The screen: a little sky, a hill and a star.
+      box(g, 4, 11, 20, 14, '#17224a');
+      px(g, '#2f4d94', 5, 12, 18, 7);
+      px(g, '#4cb86b', 5, 21, 18, 3); px(g, '#4cb86b', 13, 19, 7, 2);
+      px(g, YELLOW, 8, 14, 1, 3); px(g, YELLOW, 7, 15, 3, 1);
+      px(g, RED, 16, 16, 2, 2);
+      // The control panel.
+      box(g, 0, 26, 28, 7, light);
+      px(g, dark, 1, 31, 26, 1);
+      px(g, K, 7, 25, 1, 4); px(g, RED, 6, 23, 3, 3); px(g, '#ff9c9c', 6, 23);
+      px(g, YELLOW, 15, 28, 2, 2); px(g, GREEN, 19, 28, 2, 2); px(g, BLUE, 23, 28, 2, 2);
+      // The coin door.
+      box(g, 9, 34, 10, 6, '#22183d');
+      px(g, YELLOW, 13, 36, 2, 2);
+    },
+  };
+}
+
 export const DRAWN = [
+  arcadeMachine('arcade_maths', TEAL, '#0f6f66'),
+  arcadeMachine('arcade_english', '#ff7a59', '#a8371c'),
+  arcadeMachine('arcade_science', '#ffc94d', '#a87400'),
+  arcadeMachine('arcade_hall', '#c38bff', '#5d2f96'),
   // The Maths board: a wide class blackboard with the four operation signs, the one place that
   // opens all the Maths learning (Topic practice, Times tables, Quick-fire, Word problems).
   {

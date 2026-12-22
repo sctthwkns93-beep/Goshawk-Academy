@@ -24,10 +24,8 @@ import { openMap, roomPicture } from '../world/minimap.js';
 import { openWorldMenu, starCount } from '../world/menu.js';
 import { showTour } from './tour.js';
 import { playFishing } from './fishing.js';
-import { playRacer } from './racer.js';
-import { playLetterRain } from './letter-rain.js';
-import { playLabRush } from './lab-rush.js';
-import { playFlappyBear } from './flappy-bear.js';
+import { showArcade } from './arcade-menu.js';
+import { gamesOn } from '../content/arcades.js';
 import { setSurface, clearSurface } from '../surface.js';
 import { showTopics } from './maths/topics.js';
 import { showTimesTables } from './maths/mtc.js';
@@ -36,12 +34,7 @@ import { showQuickfireSetup } from './maths/quickfire.js';
 import { showMathsBoard } from './maths/board.js';
 import { showScienceBoard } from './science/board.js';
 import { showEnglishBoard, showReadingLessons } from './english/board.js';
-import { ENGLISH_SWOOP, ENGLISH_PAIRS, ENGLISH_NEST } from './english/games.js';
-import { SCIENCE_GAMES } from './science/games.js';
 import { showCertificates, certificateState } from './maths/certificates.js';
-import { showSwoopStart } from './maths/games/swoop.js';
-import { showPairsStart } from './maths/games/pairs.js';
-import { showNestStart } from './maths/games/nest.js';
 import { LOOK, FACT_PICS } from '../content/world/facts.js';
 import { residentGreeting } from '../content/world/owl.js';
 import { icon } from '../icons.js';
@@ -65,25 +58,13 @@ const factTurn = new Map();
 // Rooms whose teacher has already said hello to each child since the app was opened.
 const greeted = new Set();
 
-// Plaza mini games a spot can start (the spot's `game` field names one).
-const GAMES = { fishing: playFishing, racer: playRacer, letters: playLetterRain, lab: playLabRush, bear: playFlappyBear };
-// The games with a family leaderboard: the school map puts a joystick on their rooms.
-const ARCADE_GAMES = ['racer', 'letters', 'lab', 'bear'];
+// Mini games a spot can start on its own (the spot's `game` field). The arcade games are on each
+// room's machine instead (the spot's `arcade` field, js/screens/arcade-menu.js).
+const GAMES = { fishing: playFishing };
 
 // Classroom stations a spot can open (the spot's `open` field names one) inside a learning
 // surface (`surface`). Each gets the child and { onBack, area } and shows the normal screens.
-const ENGLISH_GAMES = { game_swoop: ENGLISH_SWOOP, game_pairs: ENGLISH_PAIRS, game_nest: ENGLISH_NEST };
-// The game settings for a cabinet in a room of this subject ({} means the Maths game).
-function roomGame(key, subject) {
-  const games = subject === 'english' ? ENGLISH_GAMES : subject === 'science' ? SCIENCE_GAMES : null;
-  return games ? { game: games[key] } : {};
-}
-
 const STATIONS = {
-  // The game cabinets play the room's subject: English and Science rooms pass their own game settings.
-  game_swoop: (child, opts) => showSwoopStart(child, { ...opts, ...roomGame('game_swoop', opts.subject) }),
-  game_pairs: (child, opts) => showPairsStart(child, { ...opts, ...roomGame('game_pairs', opts.subject) }),
-  game_nest: (child, opts) => showNestStart(child, { ...opts, ...roomGame('game_nest', opts.subject) }),
   maths_board: (child, opts) => showMathsBoard(child, opts),
   science_board: (child, opts) => showScienceBoard(child, opts),
   english_board: (child, opts) => showEnglishBoard(child, opts),
@@ -241,7 +222,8 @@ export async function showWorld(child, opts = {}) {
     const marks = {};
     const add = (id, m) => { marks[id] = [...(marks[id] || []), m]; };
     for (const r of MAP_ROOMS) {
-      if (ROOMS[r.id] && (forChild(ROOMS[r.id]).spots || []).some((s) => ARCADE_GAMES.includes(s.game))) add(r.id, 'arcade');
+      const machine = ROOMS[r.id] && (forChild(ROOMS[r.id]).spots || []).find((s) => s.arcade);
+      if (machine && gamesOn(machine.arcade, child).length) add(r.id, 'arcade');
     }
     if (inQuietHours(child)) return marks;
     if (next) add(next.room, 'next');
@@ -343,6 +325,7 @@ export async function showWorld(child, opts = {}) {
     if (spot.open) return openStation(spot);
     if (spot.wardrobe) return openWardrobe();
     if (spot.dormShop) return openDormBoard();
+    if (spot.arcade) return openArcade(spot);
     if (spot.game) openGame(spot);
   }
 
@@ -409,6 +392,19 @@ export async function showWorld(child, opts = {}) {
     play(child, { onExit: () => again({ room: room.id, entry }) });
   }
 
+  // The room's arcade machine: its menu of games. Leave comes back to where the child stood.
+  function openArcade(spot) {
+    if (!current) return;
+    busy = true;
+    const at = current.position();
+    let backdrop = null;
+    try { backdrop = canvas.toDataURL('image/jpeg', 0.7); } catch { backdrop = null; }
+    current.stop();
+    current = null;
+    playBlips(4);
+    showArcade(child, { arcade: spot.arcade, backdrop, onBack: () => again({ room: room.id, entry: { x: at.x, y: at.y, dir: 'up' } }) });
+  }
+
   // The bathroom mirror: the Wardrobe, with a frosted picture of the room behind it. Leaving puts
   // the character back on the mat in front of the mirror.
   function openWardrobe() {
@@ -437,7 +433,6 @@ export async function showWorld(child, opts = {}) {
     const entry = { x: at.x, y: at.y, dir: 'up' };
     const back = () => again({ room: room.id, entry });
     if ((spot.surface || 'blackboard') === 'blackboard') playChalk();
-    if (spot.surface === 'arcade') playBlips(4);
     if (spot.surface === 'book') playPage();
     setSurface(spot.surface || 'blackboard', snapshot, spot.subject || room.subject || null);
     open(child, { onBack: back, area: spot.area || null, title: spot.title || null, subject: spot.subject || room.subject || 'maths' });

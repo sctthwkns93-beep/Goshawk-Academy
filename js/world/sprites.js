@@ -180,6 +180,11 @@ const DRAWN_BEHAVIOUR = {
   st_measure: { block: [2, 1] },
   st_shape: { block: [2, 1] },
   machine_tables: { block: [2, 1] },
+  // The arcade machine in each room (js/world/drawn.js).
+  arcade_maths: { block: [2, 1] },
+  arcade_english: { block: [2, 1] },
+  arcade_science: { block: [2, 1] },
+  arcade_hall: { block: [2, 1] },
   cubes: { block: [1, 1] },
   abacus: { block: [2, 1] },
   coat_rack: { block: [1, 1] },

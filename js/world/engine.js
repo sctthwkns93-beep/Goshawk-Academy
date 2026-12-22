@@ -655,7 +655,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry
       } else {
         ctx.drawImage(images[d.sheet || 'props'], d.sx, d.sy, d.w, d.h, p.px, p.py, d.w, d.h);
       }
-      if (p.name.startsWith('arcade_front')) drawArcadeGlow(p, now);
+      if (p.arcade) drawArcadeGlow(p, now);
       if (p.name === 'owl_teacher') drawOwlBlink(p, now);
       if (p.name === 'dr_axel') drawAxelBlink(p, now);
       if (p.name === 'mr_inkwell') drawInkwellBlink(p, now);
@@ -1066,14 +1066,14 @@ export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry
     }
   }
 
-  // Arcade cabinet screens shimmer gently, each in its own rhythm.
+  // The arcade machine's screen shimmers gently (the inside of the screen in js/world/drawn.js).
   function drawArcadeGlow(p, now) {
     const k = 0.5 + 0.5 * Math.sin(now / 180 + p.x * 1.7);
     ctx.fillStyle = `rgba(160, 220, 255, ${(0.08 + 0.18 * k).toFixed(2)})`;
-    ctx.fillRect(p.px + 3, p.py + 5, p.def.w - 6, 9);
+    ctx.fillRect(p.px + 5, p.py + 12, 18, 12);
     if (Math.floor(now / 90 + p.x * 13) % 37 === 0) {
       ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-      ctx.fillRect(p.px + 3, p.py + 5, p.def.w - 6, 9);
+      ctx.fillRect(p.px + 5, p.py + 12, 18, 12);
     }
   }
 

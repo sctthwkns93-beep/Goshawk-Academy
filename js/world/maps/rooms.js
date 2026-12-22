@@ -8,7 +8,7 @@ const BACK = { label: 'Back to the hall', tag: 'Hall', colour: 'hall', go: 'atri
 
 // Maths, to the left of the hall: a traditional primary classroom (design in app/maths-room-design.md).
 // 22 x 16 tiles. The wide Maths board on the back wall is the focus: it opens every Maths learning
-// screen (js/screens/maths/board.js). The arcade cabinets play the Maths games.
+// screen (js/screens/maths/board.js). The arcade machine plays the Maths games.
 // Its way out is on the right.
 export const SUMERSET = {
   id: 'sumerset',
@@ -76,14 +76,10 @@ export const SUMERSET = {
     // Counting cubes and an abacus near the bottom of the room.
     { name: 'cubes', x: 9, y: 12 },
     { name: 'abacus', x: 11, y: 12 },
-    // Games corner: a rug, four arcade cabinets and a sign. The one on the left is the Times tables
-    // racer (app/arcade-design.md); plaza: hidden when a parent switches these games off.
+    // The arcade machine: all the Maths games in one menu (js/content/arcades.js).
     { name: 'rug_red', x: 2, y: 11 },
-    { name: 'arcade_front_b', x: 2, y: 10, plaza: true },
-    { name: 'arcade_front_a', x: 3, y: 10 },
-    { name: 'arcade_front_b', x: 4, y: 10 },
-    { name: 'arcade_front_a', x: 5, y: 10 },
-    { name: 'sign_games', x: 6, y: 12 },
+    { name: 'arcade_maths', x: 3, y: 9, arcade: true },
+    { name: 'pot_plant_a', x: 6, y: 10 },
   ],
   // Sunlight from the two left windows, spreading across the floor, with dust floating in it.
   dust: true,
@@ -106,10 +102,7 @@ export const SUMERSET = {
     { id: 'look_books', x: 1, y: 6, w: 2, h: 1, label: 'Look at the books', look: 'books' },
     { id: 'look_cubes', x: 9, y: 12, w: 1, h: 1, label: 'Look at the cubes', look: 'cubes' },
     { id: 'look_abacus', x: 11, y: 12, w: 2, h: 1, label: 'Look at the abacus', look: 'abacus' },
-    { id: 'racer', x: 2, y: 10, w: 1, h: 3, label: 'Times tables racer', colour: 'maths', game: 'racer', plaza: true },
-    { id: 'game_swoop', x: 3, y: 10, w: 1, h: 3, label: 'Goshawk Swoop', tag: 'Games', colour: 'maths', open: 'game_swoop', surface: 'arcade' },
-    { id: 'game_pairs', x: 4, y: 10, w: 1, h: 3, label: 'Memory Pairs', colour: 'maths', open: 'game_pairs', surface: 'arcade' },
-    { id: 'game_nest', x: 5, y: 10, w: 1, h: 3, label: 'Flight to the Nest', colour: 'maths', open: 'game_nest', surface: 'arcade' },
+    { id: 'arcade', x: 3, y: 9, w: 2, h: 3, label: 'Play the arcade', tag: 'Arcade', colour: 'maths', arcade: 'maths' },
   ],
   start: { x: 20, y: 7, dir: 'left' },
 };
@@ -172,13 +165,10 @@ export const VERBSHIRE = {
     { name: 'library_m', x: 18, y: 10 },
     { name: 'books_loose', x: 22, y: 12 },
     { name: 'pot_plant_b', x: 24, y: 12 },
-    // Games corner. The cabinet on the left is Letter Rain (app/arcade-design.md).
+    // The arcade machine: all the English games in one menu (js/content/arcades.js).
     { name: 'rug_red', x: 7, y: 11 },
-    { name: 'arcade_front_b', x: 7, y: 10, plaza: true },
-    { name: 'arcade_front_a', x: 8, y: 10 },
-    { name: 'arcade_front_b', x: 9, y: 10 },
-    { name: 'arcade_front_a', x: 10, y: 10 },
-    { name: 'sign_games', x: 11, y: 11 },
+    { name: 'arcade_english', x: 8, y: 9, arcade: true },
+    { name: 'pot_plant_a', x: 11, y: 10 },
     // The way in.
     { name: 'rug_blue', x: 15, y: 10, ox: -8 },
     { name: 'plant', x: 13, y: 12 },
@@ -199,10 +189,7 @@ export const VERBSHIRE = {
     { id: 'fx_book', x: 8, y: 5, w: 1, h: 2, label: 'Open the flying book', look: 'book', fx: 'book' },
     { id: 'fx_typewriter', x: 23, y: 5, w: 2, h: 2, label: 'Type something', look: 'typewriter', fx: 'typewriter', factDelay: 2700 },
     { id: 'fx_bookcase', x: 18, y: 11, w: 4, h: 3, label: 'Look at the restless bookcase', look: 'bookcase', fx: 'bookcase' },
-    { id: 'letters', x: 7, y: 10, w: 1, h: 3, label: 'Letter Rain', colour: 'english', game: 'letters', plaza: true },
-    { id: 'game_swoop', x: 8, y: 10, w: 1, h: 3, label: 'Word Swoop', tag: 'Games', colour: 'english', open: 'game_swoop', surface: 'arcade' },
-    { id: 'game_pairs', x: 9, y: 10, w: 1, h: 3, label: 'Word Pairs', colour: 'english', open: 'game_pairs', surface: 'arcade' },
-    { id: 'game_nest', x: 10, y: 10, w: 1, h: 3, label: 'Flight to the Nest', colour: 'english', open: 'game_nest', surface: 'arcade' },
+    { id: 'arcade', x: 8, y: 9, w: 2, h: 3, label: 'Play the arcade', tag: 'Arcade', colour: 'english', arcade: 'english' },
   ],
   start: { x: 15, y: 13, dir: 'up' },
 };
@@ -266,12 +253,11 @@ export const FOSSIL_FALLS = {
     { name: 'fish_tank_0', x: 1, y: 4, frames: ['fish_tank_0', 'fish_tank_1', 'fish_tank_2', 'fish_tank_3', 'fish_tank_4', 'fish_tank_5', 'fish_tank_6', 'fish_tank_7'], ms: 160 },
     { name: 'pot_blue', x: 3, y: 5 },
     { name: 'skeleton', x: 1, y: 8 },
-    // Games corner, bottom left: Lab Rush (hidden by the parent games switch), then the three Science
-    // games. Keep the floor in front of them clear, or tapping a cabinet has nowhere to walk to.
-    { name: 'arcade_front_b', x: 1, y: 11, plaza: true },
-    { name: 'arcade_front_a', x: 2, y: 11 },
-    { name: 'arcade_front_b', x: 3, y: 11 },
-    { name: 'arcade_front_a', x: 4, y: 11 },
+    // The arcade machine: all the Science games in one menu (js/content/arcades.js). Keep the floor in
+    // front of it clear, or tapping it has nowhere to walk to.
+    { name: 'rug_red', x: 1, y: 13 },
+    { name: 'arcade_science', x: 2, y: 11, arcade: true },
+    { name: 'pot_plant_a', x: 5, y: 12 },
     // Right side: the bubbling beakers bench by the board.
     { name: 'lab_bottles', x: 14, y: 4 },
     // Bottom: a lab desk with flasks, the dinosaur fossil and fossil cases (it is the Science lab).
@@ -323,10 +309,7 @@ export const FOSSIL_FALLS = {
     { id: 'fx_magnets', x: 14, y: 10, w: 2, h: 2, label: 'Try the magnet', look: 'magnets', fx: 'magnets' },
     { id: 'fx_telescope', x: 20, y: 6, w: 2, h: 2, label: 'Look through the telescope', look: 'telescope', fx: 'telescope' },
     { id: 'fx_plant', x: 20, y: 11, w: 2, h: 2, label: 'Start the plant machine', look: 'plant', fx: 'plant' },
-    { id: 'lab', x: 1, y: 11, w: 1, h: 3, label: 'Lab Rush', colour: 'science', game: 'lab', plaza: true },
-    { id: 'game_swoop', x: 2, y: 11, w: 1, h: 3, label: 'Science Swoop', tag: 'Games', colour: 'science', open: 'game_swoop', surface: 'arcade' },
-    { id: 'game_pairs', x: 3, y: 11, w: 1, h: 3, label: 'Science Pairs', colour: 'science', open: 'game_pairs', surface: 'arcade' },
-    { id: 'game_nest', x: 4, y: 11, w: 1, h: 3, label: 'Flight to the Nest', colour: 'science', open: 'game_nest', surface: 'arcade' },
+    { id: 'arcade', x: 2, y: 11, w: 2, h: 3, label: 'Play the arcade', tag: 'Arcade', colour: 'science', arcade: 'science' },
   ],
   start: { x: 1, y: 7, dir: 'right' },
 };

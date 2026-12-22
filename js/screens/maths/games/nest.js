@@ -72,7 +72,7 @@ function clockText(seconds) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-function bestText(best) {
+export function bestText(best) {
   return `${best.questions} questions in ${clockText(best.seconds)}`;
 }
 

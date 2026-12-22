@@ -34,7 +34,7 @@ const HOOT = [
   ['world.owl.after.18', 'The equals sign was invented by a Welshman called Robert Recorde, in 1557.'],
   ['world.owl.after.19', 'What did the triangle say to the circle? You are pointless!'],
   ['world.owl.after.20', 'Shuffle a pack of cards really well and that order has almost certainly never been seen before.'],
-  ['world.owl.after.21', 'The machine on the left of the games corner is the Times tables racer. Can you top the leaderboard?', 'plaza'],
+  ['world.owl.after.21', 'The arcade machine has the Times tables racer on it. Can you top the leaderboard?', 'plaza'],
   ['world.owl.after.22', 'A cheese string is hidden somewhere in the school every day. I have not eaten it. Honest.'],
   ['world.owl.after.23', 'Have you read the notice board in the hall? It has new jobs on it every day.'],
   ['world.owl.after.24', 'Master a whole area of Maths and a certificate goes up on the board on the back wall.'],
@@ -66,7 +66,7 @@ const AXEL = [
   ['world.axel.after.22', 'The first time you pass a lesson, look out. A lost treasure might start sparkling somewhere in the school.'],
   ['world.axel.after.23', 'Have you tried my telescope yet? Tap it and see.'],
   ['world.axel.after.24', 'There is a pond in the hall, and it is not only fish down there. Bring a rod!', 'plaza'],
-  ['world.axel.after.25', 'My games corner is full of science. I call it very serious research.'],
+  ['world.axel.after.25', 'My arcade machine is full of science. I call it very serious research.'],
 ];
 
 const INKWELL = [
@@ -92,7 +92,7 @@ const INKWELL = [
   ['world.inkwell.after.20', 'People were telling stories long before anyone could write them down.'],
   ['world.inkwell.after.21', 'Have you tried my typewriter? Give it a tap.'],
   ['world.inkwell.after.22', 'Careful with the book on the stand. It has a habit of flying off.'],
-  ['world.inkwell.after.23', 'Letter Rain is the machine on the left of the games corner. Bring your best spelling, and an umbrella.', 'plaza'],
+  ['world.inkwell.after.23', 'Letter Rain is on the arcade machine. Bring your best spelling, and an umbrella.', 'plaza'],
   ['world.inkwell.after.24', 'That big bookcase gets a bit restless. Tap it and you will see what I mean.'],
   ['world.inkwell.after.25', 'The glass cabinet in the trophy room opens your album. How many pages can you fill?'],
 ];
