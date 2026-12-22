@@ -53,7 +53,7 @@ export function roomPicture(images, room) {
 // rooms: [{ id, name, colour, picture, w, h }] (picture from roomPicture, w and h in tiles).
 // here: { room, x, y } where the child stands. look: an element showing the child's character.
 // onGo(id): go to a room (the map closes first). marks: { roomId: ['next', 'todo', ...] }.
-// Returns { close, setMarks(marks) }, so markers can arrive after the map is already showing.
+// Returns { close, setMarks(marks), setPicture(id, picture) }, for what arrives after the map is showing.
 export function openMap({ rooms, here, look, onGo, marks = {} }) {
   let shownMarks = marks;
   let done = false;
@@ -171,5 +171,11 @@ export function openMap({ rooms, here, look, onGo, marks = {} }) {
     showKey();
     draw();
   }
-  return { close, setMarks };
+  function setPicture(id, picture) {
+    const room = rooms.find((r) => r.id === id);
+    if (done || !room) return;
+    room.picture = picture;
+    draw();
+  }
+  return { close, setMarks, setPicture };
 }

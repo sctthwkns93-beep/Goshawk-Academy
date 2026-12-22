@@ -16,6 +16,7 @@ import { timeText as raceTime } from '../content/racer.js';
 import { ARCADES, gamesOn } from '../content/arcades.js';
 import { TAG_COLOURS } from '../world/engine.js';
 import { familyOf } from './arcade-board.js';
+import { showLoading } from './maths/games/kit.js';
 import { playRacer } from './racer.js';
 import { playLetterRain } from './letter-rain.js';
 import { playLabRush } from './lab-rush.js';
@@ -91,6 +92,7 @@ export function showArcade(child, { arcade, backdrop = null, onBack }) {
   const remember = `${child.id}|${arcade}`;
   let picked = Math.max(0, games.findIndex((g) => g.key === lastPicked.get(remember)));
   const facts = new Map(); // what is known about each game so far
+  const asking = new Map(); // the promise for each game's facts
   let leaving = false;
 
   const shot = el('img', { class: 'cab-shot', alt: '', width: '640', height: '480', draggable: 'false' });
@@ -138,7 +140,7 @@ export function showArcade(child, { arcade, backdrop = null, onBack }) {
     drawScores();
     if (!facts.has(g.key)) {
       facts.set(g.key, null);
-      PLAY[g.key].facts(child).then((f) => { facts.set(g.key, f); drawScores(); }).catch(() => { /* offline: no scores shown */ });
+      asking.set(g.key, PLAY[g.key].facts(child).then((f) => { facts.set(g.key, f); drawScores(); }).catch(() => { /* offline: no scores shown */ }));
     }
   }
 
@@ -151,7 +153,7 @@ export function showArcade(child, { arcade, backdrop = null, onBack }) {
     ].filter(Boolean)));
   }
 
-  function play() {
+  async function play() {
     if (leaving) return;
     leaving = true;
     stop();
@@ -160,9 +162,17 @@ export function showArcade(child, { arcade, backdrop = null, onBack }) {
     const g = games[picked];
     lastPicked.set(remember, g.key);
     const how = PLAY[g.key];
-    if (how.framed) setSurface('arcade', backdrop, how.framed);
+    const back = () => showArcade(child, { arcade, backdrop, onBack });
+    if (how.framed) {
+      // "Getting ready" goes up before the frame does, so the menu is never seen squeezed inside it.
+      const waiting = showLoading(back);
+      setSurface('arcade', backdrop, how.framed);
+      // A quick tap on Play can beat the best score arriving: give it a moment, or a new best is missed.
+      await Promise.race([asking.get(g.key), new Promise((ok) => { setTimeout(ok, 2000); })]);
+      if (!document.body.contains(waiting)) return; // went back while waiting
+    }
     const known = facts.get(g.key);
-    how.play(child, { onExit: () => showArcade(child, { arcade, backdrop, onBack }), raw: known ? known.raw : null });
+    how.play(child, { onExit: back, raw: known ? known.raw : null });
   }
 
   function leave() {

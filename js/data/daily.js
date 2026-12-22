@@ -114,8 +114,8 @@ export const LOST_ITEMS = [
   { id: 'pencils', name: 'pencil case', prop: 'lost_pencils' },
 ];
 export const LOST_PLACES = [
-  { x: 8, y: 16 }, { x: 32, y: 16 }, { x: 8, y: 14 }, { x: 35, y: 14 }, { x: 16, y: 21 },
-  { x: 26, y: 21 }, { x: 17, y: 23 }, { x: 24, y: 23 }, { x: 9, y: 7 }, { x: 29, y: 10 },
+  { x: 8, y: 16 }, { x: 32, y: 16 }, { x: 8, y: 14 }, { x: 35, y: 14 }, { x: 18, y: 21 },
+  { x: 23, y: 21 }, { x: 17, y: 23 }, { x: 24, y: 23 }, { x: 9, y: 7 }, { x: 29, y: 10 },
 ];
 
 const pick = (list, day, salt) => list[hash(day + salt) % list.length];
@@ -314,9 +314,9 @@ export async function collectCoin(childId, day = localDay()) {
 // the tile below each one is open floor too.
 export const CHEESE_PLACES = {
   atrium: [{ x: 9, y: 9 }, { x: 32, y: 9 }, { x: 20, y: 7 }, { x: 21, y: 20 }, { x: 10, y: 14 }, { x: 32, y: 14 }, { x: 12, y: 19 }, { x: 29, y: 19 }, { x: 20, y: 3 }, { x: 11, y: 5 }],
-  sumerset: [{ x: 10, y: 3 }, { x: 17, y: 3 }, { x: 3, y: 5 }, { x: 15, y: 5 }, { x: 4, y: 9 }, { x: 18, y: 9 }, { x: 11, y: 11 }, { x: 15, y: 13 }, { x: 3, y: 13 }],
+  sumerset: [{ x: 10, y: 3 }, { x: 17, y: 3 }, { x: 3, y: 5 }, { x: 15, y: 5 }, { x: 8, y: 13 }, { x: 18, y: 9 }, { x: 11, y: 11 }, { x: 15, y: 13 }, { x: 3, y: 13 }],
   verbshire: [{ x: 12, y: 3 }, { x: 18, y: 3 }, { x: 10, y: 5 }, { x: 14, y: 5 }, { x: 10, y: 7 }, { x: 20, y: 7 }, { x: 4, y: 10 }, { x: 16, y: 10 }, { x: 22, y: 11 }, { x: 3, y: 6 }],
-  fossil_falls: [{ x: 4, y: 3 }, { x: 10, y: 3 }, { x: 8, y: 5 }, { x: 6, y: 8 }, { x: 19, y: 8 }, { x: 17, y: 9 }, { x: 6, y: 11 }, { x: 10, y: 12 }, { x: 22, y: 6 }],
+  fossil_falls: [{ x: 4, y: 3 }, { x: 10, y: 3 }, { x: 8, y: 5 }, { x: 6, y: 8 }, { x: 19, y: 8 }, { x: 17, y: 9 }, { x: 6, y: 11 }, { x: 10, y: 12 }, { x: 21, y: 9 }],
   trophy: [{ x: 5, y: 3 }, { x: 22, y: 3 }, { x: 4, y: 8 }, { x: 23, y: 8 }, { x: 8, y: 12 }, { x: 19, y: 12 }, { x: 5, y: 16 }, { x: 22, y: 16 }, { x: 6, y: 20 }, { x: 20, y: 20 }],
 };
 

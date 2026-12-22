@@ -202,6 +202,15 @@ export async function showWorld(child, opts = {}) {
       return { ...r, picture: roomPicture(images, dressed), w: dressed.grid[0].length, h: dressed.grid.length };
     });
     const map = openMap({ rooms, here: { room: room.id, x: at.x, y: at.y }, look: renderCharacter(child.avatar), onGo: goToRoom, marks: mapMarks([]) });
+    // The trophies are only loaded on a visit to their room: fetch them, so the cases are not drawn empty.
+    if (!earned) {
+      Promise.all([getEarnedBadges(child.id), museumState(child).catch(() => null)]).then(([won, state]) => {
+        if (!canvas.isConnected || earned) return;
+        earned = won;
+        museum = state;
+        map.setPicture('trophy', roomPicture(images, dress(forChild(ROOMS.trophy), { forMap: true })));
+      }).catch(() => { /* offline: the cases stay empty on the map */ });
+    }
     // The map shows at once; then today's lessons and tasks are checked and the markers updated.
     Promise.all([
       nextLesson(child).catch(() => next),

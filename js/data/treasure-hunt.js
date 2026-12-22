@@ -64,7 +64,7 @@ export function treasurePlace(childId, treasure, day = localDay()) {
   if (cheese.room === room) taken.push(cheese.place);
   if (room === 'trophy') taken.push(coinFor(day));
   if (room === 'atrium') taken.push(lostFor(day).place);
-  const list = CHEESE_PLACES[room].filter((p) => !(room === 'fossil_falls' && p.x === 22 && p.y === 6)); // half hidden by furniture
+  const list = CHEESE_PLACES[room];
   const first = Math.floor(n / rooms.length) % list.length;
   for (let i = 0; i < list.length; i += 1) {
     const place = list[(first + i) % list.length];

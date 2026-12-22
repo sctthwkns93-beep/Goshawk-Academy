@@ -4,6 +4,7 @@
 // in Phase 12.
 import { saveActivity } from './progress.js';
 import { recordLocalUsage } from './usage.js';
+import { activeSeconds } from './active-time.js';
 
 const KEY = 'goshawk.outbox';
 let flushing = false;
@@ -34,7 +35,10 @@ async function send(payload) {
 }
 
 // Save now, or keep for later if that fails. Returns true if it was saved now.
-export async function saveOrKeep(payload) {
+export async function saveOrKeep(result) {
+  // Time with the app off the screen does not count. Every activity and game saves through here.
+  const payload = result.startedAt && result.endedAt
+    ? { ...result, durationSeconds: activeSeconds(result.startedAt, result.endedAt) } : result;
   recordLocalUsage(payload); // daily time limit count on this device
   const list = read();
   if (!list.some((p) => p.sessionId === payload.sessionId)) write([...list, payload]);

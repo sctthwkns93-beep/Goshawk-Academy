@@ -218,7 +218,16 @@ async function playBearNow(child, { onExit, rng = Math.random }) {
     if (!e.repeat) tap();
   };
   window.addEventListener('keydown', onKey);
-  function stopAll() { window.removeEventListener('keydown', onKey); }
+  // The device locked or another app opened: wait for a tap on coming back, instead of carrying on.
+  const onHide = () => {
+    if (!document.body.contains(node)) { stopAll(); return; }
+    if (document.hidden && state === 'fly') { state = 'ready'; hint.hidden = false; }
+  };
+  document.addEventListener('visibilitychange', onHide);
+  function stopAll() {
+    window.removeEventListener('keydown', onKey);
+    document.removeEventListener('visibilitychange', onHide);
+  }
 
   // ---- Drawing (in units, scaled up with sharp pixels) ----
   const g = canvas.getContext('2d');
