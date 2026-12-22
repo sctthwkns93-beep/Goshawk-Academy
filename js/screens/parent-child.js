@@ -15,6 +15,7 @@ import { loadOverview } from './parent-overview.js';
 import { DECOR, PETS, dormOf, petsOf } from '../data/dorm.js';
 import { racerSummary } from '../data/racer.js';
 import { lettersSummary } from '../data/letter-rain.js';
+import { labSummary } from '../data/lab-rush.js';
 import { TROUBLE_GOES } from '../data/arcade.js';
 import { timeText as raceTime } from '../content/racer.js';
 import { getSessions, hasOlderSessions, getHighlights, activityName, minutesText, scoreText } from '../data/reports.js';
@@ -204,6 +205,7 @@ async function loadProgress(child, body, { subject, report, year, changeYear, ch
     subject === 'english' ? spellingCard(progress) : null,
     subject === 'maths' ? racerCard(child) : null,
     subject === 'english' ? lettersCard(child) : null,
+    subject === 'science' ? labCard(child) : null,
     dormCard(child),
     el('section', { class: 'card' },
       el('h2', {}, `All Year ${year} ${subjectWord} topics`),
@@ -247,6 +249,10 @@ const racerCard = (child) => arcadeCard({
 const lettersCard = (child) => arcadeCard({
   title: 'Letter Rain', summary: lettersSummary(child.id), text: (g) => `${g.score} points`, noun: 'score', none: 'Not played yet',
   played: 'goes finished', practise: 'Spellings to practise', hint: `Words with a wrong letter in the last ${TROUBLE_GOES} goes, most often first. View only.`,
+});
+const labCard = (child) => arcadeCard({
+  title: 'Lab Rush', summary: labSummary(child.id), text: (g) => `${g.score} points`, noun: 'score', none: 'Not played yet',
+  played: 'goes finished', practise: 'Facts to practise', hint: `Sorted wrongly or missed in the last ${TROUBLE_GOES} goes, most often first, with the right answer. View only.`,
 });
 
 // One arcade game: best this week, best ever, times played and what to practise. Fills itself in

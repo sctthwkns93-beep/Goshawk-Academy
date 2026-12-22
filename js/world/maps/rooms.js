@@ -265,18 +265,17 @@ export const FOSSIL_FALLS = {
     // The fish tank and the frog move through their animation frames all the time.
     { name: 'fish_tank_0', x: 1, y: 4, frames: ['fish_tank_0', 'fish_tank_1', 'fish_tank_2', 'fish_tank_3', 'fish_tank_4', 'fish_tank_5', 'fish_tank_6', 'fish_tank_7'], ms: 160 },
     { name: 'pot_blue', x: 3, y: 5 },
-    { name: 'pot_plant_a', x: 1, y: 8 },
-    { name: 'skeleton', x: 1, y: 10 },
-    { name: 'flytrap', x: 1, y: 13 },
-    { name: 'pot_sunflower', x: 1, y: 15 },
-    // Games corner, bottom left: three arcade cabinets for the Science games.
-    { name: 'arcade_front_a', x: 2, y: 12 },
-    { name: 'arcade_front_b', x: 3, y: 12 },
-    { name: 'arcade_front_a', x: 4, y: 12 },
+    { name: 'skeleton', x: 1, y: 8 },
+    // Games corner, bottom left: Lab Rush (hidden by the parent games switch), then the three Science
+    // games. Keep the floor in front of them clear, or tapping a cabinet has nowhere to walk to.
+    { name: 'arcade_front_b', x: 1, y: 11, plaza: true },
+    { name: 'arcade_front_a', x: 2, y: 11 },
+    { name: 'arcade_front_b', x: 3, y: 11 },
+    { name: 'arcade_front_a', x: 4, y: 11 },
     // Right side: the bubbling beakers bench by the board.
     { name: 'lab_bottles', x: 14, y: 4 },
     // Bottom: a lab desk with flasks, the dinosaur fossil and fossil cases (it is the Science lab).
-    { name: 'lab_desk_b', x: 5, y: 13 },
+    { name: 'lab_desk_b', x: 6, y: 13 },
     { name: 'dino_fossil', x: 8, y: 13 },
     { name: 'cactus', x: 12, y: 14 },
     { name: 'fossil_case', x: 13, y: 13 },
@@ -324,9 +323,10 @@ export const FOSSIL_FALLS = {
     { id: 'fx_magnets', x: 14, y: 10, w: 2, h: 2, label: 'Try the magnet', look: 'magnets', fx: 'magnets' },
     { id: 'fx_telescope', x: 20, y: 6, w: 2, h: 2, label: 'Look through the telescope', look: 'telescope', fx: 'telescope' },
     { id: 'fx_plant', x: 20, y: 11, w: 2, h: 2, label: 'Start the plant machine', look: 'plant', fx: 'plant' },
-    { id: 'game_swoop', x: 2, y: 12, w: 1, h: 3, label: 'Science Swoop', tag: 'Games', colour: 'science', open: 'game_swoop', surface: 'arcade' },
-    { id: 'game_pairs', x: 3, y: 12, w: 1, h: 3, label: 'Science Pairs', colour: 'science', open: 'game_pairs', surface: 'arcade' },
-    { id: 'game_nest', x: 4, y: 12, w: 1, h: 3, label: 'Flight to the Nest', colour: 'science', open: 'game_nest', surface: 'arcade' },
+    { id: 'lab', x: 1, y: 11, w: 1, h: 3, label: 'Lab Rush', colour: 'science', game: 'lab', plaza: true },
+    { id: 'game_swoop', x: 2, y: 11, w: 1, h: 3, label: 'Science Swoop', tag: 'Games', colour: 'science', open: 'game_swoop', surface: 'arcade' },
+    { id: 'game_pairs', x: 3, y: 11, w: 1, h: 3, label: 'Science Pairs', colour: 'science', open: 'game_pairs', surface: 'arcade' },
+    { id: 'game_nest', x: 4, y: 11, w: 1, h: 3, label: 'Flight to the Nest', colour: 'science', open: 'game_nest', surface: 'arcade' },
   ],
   start: { x: 1, y: 7, dir: 'right' },
 };

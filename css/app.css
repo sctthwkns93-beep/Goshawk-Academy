@@ -1041,6 +1041,11 @@ button.star-chip { cursor: pointer; }
 /* The school map (js/world/minimap.js, 22 Dec 2026): Map button above Menu, then the whole school. */
 .world-map-open { bottom: calc(env(safe-area-inset-bottom) + 88px); }
 .world-map-open, .world-menu-btn { min-width: 116px; }
+/* Side by side where there is room, so they cover less of the floor. */
+@media (min-width: 700px) {
+  .world-map-open { left: 148px; bottom: calc(env(safe-area-inset-bottom) + 18px); }
+  .world > .world-action { max-width: calc(100% - 300px); }
+}
 .school-map { flex-direction: column; justify-content: flex-start; gap: 10px; background: #26232f; color: #fff; padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px); }
 .school-map-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
 .school-map-head h2 { margin: 0; font-size: 1.5rem; }
@@ -1067,3 +1072,58 @@ button.star-chip { cursor: pointer; }
 .school-map-small .school-map-you b { font-size: 11px; }
 .school-map-small .school-map-you canvas, .school-map-small .school-map-you img { width: 20px; }
 .school-map-small .school-map-key { gap: 4px 14px; font-size: 13px; }
+
+/* Lab Rush, the Science arcade game (js/screens/lab-rush.js, 22 Dec 2026). Shares the bar, clock and
+   score to beat styles with Letter Rain (.rain). */
+.screen.lab { background: #17383f; }
+.lab-body { gap: 8px; }
+.lab-title { margin: 0; padding: 0 12px; text-align: center; font-size: clamp(22px, 4.4vw, 34px); line-height: 1.2; color: #fff; flex: none; }
+.lab-title.is-new { color: #ffd34d; animation: lab-new 0.45s ease-out; }
+@keyframes lab-new { from { transform: scale(0.7); opacity: 0; } }
+.lab-stage { position: relative; flex: 1; min-height: 120px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+  background: linear-gradient(rgba(23, 56, 63, 0) 0 60%, rgba(0, 0, 0, 0.25)), repeating-linear-gradient(90deg, #8fc9c4 0 46px, #7dbbb6 46px 48px); }
+.lab-axel { position: absolute; left: 50%; bottom: 60px; width: 160px; height: 220px; margin-left: -80px; image-rendering: pixelated; }
+.lab-axel.hop { animation: lab-hop 0.3s ease-out; }
+@keyframes lab-hop { 40% { transform: translateY(-14px); } }
+.lab-streak { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(23, 56, 63, 0.75); }
+.lab-streak i { width: 16px; height: 16px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); }
+.lab-streak i.on { background: #ffd34d; box-shadow: 0 0 8px #ffd34d; }
+.lab-belt { --roll: 0px; position: relative; height: 158px; flex: none; }
+.lab-belt::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 52px; border-top: 5px solid #1d1b2a; border-bottom: 5px solid #1d1b2a;
+  background: repeating-linear-gradient(90deg, #4a4f63 0 34px, #353949 34px 40px) var(--roll) 0; }
+.lab-crate { position: absolute; left: 0; bottom: 48px; z-index: 1; width: clamp(128px, 24vw, 176px); height: 92px; display: grid; place-items: center; padding: 6px 10px; box-sizing: border-box;
+  border: 4px solid #5b3a17; border-radius: 8px; background: linear-gradient(#d9a765 0 12px, #c98f4b 12px calc(100% - 12px), #b57c3a calc(100% - 12px)); color: #2b1a08; will-change: transform; }
+.lab-crate span { padding: 3px 7px; border-radius: 6px; background: #fff6e3; font-size: clamp(16px, 2.6vw, 21px); font-weight: 700; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.lab-crate.is-front { border-color: #ffd34d; box-shadow: 0 0 0 3px #1d1b2a, 0 0 18px 4px rgba(255, 211, 77, 0.8); }
+.lab-crate.is-right { z-index: 3; opacity: 0.2; transition: transform 0.26s ease-in, opacity 0.26s ease-in; }
+.lab-flash { top: 34%; white-space: nowrap; z-index: 4; }
+.lab-flash.is-good { color: #ffe27a; }
+.lab-bins { display: flex; gap: 10px; flex: none; padding: 4px 12px calc(env(safe-area-inset-bottom) + 14px); max-width: 1000px; width: 100%; box-sizing: border-box; margin: 0 auto; }
+.lab-bin { flex: 1 1 0; min-width: 0; min-height: 104px; padding: 18px 4px 8px; border: 4px solid #1d1b2a; border-radius: 8px 8px 26px 26px; color: #1d1b2a; font: inherit; font-weight: 700; font-size: clamp(15px, 3.6vw, 26px); line-height: 1.15;
+  cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: inset 0 10px 0 rgba(0, 0, 0, 0.35); }
+.lab-bin:active { transform: translateY(2px); }
+.lab-bin-1 { background: #5ab4e0; }
+.lab-bin-2 { background: #ff9d5c; }
+.lab-bin-3 { background: #c9a4ff; }
+.lab-bin.is-hit { animation: lab-hit 0.35s ease-out 0.15s; }
+@keyframes lab-hit { 40% { transform: scale(1.06, 0.92); } }
+.lab-bins.is-new .lab-bin { animation: lab-new 0.45s ease-out; }
+.lab-why { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: 12px; background: rgba(15, 25, 30, 0.72); overflow-y: auto; }
+.lab-why[hidden] { display: none; }
+.lab-why-card { width: min(480px, 100%); margin: 0; color: #1d2b3a; text-align: center; box-sizing: border-box; }
+.lab-why-card p { margin: 0 0 12px; }
+.lab-why-top { font-weight: 700; }
+.lab-why-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; font-size: 24px; font-weight: 700; }
+.lab-why-bin { padding: 3px 12px; border-radius: 10px; border: 3px solid #1d1b2a; color: #1d1b2a; font-size: 19px; }
+.lab-why-text { font-size: 19px; line-height: 1.45; }
+.lab-slips { text-align: left; }
+.lab-slips ul { margin: 4px 0 0; padding-left: 22px; }
+@media (min-width: 700px) and (min-height: 700px) {
+  .lab-belt { height: 186px; }
+  .lab-belt::before { height: 60px; }
+  .lab-crate { width: 220px; height: 116px; bottom: 56px; }
+  .lab-crate span { font-size: 25px; }
+}
+@media (max-height: 760px) { .lab-axel { width: 112px; height: 154px; margin-left: -56px; } .lab-bin { min-height: 84px; } }
+@media (max-height: 480px) { .lab-axel, .lab-streak { display: none; } .lab-stage { min-height: 100px; } .lab-belt { height: 104px; } .lab-belt::before { height: 28px; } .lab-crate { width: 210px; height: 68px; bottom: 26px; } .lab-crate span { font-size: 17px; } .lab-bin { min-height: 58px; padding: 12px 4px 6px; } .lab-title { font-size: 20px; } }
+@media (prefers-reduced-motion: reduce) { .lab-axel.hop, .lab-title.is-new, .lab-bins.is-new .lab-bin, .lab-bin.is-hit { animation: none; } }
