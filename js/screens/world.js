@@ -50,7 +50,7 @@ import { getOwnedItemIds } from '../data/avatar.js';
 import { renderCharacter } from '../avatar.js';
 import { dailyState, starsWaiting, collectTasks, nextMilestone, STREAK, handInLost, carrying, setCarrying, lostFor, DAILY_STARS, coinFor, coinFound, collectCoin, cheeseFor, cheeseSeen, collectCheese } from '../data/daily.js';
 import { localDay } from '../data/progress.js';
-import { nextLesson } from '../data/next-lesson.js';
+import { nextLesson, lessonRoomsDone } from '../data/next-lesson.js';
 import { bloomCount, lastSeenBloom, setSeenBloom } from '../data/bloom.js';
 import { canSpeak, speak } from '../engine/voice.js';
 import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, playRumble, playClink, playTwinkle, playGrow, playGloop, playPage, playJumble, playFlap, playClack, playShuffle, playFanfare, playTrickle, playSplash, playBell, playCoins, playTada, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
@@ -66,6 +66,8 @@ const greeted = new Set();
 
 // Plaza mini games a spot can start (the spot's `game` field names one).
 const GAMES = { fishing: playFishing, racer: playRacer, letters: playLetterRain, bear: playFlappyBear };
+// The games with a family leaderboard: the school map puts a joystick on their rooms.
+const ARCADE_GAMES = ['racer', 'letters', 'bear'];
 
 // Classroom stations a spot can open (the spot's `open` field names one) inside a learning
 // surface (`surface`). Each gets the child and { onBack, area } and shows the normal screens.
@@ -215,9 +217,38 @@ export async function showWorld(child, opts = {}) {
     const at = current.position();
     const rooms = MAP_ROOMS.filter((r) => ROOMS[r.id]).map((r) => {
       const dressed = dress(forChild(ROOMS[r.id]), { forMap: true });
-      return { ...r, picture: roomPicture(images, dressed), w: dressed.grid[0].length, h: dressed.grid.length, marks: [] };
+      return { ...r, picture: roomPicture(images, dressed), w: dressed.grid[0].length, h: dressed.grid.length };
     });
-    openMap({ rooms, here: { room: room.id, x: at.x, y: at.y }, look: renderCharacter(child.avatar), onGo: goToRoom });
+    const map = openMap({ rooms, here: { room: room.id, x: at.x, y: at.y }, look: renderCharacter(child.avatar), onGo: goToRoom, marks: mapMarks([]) });
+    // The map shows at once; then today's lessons and tasks are checked and the markers updated.
+    Promise.all([
+      nextLesson(child).catch(() => next),
+      lessonRoomsDone(child).catch(() => []),
+      dailyState(child.id, new Date(), { plaza: child.plaza_games_on !== false }),
+    ]).then(([n, done, state]) => {
+      if (!canvas.isConnected) return;
+      next = n;
+      if (!state.offline) daily = state; // offline: keep what was already known
+      showGuide();
+      map.setMarks(mapMarks(done));
+    }).catch(() => { /* the map works without markers */ });
+  }
+
+  // Which markers each room gets. Quiet hours hide the lesson and task ones, like the rest of the
+  // daily things. The cheese string has no room here, so the hunt is never given away.
+  function mapMarks(done) {
+    const marks = {};
+    const add = (id, m) => { marks[id] = [...(marks[id] || []), m]; };
+    for (const r of MAP_ROOMS) {
+      if (ROOMS[r.id] && (forChild(ROOMS[r.id]).spots || []).some((s) => ARCADE_GAMES.includes(s.game))) add(r.id, 'arcade');
+    }
+    if (inQuietHours(child)) return marks;
+    if (next) add(next.room, 'next');
+    for (const id of done) add(id, 'done');
+    if (daily && !daily.offline) {
+      for (const id of new Set(daily.tasks.filter((t) => !t.done && t.go).map((t) => t.go))) add(id, 'todo');
+    }
+    return marks;
   }
 
   function openMenu() {

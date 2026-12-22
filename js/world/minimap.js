@@ -22,6 +22,17 @@ const LAYOUTS = {
 };
 const LABEL_AT = { atrium: 10.5 };
 
+// The markers on a room's name, in the order they show, with the words for the key. 'next' is the
+// big arrow above the name; the others sit beside it.
+const svg = (inner) => `<svg viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
+const MARKS = {
+  next: ['Next lesson', svg('<path d="M8 2h8v10h6L12 23 2 12h6z" fill="#ffd65a" stroke="#1d1b2a" stroke-width="2" stroke-linejoin="round"/>')],
+  todo: ['Daily task', svg('<circle cx="12" cy="12" r="10.5" fill="#e0523f" stroke="#fff" stroke-width="2"/><path d="M12 5.5v8" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="12" cy="18" r="1.9" fill="#fff"/>')],
+  done: ['Lessons done today', svg('<circle cx="12" cy="12" r="10.5" fill="#2f9e58" stroke="#fff" stroke-width="2"/><path d="M7 12.5l3.5 3.5L17 9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')],
+  arcade: ['Arcade game', svg('<rect x="3" y="15" width="18" height="7" rx="2" fill="#7a4fd0" stroke="#1d1b2a" stroke-width="2"/><path d="M12 15V9" stroke="#8f8a9c" stroke-width="3"/><circle cx="12" cy="6" r="4.5" fill="#ff5a5a" stroke="#1d1b2a" stroke-width="2"/>')],
+};
+const mark = (id) => el('i', { class: `map-mark map-mark-${id}`, html: MARKS[id][1] });
+
 const CORRIDOR = '#b9a98c';
 const CORRIDOR_EDGE = '#ece9f3';
 
@@ -39,11 +50,12 @@ export function roomPicture(images, room) {
   return canvas;
 }
 
-// rooms: [{ id, name, colour, picture, w, h, marks }] (picture from roomPicture, w and h in tiles,
-// marks: list of marker elements for its name plaque). here: { room, x, y } where the child stands.
-// look: an element showing the child's character. onGo(id): go to a room (the map closes first).
-// key: [[marker element, words]] explaining the markers in use. Returns a function that closes the map.
-export function openMap({ rooms, here, look, onGo, key = [] }) {
+// rooms: [{ id, name, colour, picture, w, h }] (picture from roomPicture, w and h in tiles).
+// here: { room, x, y } where the child stands. look: an element showing the child's character.
+// onGo(id): go to a room (the map closes first). marks: { roomId: ['next', 'todo', ...] }.
+// Returns { close, setMarks(marks) }, so markers can arrive after the map is already showing.
+export function openMap({ rooms, here, look, onGo, marks = {} }) {
+  let shownMarks = marks;
   let done = false;
   const close = () => {
     if (done) return;
@@ -56,13 +68,18 @@ export function openMap({ rooms, here, look, onGo, key = [] }) {
   const canvas = el('canvas', { class: 'school-map-canvas', 'aria-hidden': 'true' });
   const layer = el('div', { class: 'school-map-layer' });
   const body = el('div', { class: 'school-map-body' }, canvas, layer);
-  const keyRow = el('div', { class: 'school-map-key' }, ...key.map(([mark, words]) => el('div', {}, mark, el('span', {}, words))));
+  const keyRow = el('div', { class: 'school-map-key' });
+  // The key lists only the markers that are on the map just now.
+  function showKey() {
+    const used = new Set(Object.values(shownMarks).flat());
+    keyRow.replaceChildren(...Object.keys(MARKS).filter((id) => used.has(id)).map((id) => el('div', {}, mark(id), el('span', {}, MARKS[id][0]))));
+  }
   const overlay = el('div', { class: 'overlay school-map', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'School map' },
     el('div', { class: 'school-map-head' },
       el('h2', {}, 'School map'),
       el('button', { class: 'world-btn', onclick: close }, 'Close')),
     body,
-    key.length ? keyRow : null);
+    keyRow);
 
   function go(id) {
     close();
@@ -123,10 +140,12 @@ export function openMap({ rooms, here, look, onGo, key = [] }) {
       const [fill, ink] = TAG_COLOURS[r.colour] || TAG_COLOURS.hall;
       const isHere = r.id === here.room;
       const ly = LABEL_AT[r.id] ?? r.h * 0.55;
+      const mine = Object.keys(MARKS).filter((id) => (shownMarks[r.id] || []).includes(id));
+      const words = mine.map((id) => MARKS[id][0].toLowerCase()).join(', ');
       const name = el('button', {
         class: 'school-map-name', style: `left:${left + (r.w * t) / 2}px;top:${top + ly * t}px;background:${fill};color:${ink}`,
-        'aria-label': isHere ? `${r.name}, you are here` : `Go to ${r.name}`, onclick: () => go(r.id),
-      }, el('span', {}, r.name), ...(r.marks || []).map((m) => m.cloneNode(true)));
+        'aria-label': `${isHere ? `${r.name}, you are here` : `Go to ${r.name}`}${words ? `: ${words}` : ''}`, onclick: () => go(r.id),
+      }, el('span', {}, r.name), ...mine.map(mark));
       layer.append(name);
       if (isHere && look) {
         const you = el('div', { class: 'school-map-you', style: `left:${left + (here.x + 0.5) * t}px;top:${top + (here.y + 1) * t}px`, 'aria-hidden': 'true' },
@@ -143,7 +162,14 @@ export function openMap({ rooms, here, look, onGo, key = [] }) {
   }
 
   document.body.append(overlay);
+  showKey();
   draw();
   window.addEventListener('resize', draw);
-  return close;
+  function setMarks(next) {
+    if (done) return;
+    shownMarks = next;
+    showKey();
+    draw();
+  }
+  return { close, setMarks };
 }
