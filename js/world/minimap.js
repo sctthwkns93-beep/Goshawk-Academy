@@ -1,19 +1,49 @@
-// The school map: a full screen picture of the room the child is in, with a button for every room so
-// a child can go straight there (Scott, 21 Dec 2026). Tapping a door on the picture works too.
-// Drawn from the room's grid, props and tagged spots, so it follows any change to a room.
-import { TAG_COLOURS } from './engine.js';
+// The school map (Scott, 22 Dec 2026; design in the project doc app/map-design.md): the whole school
+// on one screen, every room a small picture of the real room drawn by the game itself, joined by
+// corridors. Tap a room (or its name) to go straight there. The child's own character shows where
+// they are standing. Markers (next lesson, daily tasks, lessons done, arcade games) sit on the names.
+import { createWorld, TAG_COLOURS } from './engine.js';
 import { el, openPopup } from '../ui.js';
-import { PROPS, TILE } from './sprites.js';
+import { TILE } from './sprites.js';
 
-// The same colours as the door signs, so a new kind of room is right on both.
-const coloursFor = (spot) => TAG_COLOURS[spot.colour] || TAG_COLOURS.hall;
+// Where each room sits, in tiles, with the hall's top left corner at 0, 0. Wide screens and upright
+// screens (phones, an upright iPad) have their own layout so the rooms stay big enough to tap.
+// label: tiles down from the room's top for its name (otherwise just past the middle).
+// A NEW ROOM needs a place in both layouts and corridors joining it to the hall.
+const LAYOUTS = {
+  wide: {
+    rooms: { atrium: [0, 0], verbshire: [5, -17], trophy: [-25, -26], bathroom: [33, -16], sumerset: [-25, 6], fossil_falls: [45, 6] },
+    corridors: [[-12, -2, 2, 2], [-12, 0, 29, 2], [16, 0, 2, 4], [20, -2, 2, 2], [45, -2, 2, 2], [25, 0, 22, 2], [25, 0, 2, 4], [-3, 13, 4, 2], [41, 13, 4, 2]],
+  },
+  tall: {
+    rooms: { atrium: [0, 0], verbshire: [6, -44], trophy: [-9, -26], bathroom: [24, -16], sumerset: [-7, 29], fossil_falls: [24, 29] },
+    corridors: [[20, -29, 2, 29], [4, -2, 2, 2], [4, 0, 14, 2], [16, 0, 2, 4], [36, -2, 2, 2], [25, 0, 13, 2], [25, 0, 2, 4], [3, 15, 2, 14], [38, 15, 2, 14]],
+  },
+};
+const LABEL_AT = { atrium: 10.5 };
 
-// at: the tile the character is standing on. rooms: [{ id, name, colour }] to offer, onGo(id): what a
-// room button does (the map closes first). Returns a function that closes the map.
-export function openMap(room, at, { rooms = [], onGo = null } = {}) {
-  const canvas = el('canvas', { class: 'world-map-canvas', role: 'img' });
-  const places = (room.spots || []).filter((s) => s.tag);
-  canvas.setAttribute('aria-label', `Map of ${room.name}. Places: ${places.map((s) => s.tag).join(', ')}.`);
+const CORRIDOR = '#b9a98c';
+const CORRIDOR_EDGE = '#ece9f3';
+
+// The picture of a room: drawn once by the game engine, with nobody walking about.
+export function roomPicture(images, room) {
+  const canvas = document.createElement('canvas');
+  const still = {
+    ...room,
+    daylight: false,
+    outlines: null,
+    // Door signs are replaced by the map's own name plaques, and nothing glows.
+    spots: (room.spots || []).map((s) => ({ ...s, sign: null, tag: null, glow: false })),
+  };
+  createWorld(canvas, images, still, { tour: true, picture: true });
+  return canvas;
+}
+
+// rooms: [{ id, name, colour, picture, w, h, marks }] (picture from roomPicture, w and h in tiles,
+// marks: list of marker elements for its name plaque). here: { room, x, y } where the child stands.
+// look: an element showing the child's character. onGo(id): go to a room (the map closes first).
+// key: [[marker element, words]] explaining the markers in use. Returns a function that closes the map.
+export function openMap({ rooms, here, look, onGo, key = [] }) {
   let done = false;
   const close = () => {
     if (done) return;
@@ -23,100 +53,97 @@ export function openMap(room, at, { rooms = [], onGo = null } = {}) {
     overlay.remove();
   };
   const forget = openPopup(close);
-  const overlay = el('div', { class: 'overlay world-map', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Map' },
-    el('div', { class: 'world-map-head' },
-      el('h2', {}, room.name),
+  const canvas = el('canvas', { class: 'school-map-canvas', 'aria-hidden': 'true' });
+  const layer = el('div', { class: 'school-map-layer' });
+  const body = el('div', { class: 'school-map-body' }, canvas, layer);
+  const keyRow = el('div', { class: 'school-map-key' }, ...key.map(([mark, words]) => el('div', {}, mark, el('span', {}, words))));
+  const overlay = el('div', { class: 'overlay school-map', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'School map' },
+    el('div', { class: 'school-map-head' },
+      el('h2', {}, 'School map'),
       el('button', { class: 'world-btn', onclick: close }, 'Close')),
-    el('div', { class: 'world-map-body' }, canvas),
-    onGo ? el('div', { class: 'world-map-go', role: 'group', 'aria-label': 'Go to a room' }, ...rooms.map((r) => {
-      const [fill, ink] = coloursFor(r);
-      const here = r.id === room.id;
-      return el('button', { class: 'world-map-room', style: `background:${fill};color:${ink}`, disabled: here, onclick: () => go(r.id) }, here ? `${r.name} (here)` : r.name);
-    })) : null,
-    el('p', { class: 'world-map-key' }, el('span', { class: 'world-map-dot', 'aria-hidden': 'true' }), 'You are here'));
+    body,
+    key.length ? keyRow : null);
 
-  function go(id) { close(); onGo(id); }
-  if (onGo) {
-    canvas.addEventListener('click', (e) => {
-      const r = canvas.getBoundingClientRect();
-      const x = ((e.clientX - r.left) / r.width) * room.grid[0].length;
-      const y = ((e.clientY - r.top) / r.height) * room.grid.length;
-      // Within two tiles of a door or its name, which is drawn just below it.
-      const door = places.filter((s) => s.go).map((s) => ({ s, d: Math.hypot(x - (s.x + s.w / 2), y - (s.y + s.h)) }))
-        .sort((a, b) => a.d - b.d)[0];
-      if (door && door.d < 2.5) go(door.s.go);
-    });
+  function go(id) {
+    close();
+    if (id !== here.room) onGo(id);
   }
 
-  function draw() { drawMap(canvas, room, at, canvas.parentElement.getBoundingClientRect()); }
+  // Tapping a room picture: where each one was drawn, in screen pixels.
+  let placed = [];
+  layer.addEventListener('click', (e) => {
+    if (e.target !== layer) return;
+    const r = layer.getBoundingClientRect();
+    const hit = placed.find((p) => e.clientX >= r.left + p.left && e.clientX <= r.left + p.left + p.width
+      && e.clientY >= r.top + p.top && e.clientY <= r.top + p.top + p.height);
+    if (hit) go(hit.id);
+  });
+
+  function draw() {
+    const box = body.getBoundingClientRect();
+    const layout = box.height > box.width * 1.05 ? LAYOUTS.tall : LAYOUTS.wide;
+    const shown = rooms.filter((r) => layout.rooms[r.id]);
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -Infinity;
+    let y1 = -Infinity;
+    for (const r of shown) {
+      const [x, y] = layout.rooms[r.id];
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y);
+      x1 = Math.max(x1, x + r.w); y1 = Math.max(y1, y + r.h);
+    }
+    const t = Math.min(box.width / (x1 - x0), box.height / (y1 - y0)); // screen pixels per tile
+    const ox = (box.width - (x1 - x0) * t) / 2 - x0 * t;
+    const oy = (box.height - (y1 - y0) * t) / 2 - y0 * t;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(box.width * dpr);
+    canvas.height = Math.round(box.height * dpr);
+    canvas.style.width = `${box.width}px`;
+    canvas.style.height = `${box.height}px`;
+    const g = canvas.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Corridors: a pale edge, then the floor.
+    for (const [k, colour] of [[0.35, CORRIDOR_EDGE], [0, CORRIDOR]]) {
+      g.fillStyle = colour;
+      for (const [x, y, w, h] of layout.corridors) g.fillRect(ox + (x - k) * t, oy + (y - k) * t, (w + 2 * k) * t, (h + 2 * k) * t);
+    }
+    // Rooms: shrunk smoothly when smaller than the art, kept crisp when bigger.
+    g.imageSmoothingEnabled = t < TILE * 2;
+    g.imageSmoothingQuality = 'high';
+    placed = [];
+    layer.replaceChildren();
+    const small = t < 9;
+    overlay.classList.toggle('school-map-small', small);
+    for (const r of shown) {
+      const [x, y] = layout.rooms[r.id];
+      const left = ox + x * t;
+      const top = oy + y * t;
+      g.drawImage(r.picture, left, top, r.w * t, r.h * t);
+      placed.push({ id: r.id, left, top, width: r.w * t, height: r.h * t });
+      const [fill, ink] = TAG_COLOURS[r.colour] || TAG_COLOURS.hall;
+      const isHere = r.id === here.room;
+      const ly = LABEL_AT[r.id] ?? r.h * 0.55;
+      const name = el('button', {
+        class: 'school-map-name', style: `left:${left + (r.w * t) / 2}px;top:${top + ly * t}px;background:${fill};color:${ink}`,
+        'aria-label': isHere ? `${r.name}, you are here` : `Go to ${r.name}`, onclick: () => go(r.id),
+      }, el('span', {}, r.name), ...(r.marks || []).map((m) => m.cloneNode(true)));
+      layer.append(name);
+      if (isHere && look) {
+        const you = el('div', { class: 'school-map-you', style: `left:${left + (here.x + 0.5) * t}px;top:${top + (here.y + 1) * t}px`, 'aria-hidden': 'true' },
+          el('b', {}, 'You'), look);
+        layer.append(you);
+        // If the name and "You" overlap, lift the name clear above the character.
+        const a = name.getBoundingClientRect();
+        const b = you.getBoundingClientRect();
+        if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) {
+          name.style.top = `${parseFloat(name.style.top) - (a.bottom - b.top) - 4}px`;
+        }
+      }
+    }
+  }
 
   document.body.append(overlay);
   draw();
   window.addEventListener('resize', draw);
   return close;
-}
-
-// Draws the map of a room on a canvas that fits inside box ({ width, height }).
-// small: the little copy in the school Menu (smaller names).
-export function drawMap(canvas, room, at, box, { small = false } = {}) {
-  const places = (room.spots || []).filter((s) => s.tag);
-  const W = room.grid[0].length;
-  const H = room.grid.length;
-  const t = Math.min(box.width / W, box.height / H, small ? 24 : 36); // screen pixels per tile
-  const dpr = window.devicePixelRatio || 1;
-  canvas.style.width = `${W * t}px`;
-  canvas.style.height = `${H * t}px`;
-  canvas.width = Math.round(W * t * dpr);
-  canvas.height = Math.round(H * t * dpr);
-  const g = canvas.getContext('2d');
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const block = (x, y, w, h, colour) => { g.fillStyle = colour; g.fillRect(x * t, y * t, w * t + 0.5, h * t + 0.5); };
-
-  room.grid.forEach((row, y) => [...row].forEach((c, x) => {
-    if (c === '.' || c === 'D') block(x, y, 1, 1, '#f1e9d8');
-    else if (c === 'W') block(x, y, 1, 1, '#9d93ad');
-  }));
-  // Furniture as simple blocks on the tiles it takes up; the pond in blue.
-  for (const p of room.props || []) {
-    const def = PROPS[p.name];
-    if (!def) continue;
-    const [bw, bh] = def.block;
-    if (!bw || !bh || def.layer === 'wall') continue;
-    const th = Math.ceil(def.h / TILE);
-    block(p.x, p.y + th - bh, bw, bh, p.name === 'pond' ? '#6fc3e8' : '#cfc2a8');
-  }
-
-  // Names, kept inside the map.
-  const size = small ? Math.max(8, Math.min(12, t * 1.2)) : Math.max(12, Math.min(18, t * 0.9));
-  g.font = `700 ${size}px Lexend, system-ui, sans-serif`;
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  for (const s of places) {
-    const [fill, ink] = coloursFor(s);
-    block(s.x, s.y, s.w, s.h, fill);
-    const w = g.measureText(s.tag).width + 12;
-    const h = size + 8;
-    const x = Math.max(w / 2, Math.min(W * t - w / 2, (s.x + s.w / 2) * t));
-    // Just below the spot, or above it near the bottom edge.
-    let y = (s.y + s.h) * t + h / 2 + 2;
-    if (y > H * t - h / 2) y = s.y * t - h / 2 - 2;
-    g.fillStyle = fill;
-    g.strokeStyle = '#1d1b2a';
-    g.lineWidth = 2;
-    g.beginPath();
-    if (g.roundRect) g.roundRect(x - w / 2, y - h / 2, w, h, 6); else g.rect(x - w / 2, y - h / 2, w, h);
-    g.fill();
-    g.stroke();
-    g.fillStyle = ink;
-    g.fillText(s.tag, x, y + 1);
-  }
-
-  // You are here.
-  g.beginPath();
-  g.arc((at.x + 0.5) * t, (at.y + 0.5) * t, Math.max(6, t * 0.6), 0, Math.PI * 2);
-  g.fillStyle = '#e0523f';
-  g.fill();
-  g.lineWidth = 3;
-  g.strokeStyle = '#ffffff';
-  g.stroke();
 }

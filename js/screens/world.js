@@ -20,7 +20,7 @@ import { ALBUM_STARS } from '../balance.js';
 import { getEarnedBadges, getStarBalance, buyItem } from '../data/rewards.js';
 import { checkBadges } from '../data/badge-check.js';
 import { badgeMedal } from './badge-popup.js';
-import { openMap } from '../world/minimap.js';
+import { openMap, roomPicture } from '../world/minimap.js';
 import { openWorldMenu, starCount } from '../world/menu.js';
 import { showTour } from './tour.js';
 import { playFishing } from './fishing.js';
@@ -47,6 +47,7 @@ import { icon } from '../icons.js';
 import { inQuietHours } from '../data/usage.js';
 import { decorItem, decorFor, decorShopId, dormOf, placedProps, placeItem, saveDorm, PETS, petShopId, petsOf, cleanPetName, addPet, petNpcs, petCareStar } from '../data/dorm.js';
 import { getOwnedItemIds } from '../data/avatar.js';
+import { renderCharacter } from '../avatar.js';
 import { dailyState, starsWaiting, collectTasks, nextMilestone, STREAK, handInLost, carrying, setCarrying, lostFor, DAILY_STARS, coinFor, coinFound, collectCoin, cheeseFor, cheeseSeen, collectCheese } from '../data/daily.js';
 import { localDay } from '../data/progress.js';
 import { nextLesson } from '../data/next-lesson.js';
@@ -55,6 +56,7 @@ import { canSpeak, speak } from '../engine/voice.js';
 import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, playRumble, playClink, playTwinkle, playGrow, playGloop, playPage, playJumble, playFlap, playClack, playShuffle, playFanfare, playTrickle, playSplash, playBell, playCoins, playTada, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
 
 // The Map button's picture: a pixel pin over a map tile (16 x 16, drawn in code).
+const MENU_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="12" height="2" fill="#fff"/><rect x="2" y="7" width="12" height="2" fill="#fff"/><rect x="2" y="11" width="12" height="2" fill="#fff"/></svg>';
 const MAP_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="7" width="14" height="8" fill="#1d1b2a"/><rect x="2" y="8" width="12" height="6" fill="#6bbf59"/><rect x="2" y="10" width="12" height="1" fill="#4a9a45"/><rect x="6" y="8" width="1" height="6" fill="#4a9a45"/><rect x="10" y="8" width="1" height="6" fill="#4a9a45"/><rect x="10" y="12" width="4" height="2" fill="#6fc3e8"/><rect x="5" y="1" width="6" height="1" fill="#1d1b2a"/><rect x="4" y="2" width="8" height="5" fill="#1d1b2a"/><rect x="5" y="7" width="6" height="1" fill="#1d1b2a"/><rect x="6" y="8" width="4" height="1" fill="#1d1b2a"/><rect x="7" y="9" width="2" height="1" fill="#1d1b2a"/><rect x="5" y="2" width="6" height="1" fill="#e0523f"/><rect x="5" y="3" width="6" height="3" fill="#e0523f"/><rect x="6" y="6" width="4" height="1" fill="#e0523f"/><rect x="7" y="7" width="2" height="1" fill="#e0523f"/><rect x="6" y="3" width="2" height="2" fill="#ffffff"/></svg>';
 
 // Which fact each object shows next (kept while the app is open, so tapping again moves on).
@@ -167,7 +169,10 @@ export async function showWorld(child, opts = {}) {
   // The Menu (bottom left): small map, stars, weekly flame, time left, room sounds, Settings and
   // Switch profile (js/world/menu.js). Room sounds are this device only; the family setting still applies.
   const menuBtn = el('button', { class: 'world-btn world-map-btn world-menu-btn', 'aria-label': 'Menu', onclick: openMenu },
-    el('span', { class: 'world-map-icon', 'aria-hidden': 'true', html: MAP_ICON }), el('span', { class: 'world-menu-word' }, 'Menu'));
+    el('span', { class: 'world-map-icon', 'aria-hidden': 'true', html: MENU_ICON }), el('span', { class: 'world-menu-word' }, 'Menu'));
+  // The school map (js/world/minimap.js), just above the Menu: one tap to see every room and go there.
+  const mapBtn = el('button', { class: 'world-btn world-map-btn world-map-open', 'aria-label': 'School map', onclick: () => showMap() },
+    el('span', { class: 'world-map-icon', 'aria-hidden': 'true', html: MAP_ICON }), el('span', { class: 'world-menu-word' }, 'Map'));
   // The next lesson (js/data/next-lesson.js): a button that walks the child to it, room by room, and a
   // gold arrow over the way there. Tapping the floor takes over again.
   let next = null;
@@ -203,15 +208,26 @@ export async function showWorld(child, opts = {}) {
 
   const hud = el('div', { class: 'world-hud' }, title, nextBtn, starChip);
 
+  // The whole school map. Each room is drawn as it is for this child (dorm decorations and pets,
+  // trophies), but never today's hidden things: the cheese string, treasures, coin or lost property.
+  function showMap() {
+    if (!current || busy) return;
+    const at = current.position();
+    const rooms = MAP_ROOMS.filter((r) => ROOMS[r.id]).map((r) => {
+      const dressed = dress(forChild(ROOMS[r.id]), { forMap: true });
+      return { ...r, picture: roomPicture(images, dressed), w: dressed.grid[0].length, h: dressed.grid.length, marks: [] };
+    });
+    openMap({ rooms, here: { room: room.id, x: at.x, y: at.y }, look: renderCharacter(child.avatar), onGo: goToRoom });
+  }
+
   function openMenu() {
     if (!current || busy) return;
     const here = current.position();
     const where = { room: room.id, entry: { x: here.x, y: here.y, dir: 'down' } };
     openWorldMenu({
-      child, room: dress(room), at: here,
+      child,
       soundOn: worldSoundsOn,
       onSound: () => setWorldSounds(!worldSoundsOn()),
-      onMap: () => { if (current && !busy) openMap(dress(room), current.position(), { rooms: MAP_ROOMS, onGo: goToRoom }); },
       // The tour again (it can be skipped this time), then back to where the child was standing.
       onTour: () => {
         stopHere();
@@ -261,7 +277,7 @@ export async function showWorld(child, opts = {}) {
     el('span', {}, 'Tap a glowing outline to decorate'),
     el('button', { class: 'world-btn dorm-done', onclick: () => stopDecorating() }, 'Done'));
 
-  show(backTo(el('div', { class: 'world' }, canvas, hud, menuBtn, action, decorBar, fade), askLeave));
+  show(backTo(el('div', { class: 'world' }, canvas, hud, mapBtn, menuBtn, action, decorBar, fade), askLeave));
 
   // The Interact button shows what the nearby thing does.
   function setNear(spot) {
@@ -479,7 +495,8 @@ export async function showWorld(child, opts = {}) {
   // The room as this child sees it today: the lost item where it is waiting, the reception desk
   // when it is being carried, a "!" on the board when there is something new. All of it is
   // hidden in quiet hours.
-  function dress(r0) {
+  // forMap: for the school map, leaving out today's hidden things and Decorate mode.
+  function dress(r0, { forMap = false } = {}) {
     let r = r0;
     // The dorm: the child's placed decorations, and the outlines in Decorate mode.
     if (r.decor) {
@@ -496,10 +513,10 @@ export async function showWorld(child, opts = {}) {
         if (pets.some((p) => p.species === 'fish')) extra.push({ name: 'fish_tank_0', x: pl.tank.x, y: pl.tank.y });
         r = { ...r, npcs: [...(r.npcs || []), ...pets], props: [...r.props, ...extra] };
       }
-      if (decorating) r = { ...r, outlines: r.decor };
+      if (decorating && !forMap) r = { ...r, outlines: r.decor };
     }
     // Today's secret cheese string, if it is hidden in this room and not found yet.
-    if (cheeseHidden() && !inQuietHours(child)) {
+    if (!forMap && cheeseHidden() && !inQuietHours(child)) {
       const c = cheeseFor(localDay());
       if (c.room === r.id) {
         // The picture is 22 pixels tall (two tiles), so it is placed one tile up to sit on its tile.
@@ -508,7 +525,7 @@ export async function showWorld(child, opts = {}) {
       }
     }
     // A lost treasure, if one is waiting in this room.
-    const hiding = treasureHere(r.id);
+    const hiding = !forMap && treasureHere(r.id);
     if (hiding) {
       r = { ...r, props: [...r.props, { name: 'treasure_glow', x: hiding.x, y: hiding.y, ox: -8, oy: -14 }],
         spots: [...(r.spots || []), { id: 'treasure', x: hiding.x, y: hiding.y, w: 1, h: 1, label: 'See what is sparkling', treasure: true }] };
@@ -516,7 +533,7 @@ export async function showWorld(child, opts = {}) {
     if (r.id === 'trophy') {
       r = { ...r, props: [...r.props, ...(earned ? trophyProps(earned) : []), ...museumProps(museum)] };
       // Today's gold coin, if not found yet (hidden in quiet hours, like the other daily things).
-      if (coinHidden && !inQuietHours(child)) {
+      if (!forMap && coinHidden && !inQuietHours(child)) {
         const at = coinFor(localDay());
         r = { ...r, props: [...r.props, { name: 'gold_coin', x: at.x, y: at.y, ox: 0, oy: -4 }], spots: [...r.spots, { id: 'coin', x: at.x, y: at.y, w: 1, h: 1, label: 'Pick up the gold coin', coin: true }] };
       }
@@ -528,7 +545,7 @@ export async function showWorld(child, opts = {}) {
         : r.life;
       r = { ...r, props: [...r.props, ...steps.flatMap((b) => b.props || [])], life };
     }
-    if (!r.daily) return r;
+    if (!r.daily || forMap) return r;
     const board = (r.spots || []).filter((s) => s.daily === 'board');
     const others = (r.spots || []).filter((s) => !s.daily);
     if (inQuietHours(child)) return { ...r, spots: others };

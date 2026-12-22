@@ -1,8 +1,7 @@
-// The school Menu (bottom left button): a small map of the room, the daily streak flame, minutes left today (with a time limit), room sounds, Settings and Switch profile.
+// The school Menu (bottom left button): the daily streak flame, minutes left today (with a time limit), room sounds, Settings and Switch profile.
 // Replaces the old Home screen (retired in Part F, 19 Dec 2026).
 import { el, openPopup } from '../ui.js';
 import { icon } from '../icons.js';
-import { drawMap } from './minimap.js';
 import { cachedStars, getStarBalance } from '../data/rewards.js';
 import { daysThisWeek, weekStart } from '../data/badge-check.js';
 import { localDay } from '../data/progress.js';
@@ -42,10 +41,10 @@ export function starCount(child) {
   return span;
 }
 
-// room: the dressed room, at: the tile the character stands on.
 // soundOn(), onSound(): read and flip the room sounds setting.
-// onMap, onTour, onSettings, onSwitch: what the buttons do (the menu closes first).
-export function openWorldMenu({ child, room, at, soundOn, onSound, onMap, onTour, onSettings, onSwitch }) {
+// onTour, onSettings, onSwitch: what the buttons do (the menu closes first). The map has its own
+// button since 22 Dec 2026.
+export function openWorldMenu({ child, soundOn, onSound, onTour, onSettings, onSwitch }) {
   let done = false;
   const close = () => {
     if (done) return;
@@ -55,11 +54,6 @@ export function openWorldMenu({ child, room, at, soundOn, onSound, onMap, onTour
   };
   const forget = openPopup(close);
   const after = (fn) => () => { close(); fn(); };
-
-  // Small map: tap it for the full screen map.
-  const canvas = el('canvas', { class: 'wm-map-canvas', 'aria-hidden': 'true' });
-  const mapBox = el('button', { class: 'wm-map', 'aria-label': `Open the map of ${room.name}`, onclick: after(onMap) },
-    canvas, el('span', { class: 'wm-map-hint' }, 'Tap to go to a room'));
 
   const timeLeft = el('p', { class: 'time-left wm-time' });
   if (child.daily_limit_minutes) {
@@ -80,7 +74,6 @@ export function openWorldMenu({ child, room, at, soundOn, onSound, onMap, onTour
     el('div', { class: 'wm-head' },
       el('h2', {}, 'Menu'),
       el('button', { class: 'world-btn', onclick: close }, 'Close')),
-    mapBox,
     el('div', { class: 'wm-stats' }, weekFlame(child)),
     timeLeft,
     soundBtn,
@@ -90,7 +83,5 @@ export function openWorldMenu({ child, room, at, soundOn, onSound, onMap, onTour
   );
   const overlay = el('div', { class: 'wm-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu', onclick: (e) => { if (e.target === overlay) close(); } }, panel);
   document.body.append(overlay);
-  const box = mapBox.getBoundingClientRect();
-  drawMap(canvas, room, at, { width: box.width - 16, height: box.height - 34 }, { small: true });
   return close;
 }

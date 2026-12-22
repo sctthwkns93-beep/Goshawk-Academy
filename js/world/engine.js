@@ -60,7 +60,9 @@ const isFloor = (c) => c === '.' || c === 'D';
 // tour: true is the intro tour's camera-only mode (js/screens/tour.js): no character is drawn, taps
 // do nothing, and aim(x, y) points the camera (world pixels). zoom (tour only) shows the room
 // closer (above 1) or further away (below 1) than usual.
-export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry, onSplash, onWater, onPet, quiet, tour = false, zoom = 1 } = {}) {
+// picture: true draws the whole room once as a still picture (2 canvas pixels per art pixel, see-through
+// outside the walls) and stops; the school map uses it. Use it with tour: true.
+export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry, onSplash, onWater, onPet, quiet, tour = false, zoom = 1, picture = false } = {}) {
   const W = room.grid[0].length;
   const H = room.grid.length;
   const ctx = canvas.getContext('2d');
@@ -115,7 +117,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry
   function drawBackground(g) {
     g.imageSmoothingEnabled = false;
     g.fillStyle = OUTSIDE;
-    g.fillRect(0, 0, W * TILE, H * TILE);
+    if (!picture) g.fillRect(0, 0, W * TILE, H * TILE);
     const wall = WALLS[room.wall];
     // A room can lay a different floor in parts of it (room.floorAreas: x, y, w, h, floor),
     // for example paving in the Science room greenhouse.
@@ -604,7 +606,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = OUTSIDE;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (picture) ctx.clearRect(0, 0, canvas.width, canvas.height); else ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(pixel, 0, 0, pixel, -cam.x * pixel, -cam.y * pixel);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(background, 0, 0);
@@ -1496,10 +1498,20 @@ export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry
   const listeners = [['pointerdown', onDown], ['pointermove', onMove], ['pointerup', onUp], ['pointercancel', onUp], ['touchend', noGhost]];
 
   const observer = new ResizeObserver(resize);
-  observer.observe(canvas);
-  if (!tour) for (const [type, fn] of listeners) canvas.addEventListener(type, fn, { passive: false });
-  resize();
-  requestAnimationFrame((t) => { last = t; frame(t); });
+  if (picture) {
+    pixel = 2;
+    canvas.width = W * TILE * pixel;
+    canvas.height = H * TILE * pixel;
+    viewW = W * TILE;
+    viewH = H * TILE;
+    draw();
+    running = false;
+  } else {
+    observer.observe(canvas);
+    if (!tour) for (const [type, fn] of listeners) canvas.addEventListener(type, fn, { passive: false });
+    resize();
+    requestAnimationFrame((t) => { last = t; frame(t); });
+  }
 
   function stop() {
     running = false;
