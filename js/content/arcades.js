@@ -35,6 +35,7 @@ export const ARCADES = {
     title: 'Hall Arcade', colour: 'arcade',
     games: [
       { key: 'bear', name: 'Flappy Bear', text: 'Tap to lift the bear\'s balloon, and fly between the trees and the beehives.', board: true },
+      { key: 'dash', name: 'Corridor Dash', text: 'Run down the corridor. Tap to jump over the bags, the buckets and the cat, and grab gold stars.', board: true },
     ],
   },
 };

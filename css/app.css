@@ -1219,3 +1219,21 @@ button.star-chip { cursor: pointer; }
   .cab-game { font-size: 15px; padding: 4px 9px; }
   .cab-cup svg { width: 18px; height: 18px; }
 }
+
+/* Corridor Dash (js/screens/corridor-dash.js, 22 Dec 2026). Shares its layout with Flappy Bear (.bear). */
+.screen.dash { background: #f3ead6; }
+.dash-hearts { position: absolute; right: calc(env(safe-area-inset-right) + 14px); top: calc(env(safe-area-inset-top) + 14px); display: flex; gap: 6px; padding: 7px 10px; border-radius: 999px; background: rgba(29, 27, 42, 0.65); pointer-events: none; }
+.dash-hearts[hidden] { display: none; }
+.dash-heart { display: block; width: 28px; height: 26px; }
+.dash-heart svg { display: block; width: 100%; height: 100%; }
+.dash-heart .edge { fill: #1d1b2a; }
+.dash-heart .fill { fill: #ff5a6e; }
+.dash-heart.is-gone .fill { fill: #5b5670; }
+.dash .bear-hint { top: 40%; }
+@media (max-width: 480px) { .dash .bear-target { left: 50%; top: calc(env(safe-area-inset-top) + 64px); } .dash .bear-score { top: calc(env(safe-area-inset-top) + 100px); font-size: 58px; } .dash-heart { width: 24px; height: 22px; } }
+@media (max-height: 480px) { .dash .bear-score { top: calc(env(safe-area-inset-top) + 48px); font-size: 44px; } .dash .bear-hint { font-size: 26px; } }
+/* Arcade menu on narrow screens: never taller than the picture's own shape, so nothing is cropped off. */
+@media (max-width: 700px) {
+  .cab-about { justify-content: center; }
+  .cab-shot { max-height: calc((100vw - 52px) * 0.75); }
+}

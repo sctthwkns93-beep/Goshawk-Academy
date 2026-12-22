@@ -10,6 +10,7 @@ import { leaderboard, thisWeek } from '../data/arcade.js';
 import { readRaces, bestRace } from '../data/racer.js';
 import { readGoes, bestGo } from '../data/letter-rain.js';
 import { readLabGoes, bestLab } from '../data/lab-rush.js';
+import { readDashes, bestDash } from '../data/corridor-dash.js';
 import { readFlights, bestFlight } from '../data/flappy-bear.js';
 import { timeText as raceTime } from '../content/racer.js';
 import { ARCADES, gamesOn } from '../content/arcades.js';
@@ -19,6 +20,7 @@ import { playRacer } from './racer.js';
 import { playLetterRain } from './letter-rain.js';
 import { playLabRush } from './lab-rush.js';
 import { playFlappyBear } from './flappy-bear.js';
+import { playCorridorDash } from './corridor-dash.js';
 import { MATHS_SWOOP, playSwoop } from './maths/games/swoop.js';
 import { showPairsStart, MATHS_PAIRS } from './maths/games/pairs.js';
 import { MATHS_NEST, playNest, bestText } from './maths/games/nest.js';
@@ -70,6 +72,7 @@ const PLAY = {
   letters: family(playLetterRain, readGoes, bestGo, (g) => count(g.score, 'point')),
   lab: family(playLabRush, readLabGoes, bestLab, (g) => count(g.score, 'point')),
   bear: family(playFlappyBear, readFlights, bestFlight, (g) => count(g.score, 'tree')),
+  dash: family(playCorridorDash, readDashes, bestDash, (g) => count(g.score, 'point')),
   maths_swoop: swoop(MATHS_SWOOP), maths_pairs: pairs(MATHS_PAIRS), maths_nest: nest(MATHS_NEST),
   english_swoop: swoop(ENGLISH_SWOOP), english_pairs: pairs(ENGLISH_PAIRS), english_nest: nest(ENGLISH_NEST),
   science_swoop: swoop(SCIENCE_SWOOP), science_pairs: pairs(SCIENCE_PAIRS), science_nest: nest(SCIENCE_NEST),

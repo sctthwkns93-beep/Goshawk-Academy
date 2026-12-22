@@ -91,6 +91,7 @@ const NAMES = {
   game_letters: 'Letter Rain',
   game_lab: 'Lab Rush',
   game_bear: 'Flappy Bear',
+  game_dash: 'Corridor Dash',
   english_quickfire: 'English quick-fire',
   science_quickfire: 'Science quick-fire',
   qotd: 'Maths question of the day',
@@ -186,7 +187,7 @@ export function scoreText(s) {
   if (a === 'game_swoop' || a === 'quickfire' || a === 'english_quickfire' || a === 'science_quickfire') return `${s.correct} right`;
   if (a === 'game_pairs') return s.finished ? `${s.turns} turns` : `${s.correct} of 6 pairs`;
   if (a === 'game_bear') return `${s.score || 0} ${Number(s.score) === 1 ? 'tree' : 'trees'}`;
-  if (a === 'game_letters' || a === 'game_lab') return `${s.score || 0} ${Number(s.score) === 1 ? 'point' : 'points'}`;
+  if (a === 'game_letters' || a === 'game_lab' || a === 'game_dash') return `${s.score || 0} ${Number(s.score) === 1 ? 'point' : 'points'}`;
   if (a === 'game_racer') return s.finished === 'true' || s.finished === true ? `Finished in ${Number(s.seconds).toFixed(1)} s` : 'Stopped early';
   if (a === 'game_fishing') return `${s.fish || 0} fish${Number(s.supplies) > 0 ? `, ${s.supplies} new ${Number(s.supplies) === 1 ? 'supply' : 'supplies'}` : ''}`;
   // Question of the day (Maths 'qotd', Science 'science_qotd', English 'english_qotd'): one question, right or not.
