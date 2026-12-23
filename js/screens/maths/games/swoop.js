@@ -1,7 +1,8 @@
 // Goshawk Swoop: a sum at the top, answers float across the sky, tap the right one.
 // 60 seconds, personal best. Uses quick-fire mixed questions at the child's level (adaptive).
 // A wrong tap wobbles and pops that answer; the sum stays so the child can find the right one.
-// It still scores, but counts as wrong for the difficulty level.
+// It still scores, but counts as wrong for the difficulty level. Each wrong tap costs 2 seconds, so
+// tapping everything does not pay (Scott, 23 Dec 2026).
 import { el, show, screen, backTo } from '../../../ui.js';
 import { icon } from '../../../icons.js';
 import { applyTheme, themeKey } from '../../../themes.js';
@@ -17,6 +18,7 @@ import { END_MESSAGES } from '../../../data/feedback-messages.js';
 import { showLoading, savedLevel, gameSession, confirmStop, showGameEnd, bestLine, familyLines, guarded } from './kit.js';
 
 export const SWOOP_SECONDS = 60;
+const PENALTY_MS = 2000; // a wrong tap
 
 // The Maths version. English passes its own settings (js/screens/english/games.js).
 // question(level, child) returns a question with options: the right answer plus 3 wrong ones.
@@ -197,6 +199,11 @@ async function playSwoopNow(child, { best, onExit, game = MATHS_SWOOP }) {
     b.btn.setAttribute('aria-disabled', 'true');
     playWrong();
     setTimeout(() => b.btn.remove(), 500);
+    timeLeft -= PENALTY_MS;
+    const minus = el('span', { class: 'swoop-minus', role: 'status' }, '-2 seconds');
+    sky.querySelectorAll('.swoop-minus').forEach((n) => n.remove());
+    sky.append(minus);
+    setTimeout(() => minus.remove(), 900);
   }
 
   let last = performance.now();

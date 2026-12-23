@@ -47,8 +47,8 @@ export const ATRIUM = {
     // Corridor up to the English room.
     { name: 'arch_cream', x: 20, y: 0 },
     { name: 'door_wood', x: 20, y: 0, oy: 9 },
-    { name: 'art_frame', x: 18, y: 0 },
-    { name: 'art_frame', x: 22, y: 0 },
+    { name: 'art_frame', x: 18, y: 0, oy: -7 },
+    { name: 'art_frame', x: 22, y: 0, oy: -7 },
     { name: 'plant', x: 18, y: 2 },
     { name: 'plant', x: 22, y: 2 },
     // Back wall of the hall: tall windows, the trophy room door (left) and a coming soon door (right).
@@ -59,7 +59,7 @@ export const ATRIUM = {
     { name: 'door_wood', x: 16, y: 4, ox: -8, oy: 9 },
     { name: 'door_wood', x: 25, y: 4, ox: -8, oy: 9 },
     // Top left alcove: the hall's one arcade machine, for the fun games (js/content/arcades.js).
-    { name: 'art_frame', x: 10, y: 2 },
+    { name: 'art_frame', x: 10, y: 2, oy: -7 },
     { name: 'arcade_hall', x: 12, y: 2, ox: -4, arcade: true, plaza: true },
     { name: 'tree_pot', x: 14, y: 3 },
     // Top right alcove: the house points jar, centred between two trees.
@@ -69,12 +69,11 @@ export const ATRIUM = {
     // Maths (left) and Science (right): a short corridor off each side of the hall. The door is in the
     // corridor's long wall (sign above it), with a window beside it and a tall potted tree at the far end.
     { name: 'door_wood', x: 3, y: 10, ox: -8, oy: 9 },
-    { name: 'art_frame', x: 5, y: 10 },
+    { name: 'art_frame', x: 5, y: 10, oy: -7 },
     { name: 'tree_pot_big', x: 1, y: 12, ox: -8 },
     { name: 'door_wood', x: 38, y: 10, ox: -8, oy: 9 },
-    { name: 'art_frame', x: 35, y: 10 },
+    { name: 'art_frame', x: 35, y: 10, oy: -7 },
     { name: 'tree_pot_big', x: 40, y: 12, ox: -8 },
-    { name: 'plant_small', x: 7, y: 11 },
     { name: 'plant_small', x: 34, y: 11 },
     // The garden: pond, lily pads, hedges, flower beds and benches.
     { name: 'pond', x: 14, y: 10, oy: -4 }, // nudged up 4 pixels so the stone looks even top and bottom
@@ -93,7 +92,6 @@ export const ATRIUM = {
     { name: 'fishing_rod', x: 19, y: 8, plaza: true },
     { name: 'fishing_chair', x: 20, y: 8, plaza: true },
     { name: 'fishing_bucket', x: 21, y: 9, ox: 7, plaza: true },
-    { name: 'tree_pot_big', x: 7, y: 6 },
     // Lockers and a water cooler against the right hand wall (the left side has the notice board).
     { name: 'locker', x: 32, y: 5, ox: -7 },
     { name: 'locker', x: 33, y: 5, ox: -7 },

@@ -10,7 +10,7 @@ export const ARCADES = {
     title: 'Maths Arcade', colour: 'maths',
     games: [
       { key: 'racer', name: 'Times tables racer', text: 'Answer quickly to run faster. Race your family\'s best times!', board: true, fun: true },
-      { key: 'maths_swoop', name: 'Goshawk Swoop', text: 'Answers float across the sky. Tap the right one before it floats away.', board: true },
+      { key: 'maths_swoop', name: 'Goshawk Swoop', text: 'Answers float across the sky. Tap the right one before it floats away. A wrong tap costs 2 seconds!', board: true },
       { key: 'maths_pairs', name: 'Memory Pairs', text: 'Turn over two cards and find the sum and answer that go together.', board: true },
       { key: 'maths_nest', name: 'Flight to the Nest', text: 'Answer questions to move along the path and reach the nest.', board: true },
     ],
@@ -19,7 +19,7 @@ export const ARCADES = {
     title: 'English Arcade', colour: 'english',
     games: [
       { key: 'letters', name: 'Letter Rain', text: 'Remember the word, then tap the falling letters to spell it.', board: true, fun: true },
-      { key: 'english_swoop', name: 'Word Swoop', text: 'Words float across the sky. Tap the right one before it floats away.', board: true },
+      { key: 'english_swoop', name: 'Word Swoop', text: 'Words float across the sky. Tap the right one before it floats away. A wrong tap costs 2 seconds!', board: true },
       { key: 'english_pairs', name: 'Word Pairs', text: 'Turn over two cards and find the words that go together.', board: true },
       { key: 'english_nest', name: 'Flight to the Nest', text: 'Answer questions to move along the path and reach the nest.', board: true },
     ],
@@ -28,7 +28,7 @@ export const ARCADES = {
     title: 'Science Arcade', colour: 'science',
     games: [
       { key: 'lab', name: 'Lab Rush', text: 'Crates roll along the belt. Tap the right bin before they drop off.', board: true, fun: true },
-      { key: 'science_swoop', name: 'Science Swoop', text: 'Answers float across the sky. Tap the right one before it floats away.', board: true },
+      { key: 'science_swoop', name: 'Science Swoop', text: 'Answers float across the sky. Tap the right one before it floats away. A wrong tap costs 2 seconds!', board: true },
       { key: 'science_pairs', name: 'Science Pairs', text: 'Turn over two cards and find the two that go together.', board: true },
       { key: 'science_nest', name: 'Flight to the Nest', text: 'Answer questions to move along the path and reach the nest.', board: true },
     ],
