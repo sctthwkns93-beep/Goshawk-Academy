@@ -1,6 +1,6 @@
 // Pupils' work board: one certificate for each Maths area, earned when every LESSON in that area
 // is passed (Maths progression, 19 Dec 2026), for the year shown on the Maths board (year chip;
-// default the child's own year, Year 3 uses Year 4 and Year 6 uses Year 5). Shown on paper in the workbook surface, and pinned on the board in the Maths room.
+// default the child's own year, or the nearest year that has lessons). Shown on paper in the workbook surface, and pinned on the board in the Maths room.
 // Once earned a certificate stays, even if mastery later drops: it is saved in badges_earned as
 // 'cert.maths.y4.number' and so on. Resetting a child's progress in the parent area wipes them.
 // Science (subject: 'science', the Science lab) works the same way with one certificate per
@@ -14,7 +14,8 @@ import { applyTheme } from '../../themes.js';
 import { getLessonProgress, yearSummary, subjectYearFor } from '../../data/lessons.js';
 import { unitsFor } from '../../content/science/topics.js';
 
-// The six areas, as on the Maths board. colour: the seal on the certificate.
+// The areas, as on the Maths board. colour: the seal on the certificate. years: only those years
+// have the area (Ratio and algebra is Year 6 only).
 export const CERT_AREAS = [
   { id: 'number', keys: ['number'], name: 'Number', colour: '#3f7fe0' },
   { id: 'addsub', keys: ['addsub'], name: 'Adding and taking away', colour: '#4cb86b' },
@@ -22,6 +23,7 @@ export const CERT_AREAS = [
   { id: 'fractions', keys: ['fractions'], name: 'Fractions', colour: '#9a63d4' },
   { id: 'measure', keys: ['measure'], name: 'Measurement', colour: '#f08a3a' },
   { id: 'shape_data', keys: ['shape', 'data'], name: 'Shape and data', colour: '#2ec4b6' },
+  { id: 'ratio', keys: ['ratio'], name: 'Ratio and algebra', colour: '#e0a93a', years: [6] },
 ];
 
 // Seal colours for the Science units.
@@ -43,7 +45,7 @@ export const ENGLISH_CERT_AREAS = [
 // What each subject's certificates are made from. areas(year): the certificates for that year.
 const SUBJECTS = {
   // Counted from passed lessons in lessonCertificates() below.
-  maths: { lessons: true, areas: CERT_AREAS },
+  maths: { lessons: true, areas: (year) => CERT_AREAS.filter((a) => !a.years || a.years.includes(year)) },
   science: { lessons: true, areas: (year) => unitsFor(year).map((u) => ({ id: u.key, keys: [u.key], name: u.short, colour: SCIENCE_COLOURS[u.key] || '#3f7fe0' })) },
   english: { lessons: true, areas: ENGLISH_CERT_AREAS },
 };

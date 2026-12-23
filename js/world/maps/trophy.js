@@ -156,11 +156,13 @@ export function museumProps(state) {
   (state.cups || []).forEach((cup, i) => {
     if (cup && cup.tier) out.push({ name: `cup_${cup.tier}`, x: 12, y: 14, ox: 2 + i * 22, oy: 15, sort: 33 });
   });
-  // Earned certificates pinned on their board, up to six (3 across, 2 down).
+  // Earned certificates pinned on their board: six (3 across, 2 down), and a seventh for Year 6
+  // Maths pinned on top in the middle.
   for (const [subject, bx] of Object.entries(CERT_BOARDS)) {
     const areas = (state.certs && state.certs[subject]) || [];
-    areas.filter((a) => a.earned).slice(0, 6).forEach((a, i) => {
-      out.push({ name: `cert_pin_${(a.colour || '#3f7fe0').slice(1)}`, x: bx, y: 1, ox: 6 + (i % 3) * 18, oy: 4 + Math.floor(i / 3) * 10 });
+    areas.filter((a) => a.earned).slice(0, 7).forEach((a, i) => {
+      const [ox, oy] = i < 6 ? [6 + (i % 3) * 18, 4 + Math.floor(i / 3) * 10] : [15, 9];
+      out.push({ name: `cert_pin_${(a.colour || '#3f7fe0').slice(1)}`, x: bx, y: 1, ox, oy });
     });
   }
   // A lamp along the top of the album cabinet for each finished page: fish, supplies, pets, treasures.

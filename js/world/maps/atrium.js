@@ -138,7 +138,8 @@ export const ATRIUM = {
   // Notice board tasks and lost property (js/data/daily.js). desk: where lost things are handed in.
   daily: true,
   // The school blooms as units are mastered (js/data/bloom.js): what appears at each step.
-  // 16 steps: 6 Maths areas, 5 Science units and 5 English certificates in one topic year.
+  // 16 steps: 6 Maths areas, 5 Science units and 5 English certificates in one topic year
+  // (Year 6 Maths has a seventh area, so Year 6 can reach the last step one certificate early).
   bloom: [
     { at: 1, props: [{ name: 'banner', x: 18, y: 24 }] },
     { at: 2, props: [{ name: 'banner', x: 23, y: 24 }] },

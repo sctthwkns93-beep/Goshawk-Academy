@@ -1313,7 +1313,7 @@ export async function showWorld(child, opts = {}) {
     nextLesson(child).then((n) => { if (canvas.isConnected) { next = n; showGuide(); } }).catch(() => { /* no pointer this time */ });
     // New decorations since last time: say so once.
     const seen = lastSeenBloom(child.id);
-    if (seen !== null && bloom > seen && room.bloom) popup('The school is blooming!', 'You have mastered more units, so new plants, flowers and banners have appeared in the hall.');
+    if (seen !== null && room.bloom && room.bloom.some((b) => b.at > seen && b.at <= bloom)) popup('The school is blooming!', 'You have mastered more units, so new plants, flowers and banners have appeared in the hall.');
     setSeenBloom(child.id, bloom);
     if (window.__worldTest) window.__enter = (id) => enter(id, room.id);
     if (window.__worldTest) window.__decor = (id) => openDecorSpot((room.decor || []).find((d) => d.id === id));

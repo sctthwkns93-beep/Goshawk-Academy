@@ -684,15 +684,16 @@ export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry
   }
 
   // Certificates pinned on the pupils' work board: setPins(['#e0523f', ...]) gives one colour per
-  // certificate, filled in order into the board's six places (3 across, 2 down).
+  // certificate, filled in order into the board's six places (3 across, 2 down). A seventh (Year 6 Maths)
+  // is pinned on top between the rows.
   const workBoard = placed.find((p) => p.name === 'work_board');
   let pins = [];
-  function setPins(list) { pins = (list || []).slice(0, 6); }
+  function setPins(list) { pins = (list || []).slice(0, 7); }
   function drawPins() {
     if (!workBoard || !pins.length) return;
     pins.forEach((colour, i) => {
-      const x = workBoard.px + 5 + (i % 3) * 11;
-      const y = workBoard.py + 8 + Math.floor(i / 3) * 9;
+      const x = workBoard.px + (i < 6 ? 5 + (i % 3) * 11 : 10);
+      const y = workBoard.py + (i < 6 ? 8 + Math.floor(i / 3) * 9 : 12);
       ctx.fillStyle = '#2b2230';
       ctx.fillRect(x, y, 9, 8);
       ctx.fillStyle = '#fbf6e6';

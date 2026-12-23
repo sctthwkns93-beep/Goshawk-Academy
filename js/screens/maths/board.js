@@ -15,6 +15,7 @@ import { AREAS } from '../../content/maths/topics/index.js';
 import { showQotd } from './qotd.js';
 import { getQotdAnswer } from '../../data/qotd.js';
 import { showLessonBoard } from '../lessons/board.js';
+import { subjectYearFor } from '../../data/lessons.js';
 
 export function showMathsBoard(child, { onBack, year = null } = {}) {
   showLessonBoard('maths', child, {
@@ -55,7 +56,7 @@ function freeChoice(child, reopen) {
 
 // Topic practice (free choice, stars only) starts by choosing a subject area on the board (six
 // rows, so every list that follows is short enough to fit without scrolling). Shape and data
-// share one row.
+// share one row. Ratio and algebra is a seventh row when the board shows Year 6.
 const BOARD_AREAS = [
   { area: 'number', name: 'Number and place value' },
   { area: 'addsub', name: 'Adding and taking away' },
@@ -63,14 +64,17 @@ const BOARD_AREAS = [
   { area: 'fractions', name: 'Fractions, decimals and percentages' },
   { area: 'measure', name: 'Measurement' },
   { area: 'shape,data', name: 'Shape and data' },
+  { area: 'ratio', name: 'Ratio and algebra', years: [6] },
 ].map((a) => ({ ...a, name: a.area.includes(',') ? a.name : (AREAS.find((x) => x.key === a.area) || a).name }));
 
 function showTopicAreas(child, { onBack }) {
   applyTheme(child.theme);
   const reopen = () => showTopicAreas(child, { onBack });
+  const year = subjectYearFor('maths', child);
+  const areas = BOARD_AREAS.filter((a) => !a.years || a.years.includes(year));
   show(screen({ title: 'Topic practice', onBack },
     el('div', { class: 'card' },
-      el('div', { class: 'topic-list areas-list' }, ...BOARD_AREAS.map((a) => el('button', {
+      el('div', { class: 'topic-list areas-list' }, ...areas.map((a) => el('button', {
         class: 'topic-row',
         onclick: () => showTopics(child, { onBack: reopen, area: a.area, title: a.name }),
       },

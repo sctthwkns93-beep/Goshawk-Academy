@@ -1,5 +1,5 @@
 // How much the school has bloomed (Phase F). One step for every unit the child has mastered,
-// counted as the certificates earned in Maths (six areas), Science (five units) and English (five),
+// counted as the certificates earned in Maths (six areas, seven in Year 6), Science (five units) and English (five),
 // as shown on the work boards (16 steps in all). The last known number is kept on the
 // device so the hall looks the same offline.
 import { certificateState } from '../screens/maths/certificates.js';

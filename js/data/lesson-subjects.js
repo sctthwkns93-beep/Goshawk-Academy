@@ -19,7 +19,7 @@ import * as SPELL from '../content/english/spelling-words.js';
 import * as READ from '../content/english/reading.js';
 import { shuffle } from '../content/maths/games.js';
 
-// ---------- Maths: six areas (Shape and data are one area) ----------
+// ---------- Maths: six areas (Shape and data are one area), and a seventh in Year 6 ----------
 const MATHS_AREAS = [
   { key: 'number', name: 'Number and place value', short: 'Number', topicAreas: ['number'] },
   { key: 'addsub', name: 'Adding and taking away', short: 'Adding and taking away', topicAreas: ['addsub'] },
@@ -27,6 +27,7 @@ const MATHS_AREAS = [
   { key: 'fractions', name: 'Fractions, decimals and percentages', short: 'Fractions', topicAreas: ['fractions'] },
   { key: 'measure', name: 'Measurement', short: 'Measurement', topicAreas: ['measure'] },
   { key: 'shape_data', name: 'Shape and data', short: 'Shape and data', topicAreas: ['shape', 'data'] },
+  { key: 'ratio', name: 'Ratio and algebra', short: 'Ratio and algebra', topicAreas: ['ratio'] },
 ];
 
 // ---------- English: Grammar, Punctuation, Vocabulary, Spelling, Reading ----------
@@ -118,7 +119,8 @@ export const LESSON_SUBJECTS = {
     legacy: true,
     years: MATHS.TOPIC_YEARS,
     expectedLevel: MATHS.TOPIC_EXPECTED_LEVEL,
-    areas: () => MATHS_AREAS,
+    // Only the areas that have lessons that year: Ratio and algebra is Year 6 only.
+    areas: (year) => MATHS_AREAS.filter((a) => MATHS.TOPICS.some((t) => t.year === year && a.topicAreas.includes(t.area))),
     units: (year, area) => MATHS.TOPICS.filter((t) => t.year === year && area.topicAreas.includes(t.area)).map(unitOf),
     findTopic: MATHS.findTopic,
     question: (topic, level) => MATHS.topicQuestion(topic, level),

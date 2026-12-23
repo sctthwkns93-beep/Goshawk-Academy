@@ -27,15 +27,18 @@ export function mastered(row) {
 
 export function showTopics(child, { onBack, year = null, area = null, title = null }) {
   applyTheme(child.theme);
-  const shownYear = year || subjectYearFor('maths', child);
-  const reopen = () => showTopics(child, { onBack, year: shownYear, area, title });
   // area can be one key ('muldiv') or several joined by commas ('shape,data') for a shared station.
   const areaKeys = area ? String(area).split(',') : [];
+  // Only offer years that have topics in this area (Ratio and algebra is Year 6 only).
+  const years = areaKeys.length ? TOPIC_YEARS.filter((y) => TOPICS.some((t) => t.year === y && areaKeys.includes(t.area))) : TOPIC_YEARS;
+  const wanted = year || subjectYearFor('maths', child);
+  const shownYear = years.includes(wanted) ? wanted : years[years.length - 1];
+  const reopen = () => showTopics(child, { onBack, year: shownYear, area, title });
   const onlyArea = areaKeys.length ? { keys: areaKeys, name: title || (AREAS.find((a) => a.key === areaKeys[0]) || {}).name } : null;
   const body = el('div', { class: 'topics-body' }, el('p', { class: 'bar-note centre-text' }, 'Loading'));
 
   show(screen({ title: onlyArea ? onlyArea.name : 'Topic practice', onBack },
-    el('div', { class: 'chip-row topics-years' }, ...TOPIC_YEARS.map((y) => el('button', {
+    el('div', { class: 'chip-row topics-years' }, ...years.map((y) => el('button', {
       class: 'chip', 'aria-pressed': String(y === shownYear),
       onclick: () => showTopics(child, { onBack, year: y, area, title }),
     }, `Year ${y}`))),
