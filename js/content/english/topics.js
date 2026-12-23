@@ -5,6 +5,8 @@ import { Y4_GRAMMAR } from './bank-y4-grammar.js';
 import { Y4_PUNCTUATION, Y4_VOCABULARY } from './bank-y4-punct.js';
 import { Y5_GRAMMAR } from './bank-y5-grammar.js';
 import { Y5_PUNCTUATION, Y5_VOCABULARY } from './bank-y5-punct.js';
+import { Y6_GRAMMAR } from './bank-y6-grammar.js';
+import { Y6_PUNCTUATION, Y6_VOCABULARY } from './bank-y6-punct.js';
 import { shuffle } from '../maths/games.js';
 
 export const AREAS = [
@@ -48,6 +50,9 @@ export const TOPICS = [
   ...build('grammar', 5, Y5_GRAMMAR),
   ...build('punctuation', 5, Y5_PUNCTUATION),
   ...build('vocabulary', 5, Y5_VOCABULARY),
+  ...build('grammar', 6, Y6_GRAMMAR),
+  ...build('punctuation', 6, Y6_PUNCTUATION),
+  ...build('vocabulary', 6, Y6_VOCABULARY),
 ];
 export const TOPIC_YEARS = [...new Set(TOPICS.map((t) => t.year))].sort();
 export const findTopic = (id) => TOPICS.find((t) => t.id === id);

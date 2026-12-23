@@ -1,6 +1,5 @@
 // Year 6 punctuation and vocabulary questions. Same line format as bank-y4-grammar.js.
 // Dashes in questions are the short UK school dash, with a space either side.
-// Not used by the app yet: Year 6 English is switched on in topics.js once all its banks are written.
 
 export const Y6_PUNCTUATION = [
   { key: 'semicolons', name: 'Semi-colons',

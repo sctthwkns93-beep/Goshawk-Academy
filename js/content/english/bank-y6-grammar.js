@@ -1,5 +1,4 @@
 // Year 6 grammar questions. Same line format as bank-y4-grammar.js.
-// Not used by the app yet: Year 6 English is switched on in topics.js once all its banks are written.
 
 export const Y6_GRAMMAR = [
   { key: 'formality', name: 'Formal and informal language',

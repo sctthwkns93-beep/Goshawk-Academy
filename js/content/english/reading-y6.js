@@ -2,7 +2,6 @@
 // Original passages written for this app. Same line format as reading.js (see the notes there).
 // A paragraph starting with ## is a subheading.
 // Question IDs come from the passage ID and the line number, so only replace lines in place.
-// Not used by the app yet: reading.js adds these to its list when Year 6 English is switched on.
 
 export const READING_Y6 = [
   { key: 'evacuee', year: 6, type: 'story', title: 'Platform Four', text: `
