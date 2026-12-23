@@ -326,6 +326,18 @@ export function playFanfare() {
     .forEach(([f, t], i) => note(a, f, t, i === 7 ? 0.7 : 0.22, { type: 'triangle', volume: 0.07 }));
 }
 
+// The hall party (a full house points jar): a bouncy little tune of our own, about seven seconds.
+export function playPartyTune() {
+  const a = worldAudio();
+  if (!a) return;
+  const beat = 0.21;
+  const tune = [523.3, 659.3, 784, 659.3, 880, 784, 659.3, 0, 587.3, 698.5, 880, 698.5, 987.8, 880, 698.5, 0,
+    523.3, 659.3, 784, 1046.5, 987.8, 880, 784, 698.5, 659.3, 587.3, 659.3, 784, 1046.5, 0, 1046.5, 0];
+  tune.forEach((f, i) => { if (f) note(a, f, i * beat, beat * 0.9, { type: 'triangle', volume: 0.055 }); });
+  const bass = [130.8, 196, 146.8, 220, 130.8, 196, 196, 130.8];
+  bass.forEach((f, i) => { note(a, f, i * 4 * beat, beat * 1.4, { volume: 0.07 }); note(a, f * 1.5, (i * 4 + 2) * beat, beat, { volume: 0.045 }); });
+}
+
 // Wardrobe: a soft "ta-da" when something is equipped.
 export function playTada() {
   const a = audio();

@@ -33,6 +33,7 @@
 //     added to the stars shown (paid separately in payload), againLabel renames Play again, and
 //     payload is merged into what is saved (its details are added to the saved details).
 // })
+import { houseLine } from '../screens/house-line.js';
 import { el, show, confirmBox, backTo } from '../ui.js';
 import { icon } from '../icons.js';
 import { applyTheme } from '../themes.js';
@@ -494,6 +495,9 @@ async function startActivity(config) {
     // Once saved, award any new badges and show them while the end screen is still up.
     const endScreen = document.querySelector('.activity-end');
     checkAfterPlay(child, { saving, row: endScreen.querySelector('.end-actions'), endNode: endScreen, onExit: config.onExit });
+    // House points for the family's jar (learning only; nothing shows for a game or without the jar).
+    saving.then(() => houseLine(child, { subject: config.subject, activity: config.activity || mode, questions: total, finished: true }))
+      .then((line) => { if (line && document.body.contains(endScreen)) endScreen.querySelector('.end-actions').before(line); }).catch(() => {});
     saving.then((ok) => (ok ? checkBadges(child) : [])).then((fresh) => {
       if (fresh.length && document.body.contains(endScreen)) showNewBadges(fresh);
     });

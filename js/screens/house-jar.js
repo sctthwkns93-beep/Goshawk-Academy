@@ -39,6 +39,7 @@ export function showJar({ child, children, jar }) {
           jar.reward ? el('p', { class: 'jar-reward' }, icon('star'), el('span', {}, el('small', {}, 'When it is full'), jar.reward)) : null)),
       el('h3', {}, 'Added today'),
       el('ul', { class: 'jar-today' }, ...rows),
+      jar.filled ? el('p', { class: 'jar-how' }, `Jars filled so far: ${jar.filled}`) : null,
       children.length > 1 ? el('p', { class: `jar-team${jar.teamToday ? ' is-on' : ''}` }, icon(jar.teamToday ? 'check' : 'users'),
         jar.teamToday ? `Team bonus! ${HOUSE.team} extra points today.` : `Team bonus: ${HOUSE.team} extra points when everyone adds some today.`) : null,
       el('p', { class: 'jar-how' }, `Lessons add ${HOUSE.lesson}, practice adds ${HOUSE.practice} and daily learning tasks add ${HOUSE.task}.`),

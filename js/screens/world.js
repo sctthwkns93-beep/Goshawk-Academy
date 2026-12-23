@@ -14,13 +14,13 @@ import { CASES, trophyProps, museumProps, trophyGlintAt } from '../world/maps/tr
 import { museumState, starStep, STAR_STEPS, CUP_SUBJECTS } from '../data/trophies.js';
 import { openAlbumFor } from './album.js';
 import { showJar } from './house-jar.js';
-import { jarState } from '../data/house-jar.js';
+import { settleJar, payFullJar } from '../data/house-jar.js';
 import { getChildren } from '../data/family.js';
 import { treasuresWaiting, treasurePlace, collectTreasure } from '../data/treasure-hunt.js';
 import { treasureSprite } from '../content/treasures.js';
 import { spriteUrl } from '../content/fishing-art.js';
 import { petPicture } from '../world/pet-pictures.js';
-import { ALBUM_STARS } from '../balance.js';
+import { ALBUM_STARS, HOUSE } from '../balance.js';
 import { getEarnedBadges, getStarBalance, buyItem } from '../data/rewards.js';
 import { checkBadges } from '../data/badge-check.js';
 import { badgeMedal } from './badge-popup.js';
@@ -51,7 +51,7 @@ import { localDay } from '../data/progress.js';
 import { nextLesson, lessonRoomsDone } from '../data/next-lesson.js';
 import { bloomCount, lastSeenBloom, setSeenBloom } from '../data/bloom.js';
 import { canSpeak, speak } from '../engine/voice.js';
-import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, playRumble, playClink, playTwinkle, playGrow, playGloop, playPage, playJumble, playFlap, playClack, playShuffle, playFanfare, playTrickle, playSplash, playBell, playCoins, playTada, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
+import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubbles, playPlop, playRumble, playClink, playTwinkle, playGrow, playGloop, playPage, playJumble, playFlap, playClack, playShuffle, playFanfare, playTrickle, playSplash, playBell, playCoins, playTada, playPartyTune, worldSoundsOn, setWorldSounds } from '../engine/sounds.js';
 
 // The Map button's picture: a pixel pin over a map tile (16 x 16, drawn in code).
 const MENU_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="12" height="2" fill="#fff"/><rect x="2" y="7" width="12" height="2" fill="#fff"/><rect x="2" y="11" width="12" height="2" fill="#fff"/></svg>';
@@ -79,6 +79,9 @@ const STATIONS = {
   word_problems: (child, opts) => showWordProblems(child, opts),
   quickfire: (child, opts) => showQuickfireSetup(child, opts),
 };
+
+// Said at the party table.
+const CAKE = ['Mmm! Strawberry icing. You helped to earn every crumb.', 'Teamwork tastes delicious!', 'One slice for you, and one for the cat. Only joking, Tammy!', 'Thank you for all your learning. Have a biscuit too!'];
 
 // The rooms the map offers, in the colours of their door signs.
 const MAP_ROOMS = [
@@ -294,10 +297,12 @@ export async function showWorld(child, opts = {}) {
       if (amb.water && ambientBeat % 2 === 0 && tilesFrom(at, amb.water) <= 3) playTrickle();
       if (amb.bell && ambientBeat % 150 === 90) playBell();
     }
+    // At a party, a little confetti now and then.
+    if (ambientBeat % 14 === 7 && partyHere()) { const p = current.position(); current.burst({ x: p.x - 3 + Math.floor(Math.random() * 6), y: p.y - 4, w: 2 }); }
     const near = current.near();
     if (!near) return;
     if (near.look === 'clock') playTick();
-    if (near.open && near.open.startsWith('game_') && ambientBeat % 3 === 0) playBlips(2);
+    if (near.arcade && ambientBeat % 3 === 0) playBlips(2);
   }, 1000);
 
   // Decorate mode (dorm): a hint at the top and a Done button.
@@ -340,6 +345,7 @@ export async function showWorld(child, opts = {}) {
     if (spot.wardrobe) return openWardrobe();
     if (spot.dormShop) return openDormBoard();
     if (spot.jar) return openJar();
+    if (spot.cake) { playPop(); playTada(); if (current) current.burst(spot); return showCard(spot, 'Party cake', 'jar.cake', CAKE[Math.floor(Math.random() * CAKE.length)], true); }
     if (spot.arcade) return openArcade(spot);
     if (spot.game) openGame(spot);
   }
@@ -415,12 +421,38 @@ export async function showWorld(child, opts = {}) {
     busy = false;
     if (!canvas.isConnected) return;
     if (fresh) house = fresh;
+    if (jarNews()) { restartHere(); return; } // it has just been filled: the news and the party instead
     showJar({ child, children: house.children, jar: house.jar });
+  }
+  // A full jar: tell this child once, make sure everyone has their stars, and throw some confetti.
+  function jarNews() {
+    if (!house || !house.jar.party) return false;
+    const { last, filled } = house.jar;
+    const key = `goshawk.jar.${child.id}.party`;
+    try { if (localStorage.getItem(key) === last.started) return false; } catch { return false; }
+    payFullJar(house.children, last).then(() => {
+      try { localStorage.setItem(key, last.started); } catch { /* shown again next time */ }
+      refreshStars();
+    }).catch(() => { /* offline: tried again next time */ });
+    const team = house.children.length > 1;
+    popup('The house points jar is full!', `${team ? 'You all filled it together' : 'You filled it with your learning'}. ${team ? 'Everyone gets' : 'You get'} ${HOUSE.fullStars} stars, and there is a party in the hall for ${HOUSE.partyDays} days!`,
+      last.reward ? el('p', { class: 'jar-reward' }, icon('star'), el('span', {}, el('small', {}, 'Your treat'), last.reward)) : null,
+      filled > 1 ? el('p', {}, `Jars filled so far: ${filled}`) : null);
+    playTada();
+    if (current) { const at = current.position(); current.burst({ x: at.x, y: at.y - 2, w: 1 }); }
+    return true;
+  }
+  const partyHere = () => room.id === 'atrium' && Boolean(house && house.jar.party) && !inQuietHours(child);
+  function partyStarts() {
+    if (!partyHere()) return;
+    playPartyTune();
+    const at = current.position();
+    setTimeout(() => { if (current && partyHere()) current.burst({ x: at.x - 2, y: at.y - 3, w: 5 }); }, 500);
   }
   async function loadHouse() {
     try {
       const children = await getChildren();
-      const jar = await jarState(children);
+      const jar = await settleJar(children);
       return jar && { children, jar };
     } catch { return null; }
   }
@@ -490,6 +522,7 @@ export async function showWorld(child, opts = {}) {
       start(entry);
       fade.classList.remove('on');
       busy = false;
+      partyStarts();
       if (guiding) walkGuide();
     }, 220);
   }
@@ -596,6 +629,9 @@ export async function showWorld(child, opts = {}) {
       const level = house.jar.full ? JAR_LEVELS : Math.min(JAR_LEVELS - 1, Math.ceil(house.jar.share * JAR_LEVELS));
       r = { ...r, props: [...r.props, { name: `house_jar_${level}`, x, y }],
         spots: [...(r.spots || []), { id: 'jar', x, y, w: 2, h: 3, label: 'Look at the house points', tag: 'House points', colour: 'trophy', jar: true }] };
+    }
+    if (r.party && house && house.jar.party) {
+      r = { ...r, props: [...r.props, ...r.party.props], spots: [...(r.spots || []), ...r.party.spots] };
     }
     if (r.id === 'trophy') {
       r = { ...r, props: [...r.props, ...(earned ? trophyProps(earned) : []), ...museumProps(museum)] };
@@ -1272,6 +1308,8 @@ export async function showWorld(child, opts = {}) {
     if (!canvas.isConnected) return;
     start((at && at.entry) || room.start);
     hintTreasure();
+    partyStarts();
+    jarNews();
     nextLesson(child).then((n) => { if (canvas.isConnected) { next = n; showGuide(); } }).catch(() => { /* no pointer this time */ });
     // New decorations since last time: say so once.
     const seen = lastSeenBloom(child.id);

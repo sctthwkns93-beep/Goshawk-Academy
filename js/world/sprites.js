@@ -182,6 +182,10 @@ const DRAWN_BEHAVIOUR = {
   machine_tables: { block: [2, 1] },
   // The house points jar, by how full it is (js/world/drawn.js).
   ...Object.fromEntries(Array.from({ length: 11 }, (_, n) => [`house_jar_${n}`, { block: [2, 1] }])),
+  // The hall party. The flags hang overhead, in front of everyone.
+  balloons_a0: { block: [1, 1] }, balloons_a1: { block: [1, 1] }, balloons_b0: { block: [1, 1] }, balloons_b1: { block: [1, 1] },
+  party_flags: { block: [0, 0], sort: 9999 },
+  party_table: { block: [3, 1] },
   // The arcade machine in each room (js/world/drawn.js).
   arcade_maths: { block: [2, 1] },
   arcade_english: { block: [2, 1] },

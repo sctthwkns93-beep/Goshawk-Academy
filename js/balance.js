@@ -129,4 +129,6 @@ export const HOUSE = {
   dayCap: 20, // the most one child can add in a day
   team: 10, // extra on a day when every child adds something
   sizePerChild: 100, // the usual jar: about a week when everyone learns most days
+  fullStars: 50, // for every child when the jar is full (Scott, 23 Dec 2026)
+  partyDays: 3, // how long the hall party lasts
 };

@@ -194,6 +194,17 @@ export const ATRIUM = {
   ],
   // The house points jar stands in the top right alcove (added in js/screens/world.js).
   jarAt: { x: 28, y: 2 },
+  // The party when the jar is filled (HOUSE.partyDays in js/balance.js). Keep these off the classmates'
+  // routes and the lost property and cheese places.
+  party: {
+    props: [
+      { name: 'party_flags', x: 8, y: 6 }, { name: 'party_flags', x: 21, y: 6 },
+      { name: 'party_flags', x: 8, y: 16 }, { name: 'party_flags', x: 21, y: 16 },
+      ...[[18, 6, 'a'], [23, 6, 'b'], [14, 6, 'b'], [30, 6, 'a'], [17, 20, 'b'], [24, 20, 'a']].map(([x, y, k], i) => ({ name: `balloons_${k}0`, frames: [`balloons_${k}0`, `balloons_${k}1`], ms: 700 + i * 90, x, y: y - 2 })),
+      { name: 'party_table', x: 29, y: 14 },
+    ],
+    spots: [{ id: 'cake', x: 29, y: 15, w: 3, h: 1, label: 'Have some cake', cake: true }],
+  },
   start: { x: 20, y: 22, dir: 'up' },
   // Where the goshawk appears when it comes back from each room.
   entries: {

@@ -1271,3 +1271,9 @@ button.star-chip { cursor: pointer; }
 .jar-label { margin: 14px 0 6px; font-weight: 600; }
 @media (max-width: 420px) { .jar-main { gap: 14px; } .jar-glass { width: 88px; height: 112px; } }
 @media (prefers-reduced-motion: reduce) { .jar-fill { transition: none; } }
+
+.end-house { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0; font-weight: 600; }
+.end-house.is-full { padding: 8px 14px; border-radius: 12px; background: #fff3cf; color: #3a2a00; }
+.end-jar { flex: none; position: relative; width: 20px; height: 24px; box-sizing: border-box; border: 2px solid currentColor; border-radius: 4px 4px 7px 7px; background: linear-gradient(transparent 45%, #2ec4b6 45%); }
+.end-jar::before { content: ''; position: absolute; left: 1px; right: 1px; top: -6px; height: 4px; border-radius: 2px; background: #e0523f; }
+.jar-last { padding: 8px 12px; border-radius: 12px; background: #fff3cf; color: #3a2a00; font-weight: 600; }

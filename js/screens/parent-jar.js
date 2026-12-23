@@ -27,13 +27,14 @@ export function jarCard(children) {
     };
     const reward = el('input', { id: 'jar-reward', maxlength: 60, value: jar.reward, autocomplete: 'off', placeholder: 'For example: film night' });
     inside.replaceChildren(
-      el('p', {}, 'Everyone fills one jar by learning. When it is full, the hall has a party and you can add a treat of your own.'),
+      el('p', {}, `Everyone fills one jar by learning. When it is full, the hall has a party for ${HOUSE.partyDays} days and every child gets ${HOUSE.fullStars} stars. You can add a treat of your own.`),
       el('div', { class: 'ov-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(jar.share * 100)) },
         el('div', { class: 'ov-bar-fill', style: `width:${Math.round(jar.share * 100)}%` })),
       el('p', {}, el('strong', {}, `${jar.total} of ${jar.size} points`), jar.filled ? el('span', { class: 'muted' }, ` (${jar.filled} filled before)`) : null),
       el('ul', { class: 'report-list' }, ...children.map((c) => el('li', { class: 'report-topic' },
         el('span', { class: 'report-topic-name' }, c.nickname), el('span', { class: 'muted' }, `${jar.byChild[c.id]} points, ${jar.today[c.id]} today`))),
       children.length > 1 ? el('li', { class: 'report-topic' }, el('span', { class: 'report-topic-name' }, 'Team bonus days'), el('span', { class: 'muted' }, `${jar.teamDays}`)) : null),
+      jar.last ? el('p', { class: 'jar-last' }, `Last jar filled on ${new Date(jar.last.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.`, jar.last.reward ? ` Your treat to give: ${jar.last.reward}.` : '') : null,
       el('form', { class: 'form jar-form', onsubmit: (e) => {
         e.preventDefault();
         const button = e.currentTarget.querySelector('button');

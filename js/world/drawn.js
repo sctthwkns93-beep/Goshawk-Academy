@@ -201,7 +201,61 @@ function houseJar(level) {
   };
 }
 
+// The hall party (three days after the jar is filled): balloons, flags overhead and a table of cake.
+function balloons(name, colours, sway) {
+  return {
+    name, w: 26, h: 42,
+    draw(g) {
+      px(g, 'rgba(0,0,0,0.18)', 7, 40, 12, 2);
+      [[7, 9], [18, 8], [13, 15]].forEach(([x, y], i) => {
+        const cx = x + (i % 2 ? -sway : sway);
+        const steps = 36 - (y + 6);
+        for (let k = 0; k < steps; k++) px(g, '#6a6478', Math.round(cx + ((13 - cx) * k) / steps), y + 6 + k);
+      });
+      [[7, 9], [18, 8], [13, 15]].forEach(([x, y], i) => {
+        const cx = x + (i % 2 ? -sway : sway);
+        disc(g, cx, y, 5, colours[i], K);
+        px(g, colours[i], cx - 1, y + 6, 2, 1);
+        px(g, 'rgba(255,255,255,0.8)', cx - 3, y - 3, 2, 2);
+      });
+      box(g, 9, 35, 8, 6, YELLOW);
+    },
+  };
+}
+const PARTY = [
+  balloons('balloons_a0', [RED, TEAL, YELLOW], 0), balloons('balloons_a1', [RED, TEAL, YELLOW], 1),
+  balloons('balloons_b0', ['#c38bff', '#ff7a59', BLUE], 0), balloons('balloons_b1', ['#c38bff', '#ff7a59', BLUE], 1),
+  {
+    name: 'party_flags', w: 200, h: 16,
+    draw(g) {
+      const COLOURS = [RED, YELLOW, TEAL, '#c38bff', '#ff7a59', BLUE];
+      for (let x = 0; x < 200; x++) px(g, K, x, Math.round(5 * Math.sin((x / 200) * Math.PI)));
+      for (let i = 0; i < 16; i++) {
+        const x = 4 + i * 12.4 | 0;
+        const y = Math.round(5 * Math.sin(((x + 4) / 200) * Math.PI)) + 1;
+        for (let r = 0; r < 8; r++) { const half = 4 - Math.floor(r / 2); px(g, K, x + 4 - half - 1, y + r, half * 2 + 2); px(g, COLOURS[i % 6], x + 4 - half, y + r, half * 2); }
+      }
+    },
+  },
+  {
+    name: 'party_table', w: 46, h: 32,
+    draw(g) {
+      px(g, 'rgba(0,0,0,0.18)', 1, 30, 44, 2);
+      box(g, 0, 14, 46, 16, '#ffffff');
+      for (let x = 1; x < 45; x += 6) px(g, '#ff9db4', x, 15, 3, 14);
+      box(g, 0, 12, 46, 5, '#fff6e3');
+      // The cake: two layers, icing and three candles.
+      box(g, 14, 4, 18, 10, '#ffc4d6'); px(g, '#ffffff', 15, 5, 16, 3); px(g, RED, 17, 10, 2, 2); px(g, RED, 22, 10, 2, 2); px(g, RED, 27, 10, 2, 2);
+      [17, 22, 27].forEach((x) => { px(g, BLUE, x, 1, 2, 4); px(g, YELLOW, x, 0, 2, 1); });
+      // Cups and a plate of biscuits.
+      box(g, 3, 8, 5, 6, TEAL); box(g, 8, 8, 5, 6, '#ff7a59');
+      box(g, 34, 11, 10, 3, '#dfe6f2'); px(g, '#c98f4f', 35, 9, 3, 2); px(g, '#c98f4f', 39, 9, 3, 2);
+    },
+  },
+];
+
 export const DRAWN = [
+  ...PARTY,
   ...Array.from({ length: JAR_LEVELS + 1 }, (_, level) => houseJar(level)),
   arcadeMachine('arcade_maths', TEAL, '#0f6f66'),
   arcadeMachine('arcade_english', '#ff7a59', '#a8371c'),

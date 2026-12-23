@@ -1,10 +1,12 @@
 // The house points jar (Scott, 22 Dec 2026; design in the project doc app/jar-design.md): one jar the
 // whole family fills by learning. Points are never stored. They are worked out from lessons, practice
 // and daily learning tasks saved since the jar was started, so nothing can be counted twice.
-// Only the jar itself is kept, in families.jar (patch 009): { started, size, reward, filled }.
+// Only the jar itself is kept, in families.jar (patch 009): { started, size, reward, filled, last }.
+// last is the jar filled most recently: { at, started, reward }. The hall party runs from its time.
 import { supabase } from '../supabase.js';
 import { allRows } from './rows.js';
 import { localDay } from './progress.js';
+import { fixedId } from './ids.js';
 import { HOUSE } from '../balance.js';
 
 const SUBJECTS = ['maths', 'english', 'science'];
@@ -27,6 +29,8 @@ export function addUp(childIds, entries, today = localDay()) {
     day.set(e.child_id, Math.min(HOUSE.dayCap, (day.get(e.child_id) || 0) + e.points));
   }
   const byChild = Object.fromEntries(childIds.map((id) => [id, 0]));
+  // Today before the cap, so an end screen can tell how much of the latest activity counted.
+  const earnedToday = Object.fromEntries(childIds.map((id) => [id, entries.filter((e) => e.child_id === id && e.day === today).reduce((n, e) => n + e.points, 0)]));
   let total = 0;
   let teamDays = 0;
   for (const day of days.values()) {
@@ -35,7 +39,7 @@ export function addUp(childIds, entries, today = localDay()) {
   }
   const now = days.get(today) || new Map();
   return {
-    total, byChild, teamDays,
+    total, byChild, teamDays, earnedToday,
     today: Object.fromEntries(childIds.map((id) => [id, now.get(id) || 0])),
     teamToday: childIds.length > 1 && childIds.every((id) => now.get(id) > 0),
   };
@@ -61,8 +65,8 @@ function waiting() {
   try { return JSON.parse(localStorage.getItem('goshawk.outbox') || '[]'); } catch { return []; }
 }
 
-// The jar as it stands: { size, reward, filled, started, total, share (0 to 1), full, byChild, today,
-// teamToday, teamDays }. Null when patch 009 has not been run. Throws when offline.
+// The jar as it stands: { size, reward, filled, last, party, started, total, share (0 to 1), full, byChild,
+// today, earnedToday, teamToday, teamDays }. party: the hall party is on. Null when patch 009 has not been run. Throws when offline.
 export async function jarState(children) {
   const family = await readFamily();
   if (!family || !family.jar) return null;
@@ -88,7 +92,45 @@ export async function jarState(children) {
   }
   const sums = addUp(ids, entries);
   const size = Number(jar.size) || usualSize(children);
-  return { ...sums, size, reward: jar.reward || '', filled: Number(jar.filled) || 0, started: jar.started, share: Math.min(1, sums.total / size), full: sums.total >= size };
+  const last = jar.last && jar.last.at ? jar.last : null;
+  const party = Boolean(last) && Date.now() - new Date(last.at).getTime() < HOUSE.partyDays * 86400000;
+  return { ...sums, size, reward: jar.reward || '', filled: Number(jar.filled) || 0, last, party, started: jar.started, share: Math.min(1, sums.total / size), full: sums.total >= size };
+}
+
+// The same, but a full jar is swapped for the next empty one, which starts the party. Two devices can
+// notice at once: the change only goes through while the jar in the database is still the full one.
+export async function settleJar(children) {
+  const now = await jarState(children);
+  if (!now || !now.full) return now;
+  const family = await readFamily();
+  if (family && family.jar.started === now.started) {
+    const at = new Date().toISOString();
+    const next = { ...family.jar, started: at, reward: '', filled: now.filled + 1, last: { at, started: now.started, reward: now.reward } };
+    const { error } = await supabase.from('families').update({ jar: next, updated_at: at }).eq('id', family.id).eq('jar->>started', now.started);
+    if (error) throw error;
+  }
+  return jarState(children);
+}
+
+// The stars for a full jar, for every child. Fixed ids, so nobody can ever be paid twice for one jar.
+export async function payFullJar(children, last) {
+  const ref = `jar:${last.started}`;
+  const { error } = await supabase.from('star_transactions').upsert(
+    children.map((c) => ({ id: fixedId(`${c.id}|${ref}`), child_id: c.id, amount: HOUSE.fullStars, reason: 'bonus', ref })),
+    { onConflict: 'id', ignoreDuplicates: true });
+  if (error) throw error;
+}
+
+// How many house points an activity just saved has put in the jar: { added, capped, full, total, size }.
+// Null when it earns none (a game, or stopped early) or the jar cannot be read.
+export async function pointsJustAdded(children, childId, session) {
+  const points = pointsFor(session);
+  if (!points) return null;
+  const jar = await jarState(children);
+  if (!jar) return null;
+  const all = jar.earnedToday[childId] || 0;
+  const added = Math.min(HOUSE.dayCap, all) - Math.min(HOUSE.dayCap, Math.max(0, all - points));
+  return { added, capped: all >= HOUSE.dayCap, full: jar.full, total: jar.total, size: jar.size };
 }
 
 // Parent area: change the size or the reward, or start again with an empty jar.
