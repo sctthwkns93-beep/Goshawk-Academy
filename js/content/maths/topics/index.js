@@ -5,6 +5,7 @@ import { FRACTION_TOPICS } from './fractions.js';
 import { MEASURE_TOPICS } from './measure.js';
 import { SHAPE_TOPICS } from './shape.js';
 import { DATA_TOPICS } from './data.js';
+import { NUMBER_Y6_TOPICS } from './number-y6.js';
 
 export const AREAS = [
   { key: 'number', name: 'Number and place value' },
@@ -20,7 +21,12 @@ export const AREAS = [
 export const TOPIC_START_LEVEL = 3;
 export const TOPIC_EXPECTED_LEVEL = 5;
 
-export const TOPICS = [...NUMBER_TOPICS, ...FRACTION_TOPICS, ...MEASURE_TOPICS, ...SHAPE_TOPICS, ...DATA_TOPICS].map((t) => ({ ...t, id: `maths.${t.key}` }));
+// Years still being built. They stay out of the app until every area is written, so a child
+// never sees half a year. Remove 6 from this list when Year 6 is complete.
+const HIDDEN_YEARS = [6];
+
+export const ALL_TOPICS = [...NUMBER_TOPICS, ...NUMBER_Y6_TOPICS, ...FRACTION_TOPICS, ...MEASURE_TOPICS, ...SHAPE_TOPICS, ...DATA_TOPICS].map((t) => ({ ...t, id: `maths.${t.key}` }));
+export const TOPICS = ALL_TOPICS.filter((t) => !HIDDEN_YEARS.includes(t.year));
 
 export const TOPIC_YEARS = [...new Set(TOPICS.map((t) => t.year))].sort();
 
