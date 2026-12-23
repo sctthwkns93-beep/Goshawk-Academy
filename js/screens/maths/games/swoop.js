@@ -11,9 +11,10 @@ import { canSpeak, speak, stopSpeaking, spokenForm } from '../../../engine/voice
 import { quickfireQuestion } from '../../../content/maths/quickfire.js';
 import { swoopDistractors, shuffle } from '../../../content/maths/games.js';
 import { getBestScore } from '../../../data/progress.js';
+import { SWOOP_BOARD } from '../../../data/practice-boards.js';
 import { starsFor } from '../../../data/rewards.js';
 import { END_MESSAGES } from '../../../data/feedback-messages.js';
-import { showLoading, savedLevel, gameSession, confirmStop, showGameEnd, bestLine, guarded } from './kit.js';
+import { showLoading, savedLevel, gameSession, confirmStop, showGameEnd, bestLine, familyLines, guarded } from './kit.js';
 
 export const SWOOP_SECONDS = 60;
 
@@ -23,6 +24,7 @@ export const MATHS_SWOOP = {
   title: 'Goshawk Swoop',
   lead: 'Answers float across the sky. Tap the right one before it floats away!',
   activity: 'game_swoop',
+  board: SWOOP_BOARD,
   subject: 'maths',
   topic: 'maths.games.swoop',
   levelTopics: ['maths.games.swoop', 'maths.quickfire.mixed'],
@@ -252,6 +254,7 @@ async function playSwoopNow(child, { best, onExit, game = MATHS_SWOOP }) {
       lines: [
         el('p', { class: 'end-score' }, `You got ${score} right in ${SWOOP_SECONDS} seconds`),
         bestLine({ isNew, first: best === 0, text: known && best > 0 ? `Your best is ${best}` : null }),
+        ...familyLines({ child, game, session, saving }),
       ],
       stars,
       saving,

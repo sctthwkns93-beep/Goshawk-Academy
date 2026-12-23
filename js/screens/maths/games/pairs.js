@@ -10,8 +10,9 @@ import { canSpeak, speak, stopSpeaking, spokenForm } from '../../../engine/voice
 import { sayFractions } from '../../../content/maths/topics/helpers.js';
 import { PAIRS_PACKS, PAIRS_END, pairsDeck, pairsSay, shuffle } from '../../../content/maths/games.js';
 import { getFewestTurns } from '../../../data/progress.js';
+import { PAIRS_BOARD } from '../../../data/practice-boards.js';
 import { STARS, pairsBonus } from '../../../data/rewards.js';
-import { gameSession, confirmStop, showGameEnd, bestLine, guarded } from './kit.js';
+import { gameSession, confirmStop, showGameEnd, bestLine, familyLines, guarded } from './kit.js';
 
 const PAIRS = 6;
 const SHOW_MISMATCH_MS = 1200;
@@ -40,6 +41,7 @@ export const MATHS_PAIRS = {
   title: 'Memory Pairs',
   lead: 'Turn over two cards. Find each question and its answer. The fewer turns, the more stars!',
   activity: 'game_pairs',
+  board: PAIRS_BOARD,
   subject: 'maths',
   topic: 'maths.games.pairs',
   rememberKey: 'pairs',
@@ -214,6 +216,7 @@ function playPairsNow(child, { pack, best, onExit, game = MATHS_PAIRS }) {
         el('p', { class: 'end-score' }, `You found all ${PAIRS} pairs in ${turns} turns`),
         bonus ? el('p', { class: 'end-best end-best-new' }, icon('star'), `Memory bonus: +${bonus} stars`) : null,
         bestLine({ isNew, first: best === 0, text: known && best > 0 ? `Your best is ${best} turns` : null }),
+        ...familyLines({ child, game, session, saving }),
       ],
       stars,
       saving,

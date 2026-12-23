@@ -7,19 +7,20 @@ import { allRows } from './rows.js';
 import { localDay } from './progress.js';
 
 // Finished goes of one game for one or more children, including any still waiting on this device to
-// be sent. read(details) turns the saved details into the game's own fields, or null to leave it out.
+// be sent. read(details, { questions, seconds }) turns what was saved into the game's own fields, or
+// null to leave it out (questions: how many were answered, seconds: how long the go took).
 // Throws if the database cannot be read.
 export async function readFinished(activity, childIds, read) {
   const ids = [].concat(childIds);
-  const rows = await allRows(() => supabase.from('sessions').select('id, child_id, started_at, details')
+  const rows = await allRows(() => supabase.from('sessions').select('id, child_id, started_at, details, questions, duration_seconds')
     .in('child_id', ids).eq('activity', activity));
   const goes = new Map();
-  const add = (id, childId, at, details) => {
-    const own = goes.has(id) ? null : read(details || {});
-    if (own) goes.set(id, { childId, at, stars: Number((details || {}).stars) || 0, ...own });
+  const add = (id, childId, at, details, extra) => {
+    const own = goes.has(id) ? null : read(details || {}, extra);
+    if (own) goes.set(id, { id, childId, at, stars: Number((details || {}).stars) || 0, ...own });
   };
-  for (const r of rows) if (r.details && r.details.finished) add(r.id, r.child_id, r.started_at, r.details);
-  for (const p of waiting(activity)) if (ids.includes(p.childId) && p.finished) add(p.sessionId, p.childId, p.startedAt, p.details);
+  for (const r of rows) if (r.details && r.details.finished) add(r.id, r.child_id, r.started_at, r.details, { questions: r.questions, seconds: r.duration_seconds });
+  for (const p of waiting(activity)) if (ids.includes(p.childId) && p.finished) add(p.sessionId, p.childId, p.startedAt, p.details, { questions: (p.results || []).length, seconds: p.durationSeconds || 0 });
   return [...goes.values()];
 }
 

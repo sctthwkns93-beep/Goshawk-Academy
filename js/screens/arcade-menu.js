@@ -5,8 +5,8 @@ import { el, show, backTo } from '../ui.js';
 import { icon } from '../icons.js';
 import { playTick, playBlips, wakeSound } from '../engine/sounds.js';
 import { setSurface, clearSurface } from '../surface.js';
-import { getBestScore, getNestBest } from '../data/progress.js';
 import { leaderboard, thisWeek } from '../data/arcade.js';
+import { practiceGoes } from '../data/practice-boards.js';
 import { readRaces, bestRace } from '../data/racer.js';
 import { readGoes, bestGo } from '../data/letter-rain.js';
 import { readLabGoes, bestLab } from '../data/lab-rush.js';
@@ -15,7 +15,7 @@ import { readFlights, bestFlight } from '../data/flappy-bear.js';
 import { timeText as raceTime } from '../content/racer.js';
 import { ARCADES, gamesOn } from '../content/arcades.js';
 import { TAG_COLOURS } from '../world/engine.js';
-import { familyOf } from './arcade-board.js';
+import { familyOf, showLeaderboard } from './arcade-board.js';
 import { showLoading } from './maths/games/kit.js';
 import { playRacer } from './racer.js';
 import { playLetterRain } from './letter-rain.js';
@@ -24,48 +24,60 @@ import { playFlappyBear } from './flappy-bear.js';
 import { playCorridorDash } from './corridor-dash.js';
 import { MATHS_SWOOP, playSwoop } from './maths/games/swoop.js';
 import { showPairsStart, MATHS_PAIRS } from './maths/games/pairs.js';
-import { MATHS_NEST, playNest, bestText } from './maths/games/nest.js';
+import { MATHS_NEST, playNest } from './maths/games/nest.js';
 import { ENGLISH_SWOOP, ENGLISH_PAIRS, ENGLISH_NEST } from './english/games.js';
 import { SCIENCE_SWOOP, SCIENCE_PAIRS, SCIENCE_NEST } from './science/games.js';
 
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-// A game with a family leaderboard. It has its own start screen and look, so no cabinet frame.
+// What the menu says about a game: the child's own best and the family's best this week.
+// board: { read(ids), pick, text }. open: shows the full leaderboard.
+async function familyFacts(child, { read, pick, text }) {
+  const everyone = await familyOf(child);
+  const goes = await read(everyone.map((c) => c.id));
+  const mine = pick(goes.filter((g) => g.childId === child.id));
+  const top = leaderboard(everyone, thisWeek(goes), pick)[0];
+  return {
+    mine,
+    best: mine ? text(mine) : null,
+    top: top && top.go ? `${top.child.nickname}, ${text(top.go)}` : 'Nobody yet. Be the first!',
+    open: () => showLeaderboard({ child, family: everyone, goes, pickBest: pick, text }),
+  };
+}
+
+// A fun game. It has its own start screen and look, so no cabinet frame.
 const family = (play, read, pick, text) => ({
   play: (child, { onExit }) => play(child, { onExit }),
-  async facts(child) {
-    const everyone = await familyOf(child);
-    const goes = await read(everyone.map((c) => c.id));
-    const mine = pick(goes.filter((g) => g.childId === child.id));
-    const top = leaderboard(everyone, thisWeek(goes), pick)[0];
-    return {
-      best: mine ? text(mine) : null,
-      top: top && top.go ? `${top.child.nickname}, ${text(top.go)}` : 'Nobody yet. Be the first!',
-    };
-  },
+  facts: (child) => familyFacts(child, { read, pick, text }),
 });
+
+// The practice games. raw: the child's best as the game itself wants it (0 for none yet).
+const practiceFacts = (game, child) => familyFacts(child, { ...game.board, read: (ids) => practiceGoes(game, ids) });
 
 // Swoop and Nest start straight from the menu. Pairs shows its own screen, to pick a pack of cards.
 const swoop = (game) => ({
   framed: game.subject,
   play: (child, { onExit, raw }) => playSwoop(child, { onExit, game, best: raw ?? null }),
   async facts(child) {
-    const raw = await getBestScore({ childId: child.id, activity: game.activity });
-    return { raw, best: raw ? `${raw} right` : null };
+    const f = await practiceFacts(game, child);
+    return { ...f, raw: f.mine ? f.mine.score : 0 };
   },
 });
 const nest = (game) => ({
   framed: game.subject,
   play: (child, { onExit, raw }) => playNest(child, { onExit, game, best: raw ?? null }),
   async facts(child) {
-    const raw = await getNestBest({ childId: child.id, activity: game.activity });
-    return { raw, best: raw ? bestText(raw) : null };
+    const f = await practiceFacts(game, child);
+    return { ...f, raw: f.mine || 0 };
   },
 });
 const pairs = (game) => ({
   framed: game.subject,
   play: (child, { onExit }) => showPairsStart(child, { onBack: onExit, game }),
-  facts: async () => ({ best: null, note: 'Pick a pack of cards, then play.' }),
+  async facts(child) {
+    const f = await practiceFacts(game, child);
+    return { ...f, note: f.best ? null : 'Pick a pack of cards, then play.' };
+  },
 });
 
 const PLAY = {
@@ -149,7 +161,7 @@ export function showArcade(child, { arcade, backdrop = null, onBack }) {
     const f = facts.get(g.key);
     scores.replaceChildren(...(!f ? [] : [
       el('p', {}, icon('star'), f.note || (f.best ? `Your best: ${f.best}` : 'No score yet. Set your first one!')),
-      f.top ? el('p', {}, icon('trophy'), `Top this week: ${f.top}`) : null,
+      g.board ? el('button', { class: 'cab-top', 'aria-label': `Top this week: ${f.top}. Open the leaderboard`, onclick: f.open }, icon('trophy'), `Top this week: ${f.top}`) : null,
     ].filter(Boolean)));
   }
 

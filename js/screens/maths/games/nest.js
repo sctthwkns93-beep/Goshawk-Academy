@@ -14,9 +14,10 @@ import { createLevelTracker, clampLevel } from '../../../engine/adaptive.js';
 import { canSpeak, speak, stopSpeaking, spokenForm } from '../../../engine/voice.js';
 import * as MATHS_TOPICS from '../../../content/maths/topics/index.js';
 import { getAllTopicProgress, getNestBest } from '../../../data/progress.js';
+import { NEST_BOARD } from '../../../data/practice-boards.js';
 import { starsFor } from '../../../data/rewards.js';
 import { PRAISE, ANSWER_IS, pick } from '../../../data/feedback-messages.js';
-import { showLoading, gameSession, confirmStop, showGameEnd, bestLine, guarded } from './kit.js';
+import { showLoading, gameSession, confirmStop, showGameEnd, bestLine, familyLines, guarded } from './kit.js';
 
 export const SPACES = 15;
 const NUDGE_MID = 5; // the game's own level tracker starts here; its distance from 5 nudges every topic
@@ -32,6 +33,7 @@ const NEST_END = { id: 'fb.nest.home', text: 'Home to the nest!' };
 export const MATHS_NEST = {
   title: 'Flight to the Nest',
   activity: 'game_nest',
+  board: NEST_BOARD,
   subject: 'maths',
   content: MATHS_TOPICS,
   instruction: INSTRUCTION,
@@ -280,6 +282,7 @@ async function playNestNow(child, { best, onExit, game = MATHS_NEST }) {
         el('p', { class: 'end-score' }, `${questions} questions in ${clockText(seconds)}`),
         questions === SPACES ? el('p', { class: 'end-best end-best-new' }, icon('star'), 'Every answer right!') : null,
         bestLine({ isNew, first: best === 0, text: best ? `Your best is ${bestText(best)}` : null }),
+        ...familyLines({ child, game, session, saving }),
       ],
       stars,
       saving,

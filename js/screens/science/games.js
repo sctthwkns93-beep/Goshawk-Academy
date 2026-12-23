@@ -2,11 +2,13 @@
 // The games themselves are shared with Maths and English (js/screens/maths/games/).
 import * as SCIENCE_TOPICS from '../../content/science/topics.js';
 import { SCIENCE_PAIRS_PACKS, sciencePairsDeck, scienceSwoopQuestion } from '../../content/science/games.js';
+import { SWOOP_BOARD, PAIRS_BOARD, NEST_BOARD } from '../../data/practice-boards.js';
 
 export const SCIENCE_SWOOP = {
   title: 'Science Swoop',
   lead: 'Answers float across the sky. Tap the right one before it floats away!',
   activity: 'science_game_swoop',
+  board: SWOOP_BOARD,
   subject: 'science',
   topic: 'science.games.swoop',
   levelTopics: ['science.games.swoop'],
@@ -19,6 +21,7 @@ export const SCIENCE_PAIRS = {
   title: 'Science Pairs',
   lead: 'Turn over two cards. Find the two that go together. The fewer turns, the more stars!',
   activity: 'science_game_pairs',
+  board: PAIRS_BOARD,
   subject: 'science',
   topic: 'science.games.pairs',
   rememberKey: 'sciencepairs',
@@ -34,6 +37,7 @@ export const SCIENCE_PAIRS = {
 export const SCIENCE_NEST = {
   title: 'Flight to the Nest',
   activity: 'science_game_nest',
+  board: NEST_BOARD,
   subject: 'science',
   content: SCIENCE_TOPICS,
   instruction: { id: 'science.nest.instruction', text: 'Answer right to move one space. Reach the nest in as few questions as you can!' },

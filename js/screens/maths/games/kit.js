@@ -12,6 +12,8 @@ import { addStarsLocally } from '../../../data/rewards.js';
 import { checkBadges } from '../../../data/badge-check.js';
 import { showNewBadges } from '../../badge-popup.js';
 import { guardPlay, checkAfterPlay } from '../../limits.js';
+import { practiceGoes, leadsWeek } from '../../../data/practice-boards.js';
+import { familyOf, showLeaderboard, boardButton } from '../../arcade-board.js';
 
 // Wraps a game's play function so the daily time limit and quiet hours are checked first.
 export function guarded(play) {
@@ -122,6 +124,25 @@ export function showGameEnd({ child, title, lines = [], stars = 0, saving, onAga
   Promise.resolve(saving).then((ok) => (ok ? checkBadges(child) : [])).then((fresh) => {
     if (fresh.length && document.body.contains(screenNode)) showNewBadges(fresh);
   });
+}
+
+// The family part of a practice game's end screen: "Best in the family this week!" when it is, and
+// the Leaderboard button. Read once this go is saved (or kept on the device), so it is always on the
+// board. Left out when the parent switch is off; the button goes if the scores cannot be read.
+export function familyLines({ child, game, session, saving }) {
+  if (child.plaza_games_on === false || !session.results.length) return [];
+  const top = el('p', { class: 'end-best end-best-new', hidden: '' }, icon('star'), 'Best in the family this week!');
+  const read = Promise.resolve(saving).catch(() => false).then(async () => {
+    const family = await familyOf(child);
+    return { family, goes: await practiceGoes(game, family.map((c) => c.id)) };
+  });
+  const button = boardButton(async () => {
+    const known = await read.catch(() => null);
+    if (known && document.body.contains(button)) showLeaderboard({ child, ...known, pickBest: game.board.pick, text: game.board.text });
+  });
+  read.then(({ family, goes }) => { top.hidden = !(family.length > 1 && leadsWeek(game, goes, session.id)); })
+    .catch(() => button.remove());
+  return [top, button];
 }
 
 // A line on the end screen about the best score.
