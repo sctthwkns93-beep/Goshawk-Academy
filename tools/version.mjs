@@ -13,7 +13,7 @@ function walk(path) {
   return readdirSync(path).flatMap((name) => walk(join(path, name)));
 }
 
-const files = ['index.html', 'favicon.ico', 'css', 'js', 'img', 'fonts']
+const files = ['index.html', 'offline.html', 'sw.js', 'manifest.webmanifest', 'favicon.ico', 'css', 'js', 'img', 'fonts']
   .flatMap(walk).filter((path) => path !== 'js/version.js').sort();
 
 const hash = createHash('sha256');

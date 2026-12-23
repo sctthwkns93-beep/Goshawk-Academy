@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Goshawk Academy</title>
+  <!-- Shown instead of the app when there is no internet. Kept on the device by sw.js, so it needs no other file. -->
+  <style>
+    #boot {
+      --boot-bg: #fff; --boot-track: #e3e5ec; --boot-fill: #0b3d5c;
+      --book: url(data:image/png;base64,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);
+      position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+      background: var(--boot-bg); transition: opacity 0.35s;
+    }
+    #boot.gone { opacity: 0; pointer-events: none; }
+    .boot-bar { width: 160px; height: 8px; border-radius: 4px; background: var(--boot-track); overflow: hidden; }
+    .boot-fill { width: 100%; height: 100%; border-radius: 4px; background: var(--boot-fill); transform: translateX(-95%); transition: transform 0.25s linear; }
+    .boot-book { width: 128px; height: 96px; background: var(--book) 0 0 / 1024px 96px no-repeat; image-rendering: pixelated; animation: boot-pages 0.8s steps(8) infinite; }
+    .boot-note { min-height: 24px; margin: 0; padding: 0 24px; font: 16px/1.5 system-ui, sans-serif; text-align: center; color: #555; }
+    @keyframes boot-pages { to { background-position-x: -1024px; } }
+    @media (prefers-color-scheme: dark) {
+      #boot { --boot-bg: #000; --boot-track: #2c2c33; --boot-fill: #f0c040; }
+      .boot-note { color: #bbb; }
+    }
+    @media (prefers-reduced-motion: reduce) { .boot-book { animation: none; } }
+      body { margin: 0; }
+    .no-wifi { width: 56px; height: 56px; color: var(--boot-fill); }
+  </style>
+</head>
+<body>
+  <div id="boot" role="status" aria-label="No internet. Waiting to connect.">
+    <svg class="no-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10.5 10.5 0 0 1 14 0M8.5 16.2a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/>
+    </svg>
+    <div class="boot-book"></div>
+  </div>
+  <script>
+    if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.querySelector('meta[name="theme-color"]').content = '#000000';
+    }
+    // Goes back to the app as soon as the website can be reached again.
+    var busy = false;
+    function check() {
+      if (busy) return;
+      busy = true;
+      fetch('version.json', { cache: 'no-store' })
+        .then(function (reply) { if (reply.ok) location.replace('./'); else busy = false; })
+        .catch(function () { busy = false; });
+    }
+    setInterval(check, 3000);
+    window.addEventListener('online', check);
+    check();
+  </script>
+</body>
+</html>

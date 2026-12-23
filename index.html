@@ -10,6 +10,7 @@
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="img/brand/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Loading screen: its styles live here, not in css/, so it shows straight away. -->
@@ -32,6 +33,15 @@
     }
     @media (prefers-reduced-motion: reduce) { .boot-book { animation: none; } }
   </style>
+  <script>
+    // The app needs the internet. sw.js keeps the "no internet" screen on the device.
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+      if (navigator.serviceWorker.controller) {
+        fetch('version.json', { cache: 'no-store' }).catch(function () { location.replace('offline.html'); });
+      }
+    }
+  </script>
   <noscript><style>#boot { display: none; }</style></noscript>
 </head>
 <body data-theme="ocean_reef" class="booting">

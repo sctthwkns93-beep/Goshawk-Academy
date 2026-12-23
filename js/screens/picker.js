@@ -38,6 +38,15 @@ export async function showPicker({ onPlay, onParent }) {
     sky.parentElement.append(banner);
   });
 
+  // No internet on the launch screen: wait on the "no internet" screen. Mid-lesson nothing changes.
+  const waitForInternet = () => {
+    if (!sky.isConnected) { window.removeEventListener('offline', waitForInternet); return false; }
+    if (navigator.onLine || !navigator.serviceWorker?.controller) return false;
+    location.replace('offline.html');
+    return true;
+  };
+  window.addEventListener('offline', waitForInternet);
+
   loadIntro().catch(() => {});
   // The loading screen stays until the school has been drawn (or six seconds, if the pictures are slow).
   Promise.race([startBackdrop(sky), new Promise((ok) => { setTimeout(ok, 6000); })]).then(() => setTimeout(bootDone, 100));
@@ -59,6 +68,7 @@ export async function showPicker({ onPlay, onParent }) {
   }
 
   async function choose(button) {
+    if (waitForInternet()) return;
     button.disabled = true;
     let children;
     try {
