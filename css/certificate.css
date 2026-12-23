@@ -1,0 +1,44 @@
+/* The full certificate, opened by tapping an earned one (js/screens/maths/certificates.js).
+   --cw is the certificate's width on this screen; everything on it is sized from that, so it
+   looks the same on every device. The paper follows the way the device is held. */
+.certificate-overlay { --ratio: 0.7058; --cw: min(94vw, 620px, calc((100dvh - 92px) * var(--ratio))); flex-direction: column; gap: 12px; padding: 10px; background: rgba(12, 18, 32, 0.78); z-index: 30; }
+.certificate { position: relative; flex: none; width: var(--cw); height: calc(var(--cw) / var(--ratio)); background: #f6e9cd url('../img/ui/certificate-portrait.png') center / 100% 100% no-repeat; color: #2b2f45; text-align: center; animation: certificate-in 0.35s ease-out; }
+.certificate > * { position: absolute; }
+.certificate p { margin: 0; }
+.certificate-title { left: 14%; right: 14%; top: 10%; font-size: calc(var(--cw) * 0.062); font-weight: 600; line-height: 1.15; color: #7a4a12; }
+.certificate .cert-medal { left: 28.5%; top: 21%; width: 43%; height: calc(var(--cw) * 0.43); display: grid; place-items: center; }
+.certificate .cert-medal img { width: 100%; height: 100%; object-fit: contain; }
+.certificate .cert-seal { width: 70%; height: 70%; border-radius: 50%; background: var(--seal); color: #fff; display: grid; place-items: center; }
+.certificate .cert-seal .icon, .certificate .cert-seal svg { width: 70%; height: 70%; }
+.certificate-words { left: 13%; right: 13%; top: 51.5%; }
+.certificate-small { font-size: calc(var(--cw) * 0.038); line-height: 1.4; color: #5b5146; }
+.certificate-name { font-size: calc(var(--cw) * 0.098); font-weight: 600; line-height: 1.2; color: #23365c; overflow-wrap: anywhere; }
+.certificate-name.is-long { font-size: calc(var(--cw) * 0.062); line-height: 1.5; }
+.certificate-area { font-size: calc(var(--cw) * 0.06); font-weight: 600; line-height: 1.25; color: #7a4a12; }
+.certificate-area.is-long { font-size: calc(var(--cw) * 0.052); line-height: 1.44; }
+.certificate-date { left: 17%; bottom: 13%; font-size: calc(var(--cw) * 0.036); line-height: 1.3; border-top: 2px solid #b8892f; padding-top: 0.35em; }
+.certificate-stamp { right: 12.5%; bottom: 8.5%; width: 21.5%; transform: rotate(-12deg); color: #2a4a86; opacity: 0.88; mix-blend-mode: multiply; }
+.certificate-stamp svg { display: block; width: 100%; height: auto; }
+.certificate-stamp text { font-family: 'Lexend', system-ui, sans-serif; font-size: 21px; font-weight: 600; letter-spacing: 3px; text-anchor: middle; fill: currentColor; }
+.certificate-close { flex: none; min-width: 160px; }
+
+@media (orientation: landscape) {
+  .certificate-overlay { --ratio: 1.3304; --cw: min(94vw, 980px, calc((100dvh - 96px) * var(--ratio))); }
+  .certificate { background-image: url('../img/ui/certificate-landscape.png'); }
+  .certificate-title { top: 14%; font-size: calc(var(--cw) * 0.05); }
+  .certificate .cert-medal { left: 11.5%; top: 27%; width: 33%; height: calc(var(--cw) * 0.33); }
+  .certificate-words { left: 45%; right: 11%; top: 28%; }
+  .certificate-small { font-size: calc(var(--cw) * 0.026); }
+  .certificate-name { font-size: calc(var(--cw) * 0.064); }
+  .certificate-name.is-long { font-size: calc(var(--cw) * 0.036); }
+  .certificate-area { font-size: calc(var(--cw) * 0.042); }
+  .certificate-area.is-long { font-size: calc(var(--cw) * 0.034); line-height: 1.54; }
+  .certificate-date { left: 17%; bottom: 14%; font-size: calc(var(--cw) * 0.025); }
+  .certificate-stamp { right: 11.5%; bottom: 11.5%; width: 17%; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .certificate-overlay { --cw: min(80vw, calc((100dvh - 16px) * var(--ratio))); flex-direction: row; }
+  .certificate-close { min-width: 0; }
+}
+@keyframes certificate-in { from { transform: scale(0.86); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .certificate { animation: none; } }
