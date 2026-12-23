@@ -78,7 +78,7 @@ export const BATHROOM = {
   spots: [
     { id: 'to_hall', x: 12, y: 13, w: 2, h: 1, label: 'Back to the hall', tag: 'Hall', colour: 'hall', go: 'atrium' },
     // The Wardrobe (js/screens/wardrobe.js).
-    { id: 'mirror', x: 12, y: 3, w: 3, h: 1, label: 'Look in the mirror', tag: 'Wardrobe', colour: 'bathroom', wardrobe: true },
+    { id: 'mirror', x: 12, y: 3, w: 3, h: 1, label: 'Look in the mirror', colour: 'bathroom', wardrobe: true },
     // The pet shop easel: Decorate my dorm, and the pet shop (Part E).
     { id: 'shop', x: 15, y: 10, w: 2, h: 2, label: 'Look at the shop board', tag: 'Dorm shop', colour: 'bathroom', dormShop: true },
     { id: 'photo', x: 10, y: 1, w: 1, h: 3, label: 'Look at the photo', photo: { src: 'img/ui/dorm-photo.jpg', alt: 'A drawing of an elf sitting on a shelf between two presents' } },
