@@ -53,8 +53,9 @@ export const BATHROOM = {
     // The bed against the back wall, with bedside drawers.
     { name: 'dorm_bed', x: 20, y: 2, oy: 2 },
     { name: 'dorm_nightstand', x: 22, y: 2 },
-    // The family photo to the left of the big mirror, the same in every child's dorm.
+    // Family pictures either side of the big mirror, the same in every child's dorm.
     { name: 'photo_frame', x: 10, y: 1, ox: 1, oy: 1 },
+    { name: 'photo_frame_2', x: 15, y: 1, ox: -1, oy: 1 },
     // Windows in the right wall (the sunbeams come in through them).
     { name: 'window_side_r', x: 25, y: 4 },
     { name: 'window_side_r', x: 25, y: 8 },
@@ -80,7 +81,8 @@ export const BATHROOM = {
     { id: 'mirror', x: 12, y: 3, w: 3, h: 1, label: 'Look in the mirror', tag: 'Wardrobe', colour: 'bathroom', wardrobe: true },
     // The pet shop easel: Decorate my dorm, and the pet shop (Part E).
     { id: 'shop', x: 15, y: 10, w: 2, h: 2, label: 'Look at the shop board', tag: 'Dorm shop', colour: 'bathroom', dormShop: true },
-    { id: 'photo', x: 10, y: 1, w: 1, h: 3, label: 'Look at the photo', photo: true },
+    { id: 'photo', x: 10, y: 1, w: 1, h: 3, label: 'Look at the photo', photo: { src: 'img/ui/dorm-photo.jpg', alt: 'A drawing of an elf sitting on a shelf between two presents' } },
+    { id: 'photo2', x: 15, y: 1, w: 1, h: 3, label: 'Look at the photo', photo: { src: 'img/ui/dorm-photo-2.jpg', alt: 'A painting of a young wizard holding a wand with a green glow' } },
   ],
   start: { x: 12, y: 12, dir: 'up' },
   // Where the character stands after leaving the Wardrobe: the mat in front of the mirror.

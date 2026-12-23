@@ -244,6 +244,7 @@ const DRAWN_BEHAVIOUR = {
   album_lamp: { block: [0, 0] },
   streak_flame_pic: { block: [0, 0], layer: 'wall' },
   photo_frame: { block: [0, 0], layer: 'wall' },
+  photo_frame_2: { block: [0, 0], layer: 'wall' },
   streak_lamp: { block: [1, 1], light: { x: 6, y: 6, r: 44 } },
   star_plinth: { block: [2, 1] },
   cup_plinths: { block: [4, 1] },

@@ -271,6 +271,17 @@ export const DRAWN = [
       px(g, '#d94f8c', 3, 10, 2, 2); px(g, '#ee8a3c', 9, 9, 2, 3);
     },
   },
+  // The second family picture, on the other side of the mirror: a small wand and sparkle.
+  {
+    name: 'photo_frame_2', w: 14, h: 16,
+    draw(g) {
+      box(g, 0, 0, 14, 16, GOLD);
+      box(g, 2, 2, 10, 12, '#f7f3ea', GOLD_D);
+      px(g, '#9ddba0', 4, 3, 5, 5); px(g, '#9ddba0', 3, 4, 7, 3);
+      px(g, '#ffffff', 6, 4, 1, 3); px(g, '#ffffff', 5, 5, 3, 1);
+      px(g, '#4a2a18', 7, 8); px(g, '#4a2a18', 8, 9); px(g, '#4a2a18', 9, 10, 1, 2);
+    },
+  },
   ...PARTY,
   ...Array.from({ length: JAR_LEVELS + 1 }, (_, level) => houseJar(level)),
   arcadeMachine('arcade_maths', TEAL, '#0f6f66'),

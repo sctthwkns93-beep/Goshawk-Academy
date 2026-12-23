@@ -344,7 +344,7 @@ export async function showWorld(child, opts = {}) {
     if (spot.open) return openStation(spot);
     if (spot.wardrobe) return openWardrobe();
     if (spot.dormShop) return openDormBoard();
-    if (spot.photo) return openPhoto();
+    if (spot.photo) return openPhoto(spot.photo);
     if (spot.jar) return openJar();
     if (spot.cake) { playPop(); playTada(); if (current) current.burst(spot); return showCard(spot, 'Party cake', 'jar.cake', CAKE[Math.floor(Math.random() * CAKE.length)], true); }
     if (spot.arcade) return openArcade(spot);
@@ -778,8 +778,8 @@ export async function showWorld(child, opts = {}) {
   }
 
   // The family photo frame in the dorm: the picture, big.
-  function openPhoto() {
-    const pic = el('img', { class: 'dorm-photo', src: 'img/ui/dorm-photo.jpg', alt: 'A drawing of an elf sitting on a shelf between two presents' });
+  function openPhoto({ src, alt }) {
+    const pic = el('img', { class: 'dorm-photo', src, alt });
     popup('Our photo', null, pic);
     pic.closest('.dialog').querySelector('.btn').textContent = 'Close';
   }
