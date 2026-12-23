@@ -34,7 +34,7 @@ export function jarCard(children) {
       el('ul', { class: 'report-list' }, ...children.map((c) => el('li', { class: 'report-topic' },
         el('span', { class: 'report-topic-name' }, c.nickname), el('span', { class: 'muted' }, `${jar.byChild[c.id]} points, ${jar.today[c.id]} today`))),
       children.length > 1 ? el('li', { class: 'report-topic' }, el('span', { class: 'report-topic-name' }, 'Team bonus days'), el('span', { class: 'muted' }, `${jar.teamDays}`)) : null),
-      jar.last ? el('p', { class: 'jar-last' }, `Last jar filled on ${new Date(jar.last.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.`, jar.last.reward ? ` Your treat to give: ${jar.last.reward}.` : '') : null,
+      jar.last ? el('p', { class: 'jar-last' }, `Last jar filled on ${new Date(jar.last.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.`, jar.last.reward ? ` Your treat to give: ${jar.last.reward}.` : '') : '', // '' not null: replaceChildren would print "null"
       el('form', { class: 'form jar-form', onsubmit: (e) => {
         e.preventDefault();
         const button = e.currentTarget.querySelector('button');
@@ -44,14 +44,14 @@ export function jarCard(children) {
       el('label', { for: 'jar-reward' }, 'Your treat when it is full (optional)'), reward,
       el('button', { class: 'btn btn-small', type: 'submit' }, 'Save treat')),
       el('p', { class: 'jar-label' }, 'How long a jar takes'),
-      el('div', { class: 'choice-row', role: 'radiogroup', 'aria-label': 'Jar size' }, ...SIZES.map(([times, words]) => {
+      el('div', { class: 'choice-row jar-sizes', role: 'radiogroup', 'aria-label': 'Jar size' }, ...SIZES.map(([times, words]) => {
         const size = Math.round(usual * times);
         const on = size === jar.size;
         return el('button', { type: 'button', role: 'radio', 'aria-checked': String(on), class: on ? 'choice choice-on' : 'choice', onclick: () => { if (!on) save({ size }, 'Jar size changed.'); } }, `${words} (${size})`);
       })),
       el('p', { class: 'hint' }, `Lessons add ${HOUSE.lesson}, other learning ${HOUSE.practice}, daily learning tasks ${HOUSE.task}. Each child can add up to ${HOUSE.dayCap} a day${children.length > 1 ? `, with ${HOUSE.team} extra on days when everyone adds some` : ''}. Games add nothing.`),
       notes,
-      el('button', { class: 'btn btn-ghost btn-small', onclick: async () => {
+      el('button', { class: 'btn btn-ghost btn-wide jar-empty', onclick: async () => {
         const sure = await confirmBox({ title: 'Empty the jar?', text: 'The jar starts again from 0 points for everyone. Stars and progress are not touched.', confirmLabel: 'Empty it', danger: true });
         if (!sure) return;
         try { await emptyJar(); await draw(message('The jar is empty and ready to fill.', 'ok')); } catch { notes.replaceChildren(message('Could not save. Check the internet connection.')); }
