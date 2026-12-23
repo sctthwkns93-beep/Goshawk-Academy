@@ -250,3 +250,22 @@ export function table(rows) {
   });
   return svg(W, H, body);
 }
+
+// A triangle or parallelogram with its base and upright height marked (dashed line).
+export function baseHeightShape(kind, base, height, unit = 'cm') {
+  const lean = kind === 'triangle' ? 0.3 : 0.25;
+  const pw = Math.max(150, Math.min(280, (base / height) * 140));
+  const ph = 140;
+  const x = 30;
+  const y = 20;
+  const top = x + pw * lean;
+  const points = kind === 'triangle'
+    ? `${x},${y + ph} ${x + pw},${y + ph} ${top},${y}`
+    : `${x},${y + ph} ${x + pw},${y + ph} ${x + pw + pw * lean},${y} ${top},${y}`;
+  const width = (kind === 'triangle' ? pw : pw * (1 + lean)) + 60;
+  return svg(width, ph + 70, `<polygon points="${points}" fill="none" stroke="${LINE}" stroke-width="4"/>`
+    + `<line x1="${top}" y1="${y}" x2="${top}" y2="${y + ph}" stroke="${FILL}" stroke-width="3" stroke-dasharray="8 6"/>`
+    + `<polyline points="${top},${y + ph - 14} ${top + 14},${y + ph - 14} ${top + 14},${y + ph}" fill="none" stroke="${FILL}" stroke-width="2"/>`
+    + `<text x="${top + 10}" y="${y + ph / 2 + 16}" font-size="22" fill="${TEXT}">${height} ${unit}</text>`
+    + `<text x="${x + pw / 2}" y="${y + ph + 34}" font-size="22" text-anchor="middle" fill="${TEXT}">${base} ${unit}</text>`);
+}
