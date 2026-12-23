@@ -1,4 +1,4 @@
-// Maths word problems for Years 4 and 5. Each template makes a fresh problem with random numbers
+// Maths word problems for Years 4, 5 and 6. Each template makes a fresh problem with random numbers
 // and names. Add, change or remove templates freely; answers are always worked out in code.
 //
 // Template: { id, year, min, make(r) } where min is the lowest level it appears at (1 to 10)
@@ -217,9 +217,82 @@ export const WORD_TEMPLATES = [
   { id: 'y5.pages', year: 5, min: 9, make: ({ a }) => { const pages = pick([200, 240, 300, 320, 360]); const read1 = (pages * 3) / 5; const left1 = pages - read1; const read2 = left1 / 4; return {
     text: `${a}'s book has ${pages} pages. She reads 3/5 of it on Monday and 1/4 of what is left on Tuesday. How many pages does she still have to read?`, answer: left1 - read2, unit: 'pages',
     hint: 'Work out Monday first, then use what is left for Tuesday.', steps: [`Monday: 3/5 of ${pages} = ${read1}, so ${left1} left`, `Tuesday: 1/4 of ${left1} = ${read2}`, `${left1} - ${read2} = ${left1 - read2} pages`] }; } },
+  // ---------- Year 6 ----------
+  { id: 'y6.leaflets', year: 6, min: 1, make: () => { const boxes = rand(24, 48); const per = rand(105, 260); return {
+    text: `A printer packs ${boxes} boxes with ${per} leaflets in each. How many leaflets is that altogether?`, answer: boxes * per, unit: 'leaflets',
+    hint: 'Use long multiplication.', steps: [`${per} × ${boxes} = ${n(per * boxes)}`] }; } },
+  { id: 'y6.coaches', year: 6, min: 1, make: () => { const seats = pick([45, 49, 53, 57]); const full = rand(3, 8); const people = seats * full + rand(1, seats - 1); return {
+    text: `${n(people)} people are going on a school trip. Each coach has ${seats} seats. How many coaches are needed?`, answer: full + 1, unit: 'coaches',
+    hint: 'Divide, then think about the people left over. They need a coach too.', steps: [`${people} ÷ ${seats} = ${full} remainder ${people - full * seats}`, `The people left over need one more coach, so ${full + 1}`] }; } },
+  { id: 'y6.thaw', year: 6, min: 1, make: () => { const cold = rand(4, 18); const rise = cold + rand(2, 15); return {
+    text: `At 6 am the temperature is -${cold}°C. By midday it has risen by ${rise} degrees. What is the temperature at midday?`, answer: rise - cold, unit: '°C',
+    hint: 'Count up to 0 first, then carry on.', steps: [`From -${cold} to 0 uses ${cold} degrees`, `${rise} - ${cold} = ${rise - cold}°C`] }; } },
+  { id: 'y6.sale', year: 6, min: 2, make: () => { const price = rand(6, 30) * 4; const pc = pick([10, 20, 25, 50]); const off = (price * pc) / 100; return {
+    text: `A coat costs £${price}. In a sale it has ${pc}% off. What is the sale price?`, answer: round2(price - off), money: true,
+    hint: 'Work out the discount first, then take it away.', steps: [`${pc}% of £${price} = ${gbp(off)}`, `£${price} - ${gbp(off)} = ${gbp(price - off)}`] }; } },
+  { id: 'y6.pocket', year: 6, min: 2, make: ({ a }) => { const d = pick([5, 6, 8]); const top = rand(2, d - 2); const part = rand(4, 12); const total = d * part; return {
+    text: `${a} has £${total}. She spends ${top}/${d} of it. How much money does she have left?`, answer: total - top * part, money: true,
+    hint: `Find 1/${d} first.`, steps: [`1/${d} of £${total} = £${part}`, `${top}/${d} = £${top * part}`, `£${total} - £${top * part} = £${total - top * part}`] }; } },
+  { id: 'y6.recipe', year: 6, min: 3, make: () => { const serves = pick([4, 6]); const each = pick([25, 30, 40, 50, 75]); const want = serves === 4 ? pick([6, 10, 14]) : pick([9, 15, 21]); return {
+    text: `A recipe for ${serves} people uses ${serves * each} g of rice. How much rice is needed for ${want} people?`, answer: each * want, unit: 'g',
+    hint: 'Find the amount for one person first.', steps: [`${serves * each} ÷ ${serves} = ${each} g each`, `${each} × ${want} = ${n(each * want)} g`] }; } },
+  { id: 'y6.paint', year: 6, min: 3, make: () => { const r = rand(1, 3); const w = rand(r + 1, 6); const k = rand(2, 7); return {
+    text: `Pink paint is made by mixing red and white in the ratio ${r} : ${w}. How many litres of white paint are needed to make ${(r + w) * k} litres of pink paint?`, answer: w * k, unit: 'litres',
+    hint: 'How many equal parts are there altogether?', steps: [`${r} + ${w} = ${r + w} parts`, `${(r + w) * k} ÷ ${r + w} = ${k} litres in each part`, `${w} × ${k} = ${w * k} litres`] }; } },
+  { id: 'y6.meangoals', year: 6, min: 3, make: () => { const mean = rand(6, 15); const d1 = rand(1, 4); const d2 = rand(1, 4); const s = shuffle([mean - d1, mean + d1, mean - d2, mean + d2, mean]); return {
+    text: `A netball team scores ${s.slice(0, 4).join(', ')} and ${s[4]} goals in five matches. What is the mean number of goals?`, answer: mean, unit: 'goals',
+    hint: 'Add all the scores, then divide by how many there are.', steps: [`${s.join(' + ')} = ${mean * 5}`, `${mean * 5} ÷ 5 = ${mean}`] }; } },
+  { id: 'y6.fund', year: 6, min: 4, make: () => { const target = rand(4, 30) * 100; const pc = pick([15, 35, 45, 65]); const got = (target * pc) / 100; return {
+    text: `A school wants to raise £${n(target)}. So far it has raised ${pc}% of the money. How much more does it need?`, answer: target - got, money: true,
+    hint: 'Find 10% and 5%, or find the percentage still needed.', steps: [`${100 - pc}% is still needed`, `${100 - pc}% of £${n(target)} = £${n(target - got)}`] }; } },
+  { id: 'y6.miles', year: 6, min: 4, make: () => { const k = rand(6, 30); return {
+    text: `5 miles is about 8 km. A road sign says it is ${5 * k} miles to York. About how many kilometres is that?`, answer: 8 * k, unit: 'km',
+    hint: `How many lots of 5 miles are in ${5 * k} miles?`, steps: [`${5 * k} ÷ 5 = ${k}`, `${k} × 8 = ${8 * k} km`] }; } },
+  { id: 'y6.teams', year: 6, min: 4, make: () => { const size = rand(13, 27); const teams = rand(14, 36); return {
+    text: `${n(size * teams)} runners enter a relay race in teams of ${size}. How many teams are there?`, answer: teams, unit: 'teams',
+    hint: 'Use long division.', steps: [`${size * teams} ÷ ${size} = ${teams}`] }; } },
+  { id: 'y6.sail', year: 6, min: 4, make: () => { const b = rand(2, 9) * 2; const h = rand(5, 15); return {
+    text: `A sail is a triangle with a base of ${b} m and a height of ${h} m. What is its area?`, answer: (b * h) / 2, unit: 'm²',
+    hint: 'Area of a triangle = base × height ÷ 2.', steps: [`${b} × ${h} = ${b * h}`, `${b * h} ÷ 2 = ${(b * h) / 2} m²`] }; } },
+  { id: 'y6.shopping', year: 6, min: 5, make: ({ a }) => { const k = rand(3, 6); const p = rand(9, 29) * 5; const j = rand(2, 3); const q = rand(25, 39) * 5; const spent = k * p + j * q; return {
+    text: `${a} buys ${k} muffins at ${pence(p)} each and ${j} smoothies at ${pence(q)} each. How much change does he get from £20?`, answer: (2000 - spent) / 100, money: true,
+    hint: 'Find the total cost first.', steps: [`${k} × ${pence(p)} = ${pence(k * p)}`, `${j} × ${pence(q)} = ${pence(j * q)}`, `£20.00 - ${gbp(spent / 100)} = ${gbp((2000 - spent) / 100)}`] }; } },
+  { id: 'y6.tank', year: 6, min: 5, make: () => { const l = rand(3, 8) * 10; const w = rand(2, 4) * 10; const h = rand(2, 5) * 10; return {
+    text: `A fish tank is ${l} cm long, ${w} cm wide and ${h} cm tall. How many litres of water does it hold when full? (1 litre = 1,000 cm³)`, answer: (l * w * h) / 1000, unit: 'litres',
+    hint: 'Find the volume in cm³, then divide by 1,000.', steps: [`${l} × ${w} × ${h} = ${n(l * w * h)} cm³`, `${n(l * w * h)} ÷ 1,000 = ${(l * w * h) / 1000} litres`] }; } },
+  { id: 'y6.train', year: 6, min: 5, make: () => { const speed = rand(12, 24) * 5; const h = rand(2, 3); const k = h + rand(1, 3); return {
+    text: `A train travels ${speed * h} km in ${h} hours at a steady speed. How far does it travel in ${k} hours?`, answer: speed * k, unit: 'km',
+    hint: 'How far does it go in 1 hour?', steps: [`${speed * h} ÷ ${h} = ${speed} km in 1 hour`, `${speed} × ${k} = ${n(speed * k)} km`] }; } },
+  { id: 'y6.ferry', year: 6, min: 5, make: () => { const start = rand(9 * 12, 19 * 12) * 5; const len = 60 * rand(1, 3) + pick([25, 35, 45, 55]); return {
+    text: `A ferry leaves at ${hm(start)}. The crossing takes ${dur(len)}. What time does it arrive?`, choices: timeChoices(start + len), answer: hm(start + len),
+    hint: 'Add the hours first, then the minutes.', steps: [`${hm(start)} + ${dur(len)} = ${hm(start + len)}`] }; } },
+  { id: 'y6.pie', year: 6, min: 6, make: () => { const [x, y] = pick([[3, 4], [2, 5], [3, 5], [4, 5], [2, 7]]); const d = x * y; const left = d - x - y; return {
+    text: `A family eats 1/${x} of a tray bake on Friday and 1/${y} of it on Saturday. What fraction is left?`, choices: choices(`${left}/${d}`, () => `${rand(1, d - 1)}/${d}`), answer: `${left}/${d}`,
+    hint: `Change both fractions into ${d}ths.`, steps: [`1/${x} = ${y}/${d} and 1/${y} = ${x}/${d}`, `${d}/${d} - ${y}/${d} - ${x}/${d} = ${left}/${d}`] }; } },
+  { id: 'y6.taxi', year: 6, min: 6, make: () => { const base = rand(2, 5); const per = rand(2, 4); const miles = rand(4, 15); return {
+    text: `A taxi charges £${base} to start, then £${per} for each mile. A journey costs £${base + per * miles}. How many miles was it?`, answer: miles, unit: 'miles',
+    hint: 'Take off the starting charge first.', steps: [`£${base + per * miles} - £${base} = £${per * miles}`, `${per * miles} ÷ ${per} = ${miles} miles`] }; } },
+  { id: 'y6.secret', year: 6, min: 6, make: ({ a }) => { const k = rand(3, 9); const c = rand(5, 30); const x = rand(6, 25); return {
+    text: `${a} thinks of a number. She multiplies it by ${k}, then adds ${c}. The answer is ${k * x + c}. What was the number?`, answer: x,
+    hint: 'Work backwards and do the opposite of each step.', steps: [`${k * x + c} - ${c} = ${k * x}`, `${k * x} ÷ ${k} = ${x}`] }; } },
+  { id: 'y6.original', year: 6, min: 7, make: () => { const full = rand(4, 24) * 5; const pc = pick([20, 40]); const sale = (full * (100 - pc)) / 100; return {
+    text: `A game has ${pc}% off and now costs £${sale}. What did it cost before the sale?`, answer: full, money: true,
+    hint: `£${sale} is ${100 - pc}% of the old price.`, steps: [`${100 - pc}% = £${sale}`, `20% = £${sale / ((100 - pc) / 20)}`, `100% = £${full}`] }; } },
+  { id: 'y6.multipack', year: 6, min: 7, make: () => { const count = pick([12, 24]); const single = rand(9, 15) * 5; const pack = count * single - rand(4, 20) * 10; return {
+    text: `One can of drink costs ${pence(single)}. A pack of ${count} cans costs ${gbp(pack / 100)}. How much do you save by buying the pack instead of ${count} single cans?`, answer: (count * single - pack) / 100, money: true,
+    hint: `Work out the cost of ${count} single cans.`, steps: [`${count} × ${pence(single)} = ${gbp((count * single) / 100)}`, `${gbp((count * single) / 100)} - ${gbp(pack / 100)} = ${gbp((count * single - pack) / 100)}`] }; } },
+  { id: 'y6.sharemore', year: 6, min: 8, make: ({ a, b }) => { const x = rand(2, 4); const y = x + rand(1, 3); const k = rand(3, 12); return {
+    text: `${a} and ${b} share some money in the ratio ${x} : ${y}. ${b} gets £${(y - x) * k} more than ${a}. How much money do they share altogether?`, answer: (x + y) * k, money: true,
+    hint: 'How many parts more does one get than the other?', steps: [`${y} - ${x} = ${y - x} parts = £${(y - x) * k}`, `1 part = £${k}`, `${x + y} parts = £${(x + y) * k}`] }; } },
+  { id: 'y6.lasttest', year: 6, min: 8, make: ({ a }) => { const mean = rand(12, 17); const s = [mean - rand(1, 4), mean + rand(0, 2), mean - rand(0, 3)]; const last = mean * 4 - s[0] - s[1] - s[2]; return {
+    text: `${a} scores ${s[0]}, ${s[1]} and ${s[2]} in three tests. After a fourth test, the mean score is ${mean}. What was the fourth score?`, answer: last, unit: 'marks',
+    hint: 'What must all four scores add up to?', steps: [`4 × ${mean} = ${mean * 4}`, `${s.join(' + ')} = ${s[0] + s[1] + s[2]}`, `${mean * 4} - ${s[0] + s[1] + s[2]} = ${last}`] }; } },
+  { id: 'y6.zoo', year: 6, min: 9, make: () => { const child = rand(9, 19) / 2; const ad = rand(2, 3); const kids = rand(2, 4); const parts = ad * 2 + kids; return {
+    text: `At a zoo an adult ticket costs twice as much as a child ticket. ${ad} adult tickets and ${kids} child tickets cost ${gbp(parts * child)}. How much is one child ticket?`, answer: child, money: true,
+    hint: 'Think of each adult ticket as 2 child tickets.', steps: [`${ad} adults cost the same as ${ad * 2} children, so ${parts} child tickets`, `${gbp(parts * child)} ÷ ${parts} = ${gbp(child)}`] }; } },
 ];
 
-export const WORD_YEARS = [4, 5];
+export const WORD_YEARS = [4, 5, 6];
 
 // Pick a template for a level, avoiding ones used recently. Templates near the level are more likely.
 export function wordProblem(year, level, recent = []) {
