@@ -7,11 +7,13 @@ import { dropPending } from '../data/outbox.js';
 import { setSoundEnabled } from '../engine/sounds.js';
 import { showChangePin } from './pin.js';
 import { showChildReport } from './parent-child.js';
+import { jarCard } from './parent-jar.js';
 import { YEAR_GROUPS } from '../config.js';
 
 export async function showParentArea({ onExit }) {
   const list = el('div', { class: 'list' }, el('p', { class: 'muted' }, 'Loading'));
   const reopen = () => showParentArea({ onExit });
+  const jar = el('div', { class: 'jar-slot' }); // the house points jar, once the children are known
   const soundNote = el('div');
   const sound = el('input', { type: 'checkbox', class: 'switch', id: 'sound-switch', disabled: 'true' });
   sound.addEventListener('change', async () => {
@@ -33,6 +35,7 @@ export async function showParentArea({ onExit }) {
       list,
       el('button', { class: 'btn btn-wide', onclick: () => showChildForm({ onDone: reopen }) }, '+ Add a child'),
     ),
+    jar,
     el('section', { class: 'card' },
       el('h2', {}, 'Settings'),
       el('label', { class: 'switch-row', for: 'sound-switch' }, el('span', {}, 'Sound effects'), sound),
@@ -54,6 +57,7 @@ export async function showParentArea({ onExit }) {
 
   try {
     const children = await getChildren();
+    if (children.length) jar.replaceWith(jarCard(children));
     list.replaceChildren(...(children.length ? children.map((child) => el('div', { class: 'list-row' },
       el('div', {},
         el('strong', {}, child.nickname),
@@ -119,7 +123,7 @@ function showChildForm({ child = null, onDone }) {
     quietTimes,
     el('label', { class: 'switch-row', for: 'read-switch' }, el('span', {}, 'Read questions aloud automatically'), readAloud),
     el('label', { class: 'switch-row', for: 'plaza-switch' }, el('span', {}, 'Fishing and arcade games'), plazaGames),
-    el('p', { class: 'hint' }, 'The fishing game and Flappy Bear in the hall, Times tables racer (Maths room) and Letter Rain (English room), and any later hall games. They count towards the daily time limit and quiet hours. Switch off to hide them.'),
+    el('p', { class: 'hint' }, 'The fishing game, the Hall Arcade (Flappy Bear and Corridor Dash) and the leaderboard games in the subject rooms (Times tables racer, Letter Rain and Lab Rush). They count towards the daily time limit and quiet hours. Switch off to hide them.'),
   ) : null;
 
   const save = el('button', { class: 'btn btn-wide', type: 'submit' }, editing ? 'Save changes' : 'Add child');

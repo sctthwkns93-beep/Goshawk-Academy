@@ -119,3 +119,14 @@ export const STREAK = {
 // calendar day counts, so days off count as zero (Scott, 19 Dec 2026). A child added more recently
 // is averaged over the days since they were added.
 export const PARENT_STAR_DAYS = [7, 30];
+
+// ---------- House points jar (the whole family's, js/data/house-jar.js; Scott, 22 Dec 2026) ----------
+export const HOUSE = {
+  lesson: 5, // finishing a lesson (passed or not)
+  practice: 3, // finishing any other learning activity...
+  minQuestions: 5, // ...with at least this many questions
+  task: 2, // a daily Maths, English or Science task collected at the notice board
+  dayCap: 20, // the most one child can add in a day
+  team: 10, // extra on a day when every child adds something
+  sizePerChild: 100, // the usual jar: about a week when everyone learns most days
+};

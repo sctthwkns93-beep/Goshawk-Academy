@@ -164,7 +164,45 @@ function arcadeMachine(name, light, dark) {
   };
 }
 
+// The house points jar in the hall (Scott, 22 Dec 2026): a glass jar of coloured marbles on a plinth.
+// level: 0 (empty) to 10 (full).
+export const JAR_LEVELS = 10;
+function houseJar(level) {
+  const MARBLES = [TEAL, '#ff7a59', '#ffc94d', '#c38bff', '#5ab4e0', '#7fd069'];
+  return {
+    name: `house_jar_${level}`, w: 30, h: 46,
+    draw(g) {
+      px(g, 'rgba(0,0,0,0.18)', 1, 43, 29, 3);
+      // The plinth, with a gold plaque.
+      box(g, 2, 33, 26, 12, '#ded7ea');
+      px(g, '#ffffff', 3, 34, 24, 1);
+      box(g, 9, 36, 12, 6, YELLOW);
+      px(g, '#a87400', 12, 38, 6, 2);
+      // The glass.
+      rrect(g, K, 3, 6, 24, 28, 4);
+      rrect(g, '#dff1fa', 4, 7, 22, 26, 3);
+      // Marbles, filling from the bottom in rows.
+      const top = 32 - Math.round((level / JAR_LEVELS) * 23);
+      for (let row = 0, y = level ? 29 : 0; y >= top - 1; y -= 4, row++) {
+        for (let i = 0; i < 5; i++) {
+          const x = 5 + i * 4 + (row % 2 ? 1 : 0);
+          const c = MARBLES[(i * 2 + row * 3 + (i * row) % 4) % MARBLES.length];
+          px(g, K, x, y, 4, 4);
+          px(g, c, x, y, 3, 3);
+          px(g, '#ffffff', x, y, 1, 1);
+        }
+      }
+      px(g, 'rgba(255,255,255,0.75)', 5, 10, 2, 17);
+      // The lid.
+      box(g, 5, 2, 20, 6, level >= JAR_LEVELS ? '#ffd95e' : RED);
+      px(g, 'rgba(255,255,255,0.5)', 6, 3, 18, 1);
+      box(g, 12, 0, 6, 3, level >= JAR_LEVELS ? '#ffd95e' : RED);
+    },
+  };
+}
+
 export const DRAWN = [
+  ...Array.from({ length: JAR_LEVELS + 1 }, (_, level) => houseJar(level)),
   arcadeMachine('arcade_maths', TEAL, '#0f6f66'),
   arcadeMachine('arcade_english', '#ff7a59', '#a8371c'),
   arcadeMachine('arcade_science', '#ffc94d', '#a87400'),

@@ -62,7 +62,7 @@ export const ATRIUM = {
     { name: 'window_tall', x: 10, y: 2 },
     { name: 'arcade_hall', x: 12, y: 2, ox: -4, arcade: true, plaza: true },
     { name: 'tree_pot', x: 14, y: 3 },
-    // Top right alcove: a window between two trees.
+    // Top right alcove: a window between two trees, with the house points jar in front.
     { name: 'tree_pot', x: 27, y: 3 },
     { name: 'window_tall', x: 28, y: 2, ox: 8 },
     { name: 'tree_pot', x: 31, y: 3 },
@@ -192,6 +192,8 @@ export const ATRIUM = {
     // The fishing game: the strip above the pond. No name tag, so it is something to find.
     { id: 'fishing', x: 19, y: 9, w: 4, h: 1, game: 'fishing', plaza: true, label: 'Go fishing' },
   ],
+  // The house points jar stands in the top right alcove (added in js/screens/world.js).
+  jarAt: { x: 28, y: 2 },
   start: { x: 20, y: 22, dir: 'up' },
   // Where the goshawk appears when it comes back from each room.
   entries: {

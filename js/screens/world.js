@@ -3,6 +3,7 @@
 import { el, show, backTo, message, openPopup, confirmBox } from '../ui.js';
 import { applyTheme } from '../themes.js';
 import { loadImages, PROPS } from '../world/sprites.js';
+import { JAR_LEVELS } from '../world/drawn.js';
 import { characterOf, characterSheets, needsCharacter } from '../world/character.js';
 import { showWardrobe } from './wardrobe.js';
 import { createWorld } from '../world/engine.js';
@@ -12,6 +13,9 @@ import { ROOMS } from '../world/maps/rooms.js';
 import { CASES, trophyProps, museumProps, trophyGlintAt } from '../world/maps/trophy.js';
 import { museumState, starStep, STAR_STEPS, CUP_SUBJECTS } from '../data/trophies.js';
 import { openAlbumFor } from './album.js';
+import { showJar } from './house-jar.js';
+import { jarState } from '../data/house-jar.js';
+import { getChildren } from '../data/family.js';
 import { treasuresWaiting, treasurePlace, collectTreasure } from '../data/treasure-hunt.js';
 import { treasureSprite } from '../content/treasures.js';
 import { spriteUrl } from '../content/fishing-art.js';
@@ -116,6 +120,7 @@ export async function showWorld(child, opts = {}) {
   let bloom = 0;
   // Trophy room: the badges this child has earned (Map of id to date), null until loaded or if offline.
   let earned = null;
+  let house = null; // the family's house points jar: { children, jar }, or null (offline, or no patch 009)
   let trophyLoad = null;
   // Trophy room: stars, cups, certificates, supplies and best scores (js/data/trophies.js).
   let museum = null;
@@ -334,6 +339,7 @@ export async function showWorld(child, opts = {}) {
     if (spot.open) return openStation(spot);
     if (spot.wardrobe) return openWardrobe();
     if (spot.dormShop) return openDormBoard();
+    if (spot.jar) return openJar();
     if (spot.arcade) return openArcade(spot);
     if (spot.game) openGame(spot);
   }
@@ -399,6 +405,24 @@ export async function showWorld(child, opts = {}) {
     // The bottom of the spot: in front of a cabinet, never inside it.
     const entry = { x: spot.x + Math.floor(spot.w / 2), y: spot.y + spot.h - 1, dir: 'down' };
     play(child, { onExit: () => again({ room: room.id, entry }) });
+  }
+
+  // The house points jar. Read again each time, as a brother or sister may have added some.
+  async function openJar() {
+    if (busy) return;
+    busy = true;
+    const fresh = await loadHouse();
+    busy = false;
+    if (!canvas.isConnected) return;
+    if (fresh) house = fresh;
+    showJar({ child, children: house.children, jar: house.jar });
+  }
+  async function loadHouse() {
+    try {
+      const children = await getChildren();
+      const jar = await jarState(children);
+      return jar && { children, jar };
+    } catch { return null; }
   }
 
   // The room's arcade machine: its menu of games. Leave comes back to where the child stood.
@@ -565,6 +589,13 @@ export async function showWorld(child, opts = {}) {
     if (hiding) {
       r = { ...r, props: [...r.props, { name: 'treasure_glow', x: hiding.x, y: hiding.y, ox: -8, oy: -14 }],
         spots: [...(r.spots || []), { id: 'treasure', x: hiding.x, y: hiding.y, w: 1, h: 1, label: 'See what is sparkling', treasure: true }] };
+    }
+    // The house points jar, as full as it is today (r.jarAt: where it stands).
+    if (r.jarAt && house) {
+      const { x, y } = r.jarAt;
+      const level = house.jar.full ? JAR_LEVELS : Math.min(JAR_LEVELS - 1, Math.ceil(house.jar.share * JAR_LEVELS));
+      r = { ...r, props: [...r.props, { name: `house_jar_${level}`, x, y }],
+        spots: [...(r.spots || []), { id: 'jar', x, y, w: 2, h: 3, label: 'Look at the house points', tag: 'House points', colour: 'trophy', jar: true }] };
     }
     if (r.id === 'trophy') {
       r = { ...r, props: [...r.props, ...(earned ? trophyProps(earned) : []), ...museumProps(museum)] };
@@ -1232,8 +1263,8 @@ export async function showWorld(child, opts = {}) {
 
   try {
     let look;
-    [images, daily, bloom, look, treasures] = await Promise.all([loadImages(), dailyState(child.id, new Date(), { plaza: child.plaza_games_on !== false }).catch(() => null), bloomCount(child),
-      characterSheets(characterOf(child)).catch(() => null), treasuresWaiting(child.id).catch(() => [])]);
+    [images, daily, bloom, look, treasures, house] = await Promise.all([loadImages(), dailyState(child.id, new Date(), { plaza: child.plaza_games_on !== false }).catch(() => null), bloomCount(child),
+      characterSheets(characterOf(child)).catch(() => null), treasuresWaiting(child.id).catch(() => []), loadHouse()]);
     // The child's own character walks the school (the stand-in walker if their layers fail to load).
     if (look) images = { ...images, idle: look.idle, run: look.run };
     // The child's theme colour on the small details (Original leaves them as drawn).

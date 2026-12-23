@@ -180,6 +180,8 @@ const DRAWN_BEHAVIOUR = {
   st_measure: { block: [2, 1] },
   st_shape: { block: [2, 1] },
   machine_tables: { block: [2, 1] },
+  // The house points jar, by how full it is (js/world/drawn.js).
+  ...Object.fromEntries(Array.from({ length: 11 }, (_, n) => [`house_jar_${n}`, { block: [2, 1] }])),
   // The arcade machine in each room (js/world/drawn.js).
   arcade_maths: { block: [2, 1] },
   arcade_english: { block: [2, 1] },
