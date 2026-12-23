@@ -97,7 +97,7 @@ let current = null;
 // Treasures already hinted at since the app was opened.
 const hinted = new Set();
 
-// onBack: leave the school (Switch profile, back to the launch screen).
+// onBack: leave the school (Main menu in the Menu, back to the launch screen).
 // onParent(back): the PIN then the parent area; back() returns to the school.
 // at: optional { room, entry } to appear somewhere other than the start (used when coming back from a game).
 export async function showWorld(child, opts = {}) {
@@ -158,7 +158,7 @@ export async function showWorld(child, opts = {}) {
   }
   window.addEventListener('goshawk-saved', onSaved);
   // The Menu (bottom left): small map, stars, weekly flame, time left, room sounds, Settings and
-  // Switch profile (js/world/menu.js). Room sounds are this device only; the family setting still applies.
+  // Main menu (js/world/menu.js). Room sounds are this device only; the family setting still applies.
   const menuBtn = el('button', { class: 'world-btn world-map-btn world-menu-btn', 'aria-label': 'Menu', onclick: openMenu },
     el('span', { class: 'world-map-icon', 'aria-hidden': 'true', html: MENU_ICON }), el('span', { class: 'world-menu-word' }, 'Menu'));
   // The school map (js/world/minimap.js), just above the Menu: one tap to see every room and go there.
@@ -268,17 +268,17 @@ export async function showWorld(child, opts = {}) {
         stopHere();
         onParent(() => again(where));
       },
-      onSwitch: leave,
+      onMainMenu: askLeave,
     });
   }
   function stopHere() { if (current) current.stop(); current = null; }
 
-  // Device back button: ask before leaving the school.
+  // Main menu and the device back button: ask before leaving the school.
   let asking = false;
   async function askLeave() {
     if (asking || busy) return;
     asking = true;
-    const yes = await confirmBox({ title: 'Leave the school?', text: 'You will go back to the start screen.', confirmLabel: 'Leave', cancelLabel: 'Stay' });
+    const yes = await confirmBox({ title: 'Leave the school?', text: 'Are you sure? You will go back to the main menu.', confirmLabel: 'Leave', cancelLabel: 'Stay' });
     asking = false;
     if (yes && canvas.isConnected) leave();
   }

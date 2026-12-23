@@ -1,4 +1,4 @@
-// The school Menu (bottom left button): the daily streak flame, minutes left today (with a time limit), room sounds, Settings and Switch profile.
+// The school Menu (bottom left button): the daily streak flame, minutes left today (with a time limit), room sounds, Settings and Main menu.
 // Replaces the old Home screen (retired in Part F, 19 Dec 2026).
 import { el, openPopup } from '../ui.js';
 import { icon } from '../icons.js';
@@ -42,9 +42,9 @@ export function starCount(child) {
 }
 
 // soundOn(), onSound(): read and flip the room sounds setting.
-// onTour, onSettings, onSwitch: what the buttons do (the menu closes first). The map has its own
+// onTour, onSettings, onMainMenu: what the buttons do (the menu closes first). The map has its own
 // button since 22 Dec 2026.
-export function openWorldMenu({ child, soundOn, onSound, onTour, onSettings, onSwitch }) {
+export function openWorldMenu({ child, soundOn, onSound, onTour, onSettings, onMainMenu }) {
   let done = false;
   const close = () => {
     if (done) return;
@@ -79,7 +79,7 @@ export function openWorldMenu({ child, soundOn, onSound, onTour, onSettings, onS
     soundBtn,
     el('button', { class: 'wm-row', onclick: after(onTour) }, icon('rocket'), el('span', {}, 'Watch the tour')),
     el('button', { class: 'wm-row', onclick: after(onSettings) }, icon('settings'), el('span', {}, 'Settings'), el('span', { class: 'wm-note' }, 'Grown-ups')),
-    el('button', { class: 'wm-row', onclick: after(onSwitch) }, icon('users'), el('span', {}, 'Switch profile')),
+    el('button', { class: 'wm-row', onclick: after(onMainMenu) }, icon('users'), el('span', {}, 'Main menu')),
   );
   const overlay = el('div', { class: 'wm-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu', onclick: (e) => { if (e.target === overlay) close(); } }, panel);
   document.body.append(overlay);

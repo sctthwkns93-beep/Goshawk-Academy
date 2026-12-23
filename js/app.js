@@ -41,7 +41,7 @@ function goPicker() {
 
 // Play on the launch screen plays the fly-through into the school. Time limit and quiet hours are
 // checked first, so a child never watches it and then finds the school closed. The old Home screen
-// was retired on 19 Dec 2026: the school's Menu has Settings and Switch profile instead.
+// was retired on 19 Dec 2026: the school's Menu has Settings and Main menu instead.
 // A new child (no character yet) gets the intro tour instead, then makes their character.
 // Adding ?tour to the address plays the tour for any child (for testing).
 function goSchool(child) {
@@ -62,7 +62,7 @@ function goSchool(child) {
   }, { onBack: goPicker });
 }
 
-// The school. Leaving (Switch profile) goes to the launch screen. Settings in the Menu opens the
+// The school. Leaving (Main menu) goes to the launch screen. Settings in the Menu opens the
 // PIN; cancelling it goes back into the school where the child was standing.
 function openWorld(child) {
   showWorld(child, { onBack: goPicker, onParent: (back) => goParent(back) });
