@@ -147,9 +147,17 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
       n.timer -= dt * 1000;
       if (n.timer <= 0) {
         // Get up and have a wander.
-        const c = centre(n.drop);
+        const c = centre(n.guest || n.drop);
+        n.guest = null;
         n.x = c.x; n.y = c.y; n.state = 'wander'; n.wait = rand(800, 2000); n.wanders = 0;
       }
+      return;
+    }
+    if (n.state === 'visit') {
+      if (n.path.length) { step(n, dt, CAT_SPEED + 24); return; }
+      sitDown(n);
+      n.guest = n.visiting;
+      n.timer = Infinity; // until the child gets up (goHome)
       return;
     }
     const p = tileOf(player);
@@ -251,6 +259,25 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
     }
   }
 
+  // The cat comes to nap on this tile, beside a child on a bench. False if she cannot get there.
+  function callCat(tile) {
+    const n = list.find((k) => k.kind === 'cat');
+    if (!n) return false;
+    if (n.state === 'nap') { const c = centre(n.guest || n.drop); n.x = c.x; n.y = c.y; }
+    n.guest = null; n.hold = 0; n.homing = false;
+    const here = tileOf(n);
+    if (!goTo(n, tile) && (here.x !== tile.x || here.y !== tile.y)) { n.state = 'wander'; n.wait = 1000; return false; }
+    n.state = 'visit'; n.visiting = tile;
+    return true;
+  }
+
+  // The child has got up: she stays a little longer, then goes off as usual.
+  function catFree() {
+    const n = list.find((k) => k.kind === 'cat');
+    if (!n) return;
+    if (n.state === 'visit') { n.state = 'wander'; n.path = []; n.wait = rand(800, 2000); } else if (n.guest) n.timer = rand(4000, 9000);
+  }
+
   function update(dt, player) {
     for (const n of list) (n.kind === 'cat' ? updateCat : n.kind === 'pet' ? updatePet : updateKid)(n, dt, player);
     if (bubble && performance.now() > bubble.until) bubble = null;
@@ -259,7 +286,8 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
   // Where a napping cat is drawn (top left of its 48 x 16 frame).
   const napAt = (n) => {
     const half = (NAP_W[n.species] || 48) / 2;
-    if (n.spot) return { x: n.spot.x * TILE + TILE / 2 - half, y: (n.spot.y + 1) * TILE - 15 };
+    const spot = n.guest || n.spot;
+    if (spot) return { x: spot.x * TILE + TILE / 2 - half, y: (spot.y + 1) * TILE - 15 };
     const w = n.bench.w || 2;
     const h = n.bench.h || 1;
     // Centred along the seat; on a two tile tall bench the cat lies across the middle of the seat.
@@ -406,7 +434,7 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
   // Things to draw among the props, sorted by the feet.
   function drawables() {
     return list.map((n) => ({
-      y: n.fixed ? fixedAt(n).y + fixedAt(n).h + 1 : sideOnly(n) && n.state === 'nap' ? (n.spot ? n.spot.y + 1 : n.bench.y + (n.bench.h || 1)) * TILE + 1 : n.y + TILE / 2,
+      y: n.fixed ? fixedAt(n).y + fixedAt(n).h + 1 : sideOnly(n) && n.state === 'nap' ? (n.guest ? n.guest.y + 1 : n.spot ? n.spot.y + 1 : n.bench.y + (n.bench.h || 1)) * TILE + 1 : n.y + TILE / 2,
       draw: (ctx, now) => (n.kind === 'cat' ? drawCat(n, ctx, now) : n.kind === 'pet' ? drawPet(n, ctx, now) : n.kind === 'robot' ? drawRobot(n, ctx, now) : drawKid(n, ctx)),
     }));
   }
@@ -466,7 +494,7 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
   }
 
   return {
-    update, drawables, tap, currentBubble,
+    update, drawables, tap, currentBubble, callCat, catFree,
     // For tests.
     care,
     debug: () => list.map((n) => ({ id: n.id, kind: n.kind, state: n.state, x: Math.floor(n.x / TILE), y: Math.floor(n.y / TILE), moving: n.moving })),

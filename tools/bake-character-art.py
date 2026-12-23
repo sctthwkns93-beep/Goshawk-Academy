@@ -4,6 +4,8 @@ Each part (body, eyes, outfit, hairstyle, accessory) is cut down to the three ro
 (row 0 preview, row 1 idle, row 2 walk; frames are 16 x 32, six per direction in the order right,
 up, left, down) and saved as its own small sheet in img/world/character/, so only the parts a
 child wears are loaded. It also writes js/world/character-parts.js listing what exists.
+The sitting pose (12 frames: 6 facing right, then 6 facing left) goes in its own small sheet under
+img/world/character/sit/, loaded only in rooms with a bench to sit on.
 The full pack itself is never put in the repo. Credit: limezu.itch.io
 
 Usage: python3 tools/bake-character-art.py /path/to/unzipped/moderninteriors
@@ -18,7 +20,10 @@ DEST = os.path.join(REPO, 'img/world/character')
 BODIES = [1, 2, 3, 4, 7]  # natural skin tones only (Scott, 18 Dec 2026)
 
 def bake(src, kind, ident):
-    im = Image.open(src).convert('RGBA').crop((0, 0, 384, 96))
+    whole = Image.open(src).convert('RGBA')
+    os.makedirs(os.path.join(DEST, 'sit', kind), exist_ok=True)
+    whole.crop((0, 128, 192, 160)).save(os.path.join(DEST, 'sit', kind, ident + '.png'))
+    im = whole.crop((0, 0, 384, 96))
     os.makedirs(os.path.join(DEST, kind), exist_ok=True)
     im.save(os.path.join(DEST, kind, ident + '.png'))
 

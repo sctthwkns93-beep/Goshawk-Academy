@@ -187,6 +187,9 @@ export const ATRIUM = {
     { id: 'to_bathroom', x: 25, y: 4, w: 1, h: 2, go: 'bathroom', label: 'Go into the Dorm', tag: 'Dorm', colour: 'bathroom', sign: [25.5, 4.4] },
     // The arcade machine: general fun games go on its menu (learning games are in the subject rooms).
     { id: 'arcade', x: 12, y: 2, w: 2, h: 3, arcade: 'hall', plaza: true, label: 'Play the arcade', tag: 'Arcade', colour: 'arcade' },
+    // The benches by the pond: tap one to sit. seat: the way the bench faces. cat: where Tammy naps when she joins in.
+    { id: 'bench_left', x: 12, y: 12, w: 1, h: 2, label: 'Sit on the bench', seat: 'right', cat: { x: 12, y: 14 } },
+    { id: 'bench_right', x: 29, y: 12, w: 1, h: 2, label: 'Sit on the bench', seat: 'left', cat: { x: 29, y: 14 } },
     // The artwork frames: tap one to see its picture big (js/content/world/hall-art.js).
     ...[[18, 0], [22, 0], [10, 2], [5, 10], [35, 10]].map(([x, y], i) => ({ id: `art${i + 1}`, x, y, w: 2, h: 3, label: 'Look at the picture', art: i })),
     // The fishing game: the strip above the pond. No name tag, so it is something to find.

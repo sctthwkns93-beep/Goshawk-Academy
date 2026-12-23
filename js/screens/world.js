@@ -5,7 +5,7 @@ import { applyTheme } from '../themes.js';
 import { loadImages, PROPS } from '../world/sprites.js';
 import { JAR_LEVELS } from '../world/drawn.js';
 import { HALL_ART } from '../content/world/hall-art.js';
-import { characterOf, characterSheets, needsCharacter } from '../world/character.js';
+import { characterOf, characterSheets, characterSitting, needsCharacter } from '../world/character.js';
 import { showWardrobe } from './wardrobe.js';
 import { createWorld } from '../world/engine.js';
 import { tintImages } from '../world/accent-tint.js';
@@ -532,6 +532,7 @@ export async function showWorld(child, opts = {}) {
     decorBar.hidden = !(decorating && room.decor);
     setNear(null);
     current = createWorld(canvas, images, dress(room), {
+      sitting: () => characterSitting(characterOf(child)), // for the benches by the pond
       entry,
       // Quiet hours show as dusk in rooms that follow the clock.
       quiet: () => inQuietHours(child),

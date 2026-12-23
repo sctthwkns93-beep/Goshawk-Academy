@@ -67,6 +67,17 @@ export async function characterSheets(character) {
   return { preview: strip(0, 64), idle: strip(1, 384), run: strip(2, 384) };
 }
 
+// The sitting pose (192 x 32: 6 frames facing right, then 6 facing left).
+export async function characterSitting(character) {
+  const layers = await Promise.all(layerFiles(cleanCharacter(character)).map((f) => load(f.replace(BASE, `${BASE}sit/`))));
+  const c = document.createElement('canvas');
+  c.width = 192;
+  c.height = 32;
+  const g = c.getContext('2d');
+  for (const img of layers) g.drawImage(img, 0, 0);
+  return c;
+}
+
 const DIRS = ['right', 'up', 'left', 'down'];
 
 // One still picture of a character (16 x 32), facing dir, from the preview row.

@@ -63,7 +63,7 @@ const isFloor = (c) => c === '.' || c === 'D';
 // closer (above 1) or further away (below 1) than usual.
 // picture: true draws the whole room once as a still picture (2 canvas pixels per art pixel, see-through
 // outside the walls) and stops; the school map uses it. Use it with tour: true.
-export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor, entry, onSplash, onWater, onPet, quiet, tour = false, zoom = 1, picture = false } = {}) {
+export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor, entry, onSplash, onWater, onPet, quiet, sitting, tour = false, zoom = 1, picture = false } = {}) {
   const W = room.grid[0].length;
   const H = room.grid.length;
   const ctx = canvas.getContext('2d');
@@ -276,6 +276,71 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
 
   // ---------- Tapping things ----------
   // Things are used by tapping them: the character walks over, then they open. There is no button.
+  // ---------- Sitting on a bench ----------
+  // A spot with seat ('left' or 'right') is sat on, not opened. The character's real place stays on
+  // the floor beside the bench (walker.x, y), and only its picture moves over (off), so walking away
+  // needs nothing special. After a moment something nice happens: the cat comes to nap (spot.cat), or
+  // a book comes out; later, the other one too.
+  const SIT_FIRST_MS = 2500;
+  const SIT_SECOND_MS = 24000;
+  const LAP_BOOKS = ['#c0392b', '#2e7d5b', '#3b62b5', '#8e4fb0', '#d9822b'];
+  const off = { x: 0, y: 0 };
+  let seat = null; // { spot, ms, todo: ['cat', 'book'], book: a colour or null, bookMs }
+  let sitSheet = null;
+  if (sitting && spots.some((s) => s.seat)) sitting().then((s) => { sitSheet = s; }).catch(() => { /* the bench is then just a bench */ });
+
+  function use(s) {
+    lastUsed = s.id;
+    if (!s.seat) { if (onUse) onUse(s); return; }
+    if (!sitSheet || (seat && seat.spot === s)) return;
+    if (seat) npcs.catFree();
+    seat = { spot: s, ms: 0, todo: Math.random() < 0.5 ? ['cat', 'book'] : ['book', 'cat'], book: null, bookMs: 0 };
+  }
+
+  function updateSeat(dt) {
+    if (seat && walker.moving) { seat = null; npcs.catFree(); }
+    // The picture glides on to the bench, and back off it.
+    const tx = seat ? (seat.spot.x + 0.5) * TILE + (seat.spot.seat === 'right' ? 1 : -1) - walker.x : 0;
+    const ty = seat ? (seat.spot.y + 1) * TILE - walker.y : 0;
+    const d = Math.hypot(tx - off.x, ty - off.y);
+    const k = d ? Math.min(1, (110 * dt) / d) : 1;
+    off.x += (tx - off.x) * k;
+    off.y += (ty - off.y) * k;
+    if (!seat) return;
+    seat.settled = d < 1;
+    seat.ms += dt * 1000;
+    if (seat.book) seat.bookMs += dt * 1000;
+    if (seat.todo.length && seat.ms > (seat.todo.length === 2 ? SIT_FIRST_MS : SIT_SECOND_MS)) {
+      if (seat.todo.shift() === 'book' || !seat.spot.cat || !npcs.callCat(seat.spot.cat)) {
+        if (!seat.book) seat.book = LAP_BOOKS[Math.floor(Math.random() * LAP_BOOKS.length)];
+      }
+    }
+  }
+
+  // The character on the bench, with an open book on its lap once it has got one out.
+  function drawSitting(now) {
+    const left = seat.spot.seat === 'left';
+    const f = calm ? 0 : Math.floor(walker.clock / IDLE_FRAME_MS) % 6;
+    const x = Math.round(walker.x + off.x - WALKER.w / 2);
+    const y = Math.round(walker.y + off.y + TILE / 2 - WALKER.h);
+    ctx.drawImage(sitSheet, (left ? 96 : 0) + f * 16, 0, 16, 32, x, y, 16, 32);
+    if (!seat.book) return;
+    // Drawn facing right, 8 x 6, and mirrored for the other bench.
+    const by = y + 22;
+    const px = (colour, bx, dy, w, h) => {
+      ctx.fillStyle = colour;
+      ctx.fillRect(left ? x + 16 - bx - w : x + bx, by + dy, w, h);
+    };
+    px('#2b2230', 9, 1, 8, 5);
+    px(seat.book, 10, 2, 6, 3);
+    px('#fffdf2', 10, 1, 3, 3);
+    px('#fffdf2', 13, 1, 3, 3);
+    px('#c9bfa6', 13, 1, 1, 3);
+    // A page turns every few seconds.
+    const turn = seat.bookMs % 4200;
+    if (!calm && turn > 3700) px('#ffffff', turn < 3870 ? 14 : turn < 4030 ? 12 : 10, turn < 4030 ? -1 : 0, 2, 3);
+  }
+
   let useTap = null; // the spot to open on arrival
   let lastUsed = null; // for tests
   let tagBoxes = []; // where the name tags were last drawn (screen pixels), so they can be tapped too
@@ -616,6 +681,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     follow(dt);
     const pushed = slide ? push(move) : false;
     walker.moving = walker.path.length > 0 || pushed;
+    updateSeat(dt);
     if (walker.moving && !calm) {
       puffClock += dt;
       if (puffClock > 0.17) {
@@ -707,7 +773,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     } }));
     // In tour mode the walker is invisible: it only marks where the camera looks (and which door
     // name tags show).
-    if (!tour) items.push({ y: walker.y + TILE / 2, draw: drawWalker });
+    if (!tour) items.push({ y: seat ? (seat.spot.y + seat.spot.h) * TILE + 0.5 : walker.y + TILE / 2, draw: () => (seat && seat.settled ? drawSitting(now) : drawWalker()) });
     for (const n of npcs.drawables()) items.push({ y: n.y, draw: () => n.draw(ctx, now) });
     items.sort((a, b) => a.y - b.y);
     for (const it of items) it.draw();
@@ -1504,12 +1570,12 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     const sheet = walker.moving ? images.run : images.idle;
     const frame = Math.floor(walker.clock / (walker.moving ? STEP_FRAME_MS : IDLE_FRAME_MS)) % WALKER.frames;
     const sx = (row * WALKER.frames + frame) * WALKER.w;
-    const x = Math.round(walker.x - WALKER.w / 2);
-    const y = Math.round(walker.y + TILE / 2 - WALKER.h);
+    const x = Math.round(walker.x + off.x - WALKER.w / 2);
+    const y = Math.round(walker.y + off.y + TILE / 2 - WALKER.h);
     // Soft shadow under the feet.
     ctx.fillStyle = 'rgba(0,0,0,0.18)';
     ctx.beginPath();
-    ctx.ellipse(walker.x, walker.y + 6, 5, 2, 0, 0, Math.PI * 2);
+    ctx.ellipse(walker.x + off.x, walker.y + off.y + 6, 5, 2, 0, 0, Math.PI * 2);
     ctx.fill();
     // A little hop or two when the goshawk arrives in a room.
     const since = (performance.now() - arrivedAt) / 1000;
@@ -1528,8 +1594,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     if (useTap && !walker.path.length) {
       const s = useTap;
       useTap = null;
-      lastUsed = s.id;
-      if (onUse) onUse(s);
+      use(s);
     }
     const now2 = findNear();
     if (now2 !== near) {
@@ -1560,11 +1625,12 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     const thing = spotAt(at);
     if (thing) {
       // Standing next to it: open straight away. Otherwise walk over first.
-      if (isNext(thing)) { walker.path = []; lastUsed = thing.id; if (onUse) onUse(thing); return; }
+      if (isNext(thing)) { walker.path = []; use(thing); return; }
       walkToSpot(thing);
       useTap = thing;
       return;
     }
+    if (seat) { seat = null; npcs.catFree(); } // a tap on any floor gets up, even the tile beside the bench
     walkTo(t);
   }
 
@@ -1666,6 +1732,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       return false;
     },
     used: () => lastUsed,
+    seat: () => seat && { id: seat.spot.id, book: Boolean(seat.book), todo: seat.todo },
     setPins,
     // For tests: where the walker is, in tiles.
     position: () => ({ x: Math.floor(walker.x / TILE), y: Math.floor(walker.y / TILE), moving: walker.moving, px: walker.x, py: walker.y, dir: walker.dir, scale: pixel / (window.devicePixelRatio || 1) }),
