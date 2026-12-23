@@ -27,7 +27,7 @@ async function playLabRushNow(child, { onExit, rng = Math.random }) {
 
   // ---- State ----
   let state = 'intro'; // intro, bins (new bins are showing), belt, why (a reason is showing), done
-  let sets = labSets(rng);
+  let sets = labSets(child.year_group, rng);
   let set = null;
   let queue = []; // crates of this set still to come
   let crates = []; // on the belt, front one first: { item, node, x (0 to 1) }
@@ -106,7 +106,7 @@ async function playLabRushNow(child, { onExit, rng = Math.random }) {
   }
 
   function newBins() {
-    if (!sets.length) sets = labSets(rng).filter((s) => s !== set);
+    if (!sets.length) sets = labSets(child.year_group, rng).filter((s) => s !== set);
     set = sets.shift();
     queue = labCrates(set, rng);
     state = 'bins';

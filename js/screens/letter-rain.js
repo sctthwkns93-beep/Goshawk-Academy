@@ -29,7 +29,7 @@ async function playLetterRainNow(child, { onExit, rng = Math.random }) {
 
   // ---- State ----
   let state = 'intro'; // intro, look (the word is showing), rain, done
-  let words = shuffledWords(rng);
+  let words = shuffledWords(child.year_group, rng);
   let word = '';
   let at = 0; // the next letter needed
   let slipped = false; // a wrong letter in this word
@@ -97,7 +97,7 @@ async function playLetterRainNow(child, { onExit, rng = Math.random }) {
   }
 
   function nextWord() {
-    if (!words.length) words = shuffledWords(rng);
+    if (!words.length) words = shuffledWords(child.year_group, rng);
     word = words.pop();
     at = 0;
     waited = 0;
