@@ -1,5 +1,4 @@
 // Year 6 Science: living things, and animals including humans. Same line format as bank-y4-life.js.
-// Not used by the app yet: Year 6 Science is switched on in topics.js once all its banks are written.
 
 export const Y6_LIFE = [
   { key: 'living.classify', unit: 'living', name: 'Classifying animals and plants',

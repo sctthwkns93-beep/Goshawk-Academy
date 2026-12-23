@@ -1,5 +1,5 @@
 // Year 6 Science: evolution and inheritance, light, and electricity. Same line format as
-// bank-y4-life.js. Not used by the app yet: switched on in topics.js once Year 6 is complete.
+// bank-y4-life.js.
 
 export const Y6_PHYSICAL = [
   { key: 'evolution.fossils', unit: 'evolution', name: 'Fossils',

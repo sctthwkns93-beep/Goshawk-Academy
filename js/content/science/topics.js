@@ -6,6 +6,8 @@ import { Y4_LIFE } from './bank-y4-life.js';
 import { Y4_PHYSICAL } from './bank-y4-physical.js';
 import { Y5_LIFE } from './bank-y5-life.js';
 import { Y5_PHYSICAL } from './bank-y5-physical.js';
+import { Y6_LIFE } from './bank-y6-life.js';
+import { Y6_PHYSICAL } from './bank-y6-physical.js';
 import { shuffle } from '../maths/games.js';
 
 // Units of the Science curriculum. A unit can have a different name in a different year.
@@ -14,6 +16,8 @@ export const UNITS = [
   { key: 'animals', name: 'Animals, including humans', short: 'Animals and humans', y5: { short: 'Human growth' } },
   { key: 'states', name: 'States of matter', short: 'States of matter' },
   { key: 'sound', name: 'Sound', short: 'Sound' },
+  { key: 'evolution', name: 'Evolution and inheritance', short: 'Evolution' },
+  { key: 'light', name: 'Light', short: 'Light' },
   { key: 'electricity', name: 'Electricity', short: 'Electricity' },
   { key: 'materials', name: 'Properties and changes of materials', short: 'Materials' },
   { key: 'space', name: 'Earth and space', short: 'Earth and space' },
@@ -46,6 +50,8 @@ export const TOPICS = [
   ...build(4, Y4_PHYSICAL),
   ...build(5, Y5_LIFE),
   ...build(5, Y5_PHYSICAL),
+  ...build(6, Y6_LIFE),
+  ...build(6, Y6_PHYSICAL),
 ];
 export const TOPIC_YEARS = [...new Set(TOPICS.map((t) => t.year))].sort();
 export const findTopic = (id) => TOPICS.find((t) => t.id === id);

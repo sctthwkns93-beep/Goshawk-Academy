@@ -30,6 +30,7 @@ export const CERT_AREAS = [
 const SCIENCE_COLOURS = {
   living: '#4cb86b', animals: '#e0523f', states: '#3f7fe0', sound: '#9a63d4',
   electricity: '#e0a93a', materials: '#f08a3a', space: '#4a5fc4', forces: '#2ec4b6',
+  evolution: '#8a5a3c', light: '#3fb0d9',
 };
 
 // English: five areas, earned when every lesson in the area is passed for the year chosen on the

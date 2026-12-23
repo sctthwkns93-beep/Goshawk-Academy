@@ -11,12 +11,13 @@
 
 import { SORT_Y4 } from './sort-y4.js';
 import { SORT_Y5 } from './sort-y5.js';
+import { SORT_Y6 } from './sort-y6.js';
 
 export const SORT_ROUND = 10;
 export const SORT_MIN_PER_GROUP = 2;
 
-// Sets are kept in one file per year (sort-y4.js, sort-y5.js).
-const SETS = [...SORT_Y4, ...SORT_Y5];
+// Sets are kept in one file per year (sort-y4.js, sort-y5.js, sort-y6.js).
+const SETS = [...SORT_Y4, ...SORT_Y5, ...SORT_Y6];
 
 // Shuffle with an optional random source (tests pass a seeded one).
 function shuffle(list, rng = Math.random) {
