@@ -47,8 +47,8 @@ export const ATRIUM = {
     // Corridor up to the English room.
     { name: 'arch_cream', x: 20, y: 0 },
     { name: 'door_wood', x: 20, y: 0, oy: 9 },
-    { name: 'window_tall', x: 18, y: 0 },
-    { name: 'window_tall', x: 22, y: 0 },
+    { name: 'art_frame', x: 18, y: 0 },
+    { name: 'art_frame', x: 22, y: 0 },
     { name: 'plant', x: 18, y: 2 },
     { name: 'plant', x: 22, y: 2 },
     // Back wall of the hall: tall windows, the trophy room door (left) and a coming soon door (right).
@@ -59,21 +59,20 @@ export const ATRIUM = {
     { name: 'door_wood', x: 16, y: 4, ox: -8, oy: 9 },
     { name: 'door_wood', x: 25, y: 4, ox: -8, oy: 9 },
     // Top left alcove: the hall's one arcade machine, for the fun games (js/content/arcades.js).
-    { name: 'window_tall', x: 10, y: 2 },
+    { name: 'art_frame', x: 10, y: 2 },
     { name: 'arcade_hall', x: 12, y: 2, ox: -4, arcade: true, plaza: true },
     { name: 'tree_pot', x: 14, y: 3 },
-    // Top right alcove: a window between two trees, with the house points jar in front.
+    // Top right alcove: the house points jar, centred between two trees.
     { name: 'tree_pot', x: 27, y: 3 },
-    { name: 'window_tall', x: 28, y: 2, ox: 8 },
     { name: 'tree_pot', x: 31, y: 3 },
     // Side corridors.
     // Maths (left) and Science (right): a short corridor off each side of the hall. The door is in the
     // corridor's long wall (sign above it), with a window beside it and a tall potted tree at the far end.
     { name: 'door_wood', x: 3, y: 10, ox: -8, oy: 9 },
-    { name: 'window_tall', x: 5, y: 10 },
+    { name: 'art_frame', x: 5, y: 10 },
     { name: 'tree_pot_big', x: 1, y: 12, ox: -8 },
     { name: 'door_wood', x: 38, y: 10, ox: -8, oy: 9 },
-    { name: 'window_tall', x: 35, y: 10 },
+    { name: 'art_frame', x: 35, y: 10 },
     { name: 'tree_pot_big', x: 40, y: 12, ox: -8 },
     { name: 'plant_small', x: 7, y: 11 },
     { name: 'plant_small', x: 34, y: 11 },
@@ -190,11 +189,13 @@ export const ATRIUM = {
     { id: 'to_bathroom', x: 25, y: 4, w: 1, h: 2, go: 'bathroom', label: 'Go into the Dorm', tag: 'Dorm', colour: 'bathroom', sign: [25.5, 4.4] },
     // The arcade machine: general fun games go on its menu (learning games are in the subject rooms).
     { id: 'arcade', x: 12, y: 2, w: 2, h: 3, arcade: 'hall', plaza: true, label: 'Play the arcade', tag: 'Arcade', colour: 'arcade' },
+    // The artwork frames: tap one to see its picture big (js/content/world/hall-art.js).
+    ...[[18, 0], [22, 0], [10, 2], [5, 10], [35, 10]].map(([x, y], i) => ({ id: `art${i + 1}`, x, y, w: 2, h: 3, label: 'Look at the picture', art: i })),
     // The fishing game: the strip above the pond. No name tag, so it is something to find.
     { id: 'fishing', x: 19, y: 9, w: 4, h: 1, game: 'fishing', plaza: true, label: 'Go fishing' },
   ],
   // The house points jar stands in the top right alcove (added in js/screens/world.js).
-  jarAt: { x: 28, y: 2 },
+  jarAt: { x: 28, y: 2, ox: 8 }, // ox: exactly half way between the two trees
   // The party when the jar is filled (HOUSE.partyDays in js/balance.js). Keep these off the classmates'
   // routes and the lost property and cheese places.
   party: {

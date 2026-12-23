@@ -8,6 +8,7 @@ import { applyTheme } from '../themes.js';
 import { DEFAULT_THEME } from '../config.js';
 import { icon } from '../icons.js';
 import { bootDone } from '../boot.js';
+import { RELEASE } from '../release.js';
 import { renderCharacter } from '../avatar.js';
 import { loadIntro, startBackdrop } from './intro.js';
 import { onNewVersion, update } from '../data/updates.js';
@@ -24,6 +25,7 @@ export async function showPicker({ onPlay, onParent }) {
       el('img', { class: 'launch-crest', src: 'img/brand/crest.png', width: '128', height: '144', alt: '', draggable: 'false' }),
       el('h1', { class: 'launch-title' }, 'Goshawk Academy')),
     pick,
+    el('p', { class: 'launch-release' }, `v${RELEASE}`),
     el('button', { class: 'launch-parents', 'aria-label': 'Parent area', onclick: parents }, icon('settings'), el('span', {}, 'Parents')),
   ));
 

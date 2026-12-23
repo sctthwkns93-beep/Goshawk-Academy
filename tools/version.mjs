@@ -2,11 +2,19 @@
 // Run before every push:  node tools/version.mjs
 // Writes js/version.js (what the running app is) and version.json (what is on the website).
 import { createHash } from 'node:crypto';
+import { execSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 process.chdir(join(dirname(fileURLToPath(import.meta.url)), '..'));
+
+// The number shown on the main menu: one higher than the live app's, so it goes up once a release.
+try {
+  const live = execSync('git show origin/main:js/release.js', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  const [, start, last] = live.match(/'(\d+\.\d+)\.(\d+)'/);
+  writeFileSync('js/release.js', live.replace(/'\d+\.\d+\.\d+'/, `'${start}.${Number(last) + 1}'`));
+} catch { /* the live app has no number yet: keep the one in the file */ }
 
 function walk(path) {
   if (!statSync(path).isDirectory()) return [path];

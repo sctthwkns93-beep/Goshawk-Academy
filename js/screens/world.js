@@ -4,6 +4,7 @@ import { el, show, backTo, message, openPopup, confirmBox } from '../ui.js';
 import { applyTheme } from '../themes.js';
 import { loadImages, PROPS } from '../world/sprites.js';
 import { JAR_LEVELS } from '../world/drawn.js';
+import { HALL_ART } from '../content/world/hall-art.js';
 import { characterOf, characterSheets, needsCharacter } from '../world/character.js';
 import { showWardrobe } from './wardrobe.js';
 import { createWorld } from '../world/engine.js';
@@ -342,6 +343,7 @@ export async function showWorld(child, opts = {}) {
     if (spot.wardrobe) return openWardrobe();
     if (spot.dormShop) return openDormBoard();
     if (spot.photo) return openPhoto(spot.photo);
+    if (spot.art !== undefined) return openArt(HALL_ART[spot.art]);
     if (spot.jar) return openJar();
     if (spot.cake) { playPop(); playTada(); if (current) current.burst(spot); return showCard(spot, 'Party cake', 'jar.cake', CAKE[Math.floor(Math.random() * CAKE.length)], true); }
     if (spot.arcade) return openArcade(spot);
@@ -622,10 +624,10 @@ export async function showWorld(child, opts = {}) {
     }
     // The house points jar, as full as it is today (r.jarAt: where it stands).
     if (r.jarAt && house) {
-      const { x, y } = r.jarAt;
+      const { x, y, ox = 0 } = r.jarAt;
       const level = house.jar.full ? JAR_LEVELS : Math.min(JAR_LEVELS - 1, Math.ceil(house.jar.share * JAR_LEVELS));
-      r = { ...r, props: [...r.props, { name: `house_jar_${level}`, x, y }],
-        spots: [...(r.spots || []), { id: 'jar', x, y, w: 2, h: 3, label: 'Look at the house points', tag: 'House points', colour: 'trophy', jar: true }] };
+      r = { ...r, props: [...r.props, { name: `house_jar_${level}`, x, y, ox, block: [3, 1] }],
+        spots: [...(r.spots || []), { id: 'jar', x, y, w: 3, h: 3, label: 'Look at the house points', tag: 'House points', colour: 'trophy', jar: true }] };
     }
     if (r.party && house && house.jar.party) {
       r = { ...r, props: [...r.props, ...r.party.props], spots: [...(r.spots || []), ...r.party.spots] };
@@ -777,6 +779,13 @@ export async function showWorld(child, opts = {}) {
   function openPhoto({ src, alt }) {
     const pic = el('img', { class: 'dorm-photo', src, alt });
     popup('Our photo', null, pic);
+    pic.closest('.dialog').querySelector('.btn').textContent = 'Close';
+  }
+
+  // A frame in the hall: its picture big, or an empty frame until a picture is added.
+  function openArt({ src, alt }) {
+    const pic = src ? el('img', { class: 'dorm-photo', src, alt }) : el('div', { class: 'art-empty' }, 'A new picture is coming soon');
+    popup('Artwork', null, pic);
     pic.closest('.dialog').querySelector('.btn').textContent = 'Close';
   }
 

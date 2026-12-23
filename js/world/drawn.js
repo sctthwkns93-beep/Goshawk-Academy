@@ -255,6 +255,15 @@ const PARTY = [
 ];
 
 export const DRAWN = [
+  // An empty artwork frame for the hall walls.
+  {
+    name: 'art_frame', w: 22, h: 20,
+    draw(g) {
+      box(g, 0, 0, 22, 20, GOLD);
+      px(g, '#fff3b0', 1, 1, 20, 1);
+      box(g, 3, 3, 16, 14, '#f7f3ea', GOLD_D);
+    },
+  },
   // The family photo frame in every dorm: a tiny version of the drawing it opens.
   {
     name: 'photo_frame', w: 14, h: 16,
