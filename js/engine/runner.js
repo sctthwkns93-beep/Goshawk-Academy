@@ -202,8 +202,9 @@ async function startActivity(config) {
   // Reading: the passage stays on screen, and keeps its scroll position between questions.
   function passageBox(p) {
     const box = el('section', { class: `passage${p.poem ? ' passage-poem' : ''}`, 'aria-label': p.title },
-      el('div', { class: 'passage-head' }, el('h2', {}, p.title), speakerButton(`${p.title}. ${p.text}`)),
-      ...p.text.split('\n\n').map((part) => el('p', {}, part)));
+      el('div', { class: 'passage-head' }, el('h2', {}, p.title), speakerButton(`${p.title}. ${p.text.replace(/^## (.+)$/gm, '$1.')}`)),
+      // A paragraph starting with ## is a subheading (information texts).
+      ...p.text.split('\n\n').map((part) => (part.startsWith('## ') ? el('h3', {}, part.slice(3)) : el('p', {}, part))));
     box.addEventListener('scroll', () => { state.passageScroll = box.scrollTop; }, { passive: true });
     return box;
   }
