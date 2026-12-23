@@ -140,7 +140,6 @@ export async function showWorld(child, opts = {}) {
   // The room's name is not shown (Scott, 21 Dec 2026), only read out by screen readers.
   const title = el('p', { class: 'world-title', role: 'status' }, room.name);
   const fade = el('div', { class: 'world-fade' });
-  const action = el('button', { class: 'world-action', hidden: true, onclick: () => use(current && current.near()) });
   // Stars, always in the top right. Tapping says where to spend them.
   let stars = starCount(child);
   const starChip = el('button', { class: 'star-chip world-stars', 'aria-label': 'Your stars', onclick: () => {
@@ -189,7 +188,7 @@ export async function showWorld(child, opts = {}) {
   }
   function walkGuide() {
     const s = guideSpot();
-    if (s && current) current.goToSpot(s.id); else guiding = false;
+    if (s && current) current.goToSpot(s.id, true); else guiding = false;
   }
   // Straight to a room from the map, arriving at its door.
   function goToRoom(id) {
@@ -310,13 +309,11 @@ export async function showWorld(child, opts = {}) {
     el('span', {}, 'Tap a glowing outline to decorate'),
     el('button', { class: 'world-btn dorm-done', onclick: () => stopDecorating() }, 'Done'));
 
-  show(backTo(el('div', { class: 'world' }, canvas, hud, mapBtn, menuBtn, action, decorBar, fade), askLeave));
+  show(backTo(el('div', { class: 'world' }, canvas, hud, mapBtn, menuBtn, decorBar, fade), askLeave));
 
   // The Interact button shows what the nearby thing does.
   function setNear(spot) {
     if (factCard && !factCard.auto && factCard.spot !== spot) closeFact();
-    action.hidden = !spot;
-    if (spot) action.textContent = spot.label;
   }
 
   function use(spot) {
@@ -548,18 +545,17 @@ export async function showWorld(child, opts = {}) {
       // A fish landing back in the pond, heard only from nearby. Tapping the water: a plop.
       onSplash: (at) => { if (!busy && tilesFrom(current.position(), { x: at.x, y: at.y, w: 0, h: 0 }) <= 7) playSplash(); },
       onWater: () => { if (!busy) playSplash(); },
-      // Tapping the thing you are standing next to uses it straight away.
+      // Tapping a thing walks to it and opens it (not while a pop-up is open).
+      onUse: (spot) => {
+        if (document.querySelector('.overlay')) return;
+        use(spot);
+      },
       onTap: (t) => {
         guiding = false; // the child is choosing their own way
         // Decorate mode: tapping an outline opens its choices straight away, wherever the character is.
         if (decorating && room.decor) {
           const d = room.decor.find((s) => t.x >= s.x && t.x < s.x + s.w && t.y >= s.y && t.y < s.y + s.h);
           if (d) { openDecorSpot(d); return false; }
-        }
-        const near = current && current.near();
-        if (near && t.x >= near.x && t.x < near.x + near.w && t.y >= near.y && t.y < near.y + near.h) {
-          use(near);
-          return false;
         }
         return true;
       },

@@ -667,8 +667,6 @@ button.star-chip { cursor: pointer; }
 .world-btn { min-height: 44px; padding: 8px 16px; border-radius: 14px; border: 3px solid #1d1b2a; background: #2f3f9e; color: #fff; font: inherit; font-weight: 700; font-size: 1.05rem; box-shadow: 0 3px 0 #1d1b2a; cursor: pointer; }
 .world-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1d1b2a; }
 .world-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.world-action { position: absolute; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 18px); min-height: 60px; max-width: calc(100% - 32px); padding: 12px 24px; border-radius: 18px; border: 3px solid #1d1b2a; background: #ffc94d; color: #3a2600; font: inherit; font-weight: 800; font-size: 1.2rem; box-shadow: 0 4px 0 #1d1b2a; cursor: pointer; animation: world-pop 0.18s ease-out; }
-.world-action:active { transform: translateY(3px); box-shadow: 0 1px 0 #1d1b2a; }
 @keyframes world-pop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .world-fact {
   position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 70px); transform: translateX(-50%);
@@ -755,7 +753,6 @@ button.star-chip { cursor: pointer; }
 .world-stars:active { transform: translateY(2px); box-shadow: 0 1px 0 #1d1b2a; }
 .world-menu-btn.world-map-btn, .world-map-open.world-map-btn { width: auto; height: 60px; padding: 0 16px 0 10px; display: flex; align-items: center; gap: 8px; }
 .world-menu-word { font-size: 1.1rem; }
-.world > .world-action { max-width: calc(100% - 170px); }
 .wm-overlay { position: fixed; inset: 0; z-index: 50; background: rgba(29, 27, 42, 0.45); display: flex; align-items: flex-end; justify-content: flex-start;
   padding: calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px); }
 .wm-panel { width: min(400px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 14px;
@@ -1045,7 +1042,6 @@ button.star-chip { cursor: pointer; }
 /* Side by side where there is room, so they cover less of the floor. */
 @media (min-width: 700px) {
   .world-map-open { left: 148px; bottom: calc(env(safe-area-inset-bottom) + 18px); }
-  .world > .world-action { max-width: calc(100% - 300px); }
 }
 .school-map { flex-direction: column; justify-content: flex-start; gap: 10px; background: #26232f; color: #fff; padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px); }
 .school-map-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }

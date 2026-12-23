@@ -62,7 +62,7 @@ const isFloor = (c) => c === '.' || c === 'D';
 // closer (above 1) or further away (below 1) than usual.
 // picture: true draws the whole room once as a still picture (2 canvas pixels per art pixel, see-through
 // outside the walls) and stops; the school map uses it. Use it with tour: true.
-export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry, onSplash, onWater, onPet, quiet, tour = false, zoom = 1, picture = false } = {}) {
+export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor, entry, onSplash, onWater, onPet, quiet, tour = false, zoom = 1, picture = false } = {}) {
   const W = room.grid[0].length;
   const H = room.grid.length;
   const ctx = canvas.getContext('2d');
@@ -265,6 +265,39 @@ export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry
   const spots = room.spots || [];
   let near = null; // the spot the walker is next to, if any
 
+  // ---------- Tapping things ----------
+  // Things are used by tapping them: the character walks over, then they open. There is no button.
+  let useTap = null; // the spot to open on arrival
+  let lastUsed = null; // for tests
+  let tagBoxes = []; // where the name tags were last drawn (screen pixels), so they can be tapped too
+
+  function isNext(s) {
+    const tx = Math.floor(walker.x / TILE);
+    const ty = Math.floor(walker.y / TILE);
+    return tx >= s.x - 1 && tx <= s.x + s.w && ty >= s.y - 1 && ty <= s.y + s.h;
+  }
+
+  // The thing under a tap: its own tiles first, then its picture or its name tag.
+  function spotAt(at) {
+    const things = spots.filter((s) => !s.go);
+    const closest = (list) => list.sort((a, b) => Math.hypot(at.x / TILE - a.x - a.w / 2, at.y / TILE - a.y - a.h / 2)
+      - Math.hypot(at.x / TILE - b.x - b.w / 2, at.y / TILE - b.y - b.h / 2))[0];
+    const onTiles = things.filter((s) => at.x >= s.x * TILE && at.x < (s.x + s.w) * TILE && at.y >= s.y * TILE && at.y < (s.y + s.h) * TILE);
+    if (onTiles.length) return closest(onTiles);
+    const sx = (at.x - cam.x) * pixel;
+    const sy = (at.y - cam.y) * pixel;
+    const tag = tagBoxes.find((b) => sx >= b.x && sx < b.x + b.w && sy >= b.y && sy < b.y + b.h);
+    if (tag) return tag.spot;
+    // A picture that belongs to a spot (its middle and its foot are on the spot) may stand taller than it.
+    const under = placed.filter((p) => p.def.layer !== 'floor' && at.x >= p.px && at.x < p.px + p.def.w && at.y >= p.py && at.y < p.py + p.def.h);
+    const onPicture = things.filter((s) => under.some((p) => {
+      const mid = p.px + p.def.w / 2;
+      const foot = p.py + p.def.h;
+      return mid >= s.x * TILE && mid < (s.x + s.w) * TILE && foot > s.y * TILE && foot <= (s.y + s.h) * TILE + 8;
+    }));
+    return onPicture.length ? closest(onPicture) : null;
+  }
+
   // A spot counts as near when the walker stands on it or on a tile touching it.
   function findNear() {
     const tx = Math.floor(walker.x / TILE);
@@ -273,7 +306,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry
     let best = null;
     let bestD = Infinity;
     for (const s of spots) {
-      if (s.go) continue; // doors have no button: walk in or tap them (see Doors)
+      if (s.go) continue; // doors work on their own (see Doors)
       if (tx >= s.x - 1 && tx <= s.x + s.w && ty >= s.y - 1 && ty <= s.y + s.h) {
         const d = Math.abs(tx + 0.5 - (s.x + s.w / 2)) + Math.abs(ty + 0.5 - (s.y + s.h / 2));
         if (d < bestD) { best = s; bestD = d; }
@@ -1114,6 +1147,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry
 
   // Walk to a spot (a door is walked through) as if the child had tapped it.
   function walkToSpot(s) {
+    useTap = null;
     const door = doors.find((d) => d.spot === s);
     if (door) { walkTo(doorTile(door)); doorTap = door; return; }
     doorTap = null;
@@ -1179,6 +1213,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry
     ctx.font = `700 ${size}px Lexend, system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    tagBoxes = [];
     for (const s of spots) {
       if (!s.tag || s.sign) continue;
       // Names only appear when the goshawk is close, to encourage exploring:
@@ -1207,6 +1242,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry
       roundRect(x - w / 2, y - h / 2, w, h, 8 * dpr);
       ctx.fillStyle = fg;
       ctx.fillText(s.tag, x, y + dpr);
+      tagBoxes.push({ spot: s, x: x - w / 2, y: y - h / 2, w, h });
     }
     ctx.globalAlpha = 1;
   }
@@ -1437,6 +1473,12 @@ export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry
     last = now;
     update(dt);
     checkDoors(dt);
+    if (useTap && !walker.path.length) {
+      const s = useTap;
+      useTap = null;
+      lastUsed = s.id;
+      if (onUse) onUse(s);
+    }
     const now2 = findNear();
     if (now2 !== near) {
       near = now2;
@@ -1450,6 +1492,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry
   function tap(clientX, clientY) {
     if (leaving) return;
     doorTap = null;
+    useTap = null;
     const at = worldAt(clientX, clientY);
     const t = { x: Math.floor(at.x / TILE), y: Math.floor(at.y / TILE) };
     if (life.tapWater(at.x, at.y) && onWater) onWater();
@@ -1460,6 +1503,14 @@ export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry
     if (door) {
       walkTo(doorTile(door));
       doorTap = door;
+      return;
+    }
+    const thing = spotAt(at);
+    if (thing) {
+      // Standing next to it: open straight away. Otherwise walk over first.
+      if (isNext(thing)) { walker.path = []; lastUsed = thing.id; if (onUse) onUse(thing); return; }
+      walkToSpot(thing);
+      useTap = thing;
       return;
     }
     walkTo(t);
@@ -1481,6 +1532,7 @@ export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry
     if (!touch.moved && Math.hypot(touch.x - touch.startX, touch.y - touch.startY) > DRAG_PIXELS) {
       touch.moved = true;
       doorTap = null;
+      useTap = null;
       touch.follow = true;
     }
   }
@@ -1534,8 +1586,34 @@ export function createWorld(canvas, images, room, { onTap, onNear, onDoor, entry
     walkTo,
     // The guide arrow (a spot's id, or null for none), and walking there.
     setGuide(id) { guide = spots.find((s) => s.id === id) || null; },
-    goToSpot(id) { const s = spots.find((x) => x.id === id); if (s) walkToSpot(s); },
+    goToSpot(id, open = false) {
+      const s = spots.find((x) => x.id === id);
+      if (!s) return;
+      walkToSpot(s);
+      if (open && !s.go) useTap = s;
+    },
     near: () => near,
+    // For tests: every usable spot, where it is on the page, and the last one opened.
+    things: () => spots.filter((x) => !x.go).map((x) => x.id),
+    screenOf(id) {
+      const x = spots.find((v) => v.id === id);
+      const r = canvas.getBoundingClientRect();
+      const k = (pixel * r.width) / canvas.width;
+      return { x: r.left + ((x.x + x.w / 2) * TILE - cam.x) * k, y: r.top + ((x.y + x.h / 2) * TILE - cam.y) * k };
+    },
+    // Put the character on floor a few tiles from a spot, ready to be tapped from there.
+    standAway(id) {
+      const s2 = spots.find((v) => v.id === id);
+      for (let d = 3; d < 12; d++) {
+        for (const [dx, dy] of [[0, d], [-d, 2], [d, 2], [0, -d]]) {
+          const tx = s2.x + Math.floor(s2.w / 2) + dx;
+          const ty = s2.y + s2.h - 1 + dy;
+          if (walkable(tx, ty) && !inGap(tx, ty)) { walker.x = tx * TILE + TILE / 2; walker.y = ty * TILE + TILE / 2; walker.path = []; lastUsed = null; return true; }
+        }
+      }
+      return false;
+    },
+    used: () => lastUsed,
     setPins,
     // For tests: where the walker is, in tiles.
     position: () => ({ x: Math.floor(walker.x / TILE), y: Math.floor(walker.y / TILE), moving: walker.moving, px: walker.x, py: walker.y, dir: walker.dir, scale: pixel / (window.devicePixelRatio || 1) }),
