@@ -70,7 +70,7 @@ C|Which sentence is correct?|Gran waved at Leo and me.|Gran waved at Leo and I.#
 W|Tap the subject.|Down the hill rolled the *barrel.*|The barrel does the rolling, even though it comes last.
 F|Every sentence must have an object.|false|"The baby slept." has no object.
 C|Which sentence has no object?|The bird sang.|The bird ate a worm.#The bird built a nest.#The bird saw a cat.|Nothing has the singing done to it.
-W|Tap the object.|The *puzzle* Jack solved quickly.|Jack solved the puzzle, so the puzzle is the object.
+W|Tap the object.|Before tea, Jack solved the *puzzle.*|The puzzle is what Jack solved.
 C|What is the subject? "The smell of fresh bread filled the shop."|The smell of fresh bread|fresh bread#the shop#filled|The whole noun phrase is the subject.
 C|What is the object? "The keeper finally saved the last penalty."|the last penalty|The keeper#finally#saved|The penalty is what was saved.
 C|In "The cat was chased by a fox", what is the subject?|The cat|a fox#chased#by a fox|In the passive the subject has the action done to it.
