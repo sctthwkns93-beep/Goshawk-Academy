@@ -8,6 +8,8 @@
 // on the profile picker and Home, and the world clears it whenever it is shown, so a
 // frame can never be left behind on another screen.
 
+import { blend } from './statusbar.js';
+
 const KINDS = ['blackboard', 'workbook', 'laptop', 'arcade', 'book'];
 let backdropNode = null;
 
@@ -27,6 +29,9 @@ export function setSurface(kind, backdrop = null, room = null) {
     backdropNode.alt = '';
     backdropNode.src = backdrop;
     document.body.prepend(backdropNode);
+    // The room is shown darker behind the frame (surface.css), so the strip behind the clock is too.
+    const world = document.querySelector('.world-canvas');
+    document.body.dataset.top = blend((world && world.dataset.top) || '#26232f', 'rgba(0, 0, 0, 0.4)');
   }
   document.body.classList.add('has-surface');
   const a = app();
@@ -53,6 +58,7 @@ export function clearSurface() {
     a.classList.remove('surface-enter');
   }
   document.body.classList.remove('has-surface');
+  delete document.body.dataset.top;
   if (backdropNode) backdropNode.remove();
   backdropNode = null;
 }

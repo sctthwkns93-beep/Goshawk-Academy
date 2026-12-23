@@ -4,6 +4,7 @@ import { createLife, swayOffset } from './life.js';
 import { createNpcs } from './npcs.js';
 import { paintGround } from './ground.js';
 import { dayState, worldHour } from './daylight.js';
+import { blend } from '../statusbar.js';
 import { TILE, FLOORS, WALLS, PROPS, WALKER } from './sprites.js';
 import { LETTERS, LETTER_WALL } from './drawn.js';
 
@@ -107,6 +108,14 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
   const beamAmount = () => (sky ? Math.max(0, 1 - Math.min(1, sky.dark * 1.2)) : 1);
   let beams = Math.round(beamAmount() * 20) / 20;
   let skyClock = 0;
+  // Tells the strip behind the clock (js/statusbar.js) the colour around the room, evening tint included.
+  function nameTop() {
+    if (tour || picture) return;
+    const tint = sky && sky.a > 0 ? `rgba(${Math.round(sky.r)}, ${Math.round(sky.g)}, ${Math.round(sky.b)}, ${sky.a.toFixed(3)})` : 'transparent';
+    const top = blend(OUTSIDE, tint);
+    if (canvas.dataset.top !== top) canvas.dataset.top = top;
+  }
+  nameTop();
 
   // The floor, walls and border never move, so draw them once (again when the sunbeams change).
   const background = document.createElement('canvas');
@@ -574,6 +583,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     if (room.daylight && skyClock > 0.5) {
       skyClock = 0;
       sky = skyNow();
+      nameTop();
       const next = Math.round(beamAmount() * 20) / 20;
       if (next !== beams) { beams = next; drawBackground(background.getContext('2d')); }
     }

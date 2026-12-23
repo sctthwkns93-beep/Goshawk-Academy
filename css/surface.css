@@ -20,7 +20,7 @@ body.has-surface { background-image: none; overflow: hidden; }
 #app[data-surface] .bar { padding-top: 12px; }
 #app[data-surface] .screen-body { padding-bottom: 24px; }
 @media (min-width: 700px) {
-  #app[data-surface] { inset: 28px max(28px, 4vw); }
+  #app[data-surface] { inset: max(28px, calc(env(safe-area-inset-top) + 8px)) max(28px, 4vw) 28px; }
 }
 
 .surface-enter { animation: surface-zoom 0.32s ease-out; transform-origin: 50% 30%; }

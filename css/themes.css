@@ -16,7 +16,6 @@
    --link             links and highlights inside panels
    --accent           main buttons; --accent-text is the button text colour
    --accent-2         second highlight colour (profile circles, focus outlines)
-   --theme-color      browser and status bar colour on phones and tablets
    --nest...          Flight to the Nest nest colours (top of the file, same in every world)
    --swoop-...        Goshawk Swoop answer shapes (fish):
                       -fill shape colour, -edge outline, -text the number, -detail eyes and spots,
@@ -60,7 +59,6 @@
   --accent: #ff7a59;
   --accent-text: #ffffff;
   --accent-2: #2ec4b6;
-  --theme-color: #0b3d5c;
   --swoop-fill: #ffb547;
   --swoop-edge: #e07b00;
   --swoop-text: #3a1e00;

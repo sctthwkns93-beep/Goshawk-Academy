@@ -150,6 +150,20 @@ function place(g, w, h, scene, look, scale = Math.max(w, h) / SIZE * look.zoom, 
   g.drawImage(scene, w / 2 - x * scale, h / 2 - y * scale, SIZE * scale, SIZE * scale);
 }
 
+// The average colour of one row of the sky, as rgb().
+let skyTop = '';
+function skyColour(art, dark, row) {
+  const [, s] = picture(SIZE, 1);
+  s.drawImage(art.sky, 0, -row);
+  s.globalAlpha = dark;
+  s.drawImage(art.sky_night, 0, -row);
+  const px = s.getImageData(0, 0, SIZE, 1).data;
+  const sum = [0, 0, 0];
+  for (let i = 0; i < px.length; i += 4) for (let c = 0; c < 3; c += 1) sum[c] += px[i + c];
+  skyTop = `rgb(${sum.map((v) => Math.round(v / SIZE)).join(', ')})`;
+  return skyTop;
+}
+
 // The launch screen's live background: the school with its life, gently moving. Play then flies on
 // from exactly this view (flyThrough with live: true). Stops by itself once the canvas leaves the
 // page; pauses while the fly-through covers it. A still picture if the device asks for less motion.
@@ -196,9 +210,18 @@ export async function startBackdrop(canvas) {
     if (next !== shift) { shift = next; launch.style.setProperty('--sky-shift', `${shift}px`); }
     return { x: BADGE.x + (w / 2 - (r.left + r.width / 2)) / scale, y, zoom: scale / cover, scale };
   };
+  let named = -1;
+  // Tells the strip behind the clock (js/statusbar.js) the colour of the sky at the top of the screen.
+  const nameTop = () => {
+    const row = Math.min(SIZE - 1, Math.max(0, Math.round(launchLook.y - h / 2 / launchLook.scale)));
+    if (row === named) return;
+    named = row;
+    launch.dataset.top = skyColour(art, dark, row);
+  };
   const draw = () => {
     outside.draw(0);
     launchLook = look();
+    nameTop();
     g.fillStyle = '#0b3d5c'; g.fillRect(0, 0, w, h);
     place(g, w, h, outside.scene, launchLook, launchLook.scale, true);
   };
@@ -248,6 +271,7 @@ export async function flyThrough({ openSchool, crestBox = null, time = TIME, pat
     ? el('div', { class: 'intro', role: 'button', tabindex: '0', 'aria-label': 'Skip the opening' }, canvas, hint, ...extras)
     : el('div', { class: 'intro', tabindex: '-1' }, canvas, ...extras);
   if (live) box.classList.add('live');
+  if (skyTop) box.dataset.top = skyTop; // the strip behind the clock stays sky coloured
   document.body.append(box);
   box.focus({ preventScroll: true });
 

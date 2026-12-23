@@ -257,12 +257,12 @@ export const FOSSIL_FALLS = {
     // front of it clear, or tapping it has nowhere to walk to.
     { name: 'rug_red', x: 1, y: 13 },
     { name: 'arcade_science', x: 2, y: 11, arcade: true },
-    { name: 'pot_plant_a', x: 5, y: 12 },
+    { name: 'pot_plant_a', x: 5, y: 11 },
     // Right side: the bubbling beakers bench by the board.
     { name: 'lab_bottles', x: 14, y: 4 },
     // Bottom: a lab desk with flasks, the dinosaur fossil and fossil cases (it is the Science lab).
-    { name: 'lab_desk_b', x: 6, y: 13 },
-    { name: 'dino_fossil', x: 8, y: 13 },
+    { name: 'lab_desk_b', x: 5, y: 13, ox: -4 }, // clear of the dinosaur's head
+    { name: 'dino_fossil', x: 8, y: 13, ox: -13 }, // its head hangs out to the left of the stand
     { name: 'cactus', x: 12, y: 14 },
     { name: 'fossil_case', x: 13, y: 13 },
     { name: 'fossil_case_wide', x: 15, y: 13 },

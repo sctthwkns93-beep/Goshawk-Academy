@@ -291,7 +291,11 @@ def pond(w, h):
     return out
 
 room_img, room_pos = pack([(n, crop_tiles(s)) for n, s in ROOM.items()], 160, 16)
-prop_img, prop_pos = pack([(n, cut(s)) for n, s in PROPS.items()] + [('pond', pond(14, 6))], 256, 2)
+# Pieces whose cut lost a side or a top are repaired here (tools/mend_world_art.py).
+from mend_world_art import mend
+props_cut = {n: cut(s) for n, s in PROPS.items()}
+props_cut.update(mend(props_cut))
+prop_img, prop_pos = pack(list(props_cut.items()) + [('pond', pond(14, 6))], 256, 2)
 
 dest = os.path.join(REPO, 'img/world/limezu')
 os.makedirs(dest, exist_ok=True)

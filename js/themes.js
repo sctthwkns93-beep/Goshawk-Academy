@@ -12,10 +12,7 @@ export function themeKey() {
   return DEFAULT_THEME;
 }
 
-// Set the fixed look on the page. Also updates the phone or tablet status bar colour.
+// Set the fixed look on the page. The strip behind the clock is looked after by js/statusbar.js.
 export function applyTheme() {
   document.body.dataset.theme = DEFAULT_THEME;
-  const colour = getComputedStyle(document.body).getPropertyValue('--theme-color').trim();
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta && colour) meta.setAttribute('content', colour);
 }

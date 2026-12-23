@@ -18,9 +18,11 @@ import { applyTheme } from './themes.js';
 import { DEFAULT_THEME } from './config.js';
 import { guardPlay, setLimitActions } from './screens/limits.js';
 import { clearSurface } from './surface.js';
+import { startStatusBar } from './statusbar.js';
 
 let recovering = false;
 bootStep(0.5);   // every script has arrived
+startStatusBar();
 
 // Parent area always needs the PIN. Leaving it returns to the profile picker,
 // because profiles may have been added, changed or removed.
