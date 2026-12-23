@@ -1278,3 +1278,6 @@ button.star-chip { cursor: pointer; }
 .end-jar { flex: none; position: relative; width: 20px; height: 24px; box-sizing: border-box; border: 2px solid currentColor; border-radius: 4px 4px 7px 7px; background: linear-gradient(transparent 45%, #2ec4b6 45%); }
 .end-jar::before { content: ''; position: absolute; left: 1px; right: 1px; top: -6px; height: 4px; border-radius: 2px; background: #e0523f; }
 .jar-last { padding: 8px 12px; border-radius: 12px; background: #fff3cf; color: #3a2a00; font-weight: 600; }
+
+/* The photo from the dorm frame, up close. */
+.dorm-photo { display: block; max-width: 100%; max-height: min(62dvh, calc(100dvh - 210px)); margin: 0 auto 12px; border: 8px solid #f2b632; border-radius: 6px; }

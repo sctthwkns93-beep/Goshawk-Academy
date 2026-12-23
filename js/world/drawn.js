@@ -255,6 +255,22 @@ const PARTY = [
 ];
 
 export const DRAWN = [
+  // The family photo frame in every dorm: a tiny version of the drawing it opens.
+  {
+    name: 'photo_frame', w: 14, h: 16,
+    draw(g) {
+      box(g, 0, 0, 14, 16, GOLD);
+      box(g, 2, 2, 10, 12, '#f7f3ea', GOLD_D);
+      // Red hat with a white band, brown hair, face, red and green clothes, two presents.
+      px(g, '#d9432f', 6, 3, 2, 1); px(g, '#d9432f', 5, 4, 4, 2);
+      px(g, '#ffffff', 4, 6, 6, 1);
+      px(g, '#4a2a18', 4, 7, 6, 1);
+      px(g, '#e29a4a', 5, 8, 4, 2); px(g, '#3b3b44', 5, 8); px(g, '#3b3b44', 8, 8);
+      px(g, '#d9432f', 6, 10, 2, 1); px(g, '#3f9a4d', 5, 11, 4, 1);
+      px(g, '#e29a4a', 6, 12, 2, 1);
+      px(g, '#d94f8c', 3, 10, 2, 2); px(g, '#ee8a3c', 9, 9, 2, 3);
+    },
+  },
   ...PARTY,
   ...Array.from({ length: JAR_LEVELS + 1 }, (_, level) => houseJar(level)),
   arcadeMachine('arcade_maths', TEAL, '#0f6f66'),
