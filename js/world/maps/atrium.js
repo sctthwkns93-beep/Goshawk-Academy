@@ -8,7 +8,6 @@
 // Spots are things the goshawk can use: standing on or next to one shows the Interact button.
 // beams: soft sunlight across the floor (see drawBeams in engine.js).
 
-import { PORTAL_FRAMES } from '../drawn.js';
 import { SCOTT_JOKES, KAREN_LINES, SCOTT_SPECIAL, KAREN_SPECIAL } from '../jokes.js';
 
 export const ATRIUM = {
@@ -112,7 +111,7 @@ export const ATRIUM = {
     { name: 'sofa_grey_r', x: 7, y: 15 }, // against the left wall, so the way to the portal is clear
     { name: 'sofa_grey', x: 32, y: 18 },
     // Bottom left alcove: the magic portal, on its own in the middle. Bottom right: a plant.
-    { name: 'portal_0', frames: Array.from({ length: PORTAL_FRAMES }, (_, i) => `portal_${i}`), ms: 90, x: 9, y: 19, oy: -2 },
+    { name: 'portal', x: 9, y: 19 },
     { name: 'plant', x: 32, y: 20 },
     // Entrance foyer.
     { name: 'rug_gold', x: 19, y: 20 },

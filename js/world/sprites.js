@@ -8,7 +8,7 @@
 import { FLOOR_AT, WALL_AT, PROP_AT } from './atlas.js';
 // Read as a namespace so an older cached atlas.js without SHEET_FILES still loads.
 import * as ATLAS from './atlas.js';
-import { DRAWN, PORTAL_FRAMES } from './drawn.js';
+import { DRAWN } from './drawn.js';
 import { NPC_SHEET } from './npc-art.js';
 
 export const TILE = 16;
@@ -24,6 +24,8 @@ export const SHEETS = {
   idle: BASE + 'walker-idle.png',
   // Classmates and the school cat (see npcs.js).
   npcs: BASE + NPC_SHEET,
+  // The portal in the hall floor, from Scott's picture (made small by tools/bake-portal.py).
+  portal: 'img/world/portal.png',
 };
 
 // Floors: a block of tiles on the room sheet, repeated across the room.
@@ -243,7 +245,6 @@ const DRAWN_BEHAVIOUR = {
   album_cabinet: { block: [4, 1], light: { x: 32, y: 28, r: 34 } },
   album_lamp: { block: [0, 0] },
   streak_flame_pic: { block: [0, 0], layer: 'wall' },
-  ...Object.fromEntries(Array.from({ length: PORTAL_FRAMES }, (_, i) => [`portal_${i}`, { block: [3, 2] }])),
   art_frame: { block: [0, 0], layer: 'wall' },
   photo_frame: { block: [0, 0], layer: 'wall' },
   photo_frame_2: { block: [0, 0], layer: 'wall' },
@@ -321,6 +322,8 @@ export const PROPS = {
   ...Object.fromEntries(Object.entries(DRAWN_BEHAVIOUR).map(([name, b]) => [name, { sheet: 'custom', ...DRAWN_AT[name], ...b }])),
   // A small hanging plant on a wall (the same picture as hang_plant).
   hang_plant_wall: { ...PROP_AT.hang_plant, block: [0, 0], layer: 'wall' },
+  // The way down to the cave. A placeholder picture for now (24 Dec 2026).
+  portal: { sheet: 'portal', sx: 0, sy: 0, w: 48, h: 42, block: [3, 2] },
   // Drawn in code (see CUSTOM below), not from the pack.
   cone: { sheet: 'custom', sx: 0, sy: 0, w: 12, h: 14, block: [1, 1] },
 };

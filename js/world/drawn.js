@@ -254,45 +254,7 @@ const PARTY = [
   },
 ];
 
-// The magic portal in the hall floor (the way down to the cave): a ring of old stones with glowing
-// runes, round a swirl. PORTAL_FRAMES pictures make one smooth turn that repeats (three arms, so a third of a turn).
-export const PORTAL_FRAMES = 12;
-function portal(frame) {
-  return {
-    name: `portal_${frame}`, w: 48, h: 36,
-    draw(g) {
-      const cx = 23.5, cy = 15.5;
-      const STONE = ['#8d86a3', '#7a7391', '#9a93b0'];
-      for (let y = 0; y < 36; y++) for (let x = 0; x < 48; x++) {
-        const dx = x - cx, dy = y - cy;
-        const out = Math.hypot(dx / 24, dy / 16);
-        const low = Math.hypot(dx / 24, (dy - 4) / 16); // the front edge of the stones, 4 pixels tall
-        const inn = Math.hypot(dx / 17.5, dy / 10.5);
-        if (inn < 1) {
-          const a = Math.atan2(dy / 10.5, dx / 17.5);
-          const wave = Math.sin(3 * a + inn * 7 - (frame / PORTAL_FRAMES) * Math.PI * 2);
-          let c = inn > 0.93 ? '#1d0f3d' : wave > 0.72 ? '#8ff5ff' : wave > 0.3 ? '#b07bff' : wave > -0.25 ? '#7440d6' : wave > -0.7 ? '#4b24a0' : '#2c1468';
-          if (inn < 0.3) c = inn < 0.14 ? '#ffffff' : inn < 0.22 ? '#d6fbff' : '#8ff5ff';
-          px(g, c, x, y);
-        } else if (out < 1) {
-          const seg = ((Math.atan2(dy / 16, dx / 24) / (Math.PI * 2)) * 14 + 14) % 14;
-          const gap = seg % 1 < 0.1;
-          px(g, out > 0.955 || inn < 1.05 ? K : gap ? '#4a4460' : inn < 1.14 ? '#c0bad2' : STONE[Math.floor(seg) % 3], x, y);
-        } else if (low < 1 && dy > 0) px(g, low > 0.955 ? K : '#544d6b', x, y);
-      }
-      for (let i = 0; i < 7; i++) {
-        const a = ((i * 2 + 0.55) / 14) * Math.PI * 2;
-        const x = Math.round(cx + Math.cos(a) * 20.7), y = Math.round(cy + Math.sin(a) * 13.2);
-        px(g, '#123a4a', x - 1, y - 1, 3, 3);
-        px(g, (frame + i * 2) % 12 < 6 ? '#8ff5ff' : '#3fb9d6', x, y - 1, 1, 3);
-        px(g, '#e6feff', x, y);
-      }
-    },
-  };
-}
-
 export const DRAWN = [
-  ...Array.from({ length: PORTAL_FRAMES }, (_, i) => portal(i)),
   // An empty artwork frame for the hall walls.
   {
     name: 'art_frame', w: 22, h: 18,
