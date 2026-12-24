@@ -2,7 +2,9 @@
 
 /* Colours come from css/themes.css. */
 
-* { box-sizing: border-box; }
+/* manipulation: a double tap never zooms (it made the app unusable on iPhone), while scrolling still works.
+   Set on everything, because it is not passed down to scrolling areas. Games may set their own. */
+* { box-sizing: border-box; touch-action: manipulation; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
 body {

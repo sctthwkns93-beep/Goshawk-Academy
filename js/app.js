@@ -22,6 +22,8 @@ import { startStatusBar } from './statusbar.js';
 
 let recovering = false;
 bootStep(0.5);   // every script has arrived
+// Older iPhones: a second guard against double tap zoom (the main one is touch-action in css/app.css).
+document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
 startStatusBar();
 
 // Parent area always needs the PIN. Leaving it returns to the profile picker,
