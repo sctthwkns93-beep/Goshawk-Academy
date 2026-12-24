@@ -1,8 +1,8 @@
 /* The collection album (js/screens/album.js): a navy and gold book, as on the school crest, with
    cream pages. On a tablet on its side everything fits without scrolling; on a phone the page scrolls. */
-.album-overlay { padding: 14px; background: rgba(15, 10, 20, 0.62); }
+.album-overlay { padding: max(14px, calc(env(safe-area-inset-top) + 6px)) max(14px, calc(env(safe-area-inset-right) + 6px)) max(14px, calc(env(safe-area-inset-bottom) + 6px)) max(14px, calc(env(safe-area-inset-left) + 6px)); background: rgba(15, 10, 20, 0.62); }
 .album { --page: #fbf6e9; --ink: #2d2a26; --soft: #665d51; --gold: #f2b632; --gold-dark: #a86f0c; --px: 4;
-  position: relative; display: flex; flex-direction: column; width: min(1060px, 100%); height: min(760px, calc(100dvh - 28px)); color: var(--ink); }
+  position: relative; display: flex; flex-direction: column; width: min(1060px, 100%); height: min(760px, 100%); color: var(--ink); }
 
 .album-tabs { display: flex; gap: 8px; padding: 0 84px 0 26px; }
 .album-tab { flex: 0 1 190px; min-width: 0; min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 12px 6px; border: 0; border-radius: 14px 14px 0 0;
@@ -64,8 +64,8 @@ button.album-card { cursor: pointer; }
   .page-fish { --px: 5; }
 }
 @media (max-width: 600px) {
-  .album-overlay { padding: 8px; }
-  .album { --px: 3; height: calc(100dvh - 16px); }
+  .album-overlay { padding: max(8px, calc(env(safe-area-inset-top) + 6px)) max(8px, calc(env(safe-area-inset-right) + 6px)) max(8px, calc(env(safe-area-inset-bottom) + 6px)) max(8px, calc(env(safe-area-inset-left) + 6px)); }
+  .album { --px: 3; height: 100%; }
   .album-tabs { gap: 4px; padding: 56px 8px 0; }
   .album-tab { flex: 1 1 0; flex-direction: column; gap: 2px; font-size: 13px; padding: 6px 2px 4px; }
   .album-tab img { height: 24px; }

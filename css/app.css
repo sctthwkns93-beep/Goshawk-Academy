@@ -20,9 +20,10 @@ button, input { font: inherit; }
 .screen { min-height: 100vh; display: flex; flex-direction: column; }
 .bar {
   display: grid; grid-template-columns: 56px 1fr 56px; align-items: center;
-  padding: calc(env(safe-area-inset-top) + 12px) 16px 12px;
+  padding: calc(env(safe-area-inset-top) + 12px) max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
   color: var(--text-on-bg);
 }
+#app[data-surface] .bar { padding-left: 16px; padding-right: 16px; } /* the frame is already clear */
 .bar-title { margin: 0; font-size: 24px; font-weight: 600; text-align: center; }
 .bar-actions { display: flex; justify-content: flex-end; }
 .screen-body { flex: 1; padding: 16px 20px calc(env(safe-area-inset-bottom) + 24px); width: 100%; max-width: 720px; margin: 0 auto; }
@@ -106,8 +107,10 @@ button, input { font: inherit; }
 .corner-btn svg, .icon-btn svg { width: 24px; height: 24px; }
 
 /* Dialog */
-.overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
-.dialog { background: var(--card); border-radius: 20px; padding: 24px; max-width: 420px; width: 100%; max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; }
+/* The app fills the whole screen on iPhone and iPad, so pop-ups keep clear of the clock, camera and home bar
+   (safe-area insets). Size a pop-up's contents with 100%, not 100dvh, so it fits what is left. */
+.overlay { position: fixed; inset: 0; box-sizing: border-box; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; padding: max(20px, calc(env(safe-area-inset-top) + 6px)) max(20px, calc(env(safe-area-inset-right) + 6px)) max(20px, calc(env(safe-area-inset-bottom) + 6px)) max(20px, calc(env(safe-area-inset-left) + 6px)); z-index: 10; }
+.dialog { background: var(--card); border-radius: 20px; padding: 24px; max-width: 420px; width: 100%; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
 .dialog h2 { margin-top: 0; }
 
 @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
@@ -665,7 +668,7 @@ button.star-chip { cursor: pointer; }
 /* School world (World Phase 1) */
 .world { position: fixed; inset: 0; background: #26232f; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
 .world-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; }
-.world-hud { position: absolute; top: calc(env(safe-area-inset-top) + 10px); left: 10px; right: 10px; display: flex; align-items: center; gap: 10px; pointer-events: none; }
+.world-hud { position: absolute; top: calc(env(safe-area-inset-top) + 10px); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); display: flex; align-items: center; gap: 10px; pointer-events: none; }
 .world-hud > * { pointer-events: auto; }
 .world-btn { min-height: 44px; padding: 8px 16px; border-radius: 14px; border: 3px solid #1d1b2a; background: #2f3f9e; color: #fff; font: inherit; font-weight: 700; font-size: 1.05rem; box-shadow: 0 3px 0 #1d1b2a; cursor: pointer; }
 .world-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1d1b2a; }
@@ -746,7 +749,7 @@ button.star-chip { cursor: pointer; }
 }
 
 /* School map button and full screen map (js/world/minimap.js). */
-.world-map-btn { position: absolute; left: 16px; bottom: calc(env(safe-area-inset-bottom) + 18px); }
+.world-map-btn { position: absolute; left: max(16px, env(safe-area-inset-left)); bottom: calc(env(safe-area-inset-bottom) + 18px); }
 /* Leave room for the Map button so a long Interact label does not cover it. */
 /* Keep the school's top bar and Map button on one line when the phone uses large text. */
 .world-btn { white-space: nowrap; flex: none; font-size: min(1.05rem, 4.4vw); }
@@ -757,7 +760,7 @@ button.star-chip { cursor: pointer; }
 .world-menu-btn.world-map-btn, .world-map-open.world-map-btn { width: auto; height: 60px; padding: 0 16px 0 10px; display: flex; align-items: center; gap: 8px; }
 .world-menu-word { font-size: 1.1rem; }
 .wm-overlay { position: fixed; inset: 0; z-index: 50; background: rgba(29, 27, 42, 0.45); display: flex; align-items: flex-end; justify-content: flex-start;
-  padding: calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px); }
+  padding: calc(env(safe-area-inset-top) + 12px) max(12px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 12px) max(12px, env(safe-area-inset-left)); }
 .wm-panel { width: min(400px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 14px;
   border-radius: 20px; border: 3px solid #1d1b2a; background: #fffaf0; color: #2b2230; box-shadow: 0 5px 0 #1d1b2a; animation: world-pop 0.18s ease-out; transform-origin: bottom left; }
 .wm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -798,8 +801,8 @@ button.star-chip { cursor: pointer; }
    over a frosted picture of the bathroom (js/screens/wardrobe.js). */
 .wd { position: fixed; inset: 0; overflow: hidden; font-family: inherit; color: #fff; background: #1d1b2a; }
 .wd-backdrop { position: absolute; inset: -30px; background-size: cover; background-position: center; filter: blur(9px) saturate(1.1) brightness(0.85); image-rendering: auto; }
-.wd-back { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; z-index: 3; }
-.wd-wrap { position: relative; z-index: 1; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 24px; padding: max(24px, env(safe-area-inset-top)) 28px max(24px, env(safe-area-inset-bottom)); }
+.wd-back { position: absolute; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); z-index: 3; }
+.wd-wrap { position: relative; z-index: 1; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 24px; padding: max(24px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left)); }
 .wd-left { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 0; }
 .wd-mirror { position: relative; height: min(64vh, 560px, 54vw); aspect-ratio: 0.72; padding: 0; cursor: pointer; overflow: hidden;
   border-radius: 999px 999px 36px 36px / 50% 50% 36px 36px; border: 18px solid #d6a03a; background: linear-gradient(#e2f2fa, #a9c9de);
@@ -841,8 +844,8 @@ button.star-chip { cursor: pointer; }
 .wd-go { background: #4cb86b; }
 @media (max-width: 760px), (max-height: 560px) and (max-width: 900px) {
   .wd { overflow-y: auto; }
-  .wd-wrap { display: flex; flex-direction: column; height: auto; min-height: 100%; padding-top: max(56px, env(safe-area-inset-top)); }
-  .wd-left { position: sticky; top: 0; z-index: 2; padding: 6px 0 8px; gap: 6px; background: rgba(29, 27, 42, 0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .wd-wrap { display: flex; flex-direction: column; height: auto; min-height: 100%; padding-top: calc(env(safe-area-inset-top) + 56px); }
+  .wd-left { position: sticky; top: env(safe-area-inset-top); z-index: 2; padding: 6px 0 8px; gap: 6px; background: rgba(29, 27, 42, 0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   .wd-mirror { height: 26vh; border-width: 10px; }
   .wd-hint, .wd-plate { display: none; }
   .wd-dot { width: 28px; height: 28px; }
@@ -1000,7 +1003,7 @@ button.star-chip { cursor: pointer; }
 .screen.bear { position: relative; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; background: #6fb7e9; }
 .bear-stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
 .bear-canvas { display: block; width: 100%; height: 100%; }
-.bear-stop { position: absolute; left: 14px; top: calc(env(safe-area-inset-top) + 12px); background: rgba(29, 27, 42, 0.6); color: #fff; }
+.bear-stop { position: absolute; left: max(14px, env(safe-area-inset-left)); top: calc(env(safe-area-inset-top) + 12px); background: rgba(29, 27, 42, 0.6); color: #fff; }
 .bear-score { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 58px); text-align: center; font-size: 72px; font-weight: 800; line-height: 1; color: #fff; text-shadow: 0 4px 0 #1d1b2a, 0 0 6px #1d1b2a; pointer-events: none; }
 .bear-target { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 14px); transform: translateX(-50%); margin: 0; padding: 5px 14px; border-radius: 999px; background: rgba(29, 27, 42, 0.65); white-space: nowrap; font-size: 16px; font-weight: 700; color: #fff; pointer-events: none; }
 .bear-target:empty { display: none; }
@@ -1044,9 +1047,9 @@ button.star-chip { cursor: pointer; }
 .world-map-open, .world-menu-btn { min-width: 116px; }
 /* Side by side where there is room, so they cover less of the floor. */
 @media (min-width: 700px) {
-  .world-map-open { left: 148px; bottom: calc(env(safe-area-inset-bottom) + 18px); }
+  .world-map-open { left: calc(max(16px, env(safe-area-inset-left)) + 132px); bottom: calc(env(safe-area-inset-bottom) + 18px); }
 }
-.school-map { flex-direction: column; justify-content: flex-start; gap: 10px; background: #26232f; color: #fff; padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px); }
+.school-map { flex-direction: column; justify-content: flex-start; gap: 10px; background: #26232f; color: #fff; padding: calc(env(safe-area-inset-top) + 10px) max(12px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 12px) max(12px, env(safe-area-inset-left)); }
 .school-map-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
 .school-map-head h2 { margin: 0; font-size: 1.5rem; }
 .school-map-body { position: relative; flex: 1; min-height: 0; width: 100%; }
@@ -1129,7 +1132,7 @@ button.star-chip { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .lab-axel.hop, .lab-title.is-new, .lab-bins.is-new .lab-bin, .lab-bin.is-hit { animation: none; } }
 
 /* The arcade machine's menu (js/screens/arcade-menu.js, 22 Dec 2026). --marquee: the room's colour. */
-.screen.cab { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; background: #0c0818; color: #f3eeff; padding: env(safe-area-inset-top) 0 0; }
+.screen.cab { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; background: #0c0818; color: #f3eeff; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 .cab-box { height: 100%; width: 100%; max-width: 1180px; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; padding: 0 26px; background: linear-gradient(90deg, #231645, #3a2a63 6%, #3a2a63 94%, #231645); }
 .cab-marquee { flex: none; margin: 14px 0 12px; height: 100px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 24px; border-radius: 14px; border: 5px solid #15102a;
   background: radial-gradient(ellipse at 50% 35%, rgba(255, 255, 255, 0.55), transparent 62%), var(--marquee); box-shadow: 0 0 30px color-mix(in srgb, var(--marquee) 55%, transparent); }

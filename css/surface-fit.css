@@ -79,7 +79,7 @@
 /* Narrow phones (including phones set to a large display size, about 330 px wide):
    less side padding so the cards and rows are never wider than the board. */
 @media (max-width: 400px) {
-  #app[data-surface] { inset: 8px; }
+  #app[data-surface] { inset: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); } /* clear of the phone's clock and camera */
   #app[data-surface] { border-width: 6px; border-bottom-width: 10px; }
   #app[data-surface] .screen-body { padding-left: 8px; padding-right: 8px; }
   #app[data-surface] .topics-body .card { padding-left: 10px; padding-right: 10px; }

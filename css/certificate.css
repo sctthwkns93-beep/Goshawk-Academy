@@ -1,7 +1,7 @@
 /* The full certificate, opened by tapping an earned one (js/screens/maths/certificates.js).
    --cw is the certificate's width on this screen; everything on it is sized from that, so it
    looks the same on every device. The paper follows the way the device is held. */
-.certificate-overlay { --ratio: 0.7058; --cw: min(94vw, 620px, calc((100dvh - 92px) * var(--ratio))); flex-direction: column; gap: 12px; padding: 10px; background: rgba(12, 18, 32, 0.78); z-index: 30; }
+.certificate-overlay { --ratio: 0.7058; --cw: min(94vw, 620px, calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 92px) * var(--ratio))); flex-direction: column; gap: 12px; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); background: rgba(12, 18, 32, 0.78); z-index: 30; }
 .certificate { position: relative; flex: none; width: var(--cw); height: calc(var(--cw) / var(--ratio)); background: #f6e9cd url('../img/ui/certificate-portrait.png') center / 100% 100% no-repeat; color: #2b2f45; text-align: center; animation: certificate-in 0.35s ease-out; }
 .certificate > * { position: absolute; }
 .certificate p { margin: 0; }
@@ -23,7 +23,7 @@
 .certificate-close { flex: none; min-width: 160px; }
 
 @media (orientation: landscape) {
-  .certificate-overlay { --ratio: 1.3304; --cw: min(94vw, 980px, calc((100dvh - 96px) * var(--ratio))); }
+  .certificate-overlay { --ratio: 1.3304; --cw: min(94vw, 980px, calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 96px) * var(--ratio))); }
   .certificate { background-image: url('../img/ui/certificate-landscape.png'); }
   .certificate-title { top: 14%; font-size: calc(var(--cw) * 0.05); }
   .certificate .cert-medal { left: 11.5%; top: 27%; width: 33%; height: calc(var(--cw) * 0.33); }
@@ -37,7 +37,7 @@
   .certificate-stamp { right: 11.5%; bottom: 11.5%; width: 17%; }
 }
 @media (orientation: landscape) and (max-height: 480px) {
-  .certificate-overlay { --cw: min(80vw, calc((100dvh - 16px) * var(--ratio))); flex-direction: row; }
+  .certificate-overlay { --cw: min(80vw, calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px) * var(--ratio))); flex-direction: row; }
   .certificate-close { min-width: 0; }
 }
 @keyframes certificate-in { from { transform: scale(0.86); opacity: 0; } to { transform: none; opacity: 1; } }
