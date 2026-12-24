@@ -38,7 +38,7 @@ export const ATRIUM = {
     '#######............................#######',
     '########.....##............##.....########',
     '########.....##............##.....########',
-    '###############............###############',
+    '########.....##............###############',
     '###############............###############',
     '##################WWWWWW##################',
     '##################WWWWWW##################',
@@ -111,7 +111,7 @@ export const ATRIUM = {
     { name: 'sofa_grey_r', x: 7, y: 15 }, // against the left wall, so the way to the portal is clear
     { name: 'sofa_grey', x: 32, y: 18 },
     // Bottom left alcove: the magic portal, on its own in the middle. Bottom right: a plant.
-    { name: 'portal', x: 9, y: 19 },
+    { name: 'portal', x: 9, y: 20 },
     { name: 'plant', x: 32, y: 20 },
     // Entrance foyer.
     { name: 'rug_gold', x: 19, y: 20 },
@@ -189,7 +189,7 @@ export const ATRIUM = {
     { id: 'arcade', x: 12, y: 2, w: 2, h: 3, arcade: 'hall', plaza: true, label: 'Play the arcade', tag: 'Arcade', colour: 'arcade' },
     // The benches by the pond: tap one to sit. seat: the way the bench faces. cat: where Tammy naps when she joins in.
     // The portal in the floor. It leads to the cave beneath the school (not built yet, 24 Dec 2026).
-    { id: 'portal', x: 9, y: 20, w: 3, h: 2, portal: true, label: 'Look at the portal' },
+    { id: 'portal', x: 9, y: 21, w: 3, h: 2, portal: true, label: 'Look at the portal' },
     { id: 'bench_left', x: 12, y: 12, w: 1, h: 2, label: 'Sit on the bench', seat: 'right', cat: { x: 12, y: 14 } },
     { id: 'bench_right', x: 29, y: 12, w: 1, h: 2, label: 'Sit on the bench', seat: 'left', cat: { x: 29, y: 14 } },
     // The artwork frames: tap one to see its picture big (js/content/world/hall-art.js).
