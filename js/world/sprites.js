@@ -26,6 +26,7 @@ export const SHEETS = {
   npcs: BASE + NPC_SHEET,
   // The portal in the hall floor, from Scott's picture (made small by tools/bake-portal.py).
   portal: 'img/world/portal.png',
+  portalClosed: 'img/world/portal-closed.png',
 };
 
 // Floors: a block of tiles on the room sheet, repeated across the room.
@@ -324,6 +325,8 @@ export const PROPS = {
   hang_plant_wall: { ...PROP_AT.hang_plant, block: [0, 0], layer: 'wall' },
   // The way down to the cave. A placeholder picture for now (24 Dec 2026).
   portal: { sheet: 'portal', sx: 0, sy: 0, w: 48, h: 42, block: [3, 2] },
+  // Shown instead when a parent has switched the cave off.
+  portal_closed: { sheet: 'portalClosed', sx: 0, sy: 0, w: 48, h: 42, block: [3, 2] },
   // Drawn in code (see CUSTOM below), not from the pack.
   cone: { sheet: 'custom', sx: 0, sy: 0, w: 12, h: 14, block: [1, 1] },
 };

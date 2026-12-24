@@ -752,7 +752,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
 
     // Things further down the screen are drawn last, so they sit in front.
     // The portal lies flat in the floor, so anyone beside it is drawn in front.
-    const items = standing.map((p) => ({ y: p.name === 'portal' ? p.py : p.sortY, draw: () => {
+    const items = standing.map((p) => ({ y: p.name === 'portal' || p.name === 'portal_closed' ? p.py : p.sortY, draw: () => {
       if (p.name === 'portal') return drawPortal(p, now);
       if (p.name.startsWith('house_jar_')) return drawJar(p, now);
       // A prop with frames (a list of piece names, all the same size) moves through them every

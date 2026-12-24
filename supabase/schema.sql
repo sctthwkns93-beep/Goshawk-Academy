@@ -80,6 +80,7 @@ create table public.child_profiles (
   quiet_end            time,
   auto_read_aloud      boolean not null default false,       -- read questions aloud automatically (patch 002)
   plaza_games_on       boolean not null default true,        -- plaza mini games switched on (patch 003)
+  cave_on              boolean not null default true,        -- the cave's own switch: off shows the closed portal (patch 010)
   dorm                 jsonb not null default '{}'::jsonb,   -- dorm decorations and pets (patch 007)
   sort_order           smallint not null default 0,
   created_at           timestamptz not null default now(),

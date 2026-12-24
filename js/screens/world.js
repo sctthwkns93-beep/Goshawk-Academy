@@ -115,7 +115,13 @@ export async function showWorld(child, opts = {}) {
   applyTheme(child.theme);
   let images = null;
   // Parents can switch plaza mini games off for a child: their spots are left out of the map.
-  const forChild = (r) => (child.plaza_games_on === false ? { ...r, spots: (r.spots || []).filter((s) => !s.plaza), props: (r.props || []).filter((q) => !q.plaza) } : r);
+  const plazaFor = (r) => (child.plaza_games_on === false ? { ...r, spots: (r.spots || []).filter((s) => !s.plaza), props: (r.props || []).filter((q) => !q.plaza) } : r);
+  // The cave has its own switch (child.cave_on, patch 010): off shows the closed portal.
+  const caveOff = child.cave_on === false;
+  const forChild = (r0) => {
+    const r = plazaFor(r0);
+    return caveOff ? { ...r, props: (r.props || []).map((q) => (q.name === 'portal' ? { ...q, name: 'portal_closed' } : q)) } : r;
+  };
   let room = forChild((at && ROOMS[at.room]) || ROOMS.atrium);
   let busy = false;
   // Today's notice board tasks and lost property (rooms with daily: true, see js/data/daily.js).
@@ -345,6 +351,7 @@ export async function showWorld(child, opts = {}) {
     if (spot.photo) return openPhoto(spot.photo);
     if (spot.art !== undefined) return openArt(HALL_ART[spot.art]);
     if (spot.jar) return openJar();
+    if (spot.portal && caveOff) { popup('The portal is closed', 'A heavy stone lid covers the way down. There is a feather carved into it.'); return; }
     if (spot.portal) { popup('A magic portal', 'Something is stirring far beneath the school. The portal is not ready to open yet. Come back soon!'); return; }
     if (spot.cake) { playPop(); playTada(); if (current) current.burst(spot); return showCard(spot, 'Party cake', 'jar.cake', CAKE[Math.floor(Math.random() * CAKE.length)], true); }
     if (spot.arcade) return openArcade(spot);

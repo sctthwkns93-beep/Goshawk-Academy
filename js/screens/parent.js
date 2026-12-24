@@ -113,6 +113,9 @@ function showChildForm({ child = null, onDone }) {
   const plazaGames = el('input', { type: 'checkbox', class: 'switch', id: 'plaza-switch' });
   plazaGames.checked = child?.plaza_games_on !== false;
 
+  const cave = el('input', { type: 'checkbox', class: 'switch', id: 'cave-switch' });
+  cave.checked = child?.cave_on !== false;
+
   const timeSection = editing ? el('div', { class: 'form-section' },
     el('h2', {}, 'Time and reading'),
     el('label', {}, 'Daily time limit'),
@@ -124,6 +127,8 @@ function showChildForm({ child = null, onDone }) {
     el('label', { class: 'switch-row', for: 'read-switch' }, el('span', {}, 'Read questions aloud automatically'), readAloud),
     el('label', { class: 'switch-row', for: 'plaza-switch' }, el('span', {}, 'Fishing and arcade games'), plazaGames),
     el('p', { class: 'hint' }, 'The fishing game, the Hall Arcade (Flappy Bear and Corridor Dash) and the race games in the subject rooms (Times tables racer, Letter Rain and Lab Rush). They count towards the daily time limit and quiet hours. Switch off to hide them. The practice games stay, without their leaderboards.'),
+    el('label', { class: 'switch-row', for: 'cave-switch' }, el('span', {}, 'The cave (magic portal)'), cave),
+    el('p', { class: 'hint' }, 'The portal in the school hall. The cave is not built yet, so for now this only changes the picture. Switch off to show the portal closed with a stone lid.'),
   ) : null;
 
   const save = el('button', { class: 'btn btn-wide', type: 'submit' }, editing ? 'Save changes' : 'Add child');
@@ -143,6 +148,7 @@ function showChildForm({ child = null, onDone }) {
       // Only sent when changed, so the form still works before database step 002 has been run.
       if (readAloud.checked !== Boolean(child.auto_read_aloud)) settings.auto_read_aloud = readAloud.checked;
       if (plazaGames.checked !== (child.plaza_games_on !== false)) settings.plaza_games_on = plazaGames.checked;
+      if (cave.checked !== (child.cave_on !== false)) settings.cave_on = cave.checked;
     }
     await busy(save, async () => {
       try {
@@ -153,7 +159,10 @@ function showChildForm({ child = null, onDone }) {
         const text = String(err?.message || '');
         const missing = text.includes('auto_read_aloud');
         const missingPlaza = text.includes('plaza_games_on');
-        msgArea.append(message(missing
+        const missingCave = text.includes('cave_on');
+        msgArea.append(message(missingCave
+          ? 'Could not save the cave switch. Database patch 010 needs running in Supabase first.'
+          : missing
           ? 'Could not save read aloud. The database step for Phase 9 (patch 002) needs running in Supabase first.'
           : missingPlaza
             ? 'Could not save the plaza games switch. The database step for the fishing game (patch 003) needs running in Supabase first.'
