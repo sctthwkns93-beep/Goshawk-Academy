@@ -8,6 +8,7 @@
 // Spots are things the goshawk can use: standing on or next to one shows the Interact button.
 // beams: soft sunlight across the floor (see drawBeams in engine.js).
 
+import { PORTAL_FRAMES } from '../drawn.js';
 import { SCOTT_JOKES, KAREN_LINES, SCOTT_SPECIAL, KAREN_SPECIAL } from '../jokes.js';
 
 export const ATRIUM = {
@@ -103,15 +104,15 @@ export const ATRIUM = {
     // Lamps (they glow from the evening): two beside the desk, one by each sofa, two flanking the doors.
     { name: 'lamp_floor', x: 18, y: 18 },
     { name: 'lamp_floor', x: 23, y: 18 },
-    { name: 'lamp_floor', x: 10, y: 18 },
+    { name: 'lamp_floor', x: 7, y: 18 },
     { name: 'lamp_floor', x: 31, y: 18 },
     { name: 'lamp_wall', x: 19, y: 24 },
     { name: 'lamp_wall', x: 22, y: 24 },
     // Lounge corners of the hall.
-    { name: 'sofa_grey', x: 7, y: 18 },
+    { name: 'sofa_grey_r', x: 7, y: 15 }, // against the left wall, so the way to the portal is clear
     { name: 'sofa_grey', x: 32, y: 18 },
-    // Bottom alcoves: a plant in each corner, otherwise left open.
-    { name: 'plant', x: 8, y: 20 },
+    // Bottom left alcove: the magic portal, on its own in the middle. Bottom right: a plant.
+    { name: 'portal_0', frames: Array.from({ length: PORTAL_FRAMES }, (_, i) => `portal_${i}`), ms: 90, x: 9, y: 19, oy: -2 },
     { name: 'plant', x: 32, y: 20 },
     // Entrance foyer.
     { name: 'rug_gold', x: 19, y: 20 },
@@ -142,7 +143,7 @@ export const ATRIUM = {
     { at: 2, props: [{ name: 'banner', x: 23, y: 24 }] },
     { at: 3, props: [{ name: 'flower_tub', x: 8, y: 11 }] },
     { at: 4, props: [{ name: 'flower_tub', x: 33, y: 12 }] },
-    { at: 5, props: [{ name: 'tree_pot', x: 7, y: 16 }] },
+    { at: 5, props: [{ name: 'tree_pot', x: 7, y: 8 }] },
     { at: 6, props: [{ name: 'tree_pot', x: 34, y: 16 }], butterflies: [{ x: 7, y: 11, w: 5, h: 4 }] },
     { at: 7, props: [{ name: 'flower_tub', x: 16, y: 18 }] },
     { at: 8, props: [{ name: 'flower_tub', x: 25, y: 18 }] },
@@ -188,6 +189,8 @@ export const ATRIUM = {
     // The arcade machine: general fun games go on its menu (learning games are in the subject rooms).
     { id: 'arcade', x: 12, y: 2, w: 2, h: 3, arcade: 'hall', plaza: true, label: 'Play the arcade', tag: 'Arcade', colour: 'arcade' },
     // The benches by the pond: tap one to sit. seat: the way the bench faces. cat: where Tammy naps when she joins in.
+    // The portal in the floor. It leads to the cave beneath the school (not built yet, 24 Dec 2026).
+    { id: 'portal', x: 9, y: 20, w: 3, h: 2, portal: true, label: 'Look at the portal' },
     { id: 'bench_left', x: 12, y: 12, w: 1, h: 2, label: 'Sit on the bench', seat: 'right', cat: { x: 12, y: 14 } },
     { id: 'bench_right', x: 29, y: 12, w: 1, h: 2, label: 'Sit on the bench', seat: 'left', cat: { x: 29, y: 14 } },
     // The artwork frames: tap one to see its picture big (js/content/world/hall-art.js).

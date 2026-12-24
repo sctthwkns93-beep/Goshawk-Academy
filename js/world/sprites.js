@@ -8,7 +8,7 @@
 import { FLOOR_AT, WALL_AT, PROP_AT } from './atlas.js';
 // Read as a namespace so an older cached atlas.js without SHEET_FILES still loads.
 import * as ATLAS from './atlas.js';
-import { DRAWN } from './drawn.js';
+import { DRAWN, PORTAL_FRAMES } from './drawn.js';
 import { NPC_SHEET } from './npc-art.js';
 
 export const TILE = 16;
@@ -243,6 +243,7 @@ const DRAWN_BEHAVIOUR = {
   album_cabinet: { block: [4, 1], light: { x: 32, y: 28, r: 34 } },
   album_lamp: { block: [0, 0] },
   streak_flame_pic: { block: [0, 0], layer: 'wall' },
+  ...Object.fromEntries(Array.from({ length: PORTAL_FRAMES }, (_, i) => [`portal_${i}`, { block: [3, 2] }])),
   art_frame: { block: [0, 0], layer: 'wall' },
   photo_frame: { block: [0, 0], layer: 'wall' },
   photo_frame_2: { block: [0, 0], layer: 'wall' },

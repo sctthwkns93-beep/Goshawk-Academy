@@ -751,7 +751,9 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     drawPuffs();
 
     // Things further down the screen are drawn last, so they sit in front.
-    const items = standing.map((p) => ({ y: p.sortY, draw: () => {
+    // The portal lies flat in the floor, so anyone beside it is drawn in front.
+    const items = standing.map((p) => ({ y: p.name === 'portal_0' ? p.py : p.sortY, draw: () => {
+      if (p.name === 'portal_0') return drawPortal(p, now);
       if (p.name.startsWith('house_jar_')) return drawJar(p, now);
       // A prop with frames (a list of piece names, all the same size) moves through them every
       // ms milliseconds, faster while an experiment on it is playing.
@@ -1520,6 +1522,37 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       ctx.fillStyle = sp.gold ? '#ffd84a' : '#ffffff';
       ctx.fillRect(x - size, y, size * 2 + 1, 1);
       ctx.fillRect(x, y - size, 1, size * 2 + 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // The magic portal: turning, with a violet glow that breathes and sparks drifting up out of it.
+  // With reduced motion asked for, it stays still and only glows.
+  function drawPortal(p, now) {
+    const t = calm ? 0 : now / 1000;
+    const cx = p.px + 24;
+    const cy = p.py + 16;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, 0.7);
+    const glow = ctx.createRadialGradient(0, 0, 14, 0, 0, 44);
+    glow.addColorStop(0, `rgba(150, 90, 255, ${(0.6 + 0.2 * Math.sin(t * 2)).toFixed(3)})`);
+    glow.addColorStop(1, 'rgba(150, 90, 255, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(-44, -44, 88, 88);
+    ctx.restore();
+    const d = PROPS[p.frames[calm ? 0 : Math.floor(now / p.ms) % p.frames.length]];
+    ctx.drawImage(images[d.sheet || 'props'], d.sx, d.sy, d.w, d.h, p.px, p.py, d.w, d.h);
+    if (calm) return;
+    for (let i = 0; i < 9; i++) {
+      const k = (t * 0.45 + i / 9) % 1;
+      const n = Math.floor(t * 0.45 + i / 9) + i * 5;
+      const x = Math.round(cx + ((n * 11) % 29) - 14 + Math.sin(t * 2 + i) * 2);
+      const y = Math.round(cy + 3 - k * 30);
+      ctx.globalAlpha = Math.min(1, (1 - k) * 1.6);
+      ctx.fillStyle = ['#8ff5ff', '#d9b8ff', '#ffffff'][i % 3];
+      const r = k < 0.5 ? 2 : 1;
+      ctx.fillRect(x, y, r, r);
     }
     ctx.globalAlpha = 1;
   }
