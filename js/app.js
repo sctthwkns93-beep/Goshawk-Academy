@@ -22,7 +22,9 @@ import { startStatusBar } from './statusbar.js';
 
 let recovering = false;
 bootStep(0.5);   // every script has arrived
-// Older iPhones: a second guard against double tap zoom (the main one is touch-action in css/app.css).
+// A second guard against zooming, for iPhones (the main one is touch-action in css/app.css).
+// gesturestart is Safari's own event for two fingers.
+document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
 document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
 startStatusBar();
 

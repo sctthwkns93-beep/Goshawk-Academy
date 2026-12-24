@@ -1,6 +1,6 @@
 // Keeps one page on the device: the "no internet" screen. Everything else comes from the internet
 // as before, so the app never runs on old files. The app needs the internet to be used.
-const CACHE = 'goshawk-offline-2';
+const CACHE = 'goshawk-offline-3';
 const PAGE = 'offline.html';
 
 self.addEventListener('install', (event) => {
