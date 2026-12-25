@@ -93,6 +93,7 @@ const NAMES = {
   game_bear: 'Flappy Bear',
   game_dash: 'Corridor Dash',
   game_lost: 'Lost Property',
+  game_climb: 'Treehouse Climb',
   english_quickfire: 'English quick-fire',
   science_quickfire: 'Science quick-fire',
   qotd: 'Maths question of the day',
@@ -187,6 +188,7 @@ export function scoreText(s) {
   const a = String(s.activity).replace(/^(english|science)_(?=game_)/, '').replace(/^english_/, '');
   if (a === 'game_swoop' || a === 'quickfire' || a === 'english_quickfire' || a === 'science_quickfire') return `${s.correct} right`;
   if (a === 'game_pairs') return s.finished ? `${s.turns} turns` : `${s.correct} of 6 pairs`;
+  if (a === 'game_climb') return `${s.score || 0} m`;
   if (a === 'game_bear') return `${s.score || 0} ${Number(s.score) === 1 ? 'tree' : 'trees'}`;
   if (a === 'game_letters' || a === 'game_lab' || a === 'game_dash') return `${s.score || 0} ${Number(s.score) === 1 ? 'point' : 'points'}`;
   if (a === 'game_racer' || a === 'game_lost') return s.finished === 'true' || s.finished === true ? `Finished in ${Number(s.seconds).toFixed(1)} s` : 'Stopped early';

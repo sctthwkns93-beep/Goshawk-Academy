@@ -39,6 +39,7 @@ export const ARCADES = {
       { key: 'bear', name: 'Flappy Bear', text: 'Tap to lift the bear\'s balloon, and fly between the trees and the beehives.', board: true, fun: true },
       { key: 'dash', name: 'Corridor Dash', text: 'Run down the corridor. Tap to jump over the bags, the buckets and the cat, and grab gold stars.', board: true, fun: true },
       { key: 'lost', name: 'Lost Property', text: 'Run and jump through the school. Find every lost item, then race to the office.', board: true, fun: true },
+      { key: 'climb', name: 'Treehouse Climb', text: 'Bounce up the trees from branch to branch. How many treehouses can you reach?', board: true, fun: true },
     ],
   },
 };

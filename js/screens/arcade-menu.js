@@ -24,6 +24,8 @@ import { playLetterRain } from './letter-rain.js';
 import { playLabRush } from './lab-rush.js';
 import { playFlappyBear } from './flappy-bear.js';
 import { playCorridorDash } from './corridor-dash.js';
+import { readClimbs, bestClimb } from '../data/treehouse-climb.js';
+import { playTreehouseClimb } from './treehouse-climb.js';
 import { playLostProperty, chosenLevel } from './lost-property.js';
 import { MATHS_SWOOP, playSwoop } from './maths/games/swoop.js';
 import { showPairsStart, MATHS_PAIRS } from './maths/games/pairs.js';
@@ -89,6 +91,7 @@ const PLAY = {
   lab: family(playLabRush, readLabGoes, bestLab, (g) => count(g.score, 'point')),
   bear: family(playFlappyBear, readFlights, bestFlight, (g) => count(g.score, 'tree')),
   dash: family(playCorridorDash, readDashes, bestDash, (g) => count(g.score, 'point')),
+  climb: family(playTreehouseClimb, readClimbs, bestClimb, (g) => `${g.score} m`),
   // Each level has its own times, so the menu says how many levels are done, and who is quickest on
   // the level this child last picked.
   lost: {
