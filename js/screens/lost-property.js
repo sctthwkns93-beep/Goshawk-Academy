@@ -4,14 +4,14 @@
 // Left, right and jump buttons on a tablet or phone; arrow keys and Space on a laptop.
 import { el, show, backTo, confirmBox } from '../ui.js';
 import { icon } from '../icons.js';
-import { playWhoosh, playPlop, playTwinkle, playCoins, playBell, playBlips, playDoors, wakeSound } from '../engine/sounds.js';
+import { playTick, playWhoosh, playPlop, playTwinkle, playCoins, playBell, playBlips, playDoors, wakeSound } from '../engine/sounds.js';
 import { guarded, showGameEnd, showLoading, newId, bestLine } from './maths/games/kit.js';
 import { saveOrKeep } from '../data/outbox.js';
 import { localDay } from '../data/progress.js';
 import { accentOf, accentShades } from '../data/accent.js';
 import { readLost, bestLost, onLevel, LOST_ACTIVITY } from '../data/lost-property.js';
 import { familyOf, gameIntro } from './arcade-board.js';
-import { LOST as S, LEVELS, levelOf, newLost, moverAt, topX } from '../content/lost-property.js';
+import { LOST as S, LEVELS, levelOf, newLost, moverAt, topX, topY } from '../content/lost-property.js';
 import { makeArt } from './lost-property-art.js';
 import { characterOf, characterSheets } from '../world/character.js';
 import { loadImages } from '../world/sprites.js';
@@ -23,9 +23,12 @@ const FLOOR = 124; // ...with the floor this far down: the buttons sit over the 
 const MIN_WIDE = 190; // always show at least this many units across
 const LEFT_KEYS = ['ArrowLeft', 'a', 'A'], RIGHT_KEYS = ['ArrowRight', 'd', 'D'], JUMP_KEYS = [' ', 'ArrowUp', 'w', 'W'];
 
-async function playLostNow(child, { onExit, level: levelKey = LEVELS[0].key }) {
+// The level each child last chose, until the app is closed.
+const lastLevel = new Map();
+
+async function playLostNow(child, { onExit }) {
   const loading = showLoading(onExit);
-  const level = levelOf(levelKey);
+  let level = levelOf(lastLevel.get(child.id)); // every level is open from the start (Scott, 25 Dec 2026)
   const family = await familyOf(child);
   const [all, sheets, images] = await Promise.all([
     readLost([child.id]).catch(() => null), // offline: no best time, the game still runs
@@ -33,11 +36,11 @@ async function playLostNow(child, { onExit, level: levelKey = LEVELS[0].key }) {
     loadImages(),
   ]);
   if (!document.body.contains(loading)) return; // Went back while it was loading.
-  const best = all ? bestLost(onLevel(all, level.key)) : null;
+  const bestOn = (l) => (all ? bestLost(onLevel(all, l.key)) : null);
   const shades = accentShades(accentOf(child));
 
   // ---- State ----
-  const d = newLost(level);
+  let d = newLost(level);
   let state = 'intro'; // intro, play, home (walking into the office)
   let clock = 0;
   let stepT = 0; // moves the legs
@@ -65,19 +68,48 @@ async function playLostNow(child, { onExit, level: levelKey = LEVELS[0].key }) {
   const pad = el('div', { class: 'lost-pad', role: 'img', 'aria-label': 'Left and right buttons' }, arrow('left'), arrow('right'));
   const jumpBtn = el('div', { class: 'lost-jump', role: 'img', 'aria-label': 'Jump button' }, 'Jump');
   const controls = el('div', { class: 'lost-controls', hidden: true }, pad, jumpBtn);
-  const intro = gameIntro({
-    className: 'bear-intro', title: 'Lost Property', family, goes: null, pickBest: bestLost, text: (go) => timeText(go.ms),
-    lines: [
-      ['lost.intro.1', `Things have been lost all over the school! Find all ${d.items.length}, then take them to the office.`],
-      ['lost.intro.2', 'Mind the wet paint, the robot and the ball. The quickest time wins!'],
-    ],
-    best: best ? `Your best time: ${timeText(best.ms)}` : null,
-    start: 'Start', onStart: begin, openBoard: () => {},
-  });
+  let intro = makeIntro();
   const stage = el('div', { class: 'bear-stage' }, canvas, info, note, controls, intro);
   const node = backTo(el('div', { class: 'screen activity bear lost' }, stage,
     el('button', { class: 'icon-btn bear-stop', 'aria-label': 'Stop', onclick: exit }, icon('close'))), exit);
   show(node);
+
+  // The start screen: pick a level, see its best time, then Start. The level shows behind it.
+  function makeIntro() {
+    const best = bestOn(level);
+    const node = gameIntro({
+      className: 'bear-intro', title: 'Lost Property', family, goes: null, pickBest: bestLost, text: (go) => timeText(go.ms),
+      lines: [
+        ['lost.intro.1', `Find all ${d.items.length} lost things, then take them to the office. The quickest time wins!`],
+        [`lost.intro.${level.key}`, level.hazards],
+      ],
+      best: null,
+      start: 'Start', onStart: begin, openBoard: () => {},
+    });
+    const levels = el('div', { class: 'lost-levels', role: 'group', 'aria-label': 'Levels' }, ...LEVELS.map((l) => {
+      const time = bestOn(l);
+      return el('button', { class: 'lost-level', 'aria-pressed': String(l === level), onclick: () => pickLevel(l) },
+        el('span', {}, l.name), el('small', {}, time ? `Best: ${timeText(time.ms)}` : 'No time yet'));
+    }));
+    node.querySelector('.arcade-start').before(levels);
+    return node;
+  }
+  function pickLevel(l) {
+    if (l === level) return;
+    wakeSound();
+    playTick();
+    level = l;
+    lastLevel.set(child.id, l.key);
+    d = newLost(l);
+    camX = null;
+    camY = 0;
+    standing = 0;
+    art = artFor();
+    const next = makeIntro();
+    intro.replaceWith(next);
+    intro = next;
+    next.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+  }
 
   function begin() {
     wakeSound();
@@ -150,6 +182,7 @@ async function playLostNow(child, { onExit, level: levelKey = LEVELS[0].key }) {
     over = true;
     stopAll();
     const ms = finalMs();
+    const best = bestOn(level);
     const isNew = !best || ms < best.ms;
     const saving = save(true);
     showGameEnd({
@@ -162,7 +195,7 @@ async function playLostNow(child, { onExit, level: levelKey = LEVELS[0].key }) {
       ],
       stars: 0, // stars and the family leaderboard arrive in step 3
       saving,
-      onAgain: () => playLostProperty(child, { onExit, level: level.key }),
+      onAgain: () => playLostProperty(child, { onExit }),
       onExit,
     });
   }
@@ -209,8 +242,9 @@ async function playLostNow(child, { onExit, level: levelKey = LEVELS[0].key }) {
 
   // ---- Drawing (in units, scaled up with sharp pixels) ----
   const g = canvas.getContext('2d');
-  const art = makeArt(g, images, shades ? shades.base : '#e5484d');
-  const { box } = art;
+  const artFor = () => makeArt(g, images, shades ? shades.base : '#e5484d', level.look);
+  let art = artFor();
+  const box = (colour, x, y, w, h) => { g.fillStyle = colour; g.fillRect(x, y, w, h); };
 
   function draw(dt) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -233,10 +267,10 @@ async function playLostNow(child, { onExit, level: levelKey = LEVELS[0].key }) {
     const from = left - 1, to = left + wide + 1;
     const seen = (x, size) => x + size > from - 12 && x - size < to + 12;
 
-    art.wall(from, to, floorY + up + 1);
+    art.wall(from, to, floorY + up + 1, tall - floorY + 1, clock);
     if (seen(level.office, 40)) art.office(level.office, d.left() === 0, clock);
     art.ground(level.floor, from, to, tall - floorY + 1);
-    for (const p of level.tops) { const x = topX(p, d.world); if (seen(x, p.w)) art.top(p.kind, x, -p.y, p.w); }
+    for (const p of level.tops) { const x = topX(p, d.world); if (seen(x, p.w)) art.top(p.kind, x, -Math.round(topY(p, d.world) * scale) / scale, p.w); }
     level.flags.forEach((x, n) => { if (seen(x, 20)) art.flag(x, n <= d.flag); });
     for (const i of d.items) {
       if (i.got || !seen(i.x, 14)) continue;
@@ -247,7 +281,10 @@ async function playLostNow(child, { onExit, level: levelKey = LEVELS[0].key }) {
     for (const m of level.movers) {
       const at = moverAt(m, d.world);
       if (!seen(at.x, 14)) continue;
-      if (m.kind === 'robot') art.robot(at.x, clock, at.way); else art.bouncer(at.x, at.y);
+      if (m.kind === 'robot') art.robot(at.x, clock, at.way);
+      else if (m.kind === 'plane') art.plane(at.x, at.y, at.way);
+      else if (m.kind === 'bird') art.pigeon(at.x, at.y, clock, at.way);
+      else art.bouncer(at.x, at.y);
     }
     drawRunner();
     art.paint(level.floor, clock, from, to); // in front, so a slip goes under it
@@ -325,7 +362,7 @@ async function playLostNow(child, { onExit, level: levelKey = LEVELS[0].key }) {
       if (!d.left()) { pointing = true; playTwinkle(); tell('That is everything! Get to the office!', 3); }
     }
     if (event === 'flag') { playBell(); sparkle(d.x, 34, 8, shades ? shades.base : '#e5484d'); tell('Checkpoint!', 1.4); }
-    if (event === 'slip') { playPlop(); sparkle(d.x, Math.max(0, d.y + 8), 8, d.y < 0 ? '#7fdcf2' : '#ffffff'); }
+    if (event === 'slip') { playPlop(); sparkle(d.x, Math.max(0, d.y + 8), 8, d.y < 0 ? { corridor: '#7fdcf2', library: '#9c86f0' }[level.look] || '#ffffff' : '#ffffff'); }
     if (event === 'shut') {
       playBlips(2);
       pointing = true;
@@ -334,7 +371,7 @@ async function playLostNow(child, { onExit, level: levelKey = LEVELS[0].key }) {
     if (event === 'done') { state = 'home'; note.hidden = true; controls.hidden = true; playDoors(); }
   }
 
-  if (window.__racerTest) window.__lost = { get state() { return state; }, d, level };
+  if (window.__racerTest) window.__lost = { get state() { return state; }, get d() { return d; }, get level() { return level; } };
   requestAnimationFrame(frame);
 }
 

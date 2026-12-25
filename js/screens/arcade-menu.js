@@ -12,7 +12,8 @@ import { readGoes, bestGo } from '../data/letter-rain.js';
 import { readLabGoes, bestLab } from '../data/lab-rush.js';
 import { readDashes, bestDash } from '../data/corridor-dash.js';
 import { readFlights, bestFlight } from '../data/flappy-bear.js';
-import { readLost, bestLost } from '../data/lost-property.js';
+import { readLost } from '../data/lost-property.js';
+import { LEVELS } from '../content/lost-property.js';
 import { timeText as raceTime } from '../content/racer.js';
 import { ARCADES, gamesOn } from '../content/arcades.js';
 import { TAG_COLOURS } from '../world/engine.js';
@@ -88,7 +89,14 @@ const PLAY = {
   lab: family(playLabRush, readLabGoes, bestLab, (g) => count(g.score, 'point')),
   bear: family(playFlappyBear, readFlights, bestFlight, (g) => count(g.score, 'tree')),
   dash: family(playCorridorDash, readDashes, bestDash, (g) => count(g.score, 'point')),
-  lost: family(playLostProperty, readLost, bestLost, (g) => raceTime(g.ms)),
+  // Each level has its own times, so the menu says how many levels are done.
+  lost: {
+    play: (child, { onExit }) => playLostProperty(child, { onExit }),
+    async facts(child) {
+      const done = new Set((await readLost([child.id])).map((g) => g.level)).size;
+      return { note: done ? `Levels finished: ${done} of ${LEVELS.length}` : 'Three levels. Pick one and set your first time!' };
+    },
+  },
   maths_swoop: swoop(MATHS_SWOOP), maths_pairs: pairs(MATHS_PAIRS), maths_nest: nest(MATHS_NEST),
   english_swoop: swoop(ENGLISH_SWOOP), english_pairs: pairs(ENGLISH_PAIRS), english_nest: nest(ENGLISH_NEST),
   science_swoop: swoop(SCIENCE_SWOOP), science_pairs: pairs(SCIENCE_PAIRS), science_nest: nest(SCIENCE_NEST),

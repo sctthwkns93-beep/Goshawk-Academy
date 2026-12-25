@@ -25,12 +25,15 @@ export const LOST = {
 //   floor: [from, to] stretches of ground. Between them is a pit to jump over.
 //   tops: things to stand on, { kind, x, w, y } (y: the height of the top). They can be jumped up
 //     through and walked past, so nobody ever gets stuck. slide: [to x, seconds there and back].
+//     lift: [to y, seconds up and down].
 //   items: { kind, x, y } (y: the middle of the item).
 //   flags: checkpoints, by x. The start is one too.
-//   movers: things that bump. robot: rolls between two places. ball: bounces between them.
+//   movers: things that bump. robot: rolls between two places. bounce: a ball that bounces between them.
+//     plane and bird: fly between them, at the height y.
+//   look: which pictures are used (js/screens/lost-property-art.js). hazards: words for the start screen.
 export const LEVELS = [
   {
-    key: 'corridors', name: 'The corridors', look: 'corridor', start: 34, office: 1690, end: 1740,
+    key: 'corridors', name: 'The corridors', look: 'corridor', hazards: 'Mind the wet paint, the robots and the ball.', start: 34, office: 1690, end: 1740,
     floor: [[0, 300], [336, 610], [704, 1040], [1164, 1440], [1492, 1740]],
     tops: [
       { kind: 'bench', x: 104, w: 38, y: 14 },
@@ -69,12 +72,101 @@ export const LEVELS = [
       { kind: 'robot', from: 1236, to: 1406, time: 5.2 },
     ],
   },
+  {
+    key: 'library', name: 'The library', look: 'library', hazards: 'Mind the spilt ink, the robots and the paper planes.', start: 34, office: 1770, end: 1820,
+    floor: [[0, 330], [374, 700], [770, 1080], [1200, 1500], [1550, 1820]],
+    tops: [
+      { kind: 'books', x: 92, w: 26, y: 14 },
+      { kind: 'table', x: 132, w: 46, y: 24 },
+      { kind: 'bookcase', x: 196, w: 52, y: 54 },
+      { kind: 'shelf', x: 268, w: 42, y: 84 },
+      { kind: 'table', x: 430, w: 44, y: 24 },
+      { kind: 'bookcase', x: 490, w: 52, y: 54 },
+      { kind: 'bookcase', x: 562, w: 52, y: 84 },
+      { kind: 'shelf', x: 636, w: 44, y: 112 },
+      { kind: 'cart', x: 702, w: 32, y: 10, slide: [736, 4.4] },
+      { kind: 'table', x: 822, w: 46, y: 24 },
+      { kind: 'bookcase', x: 886, w: 52, y: 54 },
+      { kind: 'shelf', x: 958, w: 42, y: 84 },
+      { kind: 'shelf', x: 1024, w: 44, y: 84 },
+      { kind: 'pile', x: 1104, w: 28, y: 14 },
+      { kind: 'pile', x: 1154, w: 28, y: 34 },
+      { kind: 'table', x: 1270, w: 44, y: 24 },
+      { kind: 'bookcase', x: 1330, w: 52, y: 54 },
+      { kind: 'shelf', x: 1264, w: 46, y: 84 },
+      { kind: 'shelf', x: 1334, w: 46, y: 114 },
+      { kind: 'shelf', x: 1408, w: 46, y: 114 },
+      { kind: 'table', x: 1596, w: 44, y: 24 },
+      { kind: 'bookcase', x: 1658, w: 52, y: 54 },
+    ],
+    items: [
+      { kind: 'pencils', x: 155, y: 32 },
+      { kind: 'glasses', x: 289, y: 92 },
+      { kind: 'teddy', x: 658, y: 122 },
+      { kind: 'book', x: 735, y: 47 },
+      { kind: 'scarf', x: 1046, y: 92 },
+      { kind: 'bottle', x: 984, y: 9 },
+      { kind: 'umbrella', x: 1168, y: 68 },
+      { kind: 'jumper', x: 1432, y: 123 },
+    ],
+    flags: [396, 792, 1222, 1566],
+    movers: [
+      { kind: 'plane', from: 440, to: 680, y: 62, time: 6.4 },
+      { kind: 'robot', from: 860, to: 1056, time: 6 },
+      { kind: 'robot', from: 1262, to: 1480, time: 6 },
+      { kind: 'plane', from: 1246, to: 1476, y: 92, time: 7 },
+    ],
+  },
+  {
+    key: 'rooftops', name: 'The rooftops', look: 'roof', hazards: 'Mind the gaps between the roofs, and the pigeons.', start: 34, office: 1846, end: 1900,
+    floor: [[0, 250], [290, 560], [640, 900], [1000, 1290], [1420, 1640], [1690, 1900]],
+    tops: [
+      { kind: 'vent', x: 90, w: 30, y: 16 },
+      { kind: 'chimney', x: 142, w: 30, y: 38 },
+      { kind: 'plank', x: 194, w: 46, y: 66 },
+      { kind: 'vent', x: 348, w: 30, y: 16 },
+      { kind: 'tank', x: 398, w: 46, y: 48 },
+      { kind: 'plank', x: 464, w: 42, y: 78 },
+      { kind: 'plank', x: 522, w: 36, y: 78 },
+      { kind: 'lift', x: 584, w: 34, y: 2, lift: [58, 5.4] },
+      { kind: 'chimney', x: 702, w: 30, y: 34 },
+      { kind: 'plank', x: 752, w: 44, y: 62 },
+      { kind: 'plank', x: 690, w: 44, y: 92 },
+      { kind: 'plank', x: 758, w: 46, y: 120 },
+      { kind: 'plank', x: 904, w: 36, y: 8, slide: [960, 4.6] },
+      { kind: 'vent', x: 1042, w: 28, y: 16 },
+      { kind: 'tank', x: 1082, w: 46, y: 48 },
+      { kind: 'plank', x: 1148, w: 42, y: 76 },
+      { kind: 'tank', x: 1210, w: 46, y: 48 },
+      { kind: 'lift', x: 1310, w: 34, y: 2, lift: [44, 5] },
+      { kind: 'plank', x: 1368, w: 34, y: 40 },
+      { kind: 'chimney', x: 1536, w: 30, y: 34 },
+      { kind: 'vent', x: 1740, w: 30, y: 16 },
+    ],
+    items: [
+      { kind: 'kite', x: 217, y: 78 },
+      { kind: 'ball', x: 480, y: 8 },
+      { kind: 'frisbee', x: 541, y: 87 },
+      { kind: 'cap', x: 601, y: 100 },
+      { kind: 'umbrella', x: 782, y: 130 },
+      { kind: 'lunchbox', x: 950, y: 46 },
+      { kind: 'teddy', x: 1169, y: 86 },
+      { kind: 'scarf', x: 1385, y: 72 },
+    ],
+    flags: [308, 658, 1018, 1438, 1706],
+    movers: [
+      { kind: 'bird', from: 410, to: 546, y: 58, time: 5.4 },
+      { kind: 'bird', from: 676, to: 876, y: 78, time: 7 },
+      { kind: 'bird', from: 1140, to: 1276, y: 6, time: 5.2 },
+      { kind: 'bird', from: 1470, to: 1620, y: 6, time: 5 },
+    ],
+  },
 ];
 export const levelOf = (key) => LEVELS.find((l) => l.key === key) || LEVELS[0];
 
 // Things that bump: half the width and the height of the part that counts, a little smaller than
 // the picture, so near misses count as misses.
-export const BUMPS = { robot: [7, 8], bounce: [4, 9] };
+export const BUMPS = { robot: [7, 8], bounce: [4, 9], plane: [6, 6], bird: [6, 8] };
 const BOUNCE_HIGH = 34;
 
 // There and back again: 0 to 1 to 0, over this many seconds.
@@ -85,11 +177,12 @@ export function moverAt(m, t) {
   const p = sway(t, m.time);
   return {
     x: m.from + (m.to - m.from) * p,
-    y: m.kind === 'bounce' ? Math.abs(Math.sin(t * 3.4)) * BOUNCE_HIGH : 0,
+    y: m.kind === 'bounce' ? Math.abs(Math.sin(t * 3.4)) * BOUNCE_HIGH : m.y ? m.y + Math.sin(t * 3) * 3 : 0,
     way: (t / m.time) % 1 < 0.5 ? 1 : -1,
   };
 }
 export const topX = (p, t) => (p.slide ? p.x + (p.slide[0] - p.x) * sway(t, p.slide[1]) : p.x);
+export const topY = (p, t) => (p.lift ? p.y + (p.lift[0] - p.y) * sway(t, p.lift[1]) : p.y);
 
 export function newLost(level) {
   const S = LOST;
@@ -144,6 +237,7 @@ export function newLost(level) {
     const change = (d.on ? S.grip : S.airGrip) * dt;
     d.vx += Math.max(-change, Math.min(change, want - d.vx));
     if (d.on && d.on.slide) d.x += topX(d.on, d.world) - topX(d.on, before); // carried along
+    if (d.on && d.on.lift) d.y = topY(d.on, d.world); // and up and down
     d.x = Math.max(8, Math.min(level.end - 8, d.x + d.vx * dt));
 
     // Up and down.
@@ -162,10 +256,10 @@ export function newLost(level) {
       rising = false;
       let best = null;
       for (const p of level.tops) {
-        const px = topX(p, d.world);
-        if (d.x + S.half > px && d.x - S.half < px + p.w && feet >= p.y - 0.01 && d.y <= p.y && (!best || p.y > best.y)) best = p;
+        const px = topX(p, d.world), py = topY(p, d.world);
+        if (d.x + S.half > px && d.x - S.half < px + p.w && feet >= Math.min(py, topY(p, before)) - 0.01 && d.y <= py && (!best || py > topY(best, d.world))) best = p;
       }
-      if (best) { d.y = best.y; d.on = best; } else if (feet >= -0.01 && d.y <= 0 && overFloor(d.x)) { d.y = 0; d.on = 'floor'; }
+      if (best) { d.y = topY(best, d.world); d.on = best; } else if (feet >= -0.01 && d.y <= 0 && overFloor(d.x)) { d.y = 0; d.on = 'floor'; }
       if (d.on) { d.vy = 0; if (!wasOn) events.push('land'); }
     }
 
