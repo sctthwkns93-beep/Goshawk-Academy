@@ -12,7 +12,7 @@ import { readGoes, bestGo } from '../data/letter-rain.js';
 import { readLabGoes, bestLab } from '../data/lab-rush.js';
 import { readDashes, bestDash } from '../data/corridor-dash.js';
 import { readFlights, bestFlight } from '../data/flappy-bear.js';
-import { readLost } from '../data/lost-property.js';
+import { readLost, bestLost, onLevel } from '../data/lost-property.js';
 import { LEVELS } from '../content/lost-property.js';
 import { timeText as raceTime } from '../content/racer.js';
 import { ARCADES, gamesOn } from '../content/arcades.js';
@@ -24,7 +24,7 @@ import { playLetterRain } from './letter-rain.js';
 import { playLabRush } from './lab-rush.js';
 import { playFlappyBear } from './flappy-bear.js';
 import { playCorridorDash } from './corridor-dash.js';
-import { playLostProperty } from './lost-property.js';
+import { playLostProperty, chosenLevel } from './lost-property.js';
 import { MATHS_SWOOP, playSwoop } from './maths/games/swoop.js';
 import { showPairsStart, MATHS_PAIRS } from './maths/games/pairs.js';
 import { MATHS_NEST, playNest } from './maths/games/nest.js';
@@ -89,12 +89,21 @@ const PLAY = {
   lab: family(playLabRush, readLabGoes, bestLab, (g) => count(g.score, 'point')),
   bear: family(playFlappyBear, readFlights, bestFlight, (g) => count(g.score, 'tree')),
   dash: family(playCorridorDash, readDashes, bestDash, (g) => count(g.score, 'point')),
-  // Each level has its own times, so the menu says how many levels are done.
+  // Each level has its own times, so the menu says how many levels are done, and who is quickest on
+  // the level this child last picked.
   lost: {
     play: (child, { onExit }) => playLostProperty(child, { onExit }),
     async facts(child) {
-      const done = new Set((await readLost([child.id])).map((g) => g.level)).size;
-      return { note: done ? `Levels finished: ${done} of ${LEVELS.length}` : 'Three levels. Pick one and set your first time!' };
+      const everyone = await familyOf(child);
+      const goes = await readLost(everyone.map((c) => c.id));
+      const done = new Set(goes.filter((g) => g.childId === child.id).map((g) => g.level)).size;
+      const level = chosenLevel(child);
+      const top = leaderboard(everyone, thisWeek(onLevel(goes, level.key)), bestLost)[0];
+      return {
+        note: done ? `Levels finished: ${done} of ${LEVELS.length}` : 'Three levels. Pick one and set your first time!',
+        top: `${level.name}, ${top && top.go ? `${top.child.nickname} ${raceTime(top.go.ms)}` : 'nobody yet'}`,
+        open: () => showLeaderboard({ child, family: everyone, goes, pickBest: bestLost, text: (g) => raceTime(g.ms), levels: LEVELS, level: level.key }),
+      };
     },
   },
   maths_swoop: swoop(MATHS_SWOOP), maths_pairs: pairs(MATHS_PAIRS), maths_nest: nest(MATHS_NEST),

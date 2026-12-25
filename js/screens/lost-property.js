@@ -7,10 +7,12 @@ import { icon } from '../icons.js';
 import { playTick, playWhoosh, playPlop, playTwinkle, playCoins, playBell, playBlips, playDoors, wakeSound } from '../engine/sounds.js';
 import { guarded, showGameEnd, showLoading, newId, bestLine } from './maths/games/kit.js';
 import { saveOrKeep } from '../data/outbox.js';
+import { addStarsLocally } from '../data/rewards.js';
 import { localDay } from '../data/progress.js';
+import { thisWeek, arcadeStars, starsToday } from '../data/arcade.js';
 import { accentOf, accentShades } from '../data/accent.js';
 import { readLost, bestLost, onLevel, LOST_ACTIVITY } from '../data/lost-property.js';
-import { familyOf, gameIntro } from './arcade-board.js';
+import { familyOf, showLeaderboard, gameIntro, boardButton } from './arcade-board.js';
 import { LOST as S, LEVELS, EDITION, levelOf, newLost, moverAt, topX, topY } from '../content/lost-property.js';
 import { makeArt } from './lost-property-art.js';
 import { characterOf, characterSheets } from '../world/character.js';
@@ -25,18 +27,21 @@ const LEFT_KEYS = ['ArrowLeft', 'a', 'A'], RIGHT_KEYS = ['ArrowRight', 'd', 'D']
 
 // The level each child last chose, until the app is closed.
 const lastLevel = new Map();
+export const chosenLevel = (child) => levelOf(lastLevel.get(child.id));
 
 async function playLostNow(child, { onExit }) {
   const loading = showLoading(onExit);
-  let level = levelOf(lastLevel.get(child.id)); // every level is open from the start (Scott, 25 Dec 2026)
+  let level = chosenLevel(child); // every level is open from the start (Scott, 25 Dec 2026)
   const family = await familyOf(child);
   const [all, sheets, images] = await Promise.all([
-    readLost([child.id]).catch(() => null), // offline: no best time, the game still runs
+    readLost(family.map((c) => c.id)).catch(() => null), // offline: no leaderboard, the game still runs
     characterSheets(characterOf(child)),
     loadImages(),
   ]);
   if (!document.body.contains(loading)) return; // Went back while it was loading.
-  const bestOn = (l) => (all ? bestLost(onLevel(all, l.key)) : null);
+  const bestOn = (l) => (all ? bestLost(onLevel(all, l.key).filter((x) => x.childId === child.id)) : null);
+  const weekBestOn = (l) => (all ? bestLost(thisWeek(onLevel(all, l.key))) : null);
+  const showBoard = () => showLeaderboard({ child, family, goes: all, pickBest: bestLost, text: (x) => timeText(x.ms), levels: LEVELS, level: level.key });
   const shades = accentShades(accentOf(child));
 
   // ---- State ----
@@ -76,15 +81,14 @@ async function playLostNow(child, { onExit }) {
 
   // The start screen: pick a level, see its best time, then Start. The level shows behind it.
   function makeIntro() {
-    const best = bestOn(level);
     const node = gameIntro({
-      className: 'bear-intro', title: 'Lost Property', family, goes: null, pickBest: bestLost, text: (go) => timeText(go.ms),
+      className: 'bear-intro', title: 'Lost Property', family, goes: all && onLevel(all, level.key), pickBest: bestLost, text: (go) => timeText(go.ms),
       lines: [
         ['lost.intro.1', `Find all ${d.items.length} lost things, then take them to the office. The quickest time wins!`],
         [`lost.intro.${level.key}`, level.hazards],
       ],
       best: null,
-      start: 'Start', onStart: begin, openBoard: () => {},
+      start: 'Start', onStart: begin, openBoard: showBoard,
     });
     const levels = el('div', { class: 'lost-levels', role: 'group', 'aria-label': 'Levels' }, ...LEVELS.map((l) => {
       const time = bestOn(l);
@@ -119,7 +123,9 @@ async function playLostNow(child, { onExit }) {
     info.hidden = false;
     controls.hidden = false;
     drawInfo();
-    tell('Find everything, then get to the office!', 3);
+    const top = weekBestOn(level);
+    const holder = top && family.find((c) => c.id === top.childId);
+    tell(top ? `Time to beat this week: ${timeText(top.ms)} (${top.childId === child.id ? 'you' : holder ? holder.nickname : 'family'})` : 'Find everything, then get to the office!', 3.5);
   }
 
   function drawInfo() {
@@ -184,16 +190,25 @@ async function playLostNow(child, { onExit }) {
     const ms = finalMs();
     const best = bestOn(level);
     const isNew = !best || ms < best.ms;
-    const saving = save(true);
+    const weekBest = weekBestOn(level);
+    const topWeek = !weekBest || ms < weekBest.ms;
+    // At most 3 stars a day from the whole game, not from each level (Scott, 25 Dec 2026).
+    const stars = arcadeStars({ isNew, topWeek, earnedToday: all ? starsToday(all, child.id) : 0 });
+    const saving = save(true, stars);
+    if (all) all.push({ childId: child.id, level: level.key, ms, at: startedAt.toISOString(), stars });
+    const top = all && topWeek && family.length > 1;
     showGameEnd({
       child,
-      title: isNew && best ? 'New best time!' : 'Everything is back!',
+      title: top ? 'Top of the board!' : isNew && best ? 'New best time!' : 'Everything is back!',
       lines: [
         el('p', { class: 'end-score' }, `${level.name}: ${timeText(ms)}`),
         el('p', { class: 'rain-words' }, d.slips ? `Slips: ${d.slips}. Fewer slips means a faster time!` : 'No slips at all. Perfect!'),
         !all ? null : best ? bestLine({ isNew, first: false, text: `Your best time: ${timeText(best.ms)}` }) : el('p', { class: 'end-best end-best-new' }, icon('star'), 'Your first time!'),
+        top ? el('p', { class: 'end-best end-best-new' }, icon('star'), 'Fastest in the family this week!') : null,
+        !stars ? el('p', { class: 'end-score muted' }, "You've earned today's Lost Property stars. Play again for fun, or to beat your time!") : null,
+        all ? boardButton(showBoard) : null,
       ],
-      stars: 0, // stars and the family leaderboard arrive in step 3
+      stars,
       saving,
       onAgain: () => playLostProperty(child, { onExit }),
       onExit,
@@ -202,12 +217,13 @@ async function playLostNow(child, { onExit }) {
 
   // Saves the go (its time counts towards the daily limit). Safe to call twice.
   // Kept on the device and sent later if the connection is down.
-  function save(finished) {
+  function save(finished, stars = 0) {
     if (saved || !startedAt) return Promise.resolve(false);
     saved = true;
     const endedAt = new Date();
+    if (stars > 0) addStarsLocally(child.id, stars);
     return saveOrKeep({
-      stars: { id: newId(), amount: 0 },
+      stars: { id: newId(), amount: stars },
       sessionId,
       childId: child.id,
       subject: 'plaza',
@@ -221,7 +237,7 @@ async function playLostNow(child, { onExit }) {
       day: localDay(startedAt),
       results: [],
       levels: {},
-      details: { level: level.key, edition: EDITION, found: d.items.length - d.left(), slips: d.slips, stars: 0, ...(finished ? { time_ms: finalMs(), seconds: finalMs() / 1000 } : {}) },
+      details: { level: level.key, edition: EDITION, found: d.items.length - d.left(), slips: d.slips, stars, ...(finished ? { time_ms: finalMs(), seconds: finalMs() / 1000 } : {}) },
     });
   }
 

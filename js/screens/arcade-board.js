@@ -13,7 +13,9 @@ export async function familyOf(child) {
 
 // goes: finished goes for the family (js/data/arcade.js). pickBest: the best go in a list.
 // text(go): the score as the children see it. none: shown for a child with no go.
-export function showLeaderboard({ child, family, goes, pickBest, text, none = 'Not played yet' }) {
+// levels: for a game whose levels each have their own board, [{ key, name }] (a go then has .level),
+// and level: the key of the one to show first.
+export function showLeaderboard({ child, family, goes, pickBest, text, none = 'Not played yet', levels = null, level = null }) {
   let tab = 'week';
   let done = false;
   const close = () => { if (done) return; done = true; forget(); overlay.remove(); };
@@ -21,9 +23,12 @@ export function showLeaderboard({ child, family, goes, pickBest, text, none = 'N
   const list = el('ol', { class: 'racer-board' });
   const TABS = [['week', 'This week'], ['all', 'All time']];
   const tabs = TABS.map(([key, name]) => el('button', { class: 'racer-tab', onclick: () => { tab = key; fill(); } }, name));
+  const levelTabs = (levels || []).map((l) => el('button', { class: 'racer-tab', onclick: () => { level = l.key; fill(); } }, l.name));
   function fill() {
+    levelTabs.forEach((b, i) => b.setAttribute('aria-pressed', String(levels[i].key === level)));
+    const own = levels ? goes.filter((g) => g.level === level) : goes;
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(TABS[i][0] === tab)));
-    const rows = leaderboard(family, tab === 'week' ? thisWeek(goes) : goes, pickBest);
+    const rows = leaderboard(family, tab === 'week' ? thisWeek(own) : own, pickBest);
     list.replaceChildren(...rows.map((row, i) => {
       const pic = el('span', { class: 'racer-board-pic', 'aria-hidden': 'true' });
       characterPreview(characterOf(row.child)).then((c) => pic.append(c)).catch(() => {});
@@ -37,6 +42,7 @@ export function showLeaderboard({ child, family, goes, pickBest, text, none = 'N
   const overlay = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Leaderboard' },
     el('div', { class: 'dialog racer-board-card' },
       el('h2', {}, 'Leaderboard'),
+      levels ? el('div', { class: 'racer-tabs board-levels' }, ...levelTabs) : null,
       el('div', { class: 'racer-tabs' }, ...tabs),
       list,
       el('p', { class: 'hint' }, 'The weekly board starts again every Monday.'),
