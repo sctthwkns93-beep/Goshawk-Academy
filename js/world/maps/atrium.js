@@ -104,15 +104,15 @@ export const ATRIUM = {
     { name: 'lamp_floor', x: 18, y: 18 },
     { name: 'lamp_floor', x: 23, y: 18 },
     { name: 'lamp_floor', x: 7, y: 18 },
-    { name: 'lamp_floor', x: 31, y: 18 },
+    { name: 'lamp_floor', x: 34, y: 18 },
     { name: 'lamp_wall', x: 19, y: 24 },
     { name: 'lamp_wall', x: 22, y: 24 },
     // Lounge corners of the hall.
     { name: 'sofa_grey_r', x: 7, y: 15 }, // against the left wall, so the way to the portal is clear
-    { name: 'sofa_grey', x: 32, y: 18 },
-    // Bottom left alcove: the magic portal, on its own in the middle. Bottom right: a plant.
+    { name: 'sofa_grey_l', x: 33, y: 15, block: [2, 2] }, // the same on the right
+    // Bottom left alcove: the magic portal, on its own in the middle.
+    // Bottom right alcove (x 29 to 33, y 20 to 22): kept empty for something new later.
     { name: 'portal', x: 9, y: 20 },
-    { name: 'plant', x: 32, y: 20 },
     // Entrance foyer.
     { name: 'rug_gold', x: 19, y: 20 },
     { name: 'sofa_grey_r', x: 15, y: 20 },
@@ -143,18 +143,18 @@ export const ATRIUM = {
     { at: 3, props: [{ name: 'flower_tub', x: 8, y: 11 }] },
     { at: 4, props: [{ name: 'flower_tub', x: 33, y: 12 }] },
     { at: 5, props: [{ name: 'tree_pot', x: 7, y: 8 }] },
-    { at: 6, props: [{ name: 'tree_pot', x: 34, y: 16 }], butterflies: [{ x: 7, y: 11, w: 5, h: 4 }] },
+    { at: 6, props: [{ name: 'tree_pot', x: 34, y: 8 }], butterflies: [{ x: 7, y: 11, w: 5, h: 4 }] },
     { at: 7, props: [{ name: 'flower_tub', x: 16, y: 18 }] },
     { at: 8, props: [{ name: 'flower_tub', x: 25, y: 18 }] },
     { at: 9, props: [{ name: 'flower_tub', x: 8, y: 14 }] },
-    { at: 10, props: [{ name: 'flower_tub', x: 33, y: 15 }], butterflies: [{ x: 30, y: 11, w: 5, h: 4 }] },
+    { at: 10, props: [{ name: 'flower_tub', x: 33, y: 14 }], butterflies: [{ x: 30, y: 11, w: 5, h: 4 }] },
     // English (16 Dec 2026): the corridor up to the English room fills with flowers, then the garden.
     { at: 11, props: [{ name: 'flower_tub', x: 18, y: 4 }] },
     { at: 12, props: [{ name: 'flower_tub', x: 23, y: 4 }] },
     { at: 13, props: [{ name: 'tree_pot', x: 15, y: 7 }] },
     { at: 14, props: [{ name: 'tree_pot', x: 26, y: 7 }] },
-    { at: 15, props: [{ name: 'flower_tub', x: 6, y: 8 }] },
-    { at: 16, props: [{ name: 'flower_tub', x: 34, y: 7 }], butterflies: [{ x: 18, y: 2, w: 6, h: 3 }] },
+    { at: 15, props: [{ name: 'flower_tub', x: 8, y: 8 }] },
+    { at: 16, props: [{ name: 'flower_tub', x: 33, y: 8 }], butterflies: [{ x: 18, y: 2, w: 6, h: 3 }] },
   ],
   desk: { x: 19, y: 18, w: 4, h: 2 },
   // A stone path round the garden and soft shadows under the furniture (see ground.js).
