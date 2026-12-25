@@ -234,16 +234,12 @@ async function playClimbNow(child, { onExit }) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.max(1, Math.round((stage.clientWidth || 360) * dpr)), h = Math.max(1, Math.round((stage.clientHeight || 600) * dpr));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    // On a wide screen the buttons sit beside the tree. On a narrow one the climb stays above them.
-    let scale = Math.min(h / HEIGHT, w / S.wide), under = 6;
-    if ((w - S.wide * scale) / 2 < 256 * dpr) {
-      const box = pad.getBoundingClientRect(), room = (box.height ? stage.getBoundingClientRect().bottom - box.top + 6 : 128) * dpr;
-      scale = Math.min((h - room) / HEIGHT, w / S.wide);
-      under = room / scale + 4;
-    }
+    // The buttons are in the middle at the bottom (Scott, 25 Dec 2026), so the climb stays above them.
+    const buttons = pad.getBoundingClientRect(), room = (buttons.height ? stage.getBoundingClientRect().bottom - buttons.top + 6 : 128) * dpr;
+    const scale = Math.min((h - room) / HEIGHT, w / S.wide), under = room / scale + 4;
     const wide = w / scale, tall = h / scale;
     cam += (d.peak - cam) * Math.min(1, dt * 8);
-    const low = Math.max(-26, cam - S.fall - under); // the height at the bottom of the screen
+    const low = Math.max(-under - 6, cam - S.fall - under); // the height at the bottom of the screen
     const left = (S.wide - wide) / 2, from = left - 1, to = left + wide + 1;
     const top = -(low + tall), bottom = -low;
     const oy = Math.round((low + tall) * scale);

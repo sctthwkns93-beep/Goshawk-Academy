@@ -103,7 +103,7 @@ const PLAY = {
       const level = chosenLevel(child);
       const top = leaderboard(everyone, thisWeek(onLevel(goes, level.key)), bestLost)[0];
       return {
-        note: done ? `Levels finished: ${done} of ${LEVELS.length}` : 'Three levels. Pick one and set your first time!',
+        note: done ? `Levels finished: ${done} of ${LEVELS.length}` : 'Pick a level to start!',
         top: `${level.name}, ${top && top.go ? `${top.child.nickname} ${raceTime(top.go.ms)}` : 'nobody yet'}`,
         open: () => showLeaderboard({ child, family: everyone, goes, pickBest: bestLost, text: (g) => raceTime(g.ms), levels: LEVELS, level: level.key }),
       };

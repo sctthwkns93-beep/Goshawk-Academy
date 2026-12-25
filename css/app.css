@@ -1326,3 +1326,4 @@ button.star-chip { cursor: pointer; }
 /* Treehouse Climb (js/screens/treehouse-climb.js, 25 Dec 2026). Buttons and labels are Lost Property's. */
 .screen.climb { background: #96d6be; }
 .climb-best { color: #ffd34d; }
+.climb .lost-controls { justify-content: center; }
