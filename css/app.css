@@ -1296,3 +1296,21 @@ button.star-chip { cursor: pointer; }
   border: 12px solid #f2b632; border-radius: 6px; background: #f7f3ea; box-shadow: inset 0 0 0 3px #a87400; color: #6b5a3a; text-align: center; font-weight: 600; }
 /* The photo from the dorm frame, up close. */
 .dorm-photo { display: block; max-width: 100%; max-height: min(62dvh, calc(100dvh - 210px)); margin: 0 auto 12px; border: 8px solid #f2b632; border-radius: 6px; }
+
+/* Lost Property (js/screens/lost-property.js, 25 Dec 2026). Shares its layout with Flappy Bear (.bear). */
+.screen.lost { background: #f6efdf; }
+.lost-info { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 14px); transform: translateX(-50%); display: flex; gap: 16px; padding: 8px 18px; border-radius: 999px; background: rgba(29, 27, 42, 0.72); color: #fff; font-size: 20px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
+.lost-info[hidden], .lost-note[hidden], .lost-controls[hidden] { display: none; }
+.lost-time { color: #ffd34d; min-width: 62px; text-align: right; }
+.lost-note { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 72px); transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); box-sizing: border-box; margin: 0; padding: 8px 18px; border-radius: 16px; background: #17315e; color: #fff; font-size: 20px; font-weight: 700; text-align: center; pointer-events: none; }
+.lost-controls { position: absolute; left: calc(env(safe-area-inset-left) + 18px); right: calc(env(safe-area-inset-right) + 18px); bottom: calc(env(safe-area-inset-bottom) + 18px); display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
+.lost-pad, .lost-jump { pointer-events: auto; touch-action: none; height: 104px; background: rgba(29, 27, 42, 0.6); border: 3px solid rgba(255, 255, 255, 0.75); color: #fff; cursor: pointer; }
+.lost-pad { display: flex; width: 230px; border-radius: 30px; overflow: hidden; }
+.lost-arrow { flex: 1; display: grid; place-items: center; pointer-events: none; }
+.lost-arrow svg { width: 46px; height: 46px; display: block; }
+.lost-arrow + .lost-arrow { border-left: 3px solid rgba(255, 255, 255, 0.4); }
+.lost-right svg { transform: scaleX(-1); }
+.lost-pad.go-left .lost-left, .lost-pad.go-right .lost-right, .lost-jump.is-down { background: #ffd34d; color: #1d1b2a; }
+.lost-jump { width: 130px; display: grid; place-items: center; border-radius: 52px; font-size: 26px; font-weight: 800; }
+@media (max-width: 480px) { .lost-info { left: calc(50% + 28px); font-size: 16px; gap: 10px; padding: 8px 14px; } .lost-time { min-width: 50px; } .lost-note { font-size: 17px; } .lost-pad { width: 190px; } .lost-jump { width: 112px; font-size: 23px; } }
+@media (max-height: 480px) { .lost-pad, .lost-jump { height: 62px; } .lost-arrow svg { width: 36px; height: 36px; } .lost-controls { bottom: calc(env(safe-area-inset-bottom) + 8px); } .lost-note { top: calc(env(safe-area-inset-top) + 62px); font-size: 17px; } }
