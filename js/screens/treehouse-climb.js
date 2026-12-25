@@ -95,7 +95,7 @@ async function playClimbNow(child, { onExit }) {
     controls.hidden = false;
     drawInfo();
     const holder = weekBest && family.find((c) => c.id === weekBest.childId);
-    tell(weekBest && weekBest.score ? `Height to beat this week: ${text(weekBest.score)} (${weekBest.childId === child.id ? 'you' : holder ? holder.nickname : 'family'})` : 'Steer onto the first branch!', 3.5);
+    tell(weekBest && weekBest.score ? `To beat: ${text(weekBest.score)} (${weekBest.childId === child.id ? 'you' : holder ? holder.nickname : 'family'})` : 'Steer onto the first branch!', 3.5);
   }
   function drawInfo() { height.textContent = `Height ${text(metres(d.best))}`; }
   let noteT = 0;
