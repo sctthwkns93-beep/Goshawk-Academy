@@ -33,8 +33,8 @@ export const LOST = {
 //   look: which pictures are used (js/screens/lost-property-art.js). hazards: words for the start screen.
 export const LEVELS = [
   {
-    key: 'corridors', name: 'The corridors', look: 'corridor', hazards: 'Mind the wet paint, the robots and the ball.', start: 34, office: 1690, end: 1740,
-    floor: [[0, 300], [336, 610], [704, 1040], [1164, 1440], [1492, 1740]],
+    key: 'corridors', name: 'The corridors', look: 'corridor', hazards: 'Mind the wet paint, the robots and the ball.', start: 34, office: 2140, end: 2190,
+    floor: [[0, 300], [336, 610], [704, 1040], [1164, 1440], [1492, 1800], [1884, 2190]],
     tops: [
       { kind: 'bench', x: 104, w: 38, y: 14 },
       { kind: 'desk', x: 166, w: 38, y: 24 },
@@ -54,6 +54,11 @@ export const LEVELS = [
       { kind: 'shelf', x: 1242, w: 48, y: 98 },
       { kind: 'bench', x: 1516, w: 38, y: 14 },
       { kind: 'lockers', x: 1570, w: 42, y: 46 },
+      { kind: 'shelf', x: 1632, w: 44, y: 76 },
+      { kind: 'shelf', x: 1704, w: 44, y: 76 },
+      { kind: 'trolley', x: 1802, w: 34, y: 10, slide: [1848, 4.4] },
+      { kind: 'desk', x: 1940, w: 38, y: 24 },
+      { kind: 'shelf', x: 1996, w: 44, y: 54 },
     ],
     items: [
       { kind: 'bottle', x: 185, y: 34 },
@@ -64,17 +69,21 @@ export const LEVELS = [
       { kind: 'scarf', x: 940, y: 8 },
       { kind: 'umbrella', x: 1132, y: 66 },
       { kind: 'jumper', x: 1262, y: 107 },
+      { kind: 'glasses', x: 1726, y: 84 },
+      { kind: 'teddy', x: 2018, y: 64 },
     ],
-    flags: [360, 726, 1188, 1504],
+    flags: [360, 726, 1188, 1504, 1902],
     movers: [
       { kind: 'robot', from: 410, to: 560, time: 6.4 },
       { kind: 'bounce', from: 880, to: 1010, time: 5.6 },
       { kind: 'robot', from: 1236, to: 1406, time: 5.2 },
+      { kind: 'robot', from: 1630, to: 1780, time: 6 },
+      { kind: 'bounce', from: 1956, to: 2084, time: 5.6 },
     ],
   },
   {
-    key: 'library', name: 'The library', look: 'library', hazards: 'Mind the spilt ink, the robots and the paper planes.', start: 34, office: 1770, end: 1820,
-    floor: [[0, 330], [374, 700], [770, 1080], [1200, 1500], [1550, 1820]],
+    key: 'library', name: 'The library', look: 'library', hazards: 'Mind the spilt ink, the robots and the paper planes.', start: 34, office: 2240, end: 2290,
+    floor: [[0, 330], [374, 700], [770, 1080], [1200, 1500], [1550, 1870], [1954, 2290]],
     tops: [
       { kind: 'books', x: 92, w: 26, y: 14 },
       { kind: 'table', x: 132, w: 46, y: 24 },
@@ -98,6 +107,12 @@ export const LEVELS = [
       { kind: 'shelf', x: 1408, w: 46, y: 114 },
       { kind: 'table', x: 1596, w: 44, y: 24 },
       { kind: 'bookcase', x: 1658, w: 52, y: 54 },
+      { kind: 'shelf', x: 1730, w: 44, y: 84 },
+      { kind: 'shelf', x: 1798, w: 44, y: 84 },
+      { kind: 'cart', x: 1872, w: 32, y: 10, slide: [1920, 4.4] },
+      { kind: 'table', x: 2020, w: 44, y: 24 },
+      { kind: 'bookcase', x: 2080, w: 52, y: 54 },
+      { kind: 'shelf', x: 2148, w: 44, y: 84 },
     ],
     items: [
       { kind: 'pencils', x: 155, y: 32 },
@@ -108,18 +123,22 @@ export const LEVELS = [
       { kind: 'bottle', x: 984, y: 9 },
       { kind: 'umbrella', x: 1168, y: 68 },
       { kind: 'jumper', x: 1432, y: 123 },
+      { kind: 'cap', x: 1820, y: 93 },
+      { kind: 'lunchbox', x: 2170, y: 92 },
     ],
-    flags: [396, 792, 1222, 1566],
+    flags: [396, 792, 1222, 1566, 1972],
     movers: [
       { kind: 'plane', from: 440, to: 680, y: 62, time: 6.4 },
       { kind: 'robot', from: 860, to: 1056, time: 6 },
       { kind: 'robot', from: 1262, to: 1480, time: 6 },
       { kind: 'plane', from: 1246, to: 1476, y: 92, time: 7 },
+      { kind: 'robot', from: 1650, to: 1850, time: 6 },
+      { kind: 'plane', from: 2006, to: 2190, y: 62, time: 6.4 },
     ],
   },
   {
-    key: 'rooftops', name: 'The rooftops', look: 'roof', hazards: 'Mind the gaps between the roofs, and the pigeons.', start: 34, office: 1846, end: 1900,
-    floor: [[0, 250], [290, 560], [640, 900], [1000, 1290], [1420, 1640], [1690, 1900]],
+    key: 'rooftops', name: 'The rooftops', look: 'roof', hazards: 'Mind the gaps between the roofs, and the pigeons.', start: 34, office: 2316, end: 2370,
+    floor: [[0, 250], [290, 560], [640, 900], [1000, 1290], [1420, 1640], [1690, 1960], [2060, 2370]],
     tops: [
       { kind: 'vent', x: 90, w: 30, y: 16 },
       { kind: 'chimney', x: 142, w: 30, y: 38 },
@@ -142,6 +161,12 @@ export const LEVELS = [
       { kind: 'plank', x: 1368, w: 34, y: 40 },
       { kind: 'chimney', x: 1536, w: 30, y: 34 },
       { kind: 'vent', x: 1740, w: 30, y: 16 },
+      { kind: 'tank', x: 1784, w: 46, y: 48 },
+      { kind: 'plank', x: 1848, w: 42, y: 78 },
+      { kind: 'plank', x: 1964, w: 36, y: 8, slide: [2020, 4.6] },
+      { kind: 'vent', x: 2110, w: 30, y: 16 },
+      { kind: 'chimney', x: 2160, w: 30, y: 38 },
+      { kind: 'plank', x: 2210, w: 46, y: 66 },
     ],
     items: [
       { kind: 'kite', x: 217, y: 78 },
@@ -152,16 +177,23 @@ export const LEVELS = [
       { kind: 'lunchbox', x: 950, y: 46 },
       { kind: 'teddy', x: 1169, y: 86 },
       { kind: 'scarf', x: 1385, y: 72 },
+      { kind: 'bottle', x: 1869, y: 88 },
+      { kind: 'jumper', x: 2233, y: 76 },
     ],
-    flags: [308, 658, 1018, 1438, 1706],
+    flags: [308, 658, 1018, 1438, 1706, 2078],
     movers: [
       { kind: 'bird', from: 410, to: 546, y: 58, time: 5.4 },
       { kind: 'bird', from: 676, to: 876, y: 78, time: 7 },
       { kind: 'bird', from: 1140, to: 1276, y: 6, time: 5.2 },
       { kind: 'bird', from: 1470, to: 1620, y: 6, time: 5 },
+      { kind: 'bird', from: 1800, to: 1936, y: 6, time: 5.4 },
+      { kind: 'bird', from: 2110, to: 2260, y: 6, time: 5.6 },
     ],
   },
 ];
+// Raise this whenever a level changes enough to make times unfair to compare: older times are then
+// left out of best times and leaderboards. 2: every level made longer (Scott, 25 Dec 2026).
+export const EDITION = 2;
 export const levelOf = (key) => LEVELS.find((l) => l.key === key) || LEVELS[0];
 
 // Things that bump: half the width and the height of the part that counts, a little smaller than

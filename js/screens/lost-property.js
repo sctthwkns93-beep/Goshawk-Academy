@@ -11,7 +11,7 @@ import { localDay } from '../data/progress.js';
 import { accentOf, accentShades } from '../data/accent.js';
 import { readLost, bestLost, onLevel, LOST_ACTIVITY } from '../data/lost-property.js';
 import { familyOf, gameIntro } from './arcade-board.js';
-import { LOST as S, LEVELS, levelOf, newLost, moverAt, topX, topY } from '../content/lost-property.js';
+import { LOST as S, LEVELS, EDITION, levelOf, newLost, moverAt, topX, topY } from '../content/lost-property.js';
 import { makeArt } from './lost-property-art.js';
 import { characterOf, characterSheets } from '../world/character.js';
 import { loadImages } from '../world/sprites.js';
@@ -221,7 +221,7 @@ async function playLostNow(child, { onExit }) {
       day: localDay(startedAt),
       results: [],
       levels: {},
-      details: { level: level.key, found: d.items.length - d.left(), slips: d.slips, stars: 0, ...(finished ? { time_ms: finalMs(), seconds: finalMs() / 1000 } : {}) },
+      details: { level: level.key, edition: EDITION, found: d.items.length - d.left(), slips: d.slips, stars: 0, ...(finished ? { time_ms: finalMs(), seconds: finalMs() / 1000 } : {}) },
     });
   }
 
