@@ -99,7 +99,7 @@ export function playWhoosh({ length = 1.3, volume = 0.1 } = {}) {
 
 // The head teacher's welcome (a recording). Fetched with the fly-through pictures, then played
 // through the same audio as the other sounds, so the Play tap has already unlocked it on iPads.
-const WELCOME = 'audio/intro/welcome.mp3';
+const WELCOME = 'audio/intro/welcome-daniel.mp3';
 let welcomeData = null;
 
 export function loadWelcome() {
