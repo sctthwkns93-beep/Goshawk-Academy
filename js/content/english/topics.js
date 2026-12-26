@@ -3,6 +3,8 @@
 // Level 1 to 3.5 asks easy ones, up to 6.5 middle, above that hard. Choices are shuffled each time.
 import { Y2_GRAMMAR } from './bank-y2-grammar.js';
 import { Y2_PUNCTUATION, Y2_VOCABULARY } from './bank-y2-punct.js';
+import { Y3_GRAMMAR } from './bank-y3-grammar.js';
+import { Y3_PUNCTUATION, Y3_VOCABULARY } from './bank-y3-punct.js';
 import { Y4_GRAMMAR } from './bank-y4-grammar.js';
 import { Y4_PUNCTUATION, Y4_VOCABULARY } from './bank-y4-punct.js';
 import { Y5_GRAMMAR } from './bank-y5-grammar.js';
@@ -52,6 +54,9 @@ export const TOPICS = [
   ...build('grammar', 2, Y2_GRAMMAR),
   ...build('punctuation', 2, Y2_PUNCTUATION),
   ...build('vocabulary', 2, Y2_VOCABULARY),
+  ...build('grammar', 3, Y3_GRAMMAR),
+  ...build('punctuation', 3, Y3_PUNCTUATION),
+  ...build('vocabulary', 3, Y3_VOCABULARY),
   ...build('grammar', 4, Y4_GRAMMAR),
   ...build('punctuation', 4, Y4_PUNCTUATION),
   ...build('vocabulary', 4, Y4_VOCABULARY),

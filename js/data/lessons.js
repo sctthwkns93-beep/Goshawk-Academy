@@ -33,7 +33,7 @@ export const lessonAreas = (subject, year) => lessonSubject(subject).areas(year)
 // The saved id for a passed lesson (the topic id already starts with the subject).
 export const passId = (topicId) => `lesson.${topicId}`;
 
-// Years that have lessons in a subject (today 2, 4, 5 and 6).
+// Years that have lessons in a subject (today 2 to 6).
 export const lessonYears = (subject) => lessonSubject(subject).years.slice();
 
 // The year a child starts on: their own year, or the nearest year that has lessons so far.

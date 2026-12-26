@@ -7,6 +7,7 @@
 // predict (what happens next), summary (main idea).
 // Question IDs come from the passage ID and the line number, so only replace lines in place.
 import { READING_Y2 } from './reading-y2.js';
+import { READING_Y3 } from './reading-y3.js';
 import { READING_Y6 } from './reading-y6.js';
 import { shuffle } from '../maths/games.js';
 
@@ -386,7 +387,7 @@ function parseQuestion(line) {
   return { skill, kind, prompt, answer: rest[0], wrong: (rest[1] || '').split('#'), explanation: rest[2], fields: rest.length + 3 };
 }
 
-export const PASSAGES = [...READING_Y2, ...RAW, ...READING_Y6].map((p) => ({
+export const PASSAGES = [...READING_Y2, ...READING_Y3, ...RAW, ...READING_Y6].map((p) => ({
   id: `english.reading.y${p.year}.${p.key}`,
   key: p.key,
   year: p.year,

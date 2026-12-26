@@ -18,7 +18,7 @@ G|Tap where the comma goes.|Nan asked^ "Are you warm?"|A comma goes before the o
 G|Tap where the comma goes.|The boy yelled^ "Wait for me!"|A comma goes before the opening speech marks.
 C|Which mark is missing? "Can I come___" asked Leo.|?|.#!#,|Leo is asking a question.
 C|Which mark is missing? "It is bedtime___" said Dad.|,|?#:#;|A comma goes before the closing marks when said follows.
-C|Which mark is missing? "Help___" screamed the girl.|!|?#,#;|A scream needs an exclamation mark.
+C|Which mark is missing? "Help___" screamed the girl.|!|?#:#;|A scream needs an exclamation mark.
 C|What goes at the start of the words someone says?|speech marks|a full stop#a question mark#an apostrophe|Speech marks open the spoken words.
 C|Which sentence is correct?|The man said, "It is late."|The man said, It is late.#The man "said, It is late."#"The man said, It is late."|The spoken words are inside the marks.
 C|Which sentence is correct?|"I like frogs," said Zara.|"I like frogs", "said Zara."#I like frogs, "said Zara."#"I like frogs, said Zara."|The comma sits inside the closing marks.
@@ -32,19 +32,19 @@ F|A new speaker's words start on a new line.|true|This helps the reader know who
 C|Which is the short form of "do not"?|don't|dont'#do'nt#d'ont|The apostrophe goes where the o is missing.
 C|Which is the short form of "I am"?|I'm|Im'#I'am#Iam'|The apostrophe stands for the missing a.
 C|Which is the short form of "it is"?|it's|its'#i'ts#it'is|The apostrophe stands for the missing i.
-C|Which is the short form of "can not"?|can't|cant'#ca'nt#can'ot|The apostrophe stands for the missing letters.
+C|Which is the short form of "cannot"?|can't|cant'#ca'nt#can'ot|The apostrophe stands for the missing letters.
 C|Which is the short form of "we are"?|we're|wer'e#w'ere#we'are|The apostrophe stands for the missing a.
 C|Which is the short form of "she will"?|she'll|shel'l#she'l#sh'ell|The apostrophe stands for the missing letters.
 C|What does "they've" stand for?|they have|they will#they are#they had not|The ve comes from have.
 C|What does "didn't" stand for?|did not|did it#do not#does not|The n't stands for not.
-C|Which sentence is correct?|The dog's bone is big.|The dogs bone is big.#The dogs' bone's big.#The dog bone's is big.|One dog owns the bone.
+C|Which sentence is correct?|The dog's bone is big.|The dogs bone is big.#The dog's bone's' big.#The dog bone's is big.|One dog owns the bone.
 C|Which sentence is correct?|I saw Ben's new bike.|I saw Bens new bike.#I saw Bens' new bike.#I saw Ben new bike's.|The bike belongs to Ben.
-C|Which sentence is correct?|The cat's tail is long.|The cats tail is long.#The cat tail's is long.#The cats' tail's long.|The tail belongs to one cat.
+C|Which sentence is correct?|The cat's tail is long.|The cats tail is long.#The cat tail's is long.#The cat's' tail is long.|The tail belongs to one cat.
 C|Which means "the coat that belongs to Mum"?|Mum's coat|Mums coat#Mums' coat#Mum coat's|The apostrophe comes before the s.
 W|Tap the word that needs an apostrophe.|The *girls* hat is red.|The hat belongs to the girl, so it is girl's.
 W|Tap the word that needs an apostrophe.|We *dont* like rain.|Don't is short for do not.
 W|Tap the word that needs an apostrophe.|Look at the *birds* nest.|The nest belongs to the bird, so it is bird's.
-W|Tap the word that needs an apostrophe.|I *cant* find my sock.|Can't is short for can not.
+W|Tap the word that needs an apostrophe.|I *cant* find my sock.|Can't is short for cannot.
 F|"Apples" needs an apostrophe in "I ate two apples".|false|It just means more than one apple.
 F|In "Sam's book", the book belongs to Sam.|true|The apostrophe and s show belonging.
 F|In "isn't", the apostrophe shows a missing letter.|true|It stands for the o in not.
@@ -57,7 +57,7 @@ C|Which word is spelt correctly?|you're|youre'#yo'ure#y'oure|You're is short for
 C|Which sentence is correct?|We went to London on Monday.|we went to London on Monday.#We went to london on Monday.#We went to London on monday.|London and Monday need capital letters.
 C|Which sentence is correct?|My friend Ruby lives in Wales.|My friend ruby lives in Wales.#My Friend Ruby lives in wales.#my friend Ruby lives in Wales.|Ruby and Wales are names.
 C|Which sentence is correct?|Sam and I went swimming.|Sam and i went swimming.#sam and I went swimming.#Sam And I went Swimming.|The word I is always a capital.
-C|Which word needs a capital letter?|march|garden#spoon#window|March is the name of a month.
+C|Which word needs a capital letter?|april|garden#spoon#window|April is the name of a month.
 C|Which word needs a capital letter?|friday|morning#dinner#holiday|Friday is the name of a day.
 C|Which word needs a capital letter?|england|country#village#river|England is the name of a country.
 C|Which mark ends this? Where are you going___|?|.#!#,|It asks a question.
@@ -93,7 +93,7 @@ G|Tap where the comma goes.|The bag held books^ pens and glue.|A comma goes afte
 G|Tap where the comma goes.|I saw Jay^ Nia and Leo.|A comma goes after Jay.
 C|How many commas does this need? I bought milk eggs bread and jam.|2|1#3#4|Commas go after milk and eggs.
 C|How many commas does this need? We need flour sugar and butter.|1|2#3#4|One comma goes after flour.
-C|How many commas does this need? The box had a ball a kite a yo-yo and a top.|3|1#2#4|Commas go after ball, kite and yo-yo.
+C|How many commas does this need? The box had a ball a kite a yo-yo and a top.|2|1#3#4|Commas go after ball and kite. The word and joins the last two.
 F|A comma can separate items in a list.|true|It helps us read each item.
 F|In "I like tea and toast", a comma is needed after tea.|false|There are only two items, joined by and.
 F|A list sentence still ends with a full stop.|true|Commas only go between items.

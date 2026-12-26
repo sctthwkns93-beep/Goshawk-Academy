@@ -348,3 +348,9 @@
    passage uses up, so True and False had no height). */
 #app[data-surface][data-room="english"] .has-passage .answer-grid { flex: 0 0 auto; max-height: none; grid-auto-rows: auto; }
 #app[data-surface][data-room="english"] .has-passage .answer-grid-tf .answer-btn { min-height: clamp(44px, 7dvh, 66px); font-size: clamp(20px, 3.4dvh, 30px); }
+
+/* Reading on phones: short answers of two or three words ("the midnight zone") would otherwise be
+   so large that they wrap onto three lines and push the bottom row off the screen. */
+@media (orientation: portrait) and (max-width: 600px) {
+  #app[data-surface][data-room="english"] .has-passage .answer-grid:not(.answer-grid-long):not(.answer-grid-tf) .answer-btn { min-height: clamp(38px, 6.2dvh, 54px); font-size: clamp(16px, 2.6dvh, 22px); line-height: 1.25; }
+}

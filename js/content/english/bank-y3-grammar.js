@@ -14,7 +14,7 @@ W|Tap the conjunction.|I will help *if* you ask me.|If gives the condition for h
 W|Tap the conjunction.|Mia was happy *although* she lost.|Although shows that being happy was surprising.
 F|In "I ran because I was late", the word "because" gives a reason.|true|Being late is why the person ran.
 F|In "Call me if you need help", the word "if" tells us the colour.|false|If gives a condition.
-C|Which sentence uses "because" correctly?|He yawned because he was tired.|He was tired because he yawned loudly at night.#Because he yawned, and tired he was.#He because tired yawned he.|Being tired is the reason for yawning.
+C|Which sentence uses "because" correctly?|He yawned because he was tired.|He yawned because tired he was very.#Because he yawned, and tired he was.#He because tired yawned he.|Being tired is the reason for yawning.
 C|Which word gives a reason?|because|under#very#soon|Because tells us why.
 C|Which word best fills the gap? We will go to the park ___ the sun comes out.|if|although#but#because of|We only go if it is sunny.
 C|Which word best fills the gap? Dad whistles ___ he washes the car.|when|so#or#than|It tells us what time he whistles.
@@ -30,12 +30,12 @@ C|Which word is a conjunction?|although|quickly#garden#yellow|Although joins par
     hint: 'Some adverbs tell us when something happens, such as soon, then and yesterday. Others show cause, such as so and therefore.',
     data: `
 C|Which word tells us when?|soon|loudly#blue#under|Soon is about time.
-C|Which word best fills the gap? We will eat ___.|soon|yesterday#ago#before that|We will is about the future.
+C|Which word best fills the gap? We will eat ___.|soon|yesterday#ago#last week|We will is about the future.
 C|Which word best fills the gap? I saw a fox ___.|yesterday|tomorrow#soon#next week|Saw is in the past.
 W|Tap the word that tells us when.|We will visit Gran *tomorrow*.|Tomorrow tells us when.
 W|Tap the word that tells us when.|I brushed my teeth *first*.|First tells us the order.
 W|Tap the word that tells us when.|The film *then* began to play.|Then tells us when it began.
-C|Which word best fills the gap? It rained hard, ___ the match was stopped.|therefore|yesterday#already#never|Therefore shows that the rain caused it.
+C|Which word best fills the gap? It rained hard. ___, the match was stopped.|Therefore|Yesterday#Already#Never|Therefore shows that the rain caused it.
 F|The word "therefore" shows that one thing causes another.|true|Therefore means for that reason.
 F|The word "tomorrow" tells us where something happens.|false|It tells us when.
 C|Which word best fills the gap? Have you finished your work ___?|yet|ago#tomorrow#therefore|Yet asks about up to now.
@@ -45,7 +45,7 @@ C|Which sentence has an adverb of time?|We swam later.|We swam fast.#We swam wel
 W|Tap the word that tells us how often.|I *often* walk to school.|Often tells us how often.
 C|Which word best fills the gap? Wait a moment, I am coming ___.|now|ago#yesterday#last week|Now means at this moment.
 C|Which word means "at no time"?|never|often#soon#always|Never means not at any time.
-C|Which word best fills the gap? She left an hour ___.|ago|soon#later#yet|Ago counts back from now.
+C|Which word best fills the gap? She left an hour ___.|ago|soon#never#yet|Ago counts back from now.
 W|Tap the word that tells us when.|The bus has *already* left.|Already tells us it happened before now.
 F|In "Next, add the eggs", the word "next" tells us the order.|true|Next shows what to do after the last step.
 C|Which word best fills the gap? Mix the flour. ___, add the milk.|Then|Ago#Yet#Never|Then shows the next step.

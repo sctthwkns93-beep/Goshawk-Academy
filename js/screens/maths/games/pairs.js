@@ -55,7 +55,7 @@ export const MATHS_PAIRS = {
 export function showPairsStart(child, { onBack, game = MATHS_PAIRS }) {
   applyTheme(child.theme);
   const saved = remembered(game, child.id);
-  // A pack can be for some years only, and can have a shorter name for Year 2.
+  // A pack can be for some years only, and can have a shorter name for Years 2 and 3.
   const year = Number(child.year_group);
   const packs = game.packs.filter((p) => !p.years || p.years.includes(year));
   let pack = packs.some((p) => p.key === saved) ? saved : packs[0].key;
@@ -86,7 +86,7 @@ export function showPairsStart(child, { onBack, game = MATHS_PAIRS }) {
           e.currentTarget.setAttribute('aria-pressed', 'true');
           loadBest();
         },
-      }, (year === 2 && p.y2Name) || p.name))),
+      }, (year <= 3 && p.y2Name) || p.name))),
       bestNote,
       el('button', {
         class: 'btn btn-wide btn-big',

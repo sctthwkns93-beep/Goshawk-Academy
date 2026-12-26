@@ -4,6 +4,8 @@
 // A line may end with |@name to show a picture from the topic's pics (js/content/science/pictures.js).
 import { Y2_LIFE } from './bank-y2-life.js';
 import { Y2_ANIMALS, Y2_MATERIALS } from './bank-y2-animals.js';
+import { Y3_LIFE } from './bank-y3-life.js';
+import { Y3_ROCKS, Y3_LIGHT, Y3_FORCES } from './bank-y3-physical.js';
 import { Y4_LIFE } from './bank-y4-life.js';
 import { Y4_PHYSICAL } from './bank-y4-physical.js';
 import { Y5_LIFE } from './bank-y5-life.js';
@@ -17,6 +19,7 @@ export const UNITS = [
   { key: 'living', name: 'Living things and their habitats', short: 'Living things' },
   { key: 'plants', name: 'Plants', short: 'Plants' },
   { key: 'animals', name: 'Animals, including humans', short: 'Animals and humans', y5: { short: 'Human growth' } },
+  { key: 'rocks', name: 'Rocks', short: 'Rocks' },
   { key: 'states', name: 'States of matter', short: 'States of matter' },
   { key: 'sound', name: 'Sound', short: 'Sound' },
   { key: 'evolution', name: 'Evolution and inheritance', short: 'Evolution' },
@@ -24,7 +27,7 @@ export const UNITS = [
   { key: 'electricity', name: 'Electricity', short: 'Electricity' },
   { key: 'materials', name: 'Properties and changes of materials', short: 'Materials', y2: { name: 'Uses of everyday materials', short: 'Everyday materials' } },
   { key: 'space', name: 'Earth and space', short: 'Earth and space' },
-  { key: 'forces', name: 'Forces', short: 'Forces' },
+  { key: 'forces', name: 'Forces', short: 'Forces', y3: { name: 'Forces and magnets', short: 'Forces and magnets' } },
 ];
 
 export const TOPIC_START_LEVEL = 3;
@@ -52,6 +55,10 @@ export const TOPICS = [
   ...build(2, Y2_LIFE),
   ...build(2, Y2_ANIMALS),
   ...build(2, Y2_MATERIALS),
+  ...build(3, Y3_LIFE),
+  ...build(3, Y3_ROCKS),
+  ...build(3, Y3_LIGHT),
+  ...build(3, Y3_FORCES),
   ...build(4, Y4_LIFE),
   ...build(4, Y4_PHYSICAL),
   ...build(5, Y5_LIFE),

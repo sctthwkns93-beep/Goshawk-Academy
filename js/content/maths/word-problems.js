@@ -134,7 +134,7 @@ export const WORD_TEMPLATES = [
     text: `${a} has ${x / 100} m of ribbon. She cuts off ${y} cm. How many centimetres are left?`, answer: x - y, unit: 'cm',
     hint: '1 m is 100 cm. Change the metres first.', steps: [`${x / 100} m = ${x} cm`, `${x} - ${y} = ${x - y} cm`] }; } },
   { id: 'y3.change', year: 3, min: 3, make: ({ a }) => { const paid = pick([100, 200, 500]); const x = rand(3, paid / 5 - 2) * 5; return {
-    text: `${a} buys a drink for ${x}p. He pays with ${paid === 100 ? 'a £1 coin' : paid === 200 ? 'a £2 coin' : 'a £5 note'}. How much change, in pence?`, answer: paid - x, unit: 'p',
+    text: `${a} buys a drink for ${x}p. He pays with ${paid === 100 ? 'a £1 coin' : paid === 200 ? 'a £2 coin' : 'a £5 note'}. How much change, in pence?`, answer: paid - x, unit: 'pence',
     hint: `${paid === 100 ? '£1 is 100p.' : `£${paid / 100} is ${paid}p.`} Count on from ${x}.`, steps: [`${paid}p - ${x}p = ${paid - x}p`] }; } },
   { id: 'y3.tickets', year: 3, min: 3, make: () => { const k = rand(3, 9); const p = pick([3, 4, 5, 8]); return {
     text: `A cinema ticket costs £${p}. How much do ${k} tickets cost, in pounds?`, answer: k * p, unit: 'pounds',
@@ -142,7 +142,7 @@ export const WORD_TEMPLATES = [
   { id: 'y3.coach', year: 3, min: 3, make: () => { const rows = rand(11, 24); const per = pick([3, 4]); return {
     text: `A coach has ${rows} rows of ${per} seats. How many seats are there?`, answer: rows * per, unit: 'seats',
     hint: 'Split the rows into tens and ones.', steps: [`${rows} × ${per} = ${rows * per}`] }; } },
-  { id: 'y3.jug', year: 3, min: 3, make: () => { const cup = pick([100, 200, 250]); const k = rand(2, 4); const jug = cup * (k + rand(1, 3)); return {
+  { id: 'y3.jug', year: 3, min: 3, make: () => { const cup = pick([50, 100, 120]); const k = rand(2, 4); const jug = cup * (k + rand(1, 3)); return {
     text: `A jug holds ${jug} ml of juice. ${k} cups of ${cup} ml are poured out. How many millilitres are left?`, answer: jug - k * cup, unit: 'ml',
     hint: 'First find how much is poured out.', steps: [`${k} × ${cup} = ${k * cup} ml`, `${jug} - ${k * cup} = ${jug - k * cup} ml`] }; } },
   { id: 'y3.lesson', year: 3, min: 4, make: () => { const h = rand(9, 15); const start = h * 60 + pick([0, 15, 30]); const len = pick([25, 35, 40, 45, 50]); return {

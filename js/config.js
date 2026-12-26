@@ -14,7 +14,7 @@ export const READ_ALOUD_YEARS = [2];
 export const DEFAULT_THEME = 'ocean_reef';
 
 // The year to use when a child's own year has no lessons yet: the nearest one that has. A tie goes
-// to the older year, so a Year 3 child keeps getting Year 4 work, never Year 2 (26 Dec 2026).
+// to the older year, so the work is never too young (26 Dec 2026).
 export function nearestYear(years, own) {
   return years.reduce((best, y) => {
     const gap = Math.abs(y - own) - Math.abs(best - own);

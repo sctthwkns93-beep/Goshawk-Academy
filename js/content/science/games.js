@@ -1,6 +1,6 @@
 // Content for the Science mini games (Science Part D).
 // Science Pairs: pairs that go together, by pack. Each line: first|second. A pack may have an
-// easier list (Years 3 and 4), a harder list (Years 5 and 6) and a y2 list for Year 2.
+// easier list (Years 3 and 4), a harder list (Years 5 and 6) and lists of their own for Year 2 (y2) and Year 3 (y3).
 // Within a list, every second card must match only its own first card, so a child who knows the
 // science is never caught out by two cards that both fit.
 // Science Swoop: short-answer choice questions from the Science topic banks (js/content/science/topics.js).
@@ -11,6 +11,7 @@ import { shuffle } from '../maths/games.js';
 const LISTS = {
   words: {
     y2: 'habitat|where it lives,herbivore|eats only plants,carnivore|eats only meat,omnivore|eats plants and meat,predator|hunts other animals,roots|take in water,stem|holds a plant up,leaf|makes food from light,seed|grows into a plant,germs|can make you ill,waterproof|keeps water out,see-through|like clear glass',
+    y3: 'nutrition|food the body needs,skeleton|bones that hold you up,muscle|pulls on bones,joint|where bones meet,pollen|carried by bees,germination|a seed starts to grow,fossil|life kept in rock,soil|rock bits and rotted plants,opaque|blocks all light,transparent|lets light through,reflect|bounce light back,friction|slows rubbing things,attract|pull together,repel|push apart',
     easy: 'predator|hunts other animals,prey|is hunted for food,herbivore|eats only plants,carnivore|eats only meat,habitat|where it lives,vibration|shaking to and fro,insulator|blocks electricity,conductor|lets electricity flow,evaporate|liquid to gas,condense|gas to liquid,freeze|liquid to solid,melt|solid to liquid,pitch|how high a sound is,volume|how loud a sound is,molar|grinding tooth,canine|tearing tooth',
     hard: 'gravity|pulls things down,friction|force when surfaces rub,orbit|path round the Sun,soluble|can dissolve,insoluble|cannot dissolve,pivot|point a lever turns on,germination|a seed starts to grow,pollination|pollen reaches a flower,axis|line Earth spins on,satellite|goes round a planet,reversible|can be undone,irreversible|cannot be undone,solution|dissolved mixture,metamorphosis|big change in body shape,puberty|body becomes adult,air resistance|slows a parachute',
   },
@@ -20,6 +21,9 @@ const LISTS = {
   young: {
     y2: 'dog|puppy,cat|kitten,sheep|lamb,cow|calf,horse|foal,hen|chick,duck|duckling,frog|tadpole,pig|piglet,butterfly|caterpillar,kangaroo|joey,goose|gosling',
   },
+  rocks: {
+    y3: 'chalk|soft and white,slate|splits into sheets,granite|very hard and speckled,marble|polished for statues,pumice|full of tiny holes,sandstone|made of sand grains,basalt|cooled lava,brick|made from baked clay,fossil|trace of old life,clay soil|sticky when wet,sandy soil|drains quickly,humus|rotted leaves',
+  },
   space: {
     easy: 'Mars|the red planet,Jupiter|the biggest planet,Mercury|closest to the Sun,Neptune|furthest planet,Saturn|bright rings,Venus|hottest planet,the Sun|a star,the Moon|orbits Earth,Earth|has living things,one day|Earth spins once,one year|Earth orbits once,a crater|dent from a space rock',
   },
@@ -28,14 +32,15 @@ const LISTS = {
 export const SCIENCE_PAIRS_PACKS = [
   { key: 'words', name: 'Word and meaning', instruction: 'Turn over two cards. Match each science word with its meaning.' },
   { key: 'habitats', name: 'Animal and habitat', instruction: 'Turn over two cards. Match each animal with where it lives.' },
-  // Year 2 has no space lessons, so those children get animals and their young instead.
+  // Years 2 and 3 have no space lessons, so they get animals and their young, or rocks, instead.
   { key: 'young', name: 'Animals and young', instruction: 'Turn over two cards. Match each animal with its young.', years: [2] },
-  { key: 'space', name: 'Space facts', instruction: 'Turn over two cards. Match each name with its fact.', years: [3, 4, 5, 6] },
+  { key: 'rocks', name: 'Rock facts', instruction: 'Turn over two cards. Match each name with its fact.', years: [3] },
+  { key: 'space', name: 'Space facts', instruction: 'Turn over two cards. Match each name with its fact.', years: [4, 5, 6] },
 ];
 
 function listFor(pack, yearGroup) {
   const lists = LISTS[pack] || LISTS.words;
-  const text = Number(yearGroup) === 2 && lists.y2 ? lists.y2 : Number(yearGroup) >= 5 && lists.hard ? lists.hard : lists.easy || lists.y2;
+  const text = lists[`y${Number(yearGroup)}`] || (Number(yearGroup) >= 5 && lists.hard) || lists.easy || Object.values(lists)[0];
   return text.split(',').map((p) => p.split('|'));
 }
 
