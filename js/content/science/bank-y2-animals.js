@@ -13,7 +13,7 @@ C|Which animal is born from its mother, not from an egg?|a horse|a hen#a frog#a 
 C|What does a caterpillar turn into?|a butterfly|a bee#a ladybird#a worm|It changes inside a chrysalis.
 C|What is a baby cow called?|a calf|a foal#a chick#a joey|A young cow is a calf.
 F|All animals hatch from eggs.|false|Many are born live, like puppies and humans.
-C|What do baby humans grow into?|children and then adults|birds#trees#smaller babies|People grow up.
+C|What do baby humans grow into?|children and then adults|birds#trees#smaller and smaller babies|People grow up.
 C|Which is the right order?|egg, chick, hen|chick, egg, hen#hen, chick, egg#egg, hen, chick|A chick grows into a hen.
 C|What is the right order for a frog?|frogspawn, tadpole, frog|frog, tadpole, frogspawn#tadpole, frogspawn, frog#frogspawn, frog, tadpole|Spawn hatches into tadpoles.
 F|A baby human is called a toddler when it first learns to walk.|true|Toddlers are learning to walk.
@@ -39,7 +39,7 @@ C|What does a fish take from water to breathe?|oxygen|sand#salt#food|Fish use gi
 F|Animals can live without water for a very long time.|false|Water is needed often.
 C|Where does a rabbit get its food?|from plants|from rocks#from water only#from metal|Rabbits eat grass.
 C|What keeps a cat safe and warm at night?|a shelter|a hat#a book#a wooden spoon|Animals need somewhere safe.
-C|Why do you need to drink water?|your body needs it to work well|to make you taller at once#to make your hair grow curly#to turn you blue|Every part of you uses water.
+C|Why do you need to drink water?|your body needs it to work well|to make you taller at once#to make your hair grow very curly#to turn you blue|Every part of you uses water.
 F|Plants and animals both need water.|true|All living things need water.
 C|Which part of your body takes in air?|your lungs|your feet#your hair#your knees|Lungs fill with air.
 C|What do humans need when it is very cold?|warm clothes and shelter|less food and less water to drink#an empty tummy#to stop breathing|Warmth keeps us safe.
@@ -57,7 +57,7 @@ C|What should a hamster's cage have?|food, water and bedding|only toys#only some
 C|Which of these is a fruit?|a banana|bread#cheese#an egg|Bananas are fruit.
 C|Which of these is a vegetable?|a carrot|a biscuit#a sausage#an apple|Carrots are vegetables.
 C|Which drink is best for your teeth?|water|cola#squash with sugar#a fizzy drink|Water has no sugar.
-C|What does exercise help to keep strong?|your heart and muscles|your shoes and socks#your hat#your chair|Moving makes your body fit.
+C|What does exercise help to keep strong?|your heart and muscles|your shoes and your socks#your hat#your chair|Moving makes your body fit.
 F|Eating a mix of different foods helps you stay healthy.|true|Each food helps in a different way.
 C|Which of these is exercise?|running|sitting still#sleeping#watching a film|Running works the body.
 C|Which food should you eat only sometimes?|chocolate|carrots#apples#brown bread|It has lots of sugar.
@@ -72,8 +72,8 @@ C|What does your heart do when you run?|it beats faster|it stops#it turns cold#i
 C|Which is a healthy snack?|apple slices|a bag of sweets#a big slice of cake#a fizzy drink|Fruit makes a good snack.
 F|Drinking water is important when you exercise.|true|You lose water when you are hot.
 C|Which group of foods are all vegetables?|peas, leeks and beans|bread, peas and jam#milk, egg and beans#cake, leeks and fish|All three grow in gardens.
-C|How does exercise often make you feel?|warm and out of breath|cold and stiff#very small#sleepy and freezing|Your body is working hard.
-C|Why do we need to eat?|to get energy and to grow|to turn into plants#to stop us from moving#to make our clothes fit|Food keeps us going and growing.
+C|How does exercise often make you feel?|warm and out of breath|cold and stiff#very small#very sleepy and freezing|Your body is working hard.
+C|Why do we need to eat?|to get energy and to grow|to turn into plants#to stop us moving around at all#to make our clothes fit|Food keeps us going and growing.
 ` },
 
   { key: 'animals.hygiene', unit: 'animals', name: 'Keeping clean',
@@ -89,13 +89,13 @@ C|How often should you brush your teeth?|twice a day|once a week#once a month#on
 F|Washing your hands helps stop germs spreading.|true|Soap washes germs away.
 C|What should you do when you sneeze?|use a tissue or your elbow|sneeze on a friend#sneeze all over your food#wipe it on the table|This stops germs flying.
 C|What should you do with a used tissue?|put it in the bin|keep it in your hand all day#leave it on the floor#give it to a friend|It carries germs.
-C|Which helps to keep your skin clean?|a bath or a shower|a new hat#a very long nap#a fizzy drink|Washing removes dirt.
+C|Which helps to keep your skin clean?|a bath or a shower|a new hat#a very long afternoon nap#a fizzy drink|Washing removes dirt.
 F|You should share your toothbrush with a friend.|false|It can pass on germs.
 C|Who helps to look after your teeth?|a dentist|a baker#a driver#a painter|Dentists check teeth.
 C|What can too much sugar do to your teeth?|cause holes|make them longer#turn them blue#make them soft as bread|Sugar can cause decay.
 C|Which should you wash before eating it?|an apple|a tin of soup#a packet of rice#a closed yogurt|Washing removes dirt from the skin.
 F|It is fine to eat food that fell in the mud.|false|Mud has germs in it.
-C|Why should you cut your nails?|dirt can hide under long nails|to make you grow#to help you hear much better#to make you faster|Short nails are easier to keep clean.
+C|Why should you cut your nails?|dirt can hide under long nails|to make you grow#to help you hear much better at night#to make you faster|Short nails are easier to keep clean.
 C|What should you wash after playing with a pet?|your hands|your socks#your shoes#your hair only|Pets can carry germs.
 C|How long should you wash your hands for?|about 20 seconds|just about 1 second#about 2 hours#all day|Long enough to get them clean.
 F|Clean clothes help you stay clean and fresh.|true|Dirt and sweat get on clothes.
@@ -147,7 +147,7 @@ F|Glass is a good material for a football.|false|It would break.
 C|Which is best for a house wall?|brick|jelly#paper#wool|Brick is strong and lasts.
 C|What makes metal good for a key?|it is strong and hard|it is soft and floppy#it is see-through#it soaks up water|A key must not bend.
 C|Which would mop up a spill best?|a cloth|a metal lid#a glass jar#a plastic sheet|Cloth soaks it up.
-C|Why is wood used to make a door?|it is strong and can be cut to shape|it is see-through like a window#it stretches far#it melts easily|Wood is easy to shape.
+C|Why is wood used to make a door?|it is strong and can be cut to shape|it is see-through, just like a window#it stretches far#it melts easily|Wood is easy to shape.
 F|A material can be chosen for more than one thing.|true|Wood makes chairs and tables.
 C|Which is best for a light bag to carry shopping?|strong fabric|glass#brick#tissue paper|It bends and will not tear easily.
 C|Which would be a silly material for a spoon?|chocolate|wood#metal#plastic|It would melt in hot food.
