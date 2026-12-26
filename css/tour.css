@@ -115,3 +115,9 @@
   .tour-env, .tour-env-card, .tour-letter, .tour-stage, .tour-seal, .tour-env-flap { transition: none; }
   .tour.ready .tour-seal { animation: none; }
 }
+
+/* "Skip?" on a tour replay (js/screens/skip-ask.js). */
+.skip-ask { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(29, 27, 42, 0.55); cursor: default; }
+.skip-ask-card { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 320px; padding: 22px; border-radius: 18px; background: #1d1b2a; color: #ffffff; text-align: center; }
+.skip-ask-card p { margin: 0; font-size: 22px; font-weight: 600; }
+.skip-ask .skip-ask-skip { background: transparent; color: #ffffff; border: 2px solid #ffffff; box-shadow: none; }

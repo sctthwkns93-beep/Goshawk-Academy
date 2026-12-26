@@ -8,6 +8,7 @@
 // If anything fails to load, it goes straight on (onDone), so a child never gets stuck.
 import { el, openPopup } from '../ui.js';
 import { playPage, playPop, wakeSound } from '../engine/sounds.js';
+import { askSkip } from './skip-ask.js';
 import { loadIntro, flyThrough } from './intro.js';
 import { prepareRooms, createTourAudio } from './tour-rooms.js';
 import { LETTER, LINES, OUTSIDE, fill } from '../data/tour.js';
@@ -77,8 +78,21 @@ async function runTour(child, { replay, done }) {
     box.remove();
     done();
   };
-  const forget = openPopup(() => { if (replay) leave(); });
-  if (skip) skip.addEventListener('click', leave);
+  let closeAsk = null;
+  const wantLeave = () => {
+    if (leaving || closeAsk) return;
+    closeAsk = askSkip(box, 'Skip the video?', {
+      onSkip: () => { closeAsk = null; leave(); },
+      onKeep: () => { closeAsk = null; },
+    });
+  };
+  let forget = () => {};
+  const onBack = () => {
+    if (closeAsk) closeAsk(); else if (replay) wantLeave();
+    if (!leaving) forget = openPopup(onBack);
+  };
+  forget = openPopup(onBack);
+  if (skip) skip.addEventListener('click', wantLeave);
 
   // 1. The envelope arrives, then turns over to show the seal.
   await wait(30);
@@ -152,6 +166,7 @@ async function runTour(child, { replay, done }) {
     path: OUTSIDE.path,
     sounds: OUTSIDE.sounds,
     skippable: replay,
+    confirmSkip: replay,
     extras: [caption],
     onTime,
   });
@@ -162,10 +177,15 @@ async function runTour(child, { replay, done }) {
   const rooms = await Promise.race([prepare(), wait(8000).then(() => null)]);
   if (!rooms) { audio.stop(); done(); return; }
   // Back skips the rooms on a replay, and does nothing on the first viewing.
-  let skipRooms = null;
-  const forgetRooms = openPopup(() => { if (replay && skipRooms) skipRooms(); });
-  if (rooms.skipButton) skipRooms = () => rooms.skipButton.click();
+  let playing = true;
+  let forgetRooms = () => {};
+  const backInRooms = () => {
+    if (replay) rooms.back();
+    if (playing) forgetRooms = openPopup(backInRooms);
+  };
+  forgetRooms = openPopup(backInRooms);
   await rooms.play();
+  playing = false;
   forgetRooms();
   // The character maker opens underneath, then the tour fades away.
   done();

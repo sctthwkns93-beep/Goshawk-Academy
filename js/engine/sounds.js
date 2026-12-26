@@ -66,6 +66,10 @@ export function wakeSound() {
   audio();
 }
 
+// Holds every sound made here while the tour asks "Skip?", then carries on.
+export function pauseSounds() { if (ctx) ctx.suspend(); }
+export function resumeSounds() { if (ctx && enabled) ctx.resume(); }
+
 // ---------- Opening animation ----------
 // They follow the family sound setting only.
 

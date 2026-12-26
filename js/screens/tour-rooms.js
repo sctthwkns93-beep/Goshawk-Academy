@@ -4,6 +4,7 @@
 //
 // Also holds the tour's optional audio files: narration per line and background music, played only
 // if the files exist in audio/tour/ (see AUDIO in js/data/tour.js).
+import { askSkip } from './skip-ask.js';
 import { el } from '../ui.js';
 import { icon } from '../icons.js';
 import { createWorld } from '../world/engine.js';
@@ -78,6 +79,11 @@ export function createTourAudio() {
       voice.src = `${AUDIO.folder}${id}.mp3`;
       voice.play().catch(() => {});
     },
+    pause() { quiet(voice); quiet(music); },
+    resume() {
+      if (voice.currentTime > 0 && !voice.ended) voice.play().catch(() => {});
+      if (musicOn) music.play().catch(() => {});
+    },
     // Fades the music out over about a second, then stops everything.
     stop() {
       quiet(voice);
@@ -98,6 +104,9 @@ export function createTourAudio() {
 // prepareRooms() loads the pictures and puts the first room on screen (under the fly-through).
 // Then play() runs the stops and resolves when the tour has reached the end.
 // skippable: a Skip button and Back end it early (replays only). onSkip is called if so.
+const ZOOM_CLOSE = 1.8; // how much closer a focus stop goes
+const ZOOM_TIME = 1.1;  // seconds to zoom in, and to zoom out
+
 export async function prepareRooms({ audio, skippable = false, cave = true }) {
   const stops = STOPS.filter((s) => ROOMS[s.room] && s.seconds > 0 && (cave || !s.cave));
   if (!stops.length) throw new Error('No tour stops');
@@ -117,8 +126,19 @@ export async function prepareRooms({ audio, skippable = false, cave = true }) {
   let openId = null;    // the room on screen
   let tourSpots = [];   // copies of the room's spots, so a stop can show a spot's "!" without touching ROOMS
   const look = (stop, s) => {
-    const at = along(stop.path || [], s);
-    if (at && world) world.aim(at.x * TILE + TILE / 2, at.y * TILE + TILE / 2);
+    let at = along(stop.path || [], s);
+    if (!at || !world) return;
+    // focus: zoom in on one thing while it is talked about, then back out before the stop ends.
+    const f = stop.focus;
+    let close = 1;
+    if (f) {
+      const ease = (v) => { const c = Math.min(1, Math.max(0, v)); return c * c * (3 - 2 * c); };
+      const v = ease((s - (f.from ?? 0.3)) / ZOOM_TIME) * ease((stop.seconds - 0.2 - s) / ZOOM_TIME);
+      at = { x: at.x + (f.x - at.x) * v, y: at.y + (f.y - at.y) * v };
+      close = 1 + (ZOOM_CLOSE - 1) * v;
+    }
+    world.closeUp(close);
+    world.aim(at.x * TILE + TILE / 2, at.y * TILE + TILE / 2);
   };
   function openRoom(stop) {
     if (world) world.stop();
@@ -143,6 +163,7 @@ export async function prepareRooms({ audio, skippable = false, cave = true }) {
 
   let ended = false;
   let skipped = false;
+  let closeAsk = null; // set while "Skip?" is on screen, when the tour is held
   function close() {
     if (world) world.stop();
     world = null;
@@ -170,7 +191,14 @@ export async function prepareRooms({ audio, skippable = false, cave = true }) {
         caption.classList.remove('on');
         resolve(skipped);
       };
-      if (skip) skip.addEventListener('click', () => { skipped = true; end(); });
+      if (skip) skip.addEventListener('click', () => {
+        if (closeAsk || ended) return;
+        audio.pause();
+        closeAsk = askSkip(layer, 'Skip the video?', {
+          onSkip: () => { closeAsk = null; skipped = true; end(); },
+          onKeep: () => { closeAsk = null; audio.resume(); },
+        });
+      });
 
       function begin(i) {
         const stop = stops[i];
@@ -193,6 +221,7 @@ export async function prepareRooms({ audio, skippable = false, cave = true }) {
 
       function frame(now) {
         if (ended) return;
+        if (closeAsk) { last = now; requestAnimationFrame(frame); return; }
         if (last !== null) t += Math.min(0.05, (now - last) / 1000);
         last = now;
         if (window.__tourTest !== undefined) t = window.__tourTest;
@@ -224,5 +253,8 @@ export async function prepareRooms({ audio, skippable = false, cave = true }) {
     });
   }
 
-  return { play, close, skipButton: skip };
+  // Back: asks to skip, or closes the question if it is already up.
+  const back = () => { if (closeAsk) closeAsk(); else if (skip) skip.click(); };
+
+  return { play, close, back };
 }

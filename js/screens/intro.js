@@ -4,8 +4,9 @@
 // a camera sweep across the front (flyThrough below, settings in js/data/tour.js).
 // Pictures come from img/intro/ (tools/draw-school.py) and img/brand/crest.png.
 import { el, openPopup } from '../ui.js';
-import { playWhoosh, playDoors, loadWelcome, playWelcome } from '../engine/sounds.js';
+import { playWhoosh, playDoors, loadWelcome, playWelcome, pauseSounds, resumeSounds } from '../engine/sounds.js';
 import { dayState, worldHour } from '../world/daylight.js';
+import { askSkip } from './skip-ask.js';
 import { outsideLife } from '../world/outside-life.js';
 
 const SIZE = 480;                                  // the school picture is square
@@ -261,7 +262,7 @@ export function playIntro({ openSchool, crestBox = null, live = false }) {
 //   sounds: [{ at, sound }] with sound one of whoosh, whoosh_soft, doors.
 //   skippable: false means taps, keys and Back do nothing (first viewing of the tour).
 //   extras: elements laid over the picture (the tour's captions); onTime(t) is called every frame.
-export async function flyThrough({ openSchool, crestBox = null, time = TIME, path = null, sounds: soundList = null, skippable = true, extras = [], onTime = null, live = false }) {
+export async function flyThrough({ openSchool, crestBox = null, time = TIME, path = null, sounds: soundList = null, skippable = true, extras = [], onTime = null, live = false, confirmSkip = false }) {
   let art;
   // A slow connection never holds the child up: after a moment, go straight in.
   try { art = await Promise.race([loadIntro(), new Promise((_, no) => { setTimeout(no, 2500); })]); } catch { openSchool(); return; }
@@ -413,8 +414,26 @@ export async function flyThrough({ openSchool, crestBox = null, time = TIME, pat
       if (!over && stopWelcome) stopWelcome();
       finish();
     }
+    // The tour replay asks first, holding the picture and sound meanwhile.
+    let closeAsk = null;
+    let forget = () => {};
+    function wantSkip() {
+      if (over) return;
+      if (!confirmSkip) { skip(); return; }
+      if (closeAsk) return;
+      pauseSounds();
+      closeAsk = askSkip(box, 'Skip this part?', {
+        onSkip: () => { closeAsk = null; resumeSounds(); skip(); },
+        onKeep: () => { closeAsk = null; resumeSounds(); box.focus({ preventScroll: true }); },
+      });
+    }
+    // Back is used up each time it is pressed, so it is set up again.
+    function onBack() {
+      if (skippable && closeAsk) closeAsk(); else if (skippable) wantSkip();
+      if (!over) forget = openPopup(onBack);
+    }
     // Back skips, unless this viewing cannot be skipped (then Back does nothing).
-    const forget = openPopup(() => { if (skippable) skip(); });
+    forget = openPopup(onBack);
 
     async function finish() {
       if (over) return;
@@ -438,6 +457,7 @@ export async function flyThrough({ openSchool, crestBox = null, time = TIME, pat
     function frame(now) {
       if (over) return;
       // A slow frame pauses the animation for a moment instead of making it jump.
+      if (closeAsk) { last = now; requestAnimationFrame(frame); return; }
       if (last !== null) t += Math.min(0.05, (now - last) / 1000);
       last = now;
       if (window.__introTest !== undefined) t = window.__introTest;
@@ -451,9 +471,9 @@ export async function flyThrough({ openSchool, crestBox = null, time = TIME, pat
     }
 
     if (skippable) {
-      box.addEventListener('pointerdown', (e) => { e.preventDefault(); skip(); });
-      box.addEventListener('click', skip);
-      box.addEventListener('keydown', skip);
+      box.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!confirmSkip) skip(); });
+      box.addEventListener('click', wantSkip);
+      box.addEventListener('keydown', wantSkip);
     }
     if (skippable && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { if (welcomeDue) playWelcome(); finish(); }
     else requestAnimationFrame(frame);

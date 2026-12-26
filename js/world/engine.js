@@ -400,6 +400,9 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
   let running = true;
   let last = performance.now();
 
+  let basePixel = 1;
+  let closeBy = 1;
+
   function resize() {
     const rect = canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
@@ -415,6 +418,14 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     pixel = Math.max(1, Math.ceil(MIN_SCALE * dpr - 0.01), Math.round(back * dpr));
     canvas.width = Math.round(rect.width * dpr);
     canvas.height = Math.round(rect.height * dpr);
+    basePixel = pixel;
+    closeUp(closeBy);
+  }
+
+  // Tour mode: how much closer than usual the camera is (1 is usual).
+  function closeUp(k) {
+    closeBy = k;
+    pixel = basePixel * k;
     viewW = canvas.width / pixel;
     viewH = canvas.height / pixel;
   }
@@ -1791,6 +1802,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     isWalkable: walkable,
     // Tour mode: look at this place (world pixels). The camera stops at the room's edges as usual.
     aim(x, y) { walker.x = x; walker.y = y; walker.path = []; },
+    closeUp,
     npcs: () => npcs.debug(),
     // Dorm pets: feed or play (npcs.js care).
     care: (id, what) => npcs.care(id, what, walker),
