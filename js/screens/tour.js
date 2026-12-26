@@ -7,7 +7,7 @@
 // tour", a later part) adds a Skip button and lets a tap skip the fly-through.
 // If anything fails to load, it goes straight on (onDone), so a child never gets stuck.
 import { el, openPopup } from '../ui.js';
-import { playPage, playPop } from '../engine/sounds.js';
+import { playPage, playPop, wakeSound } from '../engine/sounds.js';
 import { loadIntro, flyThrough } from './intro.js';
 import { prepareRooms, createTourAudio } from './tour-rooms.js';
 import { LETTER, LINES, OUTSIDE, fill } from '../data/tour.js';
@@ -114,7 +114,7 @@ async function runTour(child, { replay, done }) {
 
   // 3. "Start school year": the letter fades leaving its crest, which the fly-through picks up from.
   // The tap also unlocks the optional narration and music (iPads need a tap first).
-  await new Promise((go) => { start.addEventListener('click', () => { audio.unlock(); go(); }, { once: true }); });
+  await new Promise((go) => { start.addEventListener('click', () => { audio.unlock(); wakeSound(); go(); }, { once: true }); });
   if (leaving) return;
   start.disabled = true;
   box.classList.add('go');

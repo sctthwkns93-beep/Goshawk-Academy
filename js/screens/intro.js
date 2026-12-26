@@ -27,7 +27,6 @@ const TIME = {
   crest: [0.15, 1.5],      // the crest rushes past
   hole: [0.45, 1.25],      // it opens in the middle
   clouds: [0.8, 2.4],      // near clouds part
-  welcome: 0.8,            // the head teacher's welcome starts, and carries on into the foyer
   tilt: [1.0, 2.5],        // the view drops from the sky to the school
   school: 1.9,             // the real school starts loading behind, during the calm wide shot
   swoop: [3.1, 4.7],       // down the path to the doors
@@ -253,7 +252,7 @@ export async function startBackdrop(canvas) {
 
 // live: the launch screen's moving background is showing, so the flight starts from that view.
 export function playIntro({ openSchool, crestBox = null, live = false }) {
-  return flyThrough({ openSchool, crestBox, live, welcome: true });
+  return flyThrough({ openSchool, crestBox, live });
 }
 
 // The fly-through itself. Options used by the intro tour:
@@ -262,7 +261,7 @@ export function playIntro({ openSchool, crestBox = null, live = false }) {
 //   sounds: [{ at, sound }] with sound one of whoosh, whoosh_soft, doors.
 //   skippable: false means taps, keys and Back do nothing (first viewing of the tour).
 //   extras: elements laid over the picture (the tour's captions); onTime(t) is called every frame.
-export async function flyThrough({ openSchool, crestBox = null, time = TIME, path = null, sounds: soundList = null, skippable = true, extras = [], onTime = null, live = false, welcome = false }) {
+export async function flyThrough({ openSchool, crestBox = null, time = TIME, path = null, sounds: soundList = null, skippable = true, extras = [], onTime = null, live = false }) {
   let art;
   // A slow connection never holds the child up: after a moment, go straight in.
   try { art = await Promise.race([loadIntro(), new Promise((_, no) => { setTimeout(no, 2500); })]); } catch { openSchool(); return; }
@@ -407,7 +406,7 @@ export async function flyThrough({ openSchool, crestBox = null, time = TIME, pat
         [time.doors[0], SOUNDS.doors],
       ];
     let stopWelcome = null;
-    let welcomeDue = welcome;
+    let welcomeDue = time.welcome !== undefined; // only the intro tour's times have it
     // A tap, key or Back cuts the welcome off; reaching the end of the flight does not.
     function skip() {
       welcomeDue = false;
@@ -456,7 +455,7 @@ export async function flyThrough({ openSchool, crestBox = null, time = TIME, pat
       box.addEventListener('click', skip);
       box.addEventListener('keydown', skip);
     }
-    if (skippable && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { if (welcome) playWelcome(); finish(); }
+    if (skippable && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { if (welcomeDue) playWelcome(); finish(); }
     else requestAnimationFrame(frame);
   });
 }
