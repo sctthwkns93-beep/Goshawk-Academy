@@ -3,6 +3,7 @@
 import { NUMBER_Y2_TOPICS } from './number-y2.js';
 import { TIMES_FRACTIONS_Y2_TOPICS } from './times-fractions-y2.js';
 import { MEASURE_Y2_TOPICS } from './measure-y2.js';
+import { SHAPE_DATA_Y2_TOPICS } from './shape-data-y2.js';
 import { NUMBER_TOPICS } from './number.js';
 import { FRACTION_TOPICS } from './fractions.js';
 import { MEASURE_TOPICS } from './measure.js';
@@ -35,11 +36,12 @@ export const TOPIC_START_LEVEL = 3;
 export const TOPIC_EXPECTED_LEVEL = 5;
 
 // Years still being built. They stay out of the app until every area is written, so a child
-// never sees half a year. Year 2 (started 26 Dec 2026) is hidden until all its Maths areas are in.
+// never sees half a year. Year 2 (started 26 Dec 2026) stays hidden after its Maths is finished,
+// until Scott says to switch the new lessons on all together.
 // When it is taken out here, take it out of HIDDEN_YEAR_GROUPS in js/config.js too.
 const HIDDEN_YEARS = [2];
 
-export const ALL_TOPICS = [...NUMBER_Y2_TOPICS, ...TIMES_FRACTIONS_Y2_TOPICS, ...MEASURE_Y2_TOPICS, ...NUMBER_TOPICS, ...NUMBER_Y6_TOPICS, ...FRACTION_TOPICS, ...FRACTION_Y6_TOPICS, ...MEASURE_TOPICS, ...MEASURE_Y6_TOPICS, ...SHAPE_TOPICS, ...DATA_TOPICS, ...SHAPE_DATA_Y6_TOPICS, ...RATIO_Y6_TOPICS].map((t) => ({ ...t, id: `maths.${t.key}` }));
+export const ALL_TOPICS = [...NUMBER_Y2_TOPICS, ...TIMES_FRACTIONS_Y2_TOPICS, ...MEASURE_Y2_TOPICS, ...SHAPE_DATA_Y2_TOPICS, ...NUMBER_TOPICS, ...NUMBER_Y6_TOPICS, ...FRACTION_TOPICS, ...FRACTION_Y6_TOPICS, ...MEASURE_TOPICS, ...MEASURE_Y6_TOPICS, ...SHAPE_TOPICS, ...DATA_TOPICS, ...SHAPE_DATA_Y6_TOPICS, ...RATIO_Y6_TOPICS].map((t) => ({ ...t, id: `maths.${t.key}` }));
 export const TOPICS = ALL_TOPICS.filter((t) => !HIDDEN_YEARS.includes(t.year));
 
 export const TOPIC_YEARS = [...new Set(TOPICS.map((t) => t.year))].sort();

@@ -551,3 +551,145 @@ export function coins(list, unit) {
   const w = Math.max(200, x - 2);
   return svg(w, 70, `<g transform="translate(${((w - (x - 2)) / 2).toFixed(1)},0)">${body}</g>`);
 }
+
+// ---------- Year 2 shapes and charts. All drawn wide and low, so the number keys stay big. ----------
+
+const WIDE = 380;
+const ring = (sides, r, cx, cy, turn = 0) => [...Array(sides).keys()].map((k) => {
+  const a = (k / sides) * 2 * Math.PI - Math.PI / 2 + turn;
+  return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+});
+const pts = (list) => list.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+const shapeOf = (list, fill = FILL) => `<polygon points="${pts(list)}" fill="${fill}" fill-opacity="0.45" stroke="${LINE}" stroke-width="3.5" stroke-linejoin="round"/>`;
+
+// A flat shape in the middle.
+export function flatShape(kind) {
+  const at = (list) => list.map(([x, y]) => [x + WIDE / 2, y + 65]);
+  const own = {
+    triangle: [[0, -52], [60, 48], [-60, 48]], triangle2: [[-60, -45], [60, 48], [-60, 48]], triangle3: [[30, -50], [75, 45], [-75, 30]],
+    square: [[-50, -50], [50, -50], [50, 50], [-50, 50]], rectangle: [[-85, -38], [85, -38], [85, 38], [-85, 38]], rectangle2: [[-32, -55], [32, -55], [32, 55], [-32, 55]],
+    house: [[0, -56], [55, -12], [55, 52], [-55, 52], [-55, -12]], lshape: [[-60, -52], [-10, -52], [-10, 5], [60, 5], [60, 52], [-60, 52]],
+  };
+  const c = WIDE / 2;
+  if (kind === 'circle') return svg(WIDE, 130, `<circle cx="${c}" cy="65" r="55" fill="${FILL}" fill-opacity="0.45" stroke="${LINE}" stroke-width="3.5"/>`);
+  const regular = { pentagon: [5, 0], hexagon: [6, 0], octagon: [8, Math.PI / 8] }[kind];
+  return svg(WIDE, 130, shapeOf(regular ? ring(regular[0], 57, c, kind === 'pentagon' ? 70 : 65, regular[1]) : at(own[kind])));
+}
+
+// A 3D shape. Edges at the back are dashed.
+export function solidShape(kind) {
+  const c = WIDE / 2;
+  const line = (list, dash) => `<polyline points="${pts(list)}" fill="none" stroke="${LINE}" stroke-width="${dash ? 2 : 3.5}" stroke-linejoin="round" stroke-linecap="round"${dash ? ' stroke-dasharray="6 5"' : ''}/>`;
+  if (kind === 'sphere') return svg(WIDE, 130, `<circle cx="${c}" cy="65" r="55" fill="${FILL}" fill-opacity="0.45" stroke="${LINE}" stroke-width="3.5"/><path d="M${c - 55},65 a55,16 0 0 0 110,0" fill="none" stroke="${LINE}" stroke-width="2.5"/><path d="M${c - 55},65 a55,16 0 0 1 110,0" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 5"/>`);
+  if (kind === 'cylinder') return svg(WIDE, 130, `<path d="M${c - 42},24 v82 a42,14 0 0 0 84,0 v-82" fill="${FILL}" fill-opacity="0.45" stroke="${LINE}" stroke-width="3.5"/><ellipse cx="${c}" cy="24" rx="42" ry="14" fill="${FILL}" fill-opacity="0.7" stroke="${LINE}" stroke-width="3.5"/><path d="M${c - 42},106 a42,14 0 0 1 84,0" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 5"/>`);
+  if (kind === 'cone') return svg(WIDE, 130, `<path d="M${c - 50},104 L${c},8 L${c + 50},104 a50,15 0 0 1 -100,0" fill="${FILL}" fill-opacity="0.45" stroke="${LINE}" stroke-width="3.5" stroke-linejoin="round"/><path d="M${c - 50},104 a50,15 0 0 1 100,0" fill="none" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 5"/>`);
+  if (kind === 'pyramid') {
+    const top = [c + 5, 8]; const a = [c - 65, 108]; const b = [c + 35, 118]; const d = [c + 72, 86]; const back = [c - 24, 78];
+    return svg(WIDE, 130, shapeOf([a, top, b]) + shapeOf([b, top, d], LINE).replace('fill-opacity="0.45"', 'fill-opacity="0.2"') + line([a, back, d], true) + line([top, back], true));
+  }
+  if (kind === 'prism') {
+    const f = [[c - 100, 112], [c - 60, 32], [c - 20, 112]]; const g = f.map(([x, y]) => [x + 110, y - 18]);
+    return svg(WIDE, 130, shapeOf([f[1], g[1], g[2], f[2]], LINE).replace('fill-opacity="0.45"', 'fill-opacity="0.2"') + shapeOf(f) + line([f[0], g[0], g[2]], true) + line([g[0], g[1]], true));
+  }
+  // Cube and cuboid.
+  const [w, h, dx, dy] = kind === 'cube' ? [78, 78, 32, 32] : [150, 58, 38, 38];
+  const x = c - (w + dx) / 2; const y = 65 + (h + dy) / 2 - h;
+  const p = (i, j, k) => [x + i * w + k * dx, y + j * h - k * dy];
+  return svg(WIDE, 130, shapeOf([p(0, 0, 0), p(1, 0, 0), p(1, 1, 0), p(0, 1, 0)]) + shapeOf([p(0, 0, 0), p(0, 0, 1), p(1, 0, 1), p(1, 0, 0)]).replace('0.45', '0.25')
+    + shapeOf([p(1, 0, 0), p(1, 0, 1), p(1, 1, 1), p(1, 1, 0)], LINE).replace('fill-opacity="0.45"', 'fill-opacity="0.2"')
+    + line([p(0, 1, 0), p(0, 1, 1), p(1, 1, 1)], true) + line([p(0, 1, 1), p(0, 0, 1)], true));
+}
+
+// Right halves, from the top middle to the bottom middle, x from 0 to 60 and y from -55 to 55.
+const HALVES = {
+  heart: [[0, -30], [14, -50], [34, -55], [54, -44], [60, -22], [50, 4], [28, 32], [0, 55]], house: [[0, -55], [55, -10], [42, -10], [42, 52], [0, 52]],
+  arrow: [[0, -55], [55, 0], [22, 0], [22, 52], [0, 52]], triangle: [[0, -52], [60, 48], [0, 48]],
+  tree: [[0, -55], [36, -15], [22, -15], [52, 28], [10, 28], [10, 54], [0, 54]], kite: [[0, -55], [45, -18], [0, 55]],
+  star: [[0, -55], [14, -18], [54, -16], [23, 8], [34, 48], [0, 25]], cup: [[0, -45], [55, -45], [45, 10], [12, 25], [12, 42], [36, 52], [0, 52]],
+  crown: [[0, -45], [20, 0], [55, -40], [48, 48], [0, 48]], butterfly: [[0, -22], [30, -55], [60, -40], [48, -4], [56, 34], [30, 52], [0, 22]],
+};
+const LOPSIDED = {
+  flag: [[-8, -55], [58, -32], [2, -10], [2, 55], [-8, 55]], boot: [[-30, -52], [8, -52], [8, 15], [55, 24], [55, 52], [-30, 52]], lshape: [[-45, -52], [-5, -52], [-5, 12], [45, 12], [45, 52], [-45, 52]],
+  lightning: [[10, -55], [-35, 8], [-4, 8], [-14, 55], [36, -14], [6, -14], [28, -55]], ramp: [[-60, 45], [60, -45], [60, 45]], fish: [[-62, 0], [-25, -36], [22, -10], [55, -38], [55, 38], [22, 10], [-25, 36]],
+};
+// A shape with a dashed line down it. off: the line is clearly away from the middle.
+export function foldShape(kind, off = false) {
+  const c = WIDE / 2;
+  const half = HALVES[kind];
+  const list = half ? [...half, ...[...half].reverse().filter(([x]) => x > 0).map(([x, y]) => [-x, y])] : LOPSIDED[kind];
+  const lx = c + (off ? 24 : 0);
+  return svg(WIDE, 134, `${shapeOf(list.map(([x, y]) => [x + c, y + 67]))}<line x1="${lx}" y1="3" x2="${lx}" y2="131" stroke="${TEXT}" stroke-width="3" stroke-dasharray="8 6"/>`);
+}
+
+// A row of small shapes with a gap at the end, for patterns.
+export function shapeRow(row) {
+  const s = Math.min(46, (WIDE - 10) / (row.length + 1));
+  const r = s * 0.38;
+  const x0 = (WIDE - s * (row.length + 1)) / 2;
+  let body = '';
+  const draw = {
+    circle: (x) => `<circle cx="${x.toFixed(1)}" cy="34" r="${r.toFixed(1)}" fill="${FILL}" stroke="${LINE}" stroke-width="2.5"/>`,
+    square: (x) => shapeOf([[x - r, 34 - r], [x + r, 34 - r], [x + r, 34 + r], [x - r, 34 + r]], '#4aa3df'),
+    triangle: (x) => shapeOf([[x, 34 - r * 1.1], [x + r * 1.15, 34 + r * 0.95], [x - r * 1.15, 34 + r * 0.95]], '#46b36b'),
+    star: (x) => shapeOf(ring(10, r * 1.2, x, 35).map(([px, py], i) => (i % 2 ? [x + (px - x) * 0.45, 35 + (py - 35) * 0.45] : [px, py])), '#f0b429'),
+    heart: (x) => { const k = r / 55; const h = HALVES.heart; return shapeOf([...h, ...[...h].reverse().filter(([a]) => a > 0).map(([a, b]) => [-a, b])].map(([a, b]) => [x + a * k, 34 + b * k]), '#d9508a'); },
+  };
+  row.forEach((kind, i) => { body += draw[kind](x0 + s * (i + 0.5)).replace('fill-opacity="0.45"', '').replace('stroke-width="3.5"', 'stroke-width="2.5"'); });
+  const x = x0 + s * (row.length + 0.5);
+  body += `<rect x="${(x - r).toFixed(1)}" y="${(34 - r).toFixed(1)}" width="${(r * 2).toFixed(1)}" height="${(r * 2).toFixed(1)}" rx="4" fill="none" stroke="${TEXT}" stroke-width="2" stroke-dasharray="5 4"/><text x="${x.toFixed(1)}" y="42" text-anchor="middle" font-size="22" font-weight="600" fill="${TEXT}">?</text>`;
+  return svg(WIDE, 68, body);
+}
+
+// A big arrow on a dial. way: 0 up, 1 right, 2 down, 3 left.
+export function turnArrow(way) {
+  const c = WIDE / 2;
+  return svg(WIDE, 130, `<circle cx="${c}" cy="65" r="60" fill="none" stroke="${LINE}" stroke-width="2.5"/><g transform="rotate(${way * 90} ${c} 65)"><path d="M${c},14 l26,32 h-15 v66 h-22 v-66 h-15 z" fill="${FILL}" stroke="${LINE}" stroke-width="3" stroke-linejoin="round"/></g>`);
+}
+
+const capital = (t) => t[0].toUpperCase() + t.slice(1);
+
+// A chart with a row for each name. kind: 'tally', 'number' or 'picture' (each circle is `each` children).
+export function dataRows(kind, names, list, each = 1) {
+  const h = 30;
+  const x1 = 100;
+  const picture = kind === 'picture';
+  const right = picture ? 262 : WIDE - 40;
+  let body = '';
+  names.forEach((name, i) => {
+    const y = 3 + i * h;
+    const mid = y + h / 2;
+    body += `<rect x="3" y="${y}" width="${x1 - 3}" height="${h}" fill="${FILL}" fill-opacity="0.25" stroke="${LINE}" stroke-width="2"/><rect x="${x1}" y="${y}" width="${right - x1}" height="${h}" fill="none" stroke="${LINE}" stroke-width="2"/><text x="12" y="${mid + 7}" font-size="20" font-weight="600" fill="${TEXT}">${capital(name)}</text>`;
+    if (kind === 'number') body += `<text x="${x1 + 22}" y="${mid + 8}" font-size="22" font-weight="600" fill="${TEXT}">${list[i]}</text>`;
+    if (kind === 'tally') {
+      for (let k = 0; k < list[i]; k += 1) {
+        const bundle = Math.floor(k / 5);
+        const x = x1 + 16 + bundle * 52;
+        body += k % 5 === 4 ? `<line x1="${x - 7}" y1="${mid + 9}" x2="${x + 31}" y2="${mid - 9}" stroke="${TEXT}" stroke-width="3" stroke-linecap="round"/>`
+          : `<line x1="${x + (k % 5) * 8}" y1="${mid - 10}" x2="${x + (k % 5) * 8}" y2="${mid + 10}" stroke="${TEXT}" stroke-width="3" stroke-linecap="round"/>`;
+      }
+    }
+    if (picture) {
+      const whole = Math.floor(list[i] / each);
+      for (let k = 0; k < whole; k += 1) body += `<circle cx="${x1 + 17 + k * 26}" cy="${mid}" r="10" fill="${FILL}" stroke="${LINE}" stroke-width="2"/>`;
+      if (list[i] % each) { const x = x1 + 17 + whole * 26; body += `<path d="M${x},${mid - 10} a10,10 0 0 0 0,20 z" fill="${FILL}" stroke="${LINE}" stroke-width="2"/>`; }
+    }
+  });
+  if (picture) body += `<circle cx="284" cy="${3 + (names.length * h) / 2}" r="10" fill="${FILL}" stroke="${LINE}" stroke-width="2"/><text x="301" y="${10 + (names.length * h) / 2}" font-size="21" font-weight="600" fill="${TEXT}">is ${each}</text>`;
+  return svg(WIDE, names.length * h + 6, body);
+}
+
+// A block graph: one block for each child, up to 6 high, with numbers up the side.
+export function blockGraph(names, list) {
+  const s = 17;
+  const base = 6 * s + 8;
+  const w = 84;
+  const x0 = (WIDE - names.length * w) / 2 + 14;
+  let body = '';
+  for (let v = 0; v <= 6; v += 1) body += `<line x1="${x0 - 6}" y1="${base - v * s}" x2="${x0 + names.length * w}" y2="${base - v * s}" stroke="${LINE}" stroke-width="${v ? 1 : 3}" stroke-opacity="${v ? 0.3 : 1}"/><text x="${x0 - 12}" y="${base - v * s + 5}" text-anchor="end" font-size="16" font-weight="600" fill="${TEXT}">${v}</text>`;
+  names.forEach((name, i) => {
+    const x = x0 + i * w + 21;
+    for (let k = 0; k < list[i]; k += 1) body += `<rect x="${x}" y="${base - (k + 1) * s}" width="42" height="${s}" fill="${FILL}" stroke="${LINE}" stroke-width="2"/>`;
+    body += `<text x="${x + 21}" y="${base + 19}" text-anchor="middle" font-size="18" font-weight="600" fill="${TEXT}">${capital(name)}</text>`;
+  });
+  return svg(WIDE, base + 26, body);
+}
