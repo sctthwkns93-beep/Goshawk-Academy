@@ -15,10 +15,15 @@ import { PROPS, TILE } from '../world/sprites.js';
 import { petPicture } from '../world/pet-pictures.js';
 import { PET_COLOURS, petColour } from '../world/pet-colours.js';
 import { createWorld } from '../world/engine.js';
-import { playTada, playCoins, playPop } from '../engine/sounds.js';
+import { playTada, playPop, playSplash, playFlap } from '../engine/sounds.js';
+import { flyStars, sparkleBurst, starsLand } from './shop-fun.js';
 
 // Where the window looks for each pet, in tiles (the cat and dog potter about near here).
 const PET_VIEW = { cat: { x: 27, y: 15 }, dog: { x: 24, y: 14 }, budgie: { x: 22.5, y: 12.5 }, fish: { x: 20, y: 12.5 }, guinea: { x: 31, y: 12.5 } };
+// A new cat or dog runs in from here, just out of the window's sight.
+const RUN_IN = { cat: { x: 21, y: 13 }, dog: { x: 18, y: 14 } };
+const ARRIVE_MS = 2000; // when a new pet has made its entrance (npcs.js, ENTER_MS)
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // A picture of a decoration, drawn from the room art just as it stands in the room.
 function decorPicture(item, images) {
@@ -80,6 +85,7 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
   let stars = cachedStars(child.id);
   let dorm = dormOf(child);
   let working = false; // buying or saving
+  let party = null; // what to celebrate next time the window is drawn: { pet: kind, name } or { bought, rare }
   let left = false;
   let wanted = spotId; // the spot the child asked to fill
   let sel = null; // the thing being tried: { pet } or { item, spot }
@@ -92,11 +98,42 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
   const has = (id) => Boolean(owned && owned.has(id));
   const placeOf = (itemId) => (Object.entries(dorm.spots).find(([, id]) => id === itemId) || [])[0] || null;
 
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- Celebrating ----------
+  // A new pet makes an entrance (the cat and dog run in, the budgie flies down, the fish drops in with
+  // a splash, the guinea pig comes out of its house), then confetti and a banner with its name. A new
+  // decoration gets confetti, twice as much for a rare one; one just moved gets sparkles.
+  function celebrate(joy, mine, at) {
+    const here = () => !left && world === mine;
+    const spot = { x: at.x - 1, y: at.y - 1, w: 2, h: 2 };
+    if (joy.pet) {
+      if (!calm && joy.pet === 'budgie') playFlap();
+      if (!calm && joy.pet === 'fish') setTimeout(() => { if (here()) playSplash(); }, 900);
+      setTimeout(() => {
+        if (!here()) return;
+        playTada();
+        mine.burst(spot);
+        sparkleBurst(frame);
+        const banner = el('div', { class: 'ds-welcome', role: 'status' }, `Welcome home, ${joy.name}!`);
+        frame.append(banner);
+        setTimeout(() => banner.remove(), 3600);
+      }, calm ? 0 : ARRIVE_MS);
+      return;
+    }
+    playTada();
+    sparkleBurst(frame);
+    if (!joy.bought) { mine.sparkle(spot); return; }
+    mine.burst(spot);
+    if (joy.rare) setTimeout(() => { if (here()) { mine.burst(spot); sparkleBurst(frame); } }, 500);
+  }
+
   // ---------- The window into the room ----------
   const view = el('canvas', { class: 'ds-view', role: 'img', 'aria-label': 'Your dorm' });
+  const frame = el('div', { class: 'ds-window' }, view);
   let world = null;
   const eye = { x: 0, y: 0, tx: 0, ty: 0, set: false };
-  function look() {
+  function look(joy = null) {
     let shown = dorm;
     let at;
     let outline = null;
@@ -119,11 +156,15 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
     if (world) world.stop();
     world = createWorld(view, images, {
       ...still, spots: [], daylight: false, twinkle: null, outlines: outline,
-      npcs: (still.npcs || []).map((n) => (sel.pet && n.species === sel.pet.kind && !n.place ? { ...n, wander: near } : n)),
+      npcs: (still.npcs || []).map((n) => {
+        if (!sel.pet || n.species !== sel.pet.kind) return n;
+        const enter = Boolean(joy && joy.pet && !calm);
+        return n.place ? { ...n, enter } : { ...n, wander: near, ...(enter ? { enter, from: RUN_IN[n.species] } : {}) };
+      }),
     }, { tour: true, zoom: view.clientWidth > 380 ? 2 : 1.5, entry: { x: Math.floor(at.x), y: Math.floor(at.y), dir: 'down' } });
     world.aim(eye.x, eye.y);
+    if (joy) celebrate(joy, world, at);
   }
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function glide() {
     if (left) return;
     if (!view.isConnected) { stop(); return; }
@@ -251,7 +292,8 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
     note.replaceChildren();
     try { await job(); } finally {
       working = false;
-      if (!left) { drawStars(); drawGrid(); drawSide(); look(); }
+      if (!left) { drawStars(); drawGrid(); drawSide(); look(party); }
+      party = null;
     }
   }
 
@@ -261,6 +303,7 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
     if (!yes) return;
     const id = sel.pet ? petShopId(sel.pet.kind) : decorShopId(sel.item.id);
     action.disabled = true;
+    const before = stars;
     try {
       stars = await buyItem(child.id, { id, price: thing.price });
     } catch (e) {
@@ -268,10 +311,12 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
       return;
     }
     owned.add(id);
-    playCoins();
-    drawStars();
+    flyStars(starChip, grid.querySelector('.wd-on'), before, stars);
+    await wait(starsLand());
+    if (left) return;
+    drawGrid();
     // Straight into the room.
-    if (sel.pet) await bringHome(); else await put(sel.item.id);
+    if (sel.pet) await bringHome(); else await put(sel.item.id, true);
   }
 
   async function keep(next) {
@@ -287,14 +332,15 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
     }
   }
 
-  async function put(itemId) {
-    if (await keep(placeItem(dorm, sel.spot, itemId))) { if (itemId) playTada(); else playPop(); }
+  async function put(itemId, bought = false) {
+    if (!await keep(placeItem(dorm, sel.spot, itemId))) return;
+    if (itemId) party = { bought, rare: Boolean(sel.item.rare) }; else playPop();
   }
 
   async function bringHome() {
     const pet = sel.pet;
     const name = await askPetName(pet, petPicture(pet.kind, images, colourOf(pet).id));
-    if (await keep(addPet(dorm, pet.kind, name, localDay(), colourOf(pet).id))) playTada();
+    if (await keep(addPet(dorm, pet.kind, name, localDay(), colourOf(pet).id))) party = { pet: pet.kind, name };
   }
 
   // ---------- Putting it together ----------
@@ -303,7 +349,7 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
     el('div', { class: 'wd-backdrop', style: backdrop ? `background-image:url(${backdrop})` : '' }),
     el('button', { class: 'icon-btn wd-back', 'aria-label': 'Back', onclick: () => leave(onDone) }, '‹'),
     el('div', { class: 'wd-wrap' },
-      el('div', { class: 'wd-left' }, badge, el('div', { class: 'ds-window' }, view), dots, plate, spotsBtn),
+      el('div', { class: 'wd-left' }, badge, frame, dots, plate, spotsBtn),
       el('div', { class: 'wd-panel' },
         el('div', { class: 'wd-head' }, el('h1', {}, 'Dorm shop'), starChip),
         tabs, grid, note,

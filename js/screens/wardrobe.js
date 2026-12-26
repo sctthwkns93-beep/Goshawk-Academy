@@ -16,7 +16,8 @@ import { applyTheme } from '../themes.js';
 import { saveAvatar, getOwnedItemIds } from '../data/avatar.js';
 import { cachedStars, getStarBalance, buyItem } from '../data/rewards.js';
 import { CATEGORIES, FREE_OUTFIT, price, isOwned, isRare, shopItem, styleName } from '../data/wardrobe.js';
-import { playTada, playCoins } from '../engine/sounds.js';
+import { playTada } from '../engine/sounds.js';
+import { flyStars, sparkleBurst, starsLand } from './shop-fun.js';
 import { characterOf, characterSheets, characterPreview, partColour } from '../world/character.js';
 import { accentOf, accentShades, drawRod } from '../data/accent.js';
 import { checkBadges } from '../data/badge-check.js';
@@ -101,36 +102,7 @@ export function showWardrobe(child, { first = false, backdrop = null, onDone, on
     if (still) return;
     [0, 1, 2, 3, 0, 1, 2, 3].forEach((d, i) => setTimeout(() => { turn = d; }, i * 70));
     setTimeout(() => { turn = 3; }, 600);
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      const s = el('span', { class: 'wd-burst', style: `--dx:${Math.round(Math.cos(a) * 120)}px;--dy:${Math.round(Math.sin(a) * 140)}px;animation-delay:${(i % 3) * 40}ms` }, i % 2 ? '✦' : '★');
-      mirror.append(s);
-      setTimeout(() => s.remove(), 1000);
-    }
-  }
-
-  // Buy moment: stars fly from the star counter into the item while the counter ticks down.
-  function flyStars(target, from, to) {
-    playCoins();
-    const steps = 12;
-    for (let i = 1; i <= steps; i++) setTimeout(() => { starChip.lastChild.textContent = String(Math.round(from + ((to - from) * i) / steps)); }, i * 50);
-    if (still || !target) return;
-    const a = starChip.getBoundingClientRect();
-    const b = target.getBoundingClientRect();
-    for (let i = 0; i < 7; i++) {
-      const s = el('span', { class: 'wd-fly' }, icon('star'));
-      s.style.left = `${a.left + a.width / 2 - 12}px`;
-      s.style.top = `${a.top + a.height / 2 - 12}px`;
-      document.body.append(s);
-      const dx = b.left + b.width / 2 - (a.left + a.width / 2);
-      const dy = b.top + b.height / 2 - (a.top + a.height / 2);
-      const bend = (i - 3) * 18;
-      s.animate([
-        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-        { transform: `translate(${dx / 2 + bend}px, ${dy / 2 - 60}px) scale(1.3)`, opacity: 1 },
-        { transform: `translate(${dx}px, ${dy}px) scale(0.5)`, opacity: 0.2 },
-      ], { duration: 650, delay: i * 60, easing: 'ease-in', fill: 'forwards' }).onfinish = () => s.remove();
-    }
+    sparkleBurst(mirror);
   }
 
   const loop = (t) => {
@@ -261,8 +233,8 @@ export function showWardrobe(child, { first = false, backdrop = null, onDone, on
       stars = await buyItem(child.id, shopItem(cat.key, style));
       owned.add(shopItem(cat.key, style).id);
       wearing = keepable(trying);
-      flyStars(grid.querySelector('.wd-on'), before, stars);
-      setTimeout(() => { drawGrid(); drawSide(); celebrate(); }, still ? 0 : 800);
+      flyStars(starChip, grid.querySelector('.wd-on'), before, stars);
+      setTimeout(() => { drawGrid(); drawSide(); celebrate(); }, starsLand());
     } catch (e) {
       note.replaceChildren(message(e && e.message === 'not_enough' ? 'Not enough stars yet.' : 'Could not buy it. Check the internet connection.'));
     }
