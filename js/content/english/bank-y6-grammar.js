@@ -38,7 +38,7 @@ C|Which word often comes before the doer in a passive sentence?|by|with#from#to|
 W|Tap the word that shows who did the action.|The trophy was won by *Priya.*|Priya did the winning.
 C|Choose the active: The song was sung by the choir.|The choir sang the song.|The song is sung by the choir.#The song was being sung.#The choir was sung.|The choir does the singing.
 C|Complete the passive: The letters ___ posted yesterday.|were|was#did#have|Letters is plural, so were.
-C|Which sentence does not tell us who did the action?|My bike was stolen.|A thief stole my bike.#My bike was stolen by a thief.#Someone stole my bike.|The passive can leave out the doer.
+C|Which sentence does not tell us who did the action?|My bike was stolen.|A thief stole my bike.#My bike was stolen by a thief.#My brother stole my bike.|The passive can leave out the doer.
 C|Which is the passive of "A storm damaged the roof"?|The roof was damaged by a storm.|The roof damaged a storm.#A storm was damaging the roof.#The storm has damaged the roof.|The roof is now the subject.
 W|Tap the subject of this passive sentence.|The *cake* was eaten by my brother.|The cake is the subject, though it did nothing.
 F|A passive sentence uses a form of "be" with a verb such as broken, taken or made.|true|For example, was taken.

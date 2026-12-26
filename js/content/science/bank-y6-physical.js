@@ -98,7 +98,7 @@ C|Which travels faster?|light|sound#a jet plane#a racing car|Light is faster tha
 C|Which surface reflects light most clearly?|a smooth mirror|rough bark#a wool jumper#a sandy path|Smooth, shiny surfaces reflect well.
 F|A dull surface scatters light in many directions.|true|So you do not see a clear reflection.
 C|Why do cyclists wear reflective strips?|to bounce light back to drivers|to make their own light#to keep warm#to go faster|Reflective material shines in headlights.
-C|Which would you see first: lightning or its thunder?|the lightning|the thunder#both at once#neither one|Light travels much faster than sound.
+C|In a storm, which would you notice first: lightning or its thunder?|the lightning|the thunder#both at once#neither one|Light travels much faster than sound.
 C|What happens to light from a torch in a dark room?|it travels out in straight beams|it floats around like a balloon#it sticks to the air#it becomes heavier|Beams spread out in straight lines.
 ` },
 
