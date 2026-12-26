@@ -31,6 +31,7 @@ export const SHEETS = {
   statue: 'img/world/goshawk-statue.png',
   // The house points jar at every fill level (tools/bake-jar.py).
   jar: 'img/world/house-jar.png',
+  rug: 'img/world/hall-rug.png',
 };
 
 // Floors: a block of tiles on the room sheet, repeated across the room.
@@ -342,6 +343,8 @@ export const PROPS = {
   goshawk_statue: { sheet: 'statue', sx: 0, sy: 0, sw: 94, sh: 95, w: 70, h: 71, block: [2, 1], blockX: 2, light: { x: 35, y: 30, r: 56, soft: 0.35 } },
   // The house points jar, by how full it is, from Scott's picture (tools/bake-jar.py).
   ...Object.fromEntries(Array.from({ length: 11 }, (_, n) => [`house_jar_${n}`, { sheet: 'jar', sx: n * 120, sy: 0, sw: 120, sh: 200, w: 30, h: 50, block: [2, 1] }])),
+  // The hall's foyer rug, cut from Scott's repainted hall (tools/bake-rug.py).
+  rug_hall: { sheet: 'rug', sx: 0, sy: 0, sw: 240, sh: 152, w: 60, h: 38, block: [0, 0], layer: 'floor' },
   // Drawn in code (see CUSTOM below), not from the pack.
   cone: { sheet: 'custom', sx: 0, sy: 0, w: 12, h: 14, block: [1, 1] },
 };

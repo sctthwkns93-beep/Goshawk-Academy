@@ -114,7 +114,7 @@ export const ATRIUM = {
     // Bottom right alcove (x 29 to 33, y 20 to 22): kept empty for something new later.
     { name: 'portal', x: 9, y: 20 },
     // Entrance foyer.
-    { name: 'rug_gold', x: 19, y: 20 },
+    { name: 'rug_hall', x: 19, y: 20, oy: 1 },
     { name: 'sofa_grey_r', x: 15, y: 20 },
     { name: 'sofa_grey_l', x: 25, y: 20 },
     { name: 'plant', x: 15, y: 23 },
