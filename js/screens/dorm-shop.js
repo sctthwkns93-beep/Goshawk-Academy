@@ -10,7 +10,7 @@ import { applyTheme } from '../themes.js';
 import { getOwnedItemIds } from '../data/avatar.js';
 import { cachedStars, getStarBalance, buyItem } from '../data/rewards.js';
 import { localDay } from '../data/progress.js';
-import { DECOR, SHOP_TABS, decorItem, decorShopId, dormOf, placeItem, saveDorm, PETS, petShopId, petsOf, cleanPetName, addPet, furnish } from '../data/dorm.js';
+import { DECOR, SHOP_TABS, decorSpots, decorItem, decorShopId, dormOf, placeItem, saveDorm, PETS, petShopId, petsOf, cleanPetName, addPet, furnish } from '../data/dorm.js';
 import { PROPS, TILE } from '../world/sprites.js';
 import { petPicture } from '../world/pet-pictures.js';
 import { createWorld } from '../world/engine.js';
@@ -102,7 +102,7 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
       shown = placeItem(dorm, sel.spot, sel.item.id);
       const s = spotOf(sel.spot);
       at = { x: s.x + s.w / 2, y: s.y + s.h / 2 };
-      if (dorm.spots[sel.spot] !== sel.item.id) outline = [s];
+      if (dorm.spots[sel.spot] !== sel.item.id) outline = decorSpots(room).filter((d) => d.id === s.id);
     }
     eye.tx = at.x * TILE;
     eye.ty = at.y * TILE;

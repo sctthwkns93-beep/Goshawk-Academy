@@ -14,11 +14,11 @@ const BEANBAG = ['beanbag', 'beanbag_2'];
 // props drawn for it. Prop x and y are tiles from the spot's top left; ox and oy nudge in pixels.
 export const DECOR = [
   // Wall pictures and the clock (its rim takes the theme colour).
-  { id: 'frame_monster', name: 'Monster picture', price: 50, spots: WALL, props: [{ name: 'dorm_frame_a', x: 0, y: 0, ox: 8, oy: 1 }] },
-  { id: 'frame_smiley', name: 'Smiley picture', price: 50, spots: WALL, props: [{ name: 'dorm_frame_b', x: 0, y: 0, ox: 8, oy: 1 }] },
-  { id: 'frame_butterfly', name: 'Butterfly frame', price: 50, spots: WALL, props: [{ name: 'frame_butterfly', x: 0, y: 0, oy: -10 }] },
-  { id: 'frame_beetle', name: 'Beetle frame', price: 50, spots: WALL, props: [{ name: 'frame_beetle', x: 0, y: 0, oy: -10 }] },
-  { id: 'wall_clock', name: 'Wall clock', price: 100, spots: WALL, props: [{ name: 'clock_wall', x: 0, y: 0, ox: 8, oy: 2 }] },
+  { id: 'frame_monster', name: 'Monster picture', price: 50, spots: WALL, props: [{ name: 'dorm_frame_a', x: 0, y: 0, ox: 8 }] },
+  { id: 'frame_smiley', name: 'Smiley picture', price: 50, spots: WALL, props: [{ name: 'dorm_frame_b', x: 0, y: 0, ox: 8 }] },
+  { id: 'frame_butterfly', name: 'Butterfly frame', price: 50, spots: WALL, props: [{ name: 'frame_butterfly', x: 0, y: 0 }] },
+  { id: 'frame_beetle', name: 'Beetle frame', price: 50, spots: WALL, props: [{ name: 'frame_beetle', x: 0, y: 0 }] },
+  { id: 'wall_clock', name: 'Wall clock', price: 100, spots: WALL, props: [{ name: 'clock_wall', x: 0, y: 0, ox: 8 }] },
   // Furniture.
   { id: 'desk', name: 'Desk with lamp', price: 200, spots: ['desk'], props: [
     { name: 'dorm_desk', x: 0, y: 0, oy: 1 },
@@ -38,7 +38,7 @@ export const DECOR = [
   { id: 'pet_palace', name: 'Gold pet palace', price: 500, rare: true, spots: ['palace'], props: [{ name: 'pet_palace', x: 0, y: 0 }] },
   // Streak rewards: never sold, given at streak day 7 and day 30 (js/data/daily.js). Hidden in the
   // shop until owned.
-  { id: 'streak_flame', name: 'Streak flame picture', price: 0, streak: true, spots: WALL, props: [{ name: 'streak_flame_pic', x: 0, y: 0, ox: 4, oy: -10 }] },
+  { id: 'streak_flame', name: 'Streak flame picture', price: 0, streak: true, spots: WALL, props: [{ name: 'streak_flame_pic', x: 0, y: 0, ox: 4 }] },
   { id: 'streak_lamp', name: 'Golden flame lamp', price: 0, streak: true, spots: ['lamp'], props: [{ name: 'streak_lamp', x: 0, y: 0 }] },
 ];
 
@@ -56,7 +56,9 @@ const BY_ID = Object.fromEntries(DECOR.map((d) => [d.id, d]));
 export const decorItem = (id) => BY_ID[id] || null;
 export const decorShopId = (id) => `dorm_item_${id}`;
 // Spots nothing in the shop fits yet are left out, so Decorate mode never outlines an empty choice.
-export const decorSpots = (room) => (room.decor || []).filter((s) => DECOR.some((d) => d.spots.includes(s.id)));
+// A wall spot's outline goes round the middle of the wall, where its picture hangs.
+export const decorSpots = (room) => (room.decor || []).filter((s) => DECOR.some((d) => d.spots.includes(s.id)))
+  .map((s) => (s.kind === 'wall' ? { ...s, y: s.y + 0.5, h: 1.3 } : s));
 
 // The child's saved dorm, always with a spots object. Unknown items are ignored.
 export function dormOf(child) {
@@ -72,7 +74,7 @@ export function placedProps(decorSpots, dorm) {
   for (const s of decorSpots || []) {
     const item = BY_ID[dorm.spots[s.id]];
     if (!item) continue;
-    for (const p of item.props) out.push({ ...p, x: s.x + p.x, y: s.y + p.y });
+    for (const p of item.props) out.push({ ...p, x: s.x + p.x, y: s.y + p.y, ...(s.kind === 'wall' ? { hang: s.y } : {}) });
   }
   return out;
 }

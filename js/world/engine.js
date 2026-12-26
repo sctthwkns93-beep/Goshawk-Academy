@@ -30,6 +30,7 @@ const DRAG_PIXELS = 10;
 const HOLD_MS = 180;
 const TAP_MS = 400;
 const REACHED = 7; // world pixels: close enough to the finger to stand still
+const WALL_MIDDLE = 18.5; // pixels from the top of a two tile wall to the middle of its plain part
 const BODY = 5; // half the width of the character's feet, for brushing past furniture
 
 // Door name tags show within TAG_NEAR tiles and fade out by TAG_FAR tiles.
@@ -88,7 +89,9 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       // Pixel position: centred on its tiles, sitting on the bottom tile.
       // ox and oy nudge a prop by pixels from its tile position (optional).
       px: p.x * TILE + Math.floor((tw * TILE - def.w) / 2) + (p.ox || 0),
-      py: p.y * TILE + (th * TILE - def.h) + (p.oy || 0),
+      // hang: the top row of a two tile wall. The picture is centred on it, between the ceiling trim
+      // and the skirting board, whatever its size (y and oy are then not used).
+      py: p.hang !== undefined ? Math.round(p.hang * TILE + WALL_MIDDLE - def.h / 2) : p.y * TILE + (th * TILE - def.h) + (p.oy || 0),
       // sort: optional pixels to draw it later than its tile says (a trophy inside its glass case).
       sortY: (p.y + th) * TILE + (p.sort || def.sort || 0),
     };
