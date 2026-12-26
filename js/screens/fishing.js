@@ -18,6 +18,10 @@ import { tintImages } from '../world/accent-tint.js';
 import { localDay } from '../data/progress.js';
 import { getFishingFinds, readFishRecords, noteCatch, readRounds, mostFish, biggestFish, biggest, FISHING_ACTIVITY } from '../data/fishing.js';
 import { openAlbumFor } from './album.js';
+import { openTackleBox } from './tackle-box.js';
+import { chosenTackle } from '../data/tackle.js';
+import { getOwnedItemIds } from '../data/avatar.js';
+import { tackleItem, tackleSprite } from '../content/tackle.js';
 import { FISHING, pickCatch, withArticle, newReel, stepReel, reelLevelOf } from '../content/fishing.js';
 import { FISH, SUPPLIES, fishSprite, supplySprite, spriteUrl } from '../content/fishing-art.js';
 
@@ -69,13 +73,15 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
   const loading = showLoading(onExit);
   let images, pack;
   let family, rounds; // rounds: null when they could not be read (offline): no leaderboard, the game still runs
+  let owned = null; // ids of everything bought, or null when it could not be read (free tackle only)
   let recordsKnown = false; // false when the earlier catches could not be read (offline)
   try {
     let saved;
     let look;
     let past;
-    [images, pack, saved, look, past] = await Promise.all([loadImages(), loadImage(PACK_SHEET), getFishingFinds(child.id),
-      characterSheets(characterOf(child)).catch(() => null), records ? Promise.resolve(records) : readFishRecords(child.id).catch(() => null)]);
+    [images, pack, saved, look, past, owned] = await Promise.all([loadImages(), loadImage(PACK_SHEET), getFishingFinds(child.id),
+      characterSheets(characterOf(child)).catch(() => null), records ? Promise.resolve(records) : readFishRecords(child.id).catch(() => null),
+      getOwnedItemIds(child.id).catch(() => null)]);
     recordsKnown = !!past;
     records = past || new Map(); // kept between rounds so the album is up to date without asking again
     if (look) images = { ...images, idle: look.idle, run: look.run };
@@ -92,6 +98,11 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
   const mine = rounds ? rounds.filter((r) => r.childId === child.id) : [];
   const best = mostFish(mine);
   const weekBest = rounds ? mostFish(thisWeek(rounds)) : null;
+
+  // The rod and bait in use (changed in the Tackle box before a go).
+  const tackle = chosenTackle(child.id, owned || new Set());
+  const rod = () => tackleItem('rod', tackle.rod);
+  const bait = () => tackleItem('bait', tackle.bait);
 
   // ---- State ----
   // intro, ready, casting, waiting, bite, reel, result, popup
@@ -162,7 +173,15 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
     best: best ? `Your most in one go: ${best.fish} fish` : null,
     start: 'Start fishing', onStart: begin, openBoard: () => showBoard(),
   });
-  intro.querySelector('.arcade-start').after(el('button', { class: 'btn btn-ghost fishing-album-btn', onclick: () => openAlbum() }, 'Album'));
+  // Two buttons under Start: the Tackle box (showing the rod and bait in use) and the album.
+  const tackleBtn = el('button', { class: 'btn btn-ghost', onclick: () => openTackleBox(child, { owned, chosen: tackle, onClose: showTackle }) });
+  function showTackle() {
+    const pic = (kind, t) => el('img', { alt: '', src: spriteUrl(tackleSprite(kind, t), 3) });
+    tackleBtn.replaceChildren(pic('rod', rod()), pic('bait', bait()), 'Tackle box');
+  }
+  showTackle();
+  intro.querySelector('.arcade-start').after(el('div', { class: 'fishing-intro-row' },
+    tackleBtn, el('button', { class: 'btn btn-ghost', onclick: () => openAlbum() }, 'Album')));
 
   const stage = el('div', { class: 'fishing-stage' }, canvas, castBtn, intro);
   const node = backTo(el('div', { class: 'screen activity fishing' },
@@ -216,8 +235,8 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
   function cast() {
     casts += 1;
     target = { x: rand(0.15, 0.6), y: rand(0.22, 0.78) }; // left of the reel bar
-    pending = pickCatch(found, rng, S);
-    waitMs = rand(S.waitMs[0], S.waitMs[1]);
+    pending = pickCatch(found, rng, { ...S, rareBoost: bait().rare || 1 });
+    waitMs = rand(S.waitMs[0], S.waitMs[1]) * (bait().wait || 1);
     const f = floatPos();
     const fromLeft = f.x > lw / 2;
     // The fish that will bite: it swims in from the nearer side while the child waits.
@@ -235,7 +254,7 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
   // Hooked: the reel bar appears and the fight begins.
   function startReel() {
     visitor = null;
-    reel = newReel(reelLevelOf(pending));
+    reel = newReel(reelLevelOf(pending), Math.random, rod());
     setState('reel');
     castBtn.textContent = 'Hold to reel';
     say(pending.kind === 'supply' ? 'Something heavy! Hold to reel it in' : 'Hold to lift the bar. Keep the fish inside it!');
@@ -585,9 +604,10 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
     const px = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); };
     const x0 = cx + 5, y0 = feetY - 8;
     const n = 26;
+    const [main, light] = rod().rod;
     for (let i = 0; i <= n; i++) {
       const t = i / n;
-      px(x0 + (tip.x - x0) * t, y0 + (tip.y - y0) * t, t < 0.3 ? handle : '#7a5230');
+      px(x0 + (tip.x - x0) * t, y0 + (tip.y - y0) * t, t < 0.3 ? handle : rod().id !== 'willow' && i % 5 === 0 ? light : main);
     }
     px(tip.x, tip.y - 1, '#c8c8d0');
   }
@@ -718,7 +738,7 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
       levels: {},
       // catches: every fish caught with its length, for the album and records.
       details: { casts, fish: caught.filter((c) => c.kind === 'fish').length, supplies: supplies.length, found: supplies,
-        escaped: misses, catches: catches(), stars },
+        escaped: misses, catches: catches(), stars, rod: tackle.rod, bait: tackle.bait },
       fishingFinds: supplies.map((id) => ({ itemId: id, foundAt: foundAt[id] })),
     });
   }

@@ -58,11 +58,13 @@ const BOUNCE = 0.35; // a small bounce off the bottom
 
 const fishWeight = (id) => (FISH_INFO[id] ? FISH_INFO[id].weight : 1);
 
-function weightedFish(rng) {
-  const total = FISH.reduce((sum, f) => sum + fishWeight(f.id), 0);
+// rareBoost: how many times likelier the rare fish are (the shiny lure, js/content/tackle.js).
+function weightedFish(rng, rareBoost = 1) {
+  const weight = (f) => fishWeight(f.id) * (f.rare ? rareBoost : 1);
+  const total = FISH.reduce((sum, f) => sum + weight(f), 0);
   let n = rng() * total;
   for (const f of FISH) {
-    n -= fishWeight(f.id);
+    n -= weight(f);
     if (n < 0) return f;
   }
   return FISH[0];
@@ -81,16 +83,18 @@ export function pickCatch(found, rng = Math.random, settings = FISHING) {
     const supply = SUPPLIES[Math.floor(rng() * SUPPLIES.length)];
     return { kind: 'supply', supply, isNew: !found.has(supply.id) };
   }
-  const fish = weightedFish(rng);
+  const fish = weightedFish(rng, settings.rareBoost);
   return { kind: 'fish', fish, cm: fishLength(fish.id, rng) };
 }
 
 // The reel bar level for a catch: 1 to 4 for fish, 'supply' for a school supply.
 export const reelLevelOf = (got) => (got.kind === 'supply' ? 'supply' : (FISH_INFO[got.fish.id] || { level: 1 }).level);
 
-// A fresh reel bar for one catch.
-export function newReel(level, rng = Math.random) {
-  const L = REEL_LEVELS[level] || REEL_LEVELS[1];
+// A fresh reel bar for one catch. rod: from js/content/tackle.js, a better one has a bigger green bar
+// (zone) and may empty the meter more slowly (drain).
+export function newReel(level, rng = Math.random, rod = {}) {
+  const base = REEL_LEVELS[level] || REEL_LEVELS[1];
+  const L = { ...base, zone: base.zone * (rod.zone || 1), drain: base.drain * (rod.drain || 1) };
   return { L, zy: 0, zv: 0, fy: L.sink ? 0.6 : 0.5, ty: L.sink ? 0.06 : 0.5, next: 600, t: 0, progress: 0.35, inside: false, rng };
 }
 
