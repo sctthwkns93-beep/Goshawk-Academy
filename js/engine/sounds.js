@@ -93,6 +93,44 @@ export function playWhoosh({ length = 1.3, volume = 0.1 } = {}) {
   src.start(t);
 }
 
+// The head teacher's welcome (a recording). Fetched with the fly-through pictures, then played
+// through the same audio as the other sounds, so the Play tap has already unlocked it on iPads.
+const WELCOME = 'audio/intro/welcome.mp3';
+let welcomeData = null;
+
+export function loadWelcome() {
+  welcomeData = welcomeData || fetch(WELCOME)
+    .then((r) => { if (!r.ok) throw new Error('No welcome recording'); return r.arrayBuffer(); })
+    .catch(() => { welcomeData = null; return null; });
+  return welcomeData;
+}
+
+// Returns a function that stops it. Stays silent if sound is off or the file cannot load.
+export function playWelcome() {
+  let stopped = false;
+  let src = null;
+  const a = audio();
+  if (a) {
+    const asked = Date.now();
+    loadWelcome()
+      // decodeAudioData empties what it is given, so it gets a copy.
+      .then((data) => data && new Promise((ok, no) => { a.decodeAudioData(data.slice(0), ok, no); }))
+      .then((buffer) => {
+        // Too late is worse than not at all.
+        if (!buffer || stopped || Date.now() - asked > 3000) return;
+        src = a.createBufferSource();
+        src.buffer = buffer;
+        src.connect(a.destination);
+        src.start();
+      })
+      .catch(() => {});
+  }
+  return () => {
+    stopped = true;
+    if (src) { try { src.stop(); } catch { /* already finished */ } }
+  };
+}
+
 // The front doors: a soft slide, then a warm three note chime.
 export function playDoors() {
   const a = audio();
