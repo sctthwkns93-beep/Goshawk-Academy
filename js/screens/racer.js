@@ -297,7 +297,7 @@ async function playRacerNow(child, { onExit, rng = Math.random }) {
     const weekBest = bestRace(weekRaces);
     const isNew = !best || finishMs < best.ms;
     const topWeek = !weekBest || finishMs < weekBest.ms;
-    const stars = arcadeStars({ isNew, topWeek, earnedToday: races ? starsToday(races, child.id) : 0 });
+    const stars = arcadeStars({ isNew, topWeek, earnedToday: races ? starsToday(races, child.id) : null });
     const saving = saveRace(true, place, stars);
     if (races) races.push({ childId: child.id, ms: finishMs, splits: me.splits.slice(), at: startedAt.toISOString(), stars });
     setTimeout(() => { if (!over) showEnd({ place, saving, stars, isNew, topWeek }); }, 1400);

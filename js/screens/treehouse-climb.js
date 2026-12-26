@@ -159,7 +159,7 @@ async function playClimbNow(child, { onExit }) {
     const score = metres(d.best);
     const isNew = score > 0 && (!best || score > best.score);
     const topWeek = score > 0 && (!weekBest || score > weekBest.score);
-    const earnedToday = all ? starsToday(all, child.id) : 0;
+    const earnedToday = all ? starsToday(all, child.id) : null;
     const stars = score > 0 ? arcadeStars({ isNew, topWeek, earnedToday }) : 0;
     const saving = save(true, stars);
     if (all) all.push({ childId: child.id, score, at: startedAt.toISOString(), stars });

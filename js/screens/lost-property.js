@@ -193,7 +193,7 @@ async function playLostNow(child, { onExit }) {
     const weekBest = weekBestOn(level);
     const topWeek = !weekBest || ms < weekBest.ms;
     // At most 3 stars a day from the whole game, not from each level (Scott, 25 Dec 2026).
-    const stars = arcadeStars({ isNew, topWeek, earnedToday: all ? starsToday(all, child.id) : 0 });
+    const stars = arcadeStars({ isNew, topWeek, earnedToday: all ? starsToday(all, child.id) : null });
     const saving = save(true, stars);
     if (all) all.push({ childId: child.id, level: level.key, ms, at: startedAt.toISOString(), stars });
     const top = all && topWeek && family.length > 1;

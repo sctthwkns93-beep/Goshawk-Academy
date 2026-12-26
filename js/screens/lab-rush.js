@@ -258,7 +258,7 @@ async function playLabRushNow(child, { onExit, rng = Math.random }) {
     const isNew = !best || score > best.score;
     const topWeek = score > 0 && (!weekBest || score > weekBest.score);
     // Nothing for a go with no points, so leaving it running never earns stars.
-    const stars = score > 0 ? arcadeStars({ isNew, topWeek, earnedToday: goes ? starsToday(goes, child.id) : 0 }) : 0;
+    const stars = score > 0 ? arcadeStars({ isNew, topWeek, earnedToday: goes ? starsToday(goes, child.id) : null }) : 0;
     const saving = save(true, stars);
     if (goes) goes.push({ childId: child.id, score, at: startedAt.toISOString(), stars });
     showGameEnd({

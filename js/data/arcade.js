@@ -53,7 +53,10 @@ export function leaderboard(children, goes, pickBest) {
 // Stars for a finished go (Scott, 21 Dec 2026): 1 for finishing, 2 for a new personal best, 3 for
 // the best in the family this week. Each game has its own cap of this many a day.
 export const ARCADE_STARS_A_DAY = 3;
+// earnedToday null: saved goes could not be read (connection dropped), so the cap cannot be checked
+// and a go earns 1 star (Scott, 26 Dec 2026).
 export function arcadeStars({ isNew, topWeek, earnedToday }) {
+  if (earnedToday === null) return 1;
   const stars = topWeek ? 3 : isNew ? 2 : 1;
   return Math.max(0, Math.min(stars, ARCADE_STARS_A_DAY - earnedToday));
 }

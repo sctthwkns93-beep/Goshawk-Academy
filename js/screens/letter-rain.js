@@ -240,7 +240,7 @@ async function playLetterRainNow(child, { onExit, rng = Math.random }) {
     const isNew = !best || total > best.score;
     const topWeek = total > 0 && (!weekBest || total > weekBest.score);
     // Nothing for a go with no points, so leaving it running never earns stars.
-    const stars = total > 0 ? arcadeStars({ isNew, topWeek, earnedToday: goes ? starsToday(goes, child.id) : 0 }) : 0;
+    const stars = total > 0 ? arcadeStars({ isNew, topWeek, earnedToday: goes ? starsToday(goes, child.id) : null }) : 0;
     const saving = save(true, stars);
     if (goes) goes.push({ childId: child.id, score: total, at: startedAt.toISOString(), stars });
     showGameEnd({
