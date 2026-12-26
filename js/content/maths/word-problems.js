@@ -1,4 +1,4 @@
-// Maths word problems for Years 2, 4, 5 and 6. Each template makes a fresh problem with random numbers
+// Maths word problems for Years 2 to 6. Each template makes a fresh problem with random numbers
 // and names. Add, change or remove templates freely; answers are always worked out in code.
 //
 // Template: { id, year, min, make(r) } where min is the lowest level it appears at (1 to 10)
@@ -76,7 +76,7 @@ export const WORD_TEMPLATES = [
     text: `${a}'s book has ${x} pages. She has read ${y}. How many pages are left?`, answer: x - y, unit: 'pages',
     hint: 'Take away the pages she has read.', steps: [`${x} - ${y} = ${x - y}`] }; } },
   { id: 'y2.change', year: 2, min: 3, make: ({ a }) => { const paid = pick([20, 50]); const x = rand(3, paid - 3); return {
-    text: `${a} buys a badge for ${x}p. She pays with a ${paid}p coin. How many pence change?`, answer: paid - x, unit: 'pence',
+    text: `${a} buys a badge for ${x}p. She pays with a ${paid}p coin. How much change, in pence?`, answer: paid - x, unit: 'pence',
     hint: `Count on from ${x} to ${paid}.`, steps: [`${paid}p - ${x}p = ${paid - x}p`] }; } },
   { id: 'y2.quartercake', year: 2, min: 3, make: () => { const each = rand(2, 8); return {
     text: `There are ${each * 4} cakes. A quarter of them are chocolate. How many are chocolate?`, answer: each, unit: 'cakes',
@@ -103,11 +103,84 @@ export const WORD_TEMPLATES = [
     text: `${x} people are on a bus. ${off} get off and ${on} get on. How many are on the bus now?`, answer: x - off + on, unit: 'people',
     hint: 'Do it in two steps. First take away, then add.', steps: [`${x} - ${off} = ${x - off}`, `${x - off} + ${on} = ${x - off + on}`] }; } },
   { id: 'y2.toys', year: 2, min: 5, make: ({ a }) => { const p = pick([2, 5, 10]); const k = rand(2, p === 10 ? 4 : 6); const paid = p * k < 20 ? 20 : 50; return {
-    text: `Stickers cost ${p}p each. ${a} buys ${k} and pays with a ${paid}p coin. How many pence change?`, answer: paid - p * k, unit: 'pence',
+    text: `Stickers cost ${p}p each. ${a} buys ${k} and pays with a ${paid}p coin. How much change, in pence?`, answer: paid - p * k, unit: 'pence',
     hint: 'Work out the cost first. Then find the change.', steps: [`${k} × ${p}p = ${k * p}p`, `${paid}p - ${k * p}p = ${paid - k * p}p`] }; } },
   { id: 'y2.rows', year: 2, min: 5, make: () => { const p = pick([2, 5, 10]); const k = rand(3, 6); const gone = rand(1, p * k - 1); return {
     text: `Eggs sit in ${k} rows of ${p}. ${gone} ${gone === 1 ? "is" : "are"} used. How many eggs are left?`, answer: k * p - gone, unit: 'eggs',
     hint: 'Work out how many eggs there were first.', steps: [`${k} × ${p} = ${k * p}`, `${k * p} - ${gone} = ${k * p - gone}`] }; } },
+  // ---------- Year 3 (numbers to 1,000; tables of 2, 3, 4, 5, 8 and 10; whole pounds or pence) ----------
+  { id: 'y3.cards', year: 3, min: 1, make: ({ a }) => { const x = rand(120, 480); const y = rand(12, 90); return {
+    text: `${a} has ${x} cards. She gets ${y} more. How many cards now?`, answer: x + y, unit: 'cards',
+    hint: 'More means add.', steps: [`${x} + ${y} = ${x + y}`] }; } },
+  { id: 'y3.library', year: 3, min: 1, make: () => { const x = rand(150, 600); const y = rand(20, 120); return {
+    text: `A library has ${x} books. ${y} are borrowed. How many books are left?`, answer: x - y, unit: 'books',
+    hint: 'Borrowed books go away, so take away.', steps: [`${x} - ${y} = ${x - y}`] }; } },
+  { id: 'y3.packs', year: 3, min: 1, make: () => { const per = pick([3, 4, 8]); const k = rand(2, 10); return {
+    text: `Yoghurts come in packs of ${per}. How many yoghurts are in ${k} packs?`, answer: per * k, unit: 'yoghurts',
+    hint: `${k} lots of ${per}.`, steps: [`${k} × ${per} = ${per * k}`] }; } },
+  { id: 'y3.teams', year: 3, min: 1, make: () => { const d = pick([3, 4, 8]); const k = rand(2, 10); return {
+    text: `${d * k} children get into teams of ${d}. How many teams are there?`, answer: k, unit: 'teams',
+    hint: `How many ${d}s make ${d * k}?`, steps: [`${d * k} ÷ ${d} = ${k}`] }; } },
+  { id: 'y3.half', year: 3, min: 2, make: ({ a }) => { const d = pick([3, 4, 5]); const each = rand(2, 9); return {
+    text: `${a} has ${d * each} marbles. 1/${d} of them are blue. How many are blue?`, answer: each, unit: 'marbles',
+    hint: `Share into ${d} equal parts.`, steps: [`${d * each} ÷ ${d} = ${each}`] }; } },
+  { id: 'y3.fruit', year: 3, min: 2, make: () => { const x = rand(105, 420); const y = rand(105, 420); return {
+    text: `A shop sells ${x} apples on Monday and ${y} on Tuesday. How many apples is that altogether?`, answer: x + y, unit: 'apples',
+    hint: 'Altogether means add.', steps: [`${x} + ${y} = ${x + y}`] }; } },
+  { id: 'y3.more', year: 3, min: 2, make: ({ a, b }) => { const y = rand(120, 350); const x = y + rand(15, 180); return {
+    text: `${a} scores ${x} points. ${b} scores ${y} points. How many more points does ${a} score?`, answer: x - y, unit: 'points',
+    hint: 'How many more means find the difference.', steps: [`${x} - ${y} = ${x - y}`] }; } },
+  { id: 'y3.ribbon', year: 3, min: 2, make: ({ a }) => { const x = rand(2, 6) * 100; const y = rand(11, 90); return {
+    text: `${a} has ${x / 100} m of ribbon. She cuts off ${y} cm. How many centimetres are left?`, answer: x - y, unit: 'cm',
+    hint: '1 m is 100 cm. Change the metres first.', steps: [`${x / 100} m = ${x} cm`, `${x} - ${y} = ${x - y} cm`] }; } },
+  { id: 'y3.change', year: 3, min: 3, make: ({ a }) => { const paid = pick([100, 200, 500]); const x = rand(3, paid / 5 - 2) * 5; return {
+    text: `${a} buys a drink for ${x}p. He pays with ${paid === 100 ? 'a £1 coin' : paid === 200 ? 'a £2 coin' : 'a £5 note'}. How much change, in pence?`, answer: paid - x, unit: 'p',
+    hint: `${paid === 100 ? '£1 is 100p.' : `£${paid / 100} is ${paid}p.`} Count on from ${x}.`, steps: [`${paid}p - ${x}p = ${paid - x}p`] }; } },
+  { id: 'y3.tickets', year: 3, min: 3, make: () => { const k = rand(3, 9); const p = pick([3, 4, 5, 8]); return {
+    text: `A cinema ticket costs £${p}. How much do ${k} tickets cost, in pounds?`, answer: k * p, unit: 'pounds',
+    hint: `${k} lots of £${p}.`, steps: [`${k} × £${p} = £${k * p}`] }; } },
+  { id: 'y3.coach', year: 3, min: 3, make: () => { const rows = rand(11, 24); const per = pick([3, 4]); return {
+    text: `A coach has ${rows} rows of ${per} seats. How many seats are there?`, answer: rows * per, unit: 'seats',
+    hint: 'Split the rows into tens and ones.', steps: [`${rows} × ${per} = ${rows * per}`] }; } },
+  { id: 'y3.jug', year: 3, min: 3, make: () => { const cup = pick([100, 200, 250]); const k = rand(2, 4); const jug = cup * (k + rand(1, 3)); return {
+    text: `A jug holds ${jug} ml of juice. ${k} cups of ${cup} ml are poured out. How many millilitres are left?`, answer: jug - k * cup, unit: 'ml',
+    hint: 'First find how much is poured out.', steps: [`${k} × ${cup} = ${k * cup} ml`, `${jug} - ${k * cup} = ${jug - k * cup} ml`] }; } },
+  { id: 'y3.lesson', year: 3, min: 4, make: () => { const h = rand(9, 15); const start = h * 60 + pick([0, 15, 30]); const len = pick([25, 35, 40, 45, 50]); return {
+    text: `A lesson starts at ${hm(start)} and lasts ${len} minutes. What time does it finish?`, choices: timeChoices(start + len), answer: hm(start + len),
+    hint: 'Count on to the next hour first.', steps: [`${hm(start)} + ${len} minutes = ${hm(start + len)}`] }; } },
+  { id: 'y3.flowers', year: 3, min: 4, make: () => { const per = pick([4, 8]); const k = rand(3, 9); const extra = rand(2, per - 1); return {
+    text: `A gardener has ${per * k + extra} bulbs. She plants them in rows of ${per}. How many full rows can she make?`, answer: k, unit: 'rows',
+    hint: 'How many whole groups fit? Some bulbs are left over.', steps: [`${per} × ${k} = ${per * k}`, `${extra} bulbs are left over, so ${k} full rows`] }; } },
+  { id: 'y3.fence', year: 3, min: 4, make: () => { const l = rand(6, 25); const w = rand(3, l - 1); return {
+    text: `A garden is ${l} m long and ${w} m wide. How many metres of fence go all the way round it?`, answer: 2 * (l + w), unit: 'm',
+    hint: 'Add all four sides.', steps: [`${l} + ${w} + ${l} + ${w} = ${2 * (l + w)} m`] }; } },
+  { id: 'y3.pages', year: 3, min: 5, make: ({ a }) => { const x = rand(180, 420); const m = rand(30, 80); const t = rand(30, 80); return {
+    text: `A book has ${x} pages. ${a} reads ${m} on Monday and ${t} on Tuesday. How many pages are left?`, answer: x - m - t, unit: 'pages',
+    hint: 'Find how many pages have been read first.', steps: [`${m} + ${t} = ${m + t}`, `${x} - ${m + t} = ${x - m - t}`] }; } },
+  { id: 'y3.boxes', year: 3, min: 5, make: ({ a }) => { const per = pick([3, 4, 5, 8]); const k = rand(3, 9); const eat = rand(2, per * k - 3); return {
+    text: `${a} buys ${k} boxes of ${per} cakes. ${eat} cakes are eaten. How many are left?`, answer: per * k - eat, unit: 'cakes',
+    hint: 'How many cakes were there to start with?', steps: [`${k} × ${per} = ${per * k}`, `${per * k} - ${eat} = ${per * k - eat}`] }; } },
+  { id: 'y3.shop', year: 3, min: 5, make: ({ a }) => { const k = rand(2, 4); const p = pick([3, 4, 5]); const q = rand(2, 9); const paid = k * p + q < 20 ? 20 : 50; return {
+    text: `${a} buys ${k} books at £${p} each and a pen for £${q}. He pays with a £${paid} note. How much change, in pounds?`, answer: paid - k * p - q, unit: 'pounds',
+    hint: 'Find the total cost first.', steps: [`${k} × £${p} = £${k * p}`, `£${k * p} + £${q} = £${k * p + q}`, `£${paid} - £${k * p + q} = £${paid - k * p - q}`] }; } },
+  { id: 'y3.weigh', year: 3, min: 5, make: () => { const tin = pick([100, 150, 200]); const k = rand(2, 4); const bag = rand(1, 4) * 50; return {
+    text: `A box holds ${k} tins of ${tin} g and a bag of ${bag} g. What do they weigh altogether, in grams?`, answer: k * tin + bag, unit: 'g',
+    hint: 'Find the weight of the tins first.', steps: [`${k} × ${tin} = ${k * tin} g`, `${k * tin} + ${bag} = ${k * tin + bag} g`] }; } },
+  { id: 'y3.outfits', year: 3, min: 6, make: ({ a }) => { const x = rand(3, 5); const y = rand(3, 5); return {
+    text: `${a} has ${x} shirts and ${y} pairs of shorts. How many different outfits can she make?`, answer: x * y, unit: 'outfits',
+    hint: 'Each shirt can go with every pair of shorts.', steps: [`${x} × ${y} = ${x * y}`] }; } },
+  { id: 'y3.tower', year: 3, min: 6, make: () => { const x = rand(3, 9); const k = pick([3, 4, 8]); return {
+    text: `A small tower is ${x} cm tall. A big tower is ${k} times as tall. How much taller is the big tower, in cm?`, answer: x * k - x, unit: 'cm',
+    hint: 'Find the height of the big tower first.', steps: [`${x} × ${k} = ${x * k} cm`, `${x * k} - ${x} = ${x * k - x} cm`] }; } },
+  { id: 'y3.journey', year: 3, min: 6, make: () => { const start = rand(8 * 12, 17 * 12) * 5; const len = rand(13, 23) * 5; return {
+    text: `A bus leaves at ${hm(start)} and arrives at ${hm(start + len)}. How many minutes is the journey?`, answer: len, unit: 'minutes',
+    hint: 'Count on to the next hour, then count the rest.', steps: [`From ${hm(start)} to ${hm(start + len)} is ${len} minutes`] }; } },
+  { id: 'y3.collect', year: 3, min: 7, make: ({ a, b }) => { const x = rand(120, 260); const d = rand(25, 90); return {
+    text: `${a} has ${x} stickers. ${b} has ${d} fewer than ${a}. How many stickers do they have altogether?`, answer: 2 * x - d, unit: 'stickers',
+    hint: `Find how many ${b} has first.`, steps: [`${x} - ${d} = ${x - d}`, `${x} + ${x - d} = ${2 * x - d}`] }; } },
+  { id: 'y3.secret', year: 3, min: 8, make: ({ a }) => { const k = pick([3, 4, 8]); const x = rand(3, 12); const c = rand(5, 30); return {
+    text: `${a} thinks of a number. She multiplies it by ${k}, then adds ${c}. The answer is ${k * x + c}. What was the number?`, answer: x,
+    hint: 'Work backwards and do the opposite of each step.', steps: [`${k * x + c} - ${c} = ${k * x}`, `${k * x} ÷ ${k} = ${x}`] }; } },
   // ---------- Year 4 ----------
   { id: 'y4.stickers', year: 4, min: 1, make: ({ a }) => { const x = rand(120, 480); const y = rand(105, 399); return {
     text: `${a} has ${x} stickers. She is given ${y} more. How many stickers does she have now?`, answer: x + y, unit: 'stickers',
