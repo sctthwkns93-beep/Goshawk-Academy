@@ -26,7 +26,7 @@ export async function childStats(child) {
   const [sessions, days, stars, items, topics, lessonPasses, englishPasses, sciencePasses] = await Promise.all([
     allRows(() => supabase.from('sessions').select('activity, subject, correct, questions, finished:details->>finished, table:details->>table, turns:details->>turns, passage:details->>passage').eq('child_id', child.id).neq('subject', 'plaza')),
     supabase.from('activity_days').select('day').eq('child_id', child.id).then(check),
-    allRows(() => supabase.from('star_transactions').select('amount').eq('child_id', child.id).gt('amount', 0)),
+    allRows(() => supabase.from('star_transactions').select('amount').eq('child_id', child.id).gt('amount', 0).neq('reason', 'welcome')),
     supabase.from('owned_items').select('item_id').eq('child_id', child.id).then(check),
     supabase.from('topic_progress').select('topic_id, level, recent').eq('child_id', child.id).in('subject', ['maths', 'english', 'science']).then(check),
     // Maths lessons passed, any year (Maths progression, 19 Dec 2026: replaces Maths topic mastery).

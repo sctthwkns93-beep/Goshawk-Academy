@@ -193,7 +193,7 @@ function showChildForm({ child = null, onDone }) {
       const name = child.nickname;
       const first = await confirmBox({
         title: `Reset ${name} to a fresh start?`,
-        text: `This deletes EVERYTHING ${name} has done: lessons and topic levels, history, badges, all stars, Wardrobe items and their character, the dorm and pets, the collection album, fishing finds and race times. Next time they press Play they start again as a brand new pupil. Their name, year group and time settings are kept.`,
+        text: `This deletes EVERYTHING ${name} has done: lessons and topic levels, history, badges, all stars, Wardrobe items and their character, the dorm and pets, the collection album, fishing finds and race times. Next time they press Play they start again as a brand new pupil with 50 stars. Their name, year group and time settings are kept.`,
         confirmLabel: 'Continue', danger: true,
       });
       if (!first) return;

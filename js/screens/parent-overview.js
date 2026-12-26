@@ -29,8 +29,8 @@ export async function starStats(child) {
   const longest = Math.max(...PARENT_STAR_DAYS);
   const from = dayStart(longest - 1);
   const [earned, recent, days] = await Promise.all([
-    allRows(() => supabase.from('star_transactions').select('amount').eq('child_id', child.id).gt('amount', 0)),
-    allRows(() => supabase.from('star_transactions').select('amount, created_at').eq('child_id', child.id).gt('amount', 0).gte('created_at', from.toISOString())),
+    allRows(() => supabase.from('star_transactions').select('amount').eq('child_id', child.id).gt('amount', 0).neq('reason', 'welcome')),
+    allRows(() => supabase.from('star_transactions').select('amount, created_at').eq('child_id', child.id).gt('amount', 0).neq('reason', 'welcome').gte('created_at', from.toISOString())),
     supabase.from('activity_days').select('day').eq('child_id', child.id).gte('day', localDay(from)).then(check),
   ]);
   // A child added recently is averaged over the days since they were added (today counts as 1).

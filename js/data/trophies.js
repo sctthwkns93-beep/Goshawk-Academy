@@ -39,7 +39,7 @@ function check({ data, error }) {
 }
 
 async function starsEarned(childId) {
-  const rows = await allRows(() => supabase.from('star_transactions').select('amount').eq('child_id', childId).gt('amount', 0));
+  const rows = await allRows(() => supabase.from('star_transactions').select('amount').eq('child_id', childId).gt('amount', 0).neq('reason', 'welcome'));
   return rows.reduce((n, r) => n + r.amount, 0);
 }
 
