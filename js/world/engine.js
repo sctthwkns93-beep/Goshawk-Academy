@@ -1319,7 +1319,8 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       if (alpha <= 0) continue;
       ctx.globalAlpha = alpha;
       const [bg, fg] = TAG_COLOURS[s.colour] || TAG_COLOURS.hall;
-      const wx = (s.x + s.w / 2) * TILE;
+      // tagX: optional pixels to move a name sideways, to match a picture drawn off its tiles.
+      const wx = (s.x + s.w / 2) * TILE + (s.tagX || 0);
       // Side doorways: name above the opening. Doors in a wall: name on the wall above.
       // tagDown: optional pixels to move a name down, so it does not cover what it names.
       const wy = s.y * TILE - (room.grid[s.y][s.x] === 'D' ? 6 : -2) + (s.tagDown || 0);

@@ -186,7 +186,7 @@ export const ATRIUM = {
     { id: 'to_trophy', x: 16, y: 4, w: 1, h: 2, go: 'trophy', label: 'Go into the Trophy room', tag: 'Trophy room', colour: 'trophy', sign: [16.5, 4.4] },
     { id: 'to_bathroom', x: 25, y: 4, w: 1, h: 2, go: 'bathroom', label: 'Go into the Dorm', tag: 'Dorm', colour: 'bathroom', sign: [25.5, 4.4] },
     // The arcade machine: general fun games go on its menu (learning games are in the subject rooms).
-    { id: 'arcade', x: 12, y: 2, w: 2, h: 3, arcade: 'hall', plaza: true, label: 'Play the arcade', tag: 'Arcade', colour: 'arcade' },
+    { id: 'arcade', x: 12, y: 2, w: 2, h: 3, arcade: 'hall', plaza: true, label: 'Play the arcade', tag: 'Arcade', tagX: -4, colour: 'arcade' }, // tagX matches the machine's ox
     // The benches by the pond: tap one to sit. seat: the way the bench faces. cat: where Tammy naps when she joins in.
     // The portal in the floor. It leads to the cave beneath the school (not built yet, 24 Dec 2026).
     { id: 'portal', x: 9, y: 21, w: 3, h: 2, portal: true, label: 'Look at the portal' },
