@@ -2,11 +2,12 @@
 // Part 1b: the hall plus three empty subject rooms, doors, and the Interact button.
 import { el, show, backTo, message, openPopup, confirmBox } from '../ui.js';
 import { applyTheme } from '../themes.js';
-import { loadImages, PROPS } from '../world/sprites.js';
+import { loadImages } from '../world/sprites.js';
 import { JAR_LEVELS } from '../world/drawn.js';
 import { HALL_ART } from '../content/world/hall-art.js';
 import { characterOf, characterSheets, characterSitting, needsCharacter } from '../world/character.js';
 import { showWardrobe } from './wardrobe.js';
+import { showDormShop } from './dorm-shop.js';
 import { createWorld } from '../world/engine.js';
 import { tintImages } from '../world/accent-tint.js';
 import { accentOf } from '../data/accent.js';
@@ -20,9 +21,8 @@ import { getChildren } from '../data/family.js';
 import { treasuresWaiting, treasurePlace, collectTreasure } from '../data/treasure-hunt.js';
 import { treasureSprite } from '../content/treasures.js';
 import { spriteUrl } from '../content/fishing-art.js';
-import { petPicture } from '../world/pet-pictures.js';
 import { ALBUM_STARS, HOUSE } from '../balance.js';
-import { getEarnedBadges, getStarBalance, buyItem } from '../data/rewards.js';
+import { getEarnedBadges } from '../data/rewards.js';
 import { checkBadges } from '../data/badge-check.js';
 import { badgeMedal } from './badge-popup.js';
 import { openMap, roomPicture } from '../world/minimap.js';
@@ -44,8 +44,7 @@ import { LOOK, FACT_PICS } from '../content/world/facts.js';
 import { residentGreeting } from '../content/world/owl.js';
 import { icon } from '../icons.js';
 import { inQuietHours } from '../data/usage.js';
-import { decorItem, decorFor, decorShopId, dormOf, decorSpots, placedProps, placeItem, saveDorm, PETS, petShopId, petsOf, cleanPetName, addPet, petNpcs, petCareStar } from '../data/dorm.js';
-import { getOwnedItemIds } from '../data/avatar.js';
+import { decorItem, dormOf, decorSpots, furnish, petCareStar } from '../data/dorm.js';
 import { renderCharacter } from '../avatar.js';
 import { dailyState, starsWaiting, collectTasks, nextMilestone, STREAK, handInLost, carrying, setCarrying, lostFor, DAILY_STARS, coinFor, coinFound, collectCoin, cheeseFor, cheeseSeen, collectCheese } from '../data/daily.js';
 import { localDay } from '../data/progress.js';
@@ -347,9 +346,8 @@ export async function showWorld(child, opts = {}) {
     if (spot.talk) return owlSays(spot, false);
     if (spot.open) return openStation(spot);
     if (spot.wardrobe) return openWardrobe();
-    // The dorm: paint pots start Decorate mode, the paw crate opens the pet shop.
-    if (spot.dormShop === 'decorate') { playPop(); if (!decorating) startDecorating(); return; }
-    if (spot.dormShop === 'pets') { playPop(); return openPetShop(); }
+    // The dorm: the paint pots and the paw crate open the shop, each on its own tab.
+    if (spot.dormShop) { playPop(); return openDormShop(spot.dormShop); }
     if (spot.photo) return openPhoto(spot.photo);
     if (spot.art !== undefined) return openArt(HALL_ART[spot.art]);
     if (spot.jar) return openJar();
@@ -568,7 +566,7 @@ export async function showWorld(child, opts = {}) {
         // Decorate mode: tapping an outline opens its choices straight away, wherever the character is.
         if (decorating && room.decor) {
           const d = decorSpots(room).find((s) => t.x >= s.x && t.x < s.x + s.w && t.y >= s.y && t.y < s.y + s.h);
-          if (d) { openDecorSpot(d); return false; }
+          if (d) { openDormShop('furniture', d.id); return false; }
         }
         return true;
       },
@@ -603,20 +601,7 @@ export async function showWorld(child, opts = {}) {
     let r = r0;
     // The dorm: the child's placed decorations, and the outlines in Decorate mode.
     if (r.decor) {
-      const dorm = dormOf(child);
-      r = { ...r, props: [...r.props, ...placedProps(r.decor, dorm)] };
-      // Pets: the cat and dog live here, with food and water bowls once there is one.
-      const pets = petNpcs(r, dorm);
-      if (pets.length) {
-        const pl = r.petPlaces;
-        const extra = [];
-        // Bowls for the cat and dog, the perch for the budgie, the tank for the fish, the guinea pig's pen.
-        if (pets.some((p) => p.species === 'cat' || p.species === 'dog')) extra.push({ name: 'pet_bowls', x: pl.bowls.x, y: pl.bowls.y, ox: 8, oy: 5 });
-        if (pets.some((p) => p.species === 'budgie')) extra.push({ name: 'budgie_perch', x: pl.perch.x, y: pl.perch.y });
-        if (pets.some((p) => p.species === 'fish')) extra.push({ name: 'fish_tank_0', x: pl.tank.x, y: pl.tank.y });
-        if (pets.some((p) => p.species === 'guinea')) extra.push({ name: 'guinea_pen', x: pl.pen.x, y: pl.pen.y, ox: 0 });
-        r = { ...r, npcs: [...(r.npcs || []), ...pets], props: [...r.props, ...extra] };
-      }
+      r = furnish(r, dormOf(child));
       if (decorating && !forMap) r = { ...r, outlines: decorSpots(r) };
     }
     // Today's secret cheese string, if it is hidden in this room and not found yet.
@@ -1079,98 +1064,18 @@ export async function showWorld(child, opts = {}) {
   };
 
   // ---------- Dorm ----------
-  // The pet shop: buy a pet with stars, then give it a name. One of each kind.
-  async function openPetShop() {
-    if (busy) return;
+  // The dorm shop (js/screens/dorm-shop.js), full screen like the Wardrobe. tab: where it opens.
+  // spotId: the outline tapped in Decorate mode, which it goes back to afterwards.
+  function openDormShop(tab, spotId = null) {
+    if (!current || busy) return;
     busy = true;
-    let owned;
-    let balance;
-    try {
-      [owned, balance] = await Promise.all([getOwnedItemIds(child.id), getStarBalance(child.id)]);
-    } catch {
-      busy = false;
-      return popup('Pet shop', 'Could not open the pet shop just now. Check the internet connection and try again.');
-    }
-    busy = false;
-    const pets = petsOf(dormOf(child));
-    const note = el('p', { class: 'dorm-note' }, `You have ${balance} stars. Pets love a visit every day, and nothing bad happens if you miss one.`);
-    let close = null;
-    const tiles = PETS.map((pet) => {
-      const has = owned.has(petShopId(pet.kind));
-      const label = pet.soon ? 'Coming soon' : pets[pet.kind] ? pets[pet.kind].name : has ? 'Owned' : `${pet.price} stars`;
-      const poor = !pet.soon && !has && balance < pet.price;
-      return el('button', { class: `dorm-tile${pet.soon ? ' dorm-soon' : ''}`, disabled: pet.soon, onclick: () => choose(pet, has) },
-        petThumb(pet.kind),
-        el('span', { class: 'dorm-name' }, pet.name),
-        el('span', { class: `dorm-price${poor ? ' dorm-poor' : ''}` }, label));
-    });
-    close = popup('Pet shop', null, note, el('div', { class: 'dorm-grid' }, ...tiles));
-
-    async function choose(pet, has) {
-      if (pets[pet.kind]) { note.textContent = `${pets[pet.kind].name} already lives here. Tap them in the room to say hello.`; note.classList.remove('dorm-poor'); return; }
-      if (!has) {
-        if (balance < pet.price) {
-          note.textContent = `You need ${pet.price - balance} more stars for a ${pet.name.toLowerCase()}. You have ${balance}.`;
-          note.classList.add('dorm-poor');
-          return;
-        }
-        const ok = await confirmBox({ title: `Buy a ${pet.name.toLowerCase()}?`, text: `This costs ${pet.price} stars. You have ${balance}.`, confirmLabel: 'Buy' });
-        if (!ok) return;
-        try {
-          await buyItem(child.id, { id: petShopId(pet.kind), price: pet.price });
-        } catch (e) {
-          note.textContent = e.message === 'not_enough' ? 'You do not have enough stars for that yet.' : 'Could not buy just now. Check the internet connection and try again.';
-          note.classList.add('dorm-poor');
-          return;
-        }
-        playCoins();
-        refreshStars();
-      }
-      close();
-      const name = await askPetName(pet);
-      try {
-        await saveDorm(child, addPet(dormOf(child), pet.kind, name, localDay()));
-      } catch (e) {
-        return popup('Pet shop', e.message === 'needs_patch'
-          ? 'The dorm needs a quick update from a grown-up first. Your pet is bought and safe, and will move in after that.'
-          : 'Could not save just now. Check the internet connection and try again. Your pet is bought and safe.');
-      }
-      playTada();
-      // Back into the room: the new pet runs over to say hello.
-      const at2 = current ? current.position() : null;
-      again({ room: room.id, entry: at2 ? { x: at2.x, y: at2.y, dir: at2.dir } : null });
-    }
-  }
-
-  // A picture of a pet for the shop tiles (the walking frame, or a simple drawing for later pets).
-  function petThumb(kind) {
-    const c = petPicture(kind, images);
-    c.className = 'dorm-thumb';
-    return c;
-  }
-
-  // Name a new pet. Resolves with the name (a suggested name if left empty).
-  function askPetName(pet) {
-    return new Promise((resolve) => {
-      const suggest = pet.names[Math.floor(Math.random() * pet.names.length)];
-      const input = el('input', { class: 'dorm-name-input', type: 'text', maxlength: 12, value: suggest, 'aria-label': 'Pet name', autocomplete: 'off' });
-      const err = el('p', { class: 'dorm-note' }, 'Up to 12 letters.');
-      let done = false;
-      const finish = () => {
-        const name = cleanPetName(input.value);
-        if (!name) { err.textContent = 'Use letters only, up to 12.'; err.classList.add('dorm-poor'); return; }
-        if (done) return; done = true; forget(); overlay.remove(); resolve(name);
-      };
-      const forget = openPopup(() => { if (done) return; done = true; forget(); overlay.remove(); resolve(suggest); });
-      const overlay = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true' },
-        el('div', { class: 'dialog' },
-          el('h2', {}, pet.kind === 'fish' ? 'Name your fish' : `Name your ${pet.name.toLowerCase()}`),
-          petThumb(pet.kind), input, err,
-          el('div', { class: 'row' }, el('button', { class: 'btn', onclick: finish }, 'Welcome home!'))));
-      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') finish(); });
-      document.body.append(overlay);
-      setTimeout(() => { input.focus(); input.select(); }, 50);
-    });
+    const at2 = current.position();
+    let snapshot = null;
+    try { snapshot = canvas.toDataURL('image/jpeg', 0.7); } catch { snapshot = null; }
+    current.stop();
+    current = null;
+    const back = (decorate) => () => again({ room: room.id, entry: { x: at2.x, y: at2.y, dir: at2.dir }, decorate });
+    showDormShop(child, { room, images, tab, spotId, backdrop: snapshot, onDone: back(Boolean(spotId)), onSpots: back(true) });
   }
 
   // Tapping a pet: say hello, feed or play. The first care each day gives 1 star (never twice).
@@ -1210,95 +1115,9 @@ export async function showWorld(child, opts = {}) {
     setTimeout(() => t.remove(), ms);
   }
 
-  function startDecorating() {
-    const at2 = current ? current.position() : null;
-    again({ room: room.id, entry: at2 ? { x: at2.x, y: at2.y, dir: at2.dir } : null, decorate: true });
-  }
   function stopDecorating() {
     const at2 = current ? current.position() : null;
     again({ room: room.id, entry: at2 ? { x: at2.x, y: at2.y, dir: at2.dir } : null });
-  }
-
-  // A small picture of an item for the shop tiles, drawn from the room art.
-  function decorThumb(item) {
-    const c = el('canvas', { class: 'dorm-thumb', width: 40, height: 40 });
-    const g = c.getContext('2d');
-    g.imageSmoothingEnabled = false;
-    const def = PROPS[item.props[0].name];
-    if (!def || !images) return c;
-    const sheet = images[def.sheet || 'props'];
-    const k = Math.max(1, Math.floor(Math.min(40 / def.w, 40 / def.h)));
-    g.drawImage(sheet, def.sx, def.sy, def.w, def.h, Math.floor((40 - def.w * k) / 2), Math.floor((40 - def.h * k) / 2), def.w * k, def.h * k);
-    return c;
-  }
-
-  // Choose what goes on one decoration spot: buy, place, move here or put away.
-  async function openDecorSpot(spot) {
-    if (busy) return;
-    busy = true;
-    let owned;
-    let balance;
-    try {
-      [owned, balance] = await Promise.all([getOwnedItemIds(child.id), getStarBalance(child.id)]);
-    } catch {
-      busy = false;
-      return popup('Decorate', 'Could not open the shop just now. Check the internet connection and try again.');
-    }
-    busy = false;
-    const dorm = dormOf(child);
-    const here = dorm.spots[spot.id] || null;
-    const items = decorFor(spot.id).filter((item) => !item.streak || owned.has(decorShopId(item.id)));
-    const note = el('p', { class: 'dorm-note' }, `You have ${balance} stars.`);
-    let close = null;
-    const tiles = items.map((item) => {
-      const has = owned.has(decorShopId(item.id));
-      const elsewhere = has && Object.entries(dorm.spots).find(([s, id]) => id === item.id && s !== spot.id);
-      const label = item.id === here ? 'Here now' : has ? (elsewhere ? 'Owned: move here' : (item.streak ? 'Streak reward' : 'Owned')) : `${item.price} stars`;
-      const poor = !has && balance < item.price;
-      return el('button', { class: `dorm-tile${item.rare || item.streak ? ' dorm-rare' : ''}${item.id === here ? ' dorm-here' : ''}`, onclick: () => choose(item, has) },
-        item.rare ? el('span', { class: 'dorm-ribbon' }, 'Rare') : item.streak ? el('span', { class: 'dorm-ribbon' }, 'Streak') : null,
-        decorThumb(item),
-        el('span', { class: 'dorm-name' }, item.name),
-        el('span', { class: `dorm-price${poor ? ' dorm-poor' : ''}` }, label));
-    });
-    const putAway = here ? el('button', { class: 'btn btn-ghost', onclick: () => place(null) }, 'Put away') : null;
-    close = popup('Decorate', null, note, el('div', { class: 'dorm-grid' }, ...tiles), putAway);
-
-    async function place(itemId) {
-      try {
-        await saveDorm(child, placeItem(dorm, spot.id, itemId));
-      } catch (e) {
-        close();
-        return popup('Decorate', e.message === 'needs_patch'
-          ? 'The dorm needs a quick update from a grown-up before things can be placed. Anything you bought is safe.'
-          : 'Could not save just now. Check the internet connection and try again.');
-      }
-      close();
-      if (itemId) playTada(); else playPop();
-      startDecorating();
-    }
-
-    async function choose(item, has) {
-      if (item.id === here) return;
-      if (has) return place(item.id);
-      if (balance < item.price) {
-        note.textContent = `You need ${item.price - balance} more stars for the ${item.name.toLowerCase()}. You have ${balance}.`;
-        note.classList.add('dorm-poor');
-        return;
-      }
-      const ok = await confirmBox({ title: `Buy the ${item.name.toLowerCase()}?`, text: `This costs ${item.price} stars. You have ${balance}.`, confirmLabel: 'Buy' });
-      if (!ok) return;
-      try {
-        await buyItem(child.id, { id: decorShopId(item.id), price: item.price });
-      } catch (e) {
-        note.textContent = e.message === 'not_enough' ? 'You do not have enough stars for that yet.' : 'Could not buy just now. Check the internet connection and try again.';
-        note.classList.add('dorm-poor');
-        return;
-      }
-      playCoins();
-      refreshStars();
-      return place(item.id);
-    }
   }
 
   function comingSoon(spot) {
@@ -1333,8 +1152,7 @@ export async function showWorld(child, opts = {}) {
     if (seen !== null && room.bloom && room.bloom.some((b) => b.at > seen && b.at <= bloom)) popup('The school is blooming!', 'You have mastered more units, so new plants, flowers and banners have appeared in the hall.');
     setSeenBloom(child.id, bloom);
     if (window.__worldTest) window.__enter = (id) => enter(id, room.id);
-    if (window.__worldTest) window.__decor = (id) => openDecorSpot((room.decor || []).find((d) => d.id === id));
-    if (window.__worldTest) { window.__petShop = openPetShop; window.__petCare = openPetCare; }
+    if (window.__worldTest) { window.__dormShop = openDormShop; window.__petCare = openPetCare; }
   } catch {
     hud.append(message('Could not load the school pictures. Check the internet connection.'));
   }

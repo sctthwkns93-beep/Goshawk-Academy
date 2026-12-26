@@ -120,6 +120,11 @@ export const STREAK = {
 // is averaged over the days since they were added.
 export const PARENT_STAR_DAYS = [7, 30];
 
+// ---------- The tester profile (Scott, 26 Dec 2026) ----------
+// A child with exactly this name (capitals do not matter) always has this many stars and is never
+// charged, so every shop can be tried without playing.
+export const TESTER = { name: 'tester', stars: 9999 };
+
 // ---------- House points jar (the whole family's, js/data/house-jar.js; Scott, 22 Dec 2026) ----------
 export const HOUSE = {
   lesson: 5, // finishing a lesson (passed or not)

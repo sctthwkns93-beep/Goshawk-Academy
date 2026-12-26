@@ -42,12 +42,21 @@ export const DECOR = [
   { id: 'streak_lamp', name: 'Golden flame lamp', price: 0, streak: true, spots: ['lamp'], props: [{ name: 'streak_lamp', x: 0, y: 0 }] },
 ];
 
+// The shop's tabs (js/screens/dorm-shop.js). Each decoration's tab follows from where it goes.
+export const SHOP_TABS = [
+  { id: 'pets', name: 'Pets', icon: '🐾' },
+  { id: 'wall', name: 'Walls', icon: '🖼️' },
+  { id: 'furniture', name: 'Furniture', icon: '🛋️' },
+  { id: 'petthings', name: 'Pet things', icon: '🧶' },
+];
+const PET_SPOTS = ['post', 'pet_bed', 'palace'];
+for (const d of DECOR) d.tab = d.spots === WALL ? 'wall' : PET_SPOTS.includes(d.spots[0]) ? 'petthings' : 'furniture';
+
 const BY_ID = Object.fromEntries(DECOR.map((d) => [d.id, d]));
 export const decorItem = (id) => BY_ID[id] || null;
 export const decorShopId = (id) => `dorm_item_${id}`;
 // Spots nothing in the shop fits yet are left out, so Decorate mode never outlines an empty choice.
 export const decorSpots = (room) => (room.decor || []).filter((s) => DECOR.some((d) => d.spots.includes(s.id)));
-export const decorFor = (spotId) => DECOR.filter((d) => d.spots.includes(spotId)).sort((a, b) => a.price - b.price);
 
 // The child's saved dorm, always with a spots object. Unknown items are ignored.
 export function dormOf(child) {
@@ -127,6 +136,20 @@ export function petNpcs(room, dorm) {
   if (pets.fish && places.tank) out.push({ kind: 'pet', species: 'fish', id: 'pet_fish', name: pets.fish.name, place: places.tank });
   if (pets.guinea && places.pen) out.push({ kind: 'pet', species: 'guinea', id: 'pet_guinea', name: pets.guinea.name, place: places.pen });
   return out;
+}
+
+// The dorm with this child's things in it: placed decorations, pets, and what each pet needs (bowls for
+// the cat and dog, the perch, the tank, the pen). Used by the school, the school map and the dorm shop.
+export function furnish(room, dorm) {
+  const pets = petNpcs(room, dorm);
+  const pl = room.petPlaces || {};
+  const is = (...kinds) => pets.some((p) => kinds.includes(p.species));
+  const extra = [];
+  if (is('cat', 'dog')) extra.push({ name: 'pet_bowls', x: pl.bowls.x, y: pl.bowls.y, ox: 8, oy: 5 });
+  if (is('budgie')) extra.push({ name: 'budgie_perch', x: pl.perch.x, y: pl.perch.y });
+  if (is('fish')) extra.push({ name: 'fish_tank_0', x: pl.tank.x, y: pl.tank.y });
+  if (is('guinea')) extra.push({ name: 'guinea_pen', x: pl.pen.x, y: pl.pen.y });
+  return { ...room, npcs: [...(room.npcs || []), ...pets], props: [...room.props, ...placedProps(room.decor, dorm), ...extra] };
 }
 
 // The care star: 1 star the first time each pet is looked after each day. The fixed id means it

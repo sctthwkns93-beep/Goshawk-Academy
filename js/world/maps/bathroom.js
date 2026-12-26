@@ -6,7 +6,8 @@
 // mirror (tap it for the Wardrobe) with its mat.
 // Right, through a short alcove: the pet area, and up the stairs from it the bedroom. The bedroom is
 // higher: the wood panelled wall below its banisters is the drop between the two floors.
-// Paint pots in the bedroom open Decorate mode; the paw crate in the pet area opens the pet shop.
+// The paint pots in the bedroom and the paw crate in the pet area open the dorm shop, on
+// decorations and on pets.
 
 const W = 34;
 const H = 20;
@@ -91,7 +92,7 @@ export const BATHROOM = {
     { id: 'to_hall', x: 12, y: 19, w: 2, h: 1, label: 'Back to the hall', tag: 'Hall', colour: 'hall', go: 'atrium' },
     // The Wardrobe (js/screens/wardrobe.js).
     { id: 'mirror', x: 12, y: 9, w: 3, h: 1, label: 'Look in the mirror', colour: 'bathroom', wardrobe: true },
-    { id: 'decorate', x: 22, y: 6, w: 2, h: 2, label: 'Decorate the dorm', tag: 'Decorate', colour: 'bathroom', dormShop: 'decorate' },
+    { id: 'decorate', x: 22, y: 6, w: 2, h: 2, label: 'Decorate my dorm', tag: 'Decorate', colour: 'bathroom', dormShop: 'furniture' },
     { id: 'pet_shop', x: 20, y: 14, w: 2, h: 2, label: 'Look in the pet crate', tag: 'Pet shop', colour: 'bathroom', dormShop: 'pets' },
     { id: 'photo', x: 10, y: 7, w: 1, h: 3, label: 'Look at the photo', photo: { src: 'img/ui/dorm-photo.jpg', alt: 'A drawing of an elf sitting on a shelf between two presents' } },
     { id: 'photo2', x: 15, y: 7, w: 1, h: 3, label: 'Look at the photo', photo: { src: 'img/ui/dorm-photo-2.jpg', alt: 'A painting of a young wizard holding a wand with a green glow' } },

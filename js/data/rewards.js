@@ -1,6 +1,6 @@
 // Rewards data: stars, buying items and badges. The daily streak is in js/data/daily.js.
 import { supabase } from '../supabase.js';
-import { STARS } from '../balance.js';
+import { STARS, TESTER } from '../balance.js';
 import { fixedId } from './ids.js';
 
 // ---------- Stars ----------
@@ -25,10 +25,20 @@ export function starsFor({ right, finished, newBest = false, perfect = false, pe
   return stars;
 }
 
+// The tester profile always has the same big number of stars. Which child it is comes from their name,
+// noted each time the children are read or changed (js/data/family.js).
+const testers = new Set();
+export function noteTesters(children) {
+  for (const c of children) {
+    if ((c.nickname || '').trim().toLowerCase() === TESTER.name) testers.add(c.id); else testers.delete(c.id);
+  }
+}
+
 const cacheKey = (childId) => `goshawk.stars.${childId}`;
 
 // Last known balance on this device, shown straight away (and when offline).
 export function cachedStars(childId) {
+  if (testers.has(childId)) return TESTER.stars;
   try { return Number(localStorage.getItem(cacheKey(childId))) || 0; } catch { return 0; }
 }
 
@@ -37,6 +47,7 @@ function cache(childId, balance) {
 }
 
 export async function getStarBalance(childId) {
+  if (testers.has(childId)) return TESTER.stars;
   const { data, error } = await supabase.from('star_balances').select('balance').eq('child_id', childId).limit(1);
   if (error) throw error;
   const balance = data[0] ? data[0].balance : 0;
@@ -63,7 +74,7 @@ export async function buyItem(childId, item) {
     read(supabase.from('star_transactions').select('id').eq('id', id)),
   ]);
   if (owned) return balance;
-  const due = paid ? 0 : item.price;
+  const due = paid || testers.has(childId) ? 0 : item.price; // the tester is never charged
   if (balance < due) throw new Error('not_enough');
   if (due > 0) {
     const pay = await supabase.from('star_transactions').insert({ id, child_id: childId, amount: -due, reason: 'purchase', ref: item.id });

@@ -1,6 +1,7 @@
 // Everything the app reads or writes about the family, children and PIN.
 import { supabase } from '../supabase.js';
 import { forgetMissed } from './missed.js';
+import { noteTesters } from './rewards.js';
 
 function check({ data, error }) {
   if (error) throw error;
@@ -21,11 +22,13 @@ export async function setSoundOn(on) {
 
 // ----- Children -----
 export async function getChildren() {
-  return check(await supabase
+  const children = check(await supabase
     .from('child_profiles')
     .select('*')
     .order('sort_order')
     .order('created_at'));
+  noteTesters(children);
+  return children;
 }
 
 export async function addChild({ nickname, year_group, auto_read_aloud }) {
