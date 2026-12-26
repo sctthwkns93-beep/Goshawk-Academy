@@ -23,16 +23,21 @@ export const LETTER = {
   button: { id: 'tour.letter.start', text: 'Start school year' },
 };
 
-// Captions shown during the tour (and later read aloud). Agreed with Scott 19 Dec 2026.
+// Captions shown during the tour (and later read aloud). Agreed with Scott 19 Dec 2026; the pets and
+// bedroom lines, and stops for the pond and the arcade, 26 Dec 2026.
 export const LINES = {
   'tour.front': 'Welcome to Goshawk Academy!',
   'tour.hall': 'This is the hall. Every classroom starts here.',
+  'tour.pond': 'The fishing pond. What will you catch?',
+  'tour.arcade': 'The arcade! Every classroom has a games machine too.',
   'tour.notice': 'The notice board. Daily tasks earn bonus stars, and there is a secret to find every day.',
   'tour.maths': 'The Maths room. Times tables, problems and quick-fire sums.',
   'tour.english': 'The English room, for reading, spelling and writing.',
   'tour.science': 'The Science room. Try experiments and find out how things work.',
   'tour.trophy': 'The trophy room. Your badges and cups go here.',
   'tour.bathroom': 'Your dorm. That mirror is more than it looks.',
+  'tour.pets': 'Your pets live here. Save your stars to bring one home.',
+  'tour.bedroom': 'Upstairs is your bedroom. Decorate it just how you like.',
   'tour.mirror': 'This is the Wardrobe. Spend your stars on new outfits here. First, let\'s make you!',
 };
 
@@ -84,25 +89,54 @@ export const OUTSIDE = {
 //   zoom: 1 is the school's usual view, below 1 shows more of the room (only used as a room fades in).
 //   sound: one of the room sounds in js/screens/tour.js (SOUNDS), played as the stop starts.
 //   sparkle: optional spot id that sparkles during the stop. stars: true shows the star chip.
+//   show: true on any one stop shows that room dressed with SHOW_DORM throughout.
+// Keep the whole tour under 75 seconds, as a new child cannot skip it: these stops plus about 10.7
+// seconds outside.
 export const STOPS = [
-  { id: 'hall', room: 'atrium', title: 'The hall', caption: 'tour.hall', seconds: 7.5, zoom: 0.85, sound: 'water',
-    path: [{ at: 0, x: 21, y: 21 }, { at: 3.6, x: 21, y: 12 }, { at: 7.5, x: 21, y: 6 }] },
-  // Still in the hall (no fade): a quick look at the notice board, added 20 Dec 2026.
+  { id: 'hall', room: 'atrium', title: 'The hall', caption: 'tour.hall', seconds: 5, zoom: 0.85, sound: 'water',
+    path: [{ at: 0, x: 21, y: 21 }, { at: 5, x: 21, y: 15 }] },
+  // Still in the hall (no fade): the pond, the arcade machine and the notice board.
+  { id: 'pond', room: 'atrium', caption: 'tour.pond', seconds: 5, sound: 'splash', sparkle: 'fishing',
+    path: [{ at: 0, x: 21, y: 15 }, { at: 3, x: 21, y: 10 }] },
+  { id: 'arcade', room: 'atrium', caption: 'tour.arcade', seconds: 4.5, sound: 'sparkle', sparkle: 'arcade',
+    path: [{ at: 0, x: 21, y: 10 }, { at: 2.5, x: 13, y: 5 }] },
   { id: 'notice', room: 'atrium', caption: 'tour.notice', seconds: 5, sound: 'sparkle', sparkle: 'notice', glow: 'notice',
-    path: [{ at: 0, x: 21, y: 6 }, { at: 3.5, x: 10, y: 6 }, { at: 5, x: 9, y: 6 }] },
-  { id: 'maths', room: 'sumerset', title: 'Maths', caption: 'tour.maths', seconds: 7, sound: 'chalk',
-    path: [{ at: 0, x: 19, y: 8 }, { at: 3.5, x: 11, y: 4 }, { at: 7, x: 5, y: 10 }] },
-  { id: 'english', room: 'verbshire', title: 'English', caption: 'tour.english', seconds: 7, sound: 'page',
-    path: [{ at: 0, x: 16, y: 12 }, { at: 3.5, x: 16, y: 4 }, { at: 7, x: 5, y: 9 }] },
-  { id: 'science', room: 'fossil_falls', title: 'Science', caption: 'tour.science', seconds: 7, sound: 'bubbles',
-    path: [{ at: 0, x: 3, y: 8 }, { at: 3.5, x: 8, y: 4 }, { at: 7, x: 18, y: 9 }] },
-  { id: 'trophy', room: 'trophy', title: 'Trophy room', caption: 'tour.trophy', seconds: 7, sound: 'twinkle',
-    path: [{ at: 0, x: 14, y: 20 }, { at: 3.5, x: 14, y: 12 }, { at: 7, x: 14, y: 5 }] },
-  { id: 'bathroom', room: 'bathroom', title: 'Dorm', caption: 'tour.bathroom', seconds: 6, sound: 'splash',
-    path: [{ at: 0, x: 13, y: 18 }, { at: 6, x: 13, y: 13 }] },
+    path: [{ at: 0, x: 13, y: 5 }, { at: 2.5, x: 9, y: 6 }] },
+  { id: 'maths', room: 'sumerset', title: 'Maths', caption: 'tour.maths', seconds: 5.5, sound: 'chalk',
+    path: [{ at: 0, x: 19, y: 8 }, { at: 2.75, x: 11, y: 4 }, { at: 5.5, x: 5, y: 10 }] },
+  { id: 'english', room: 'verbshire', title: 'English', caption: 'tour.english', seconds: 5.5, sound: 'page',
+    path: [{ at: 0, x: 16, y: 12 }, { at: 2.75, x: 16, y: 4 }, { at: 5.5, x: 5, y: 9 }] },
+  { id: 'science', room: 'fossil_falls', title: 'Science', caption: 'tour.science', seconds: 5.5, sound: 'bubbles',
+    path: [{ at: 0, x: 3, y: 8 }, { at: 2.75, x: 8, y: 4 }, { at: 5.5, x: 18, y: 9 }] },
+  { id: 'trophy', room: 'trophy', title: 'Trophy room', caption: 'tour.trophy', seconds: 5.5, sound: 'twinkle',
+    path: [{ at: 0, x: 14, y: 20 }, { at: 2.75, x: 14, y: 12 }, { at: 5.5, x: 14, y: 5 }] },
+  // The dorm, fully decorated: in past the mirror, through to the pets, up to the bedroom, and back.
+  { id: 'bathroom', room: 'bathroom', title: 'Dorm', caption: 'tour.bathroom', seconds: 4.5, sound: 'splash', show: true,
+    path: [{ at: 0, x: 13, y: 18 }, { at: 4.5, x: 13, y: 13 }] },
+  { id: 'pets', room: 'bathroom', caption: 'tour.pets', seconds: 5.5, sound: 'twinkle', sparkle: 'pet_shop',
+    path: [{ at: 0, x: 13, y: 13 }, { at: 2.4, x: 26, y: 14 }] },
+  { id: 'bedroom', room: 'bathroom', caption: 'tour.bedroom', seconds: 5.5, sound: 'sparkle', sparkle: 'decorate',
+    path: [{ at: 0, x: 26, y: 14 }, { at: 2.2, x: 25.5, y: 4 }] },
   { id: 'mirror', room: 'bathroom', caption: 'tour.mirror', seconds: 6.5, sound: 'sparkle', sparkle: 'mirror', stars: true,
-    path: [{ at: 0, x: 13, y: 13 }, { at: 2, x: 13.5, y: 11 }] },
+    path: [{ at: 0, x: 25.5, y: 4 }, { at: 2.2, x: 13.5, y: 11 }] },
 ];
+
+// The dorm the tour shows: every decoration spot filled and one of each pet, so children see what
+// they are working towards (Scott, 26 Dec 2026). A child's own dorm still starts empty.
+// potter: where the cat and dog wander, so they are in the pet area when the tour gets there.
+export const SHOW_DORM = {
+  potter: [{ x: 23, y: 15 }, { x: 25, y: 13 }, { x: 28, y: 15 }, { x: 25, y: 16 }],
+  spots: {
+    wall_1: 'frame_monster', wall_2: 'frame_butterfly', wall_3: 'wall_clock', desk: 'desk', lamp: 'lamp_glow',
+    shelf: 'bookcase', music: 'music_box', beanbag: 'beanbag_teal', beanbag_2: 'beanbag_red', corner: 'telescope',
+    pet_wall_1: 'frame_beetle', pet_wall_2: 'frame_smiley', pet_plant: 'plant', post: 'scratch_post',
+    pet_bed: 'pet_cushion', palace: 'pet_palace',
+  },
+  pets: {
+    cat: { name: 'Luna', colour: 'ginger' }, dog: { name: 'Rolo', colour: 'golden' }, budgie: { name: 'Pip', colour: 'blue' },
+    fish: { name: 'Finn', colour: 'gold' }, guinea: { name: 'Peanut', colour: 'brown' },
+  },
+};
 
 // Fills in the child's name.
 export const fill = (text, name) => text.replace(/\{name\}/g, name || 'new pupil');

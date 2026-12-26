@@ -12,7 +12,8 @@ import { ROOMS } from '../world/maps/rooms.js';
 import {
   soundIsOn, worldSoundsOn, playWhoosh, playTrickle, playChalk, playPage, playBubbles, playTwinkle, playSplash, playPop,
 } from '../engine/sounds.js';
-import { STOPS, LINES, AUDIO } from '../data/tour.js';
+import { STOPS, LINES, AUDIO, SHOW_DORM } from '../data/tour.js';
+import { furnish } from '../data/dorm.js';
 
 const FADE = 0.3;           // seconds the screen takes to fade out before a new room
 const TITLE_FOR = 1.8;      // seconds a room's name stays up
@@ -123,7 +124,12 @@ export async function prepareRooms({ audio, skippable = false }) {
     openId = stop.room;
     const first = along(stop.path || [], 0) || ROOMS[stop.room].start;
     tourSpots = (ROOMS[stop.room].spots || []).map((sp) => ({ ...sp, glow: false }));
-    world = createWorld(canvas, images, { ...ROOMS[stop.room], spots: tourSpots }, {
+    let room = ROOMS[stop.room];
+    if (stops.some((s) => s.show && s.room === stop.room)) {
+      room = furnish(room, SHOW_DORM);
+      room.npcs = room.npcs.map((n) => (n.place ? n : { ...n, stay: true, wander: SHOW_DORM.potter }));
+    }
+    world = createWorld(canvas, images, { ...room, spots: tourSpots }, {
       tour: true,
       zoom: stop.zoom || 1,
       entry: { x: Math.floor(first.x), y: Math.floor(first.y), dir: 'up' },

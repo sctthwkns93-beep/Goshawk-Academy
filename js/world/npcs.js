@@ -91,7 +91,8 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
     return {
       kind: 'pet', first: Boolean(d.enter), species: d.species, id: d.id, name: d.name, sheet: petSheet(image, d.species, d.colour), spot: d.spot, drop: d.drop || d.spot, eatAt: d.eatAt,
       wander: (d.wander || []).filter((t) => walkable(t.x, t.y)), bowls: d.bowls || null,
-      state: 'greet', timer: 0, wanders: 0, x: c.x, y: c.y, dir: 'right', path: [], wait: rand(200, 700),
+      state: d.stay ? 'wander' : 'greet', timer: 0, // stay: already at home, not running to meet anyone (the tour)
+      wanders: 0, x: c.x, y: c.y, dir: 'right', path: [], wait: rand(200, 700),
       clock: 0, moving: false, hold: 0, followFor: 0, retarget: 0, hearts: 0, hop: 0, eat: 0,
     };
   }
