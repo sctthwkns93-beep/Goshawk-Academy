@@ -1,7 +1,6 @@
 // Keeps every result on the device until it is safely saved, and sends anything left over when the
 // connection is back. A result is kept BEFORE it is sent, so it survives the app being closed
-// half way, and the boards (which read this list) are right straight away. Full offline use comes
-// in Phase 12.
+// half way, and the boards (which read this list) are right straight away.
 import { saveActivity } from './progress.js';
 import { recordLocalUsage } from './usage.js';
 import { activeSeconds } from './active-time.js';
@@ -16,10 +15,6 @@ function read() {
 
 function write(list) {
   try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* storage full or blocked: nothing more we can do */ }
-}
-
-export function pendingCount() {
-  return read().length;
 }
 
 // Send one result, then take it off the list. Throws if it could not be saved (it stays on the list).

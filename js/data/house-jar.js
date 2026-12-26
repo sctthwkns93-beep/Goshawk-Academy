@@ -7,12 +7,13 @@ import { supabase } from '../supabase.js';
 import { allRows } from './rows.js';
 import { localDay } from './progress.js';
 import { fixedId } from './ids.js';
-import { HOUSE, TESTER } from '../balance.js';
+import { HOUSE } from '../balance.js';
+import { isTester } from './rewards.js';
 
 const SUBJECTS = ['maths', 'english', 'science'];
 
 // The tester profile takes no part in the jar (Scott, 26 Dec 2026).
-export const jarChildren = (children) => children.filter((c) => (c.nickname || '').trim().toLowerCase() !== TESTER.name);
+export const jarChildren = (children) => children.filter((c) => !isTester(c.id));
 
 // House points for one saved session. Games add nothing, and neither does anything stopped early.
 export function pointsFor(s) {

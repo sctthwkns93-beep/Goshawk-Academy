@@ -47,11 +47,6 @@ export function wordPairsDeck(pack, yearGroup, n = 6) {
   });
 }
 
-// Every pack list, for checks.
-export function allWordPairs() {
-  return Object.entries(LISTS).flatMap(([pack, lists]) => Object.values(lists).map((text) => ({ pack, pairs: text.split(',').map((p) => p.split('|')) })));
-}
-
 // ---------- Word Swoop ----------
 const SWOOP_MAX = 12; // longest word that fits on a floating shape
 
@@ -65,8 +60,6 @@ export function swoopYear(yearGroup) {
   if (TOPIC_YEARS.includes(yearGroup)) return yearGroup;
   return nearestYear(TOPIC_YEARS, yearGroup);
 }
-
-export function swoopPoolSize(year) { return SWOOP_POOL.get(year).length; }
 
 // A Word Swoop question at a level (1 to 10), from the child's year.
 export function wordSwoopQuestion(level, yearGroup) {

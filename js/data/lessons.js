@@ -88,9 +88,6 @@ export function lessonPassFor(subject, childId, topicId) {
 // Maths keeps the device storage name it already had; other subjects add their name.
 const cacheKey = (subject, childId) => (lessonSubject(subject).legacy ? `goshawk.lessons.${childId}` : `goshawk.lessons.${subject}.${childId}`);
 
-// Every device storage name that holds a child's passed lessons (used by "Reset progress").
-export const lessonCacheKeys = (childId) => SUBJECT_IDS.map((s) => cacheKey(s, childId));
-
 function readCache(subject, childId) {
   try {
     const saved = JSON.parse(localStorage.getItem(cacheKey(subject, childId)) || 'null');

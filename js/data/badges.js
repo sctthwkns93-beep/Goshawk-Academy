@@ -1,20 +1,12 @@
-// Milestone badges shown on the Badges page and awarded automatically.
+// Milestone badges shown in the trophy room cases and awarded automatically.
 //
 // id       unique and never changed once in use (saved in the database), section.name style
-// section  overall, english, maths or science (sets the badge colour and heading)
+// section  overall, english, maths or science (sets the badge colour)
 // name     shown to the child
 // how      how to earn it, shown on locked badges
 // icon     star, trophy, flame, medal, target, crown, bolt, compass, rocket, check or book
 // art      optional picture file in img/badges/ to replace the drawn icon later
 // when     rule for earning it, using the child's numbers (see js/data/badge-check.js).
-//          Science rules are added in Phase 11.
-
-export const BADGE_SECTIONS = [
-  { key: 'overall', name: 'Goshawk Academy' },
-  { key: 'maths', name: 'Maths' },
-  { key: 'english', name: 'English' },
-  { key: 'science', name: 'Science' },
-];
 
 export const BADGES = [
   // Overall

@@ -62,8 +62,3 @@ export function clearSurface() {
   if (backdropNode) backdropNode.remove();
   backdropNode = null;
 }
-
-export function surfaceOn() {
-  const a = app();
-  return Boolean(a && a.dataset.surface);
-}

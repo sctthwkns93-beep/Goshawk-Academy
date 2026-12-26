@@ -5,7 +5,7 @@
 // tapping everything does not pay (Scott, 23 Dec 2026).
 import { el, show, screen, backTo } from '../../../ui.js';
 import { icon } from '../../../icons.js';
-import { applyTheme, themeKey } from '../../../themes.js';
+import { applyTheme } from '../../../themes.js';
 import { playCorrect, playWrong } from '../../../engine/sounds.js';
 import { createLevelTracker } from '../../../engine/adaptive.js';
 import { canSpeak, speak, stopSpeaking, spokenForm } from '../../../engine/voice.js';
@@ -41,25 +41,9 @@ const CROSS_SECONDS = 7.5; // how long an answer takes to float across the sky
 const LANES = 4;
 const REPEAT_TRIES = 20;
 
-// One shape per world, drawn in a 120 x 96 box. Colours are in css/themes.css (--swoop-...).
+// The fish each answer rides on, drawn in a 120 x 96 box. Colours are in css/themes.css (--swoop-...).
 // shift: moves the number sideways (pixels) so it sits on the body of the fish.
-function starPoints(cx, cy, outer, inner) {
-  const pts = [];
-  for (let i = 0; i < 10; i += 1) {
-    const r = i % 2 ? inner : outer;
-    const a = (Math.PI / 5) * i - Math.PI / 2;
-    pts.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`);
-  }
-  return pts.join(' ');
-}
-const SHAPES = {
-  ocean_reef: { name: 'fish', shift: -6, svg: '<path class="swoop-shape" d="M94 48 L118 20 L118 76 Z"/><ellipse class="swoop-shape" cx="54" cy="48" rx="46" ry="36"/><circle class="swoop-detail" cx="20" cy="38" r="4"/>' },
-  ancient_forest: { name: 'leaf', shift: 0, svg: '<path class="swoop-shape" d="M4 48 C 28 2, 92 2, 116 48 C 92 94, 28 94, 4 48 Z"/>' },
-  space_station: { name: 'star', shift: 0, svg: `<polygon class="swoop-shape" points="${starPoints(60, 53, 52, 33)}"/>` },
-  dino_valley: { name: 'egg', shift: 0, svg: '<ellipse class="swoop-shape" cx="60" cy="49" rx="44" ry="45"/><circle class="swoop-detail" cx="30" cy="26" r="5"/><circle class="swoop-detail" cx="92" cy="68" r="6"/><circle class="swoop-detail" cx="84" cy="22" r="3.5"/>' },
-  arctic_expedition: { name: 'ice', shift: 0, svg: '<polygon class="swoop-shape" points="6,48 33,4 87,4 114,48 87,92 33,92"/>' },
-  castle_quest: { name: 'shield', shift: 0, svg: '<path class="swoop-shape" d="M12 6 H108 V44 C108 70 86 86 60 92 C34 86 12 70 12 44 Z"/>' },
-};
+const FISH = { name: 'fish', shift: -6, svg: '<path class="swoop-shape" d="M94 48 L118 20 L118 76 Z"/><ellipse class="swoop-shape" cx="54" cy="48" rx="46" ry="36"/><circle class="swoop-detail" cx="20" cy="38" r="4"/>' };
 
 // Start screen: what to do, best score, Start.
 export function showSwoopStart(child, { onBack, game = MATHS_SWOOP }) {
@@ -91,7 +75,7 @@ async function playSwoopNow(child, { best, onExit, game = MATHS_SWOOP }) {
 
   const tracker = createLevelTracker(startLevel);
   const session = gameSession({ child, activity: game.activity, topicId: game.topic, subject: game.subject });
-  const shape = SHAPES[themeKey(child.theme)];
+  const shape = FISH;
   const asked = new Set();
   let timeLeft = SWOOP_SECONDS * 1000;
   let paused = false;

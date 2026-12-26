@@ -8,6 +8,9 @@ import { playFinish } from '../../../engine/sounds.js';
 import { clampLevel, expectedLevel } from '../../../engine/adaptive.js';
 import { getTopicProgress, localDay } from '../../../data/progress.js';
 import { saveOrKeep } from '../../../data/outbox.js';
+import { newId } from '../../../data/ids.js';
+
+export { newId };
 import { addStarsLocally } from '../../../data/rewards.js';
 import { checkBadges } from '../../../data/badge-check.js';
 import { showNewBadges } from '../../badge-popup.js';
@@ -18,12 +21,6 @@ import { familyOf, showLeaderboard, boardButton } from '../../arcade-board.js';
 // Wraps a game's play function so the daily time limit and quiet hours are checked first.
 export function guarded(play) {
   return (child, options) => guardPlay(child, () => play(child, options), { onBack: options.onExit });
-}
-
-export function newId() {
-  if (crypto.randomUUID) return crypto.randomUUID();
-  return '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) =>
-    (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
 }
 
 // "Getting ready" while a game loads (has a back action so the device back button works).

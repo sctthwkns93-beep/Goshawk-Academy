@@ -52,11 +52,6 @@ export function sciencePairsDeck(pack, yearGroup, n = 6) {
     { id: `science.pairs.${key}:${q}=${a}`.replace(/\s+/g, '_'), pack: key, q, a }));
 }
 
-// Every pack list, for checks.
-export function allSciencePairs() {
-  return Object.entries(LISTS).flatMap(([pack, lists]) => Object.values(lists).map((text) => ({ pack, pairs: text.split(',').map((p) => p.split('|')) })));
-}
-
 // ---------- Science Swoop ----------
 const SWOOP_MAX = 12; // longest answer that fits on a floating shape
 const SWOOP_MIN_BAND = 12; // a band with fewer questions also uses the band below it

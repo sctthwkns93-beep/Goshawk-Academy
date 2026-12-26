@@ -49,7 +49,6 @@ export const TAG_COLOURS = {
   maths: ['#2ec4b6', '#06302c'],
   english: ['#ff7a59', '#3a1004'],
   science: ['#ffc94d', '#4a3200'],
-  soon: ['#8f8a9c', '#ffffff'],
   hall: ['#ffffff', '#1d1b2a'],
   trophy: ['#f2c14e', '#3a2a00'],
   bathroom: ['#5ab4e0', '#06263a'],

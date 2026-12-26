@@ -49,8 +49,6 @@
 #app[data-surface="book"] .feedback-ok,
 #app[data-surface="book"] .feedback-hint,
 #app[data-surface="book"] .feedback-wrong { background: #ffffff; border: 2px solid var(--line); color: var(--ink); }
-#app[data-surface="book"] .reading-type { color: var(--muted); }
-#app[data-surface="book"] .reading-best { background: rgba(196, 83, 59, 0.14); }
 
 /* The passage is the page itself: no card, a ruled heading, generous line spacing. */
 #app[data-surface="book"] .passage { background: transparent; border-radius: 0; padding: 0 6px 10px; }

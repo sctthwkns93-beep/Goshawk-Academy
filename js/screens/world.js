@@ -32,10 +32,6 @@ import { playFishing } from './fishing.js';
 import { showArcade } from './arcade-menu.js';
 import { gamesOn } from '../content/arcades.js';
 import { setSurface, clearSurface } from '../surface.js';
-import { showTopics } from './maths/topics.js';
-import { showTimesTables } from './maths/mtc.js';
-import { showWordProblems } from './maths/word.js';
-import { showQuickfireSetup } from './maths/quickfire.js';
 import { showMathsBoard } from './maths/board.js';
 import { showScienceBoard } from './science/board.js';
 import { showEnglishBoard, showReadingLessons } from './english/board.js';
@@ -74,10 +70,6 @@ const STATIONS = {
   english_board: (child, opts) => showEnglishBoard(child, opts),
   reading: (child, opts) => showReadingLessons(child, opts),
   certificates: (child, opts) => showCertificates(child, opts),
-  maths_topics: (child, opts) => showTopics(child, opts),
-  times_tables: (child, opts) => showTimesTables(child, opts),
-  word_problems: (child, opts) => showWordProblems(child, opts),
-  quickfire: (child, opts) => showQuickfireSetup(child, opts),
 };
 
 // Said at the party table.
@@ -110,6 +102,8 @@ export async function showWorld(child, opts = {}) {
     showWardrobe(child, { first: true, onBack, onDone: () => again(null) });
     return;
   }
+  // The school being left must stop first: a tap while this one loads would otherwise act on the old one.
+  if (current) { current.stop(); current = null; }
   clearSurface();
   applyTheme(child.theme);
   let images = null;
@@ -150,7 +144,7 @@ export async function showWorld(child, opts = {}) {
   let stars = starCount(child);
   const starChip = el('button', { class: 'star-chip world-stars', 'aria-label': 'Your stars', onclick: () => {
     if (busy) return;
-    popup('Your stars', `You have ${stars.textContent} stars. Spend them in the Wardrobe at the dorm mirror.`);
+    popup('Your stars', `You have ${stars.textContent} stars. Spend them in the Wardrobe at the dorm mirror, in the Dorm shop, or on rods and bait in the fishing Tackle box.`);
   } }, icon('star'), stars);
   function refreshStars() {
     const fresh = starCount(child);
@@ -331,7 +325,6 @@ export async function showWorld(child, opts = {}) {
     if (spot.coin) return pickUpCoin();
     if (spot.cheese) return pickUpCheese();
     if (spot.treasure) return pickUpTreasure();
-    if (spot.soon) return comingSoon(spot);
     if (spot.look) {
       experiment(spot);
       // Some animations end by showing something (the letters land, the typewriter finishes its
@@ -1056,13 +1049,6 @@ export async function showWorld(child, opts = {}) {
     return null;
   }
 
-  const POPUPS = {
-    door: ['Coming soon!', 'A new classroom is being built here. Check back later.'],
-    game: ['Coming soon!', 'This arcade machine is being set up. A new game is on its way.'],
-    station: ['Coming soon!', 'This classroom station is being set up. Learning will open here soon.'],
-    trophy: ['Coming soon!', 'This display is being set up. Your trophies will appear here soon.'],
-  };
-
   // ---------- Dorm ----------
   // The dorm shop (js/screens/dorm-shop.js), full screen like the Wardrobe. tab: where it opens.
   // spotId: the outline tapped in Decorate mode, which it goes back to afterwards.
@@ -1118,19 +1104,6 @@ export async function showWorld(child, opts = {}) {
   function stopDecorating() {
     const at2 = current ? current.position() : null;
     again({ room: room.id, entry: at2 ? { x: at2.x, y: at2.y, dir: at2.dir } : null });
-  }
-
-  function comingSoon(spot) {
-    const [heading, text] = POPUPS[(spot && spot.popup) || 'door'];
-    let done = false;
-    const close = () => { if (done) return; done = true; forget(); overlay.remove(); };
-    const forget = openPopup(close);
-    const overlay = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', onclick: (e) => { if (e.target === overlay) close(); } },
-      el('div', { class: 'dialog' },
-        el('h2', {}, heading),
-        el('p', {}, text),
-        el('div', { class: 'row' }, el('button', { class: 'btn', onclick: close }, 'OK'))));
-    document.body.append(overlay);
   }
 
   try {

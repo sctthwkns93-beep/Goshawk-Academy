@@ -124,7 +124,7 @@ export const petsOf = (dorm) => (dorm && dorm.pets && typeof dorm.pets === 'obje
 // A pet's name: 1 to 12 letters, spaces, hyphens or apostrophes. Returns the tidy name or null.
 export function cleanPetName(text) {
   const name = String(text || '').replace(/\s+/g, ' ').trim();
-  return /^[A-Za-z][A-Za-z '\-]{0,11}$/.test(name) ? name : null;
+  return /^[A-Za-z][A-Za-z '-]{0,11}$/.test(name) ? name : null;
 }
 
 // colour: one of the pet's colours (js/world/pet-colours.js).

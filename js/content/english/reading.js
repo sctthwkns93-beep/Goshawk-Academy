@@ -400,7 +400,6 @@ export const PASSAGES = [...READING_Y2, ...READING_Y3, ...RAW, ...READING_Y6].ma
   questions: p.questions.trim().split('\n').map(parseQuestion),
 }));
 
-export const READING_YEARS = [...new Set(PASSAGES.map((p) => p.year))].sort();
 export const findPassage = (id) => PASSAGES.find((p) => p.id === id);
 export const readingTopicId = (year) => `english.reading.y${year}`;
 

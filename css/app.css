@@ -111,12 +111,7 @@ button, input { font: inherit; }
 
 /* Launch screen: main styles are in launch.css */
 .picker-empty { text-align: center; }
-.corner-btn {
-  position: fixed; right: calc(env(safe-area-inset-right) + 16px); bottom: calc(env(safe-area-inset-bottom) + 16px);
-  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px;
-  border: none; border-radius: 999px; background: var(--chip); color: var(--text-on-bg); font-size: 16px; cursor: pointer;
-}
-.corner-btn svg, .icon-btn svg { width: 24px; height: 24px; }
+.icon-btn svg { width: 24px; height: 24px; }
 
 /* Dialog */
 /* The app fills the whole screen on iPhone and iPad, so pop-ups keep clear of the clock, camera and home bar
@@ -130,9 +125,6 @@ button, input { font: inherit; }
 
 /* Subject colours (activity icons, badges) */
 .subject-english { background: var(--english); color: var(--english-text); }
-.subject-maths { background: var(--maths); color: var(--maths-text); }
-.subject-science { background: var(--science); color: var(--science-text); }
-.subject-plaza { background: #3f86b8; color: #fff; }
 
 .bar .icon-btn { color: var(--text-on-bg); }
 
@@ -145,7 +137,6 @@ button, input { font: inherit; }
 
 /* Badge medals (trophy room cases and new badge pop-ups) */
 .bar-note { color: var(--text-on-bg); margin: 0 0 16px; font-size: 18px; }
-.badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
 .badge-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
 .badge-medal {
   position: relative; width: 92px; height: 92px; border-radius: 50%;
@@ -168,7 +159,6 @@ button, input { font: inherit; }
 .badge-locked .badge-name { color: var(--muted); }
 
 @media (max-width: 560px) {
-  .badge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Activity (question screens) */
@@ -238,7 +228,7 @@ button, input { font: inherit; }
   .answer-btn { min-height: 72px; font-size: 28px; }
   .pad-key { min-height: 60px; }
 }
-.end-card .row, .card .row-centre { justify-content: center; }
+.end-card .row { justify-content: center; }
 
 /* Read aloud */
 .speak-btn {
@@ -269,7 +259,7 @@ button, input { font: inherit; }
 .end-best[hidden] { display: none !important; }
 
 /* Subject activity tiles */
-.activity-body-wide .card, .screen-body > .activity-grid { max-width: none; }
+.screen-body > .activity-grid { max-width: none; }
 .activity-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
 .activity-tile {
   display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 16px; cursor: pointer;
@@ -351,9 +341,6 @@ button, input { font: inherit; }
 }
 .star-chip svg { width: 24px; height: 24px; color: #f5a623; fill: #ffd23f; }
 button.star-chip { cursor: pointer; }
-.avatar-stars { display: flex; justify-content: flex-end; margin-bottom: -8px; }
-.item-price svg { color: #f5a623; fill: #ffd23f; }
-.item-affordable { color: var(--ok); font-weight: 600; }
 .end-stars { display: inline-flex; align-items: center; gap: 6px; font-size: 24px; font-weight: 600; margin: 0 0 10px; }
 .end-stars svg { width: 30px; height: 30px; color: #f5a623; fill: #ffd23f; }
 .end-card .end-best, .end-card .end-stars { display: flex; justify-content: center; }
@@ -653,8 +640,6 @@ button.star-chip { cursor: pointer; }
 .reading-q { display: flex; flex-direction: column; gap: 14px; }
 .has-passage .question-card { min-height: 0; padding: 18px 16px; }
 .has-passage .question-prompt, .has-passage .question-long { font-size: 22px !important; }
-.reading-type { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
-.reading-best { background: rgba(255, 122, 89, 0.18); color: var(--text); }
 @media (min-width: 700px) { .passage p { font-size: 21px; } .has-passage .question-prompt, .has-passage .question-long { font-size: 26px !important; } }
 /* Tablet on its side: the text on the left, the question on the right. */
 @media (min-width: 900px) and (orientation: landscape) {
@@ -783,7 +768,6 @@ button.star-chip { cursor: pointer; }
 .notice-task.is-done .notice-text { opacity: 0.75; }
 .notice-star { font-weight: 800; color: #b8860b; }
 .notice-bonus { font-weight: 600; margin: 8px 0 0; }
-.notice-note { font-size: 0.92rem; margin: 6px 0 0; opacity: 0.85; }
 .notice-streak { margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, #f2711c 12%, var(--card)); border: 2px solid color-mix(in srgb, #f2711c 35%, transparent); }
 .notice-streak-top { display: flex; align-items: center; gap: 10px; }
 .notice-streak-top > .icon svg { width: 26px; height: 26px; color: #f2711c; fill: #ffb547; }

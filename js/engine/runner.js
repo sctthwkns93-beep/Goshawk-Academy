@@ -45,6 +45,7 @@ import { createLevelTracker, expectedLevel, clampLevel } from './adaptive.js';
 import { canSpeak, speak, stopSpeaking, spokenForm } from './voice.js';
 import { getTopicProgress, localDay } from '../data/progress.js';
 import { saveOrKeep } from '../data/outbox.js';
+import { newId } from '../data/ids.js';
 import { starsFor, addStarsLocally } from '../data/rewards.js';
 import { checkBadges } from '../data/badge-check.js';
 import { showNewBadges } from '../screens/badge-popup.js';
@@ -58,12 +59,6 @@ const ROUND_PAUSE_WRONG = 1200;
 const ROUND_MAX = 200;
 // No repeats in a round: if a question has already been asked, make a new one (up to this many tries).
 const REPEAT_TRIES = 20;
-
-function newId() {
-  if (crypto.randomUUID) return crypto.randomUUID();
-  return '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) =>
-    (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
-}
 
 // A picture drawn by the question's content code (trusted SVG markup, never user input).
 function picture(svg) {

@@ -183,18 +183,10 @@
 #app[data-surface] .qf-card { gap: clamp(3px, 0.8dvh, 8px); padding: clamp(8px, 1.4dvh, 16px); }
 @media (max-height: 700px) { #app[data-surface] .qf-card:has(.chip-row) .lead { display: none; } }
 
-/* The Maths board menu: four big rows, roomy on every screen (never more than four). */
-#app[data-surface] .board-menu { padding: clamp(10px, 2dvh, 20px); }
-#app[data-surface] .board-menu .topic-list { grid-template-columns: 1fr; gap: clamp(8px, 1.8dvh, 16px); }
-#app[data-surface] .board-row { min-height: clamp(56px, 11dvh, 92px); gap: 12px; padding: 6px 14px; }
-#app[data-surface] .board-row .topic-name { font-size: clamp(22px, 4.2dvh, 34px); flex: 1; }
-#app[data-surface] .board-icon { width: clamp(34px, 6dvh, 48px); height: clamp(34px, 6dvh, 48px); display: grid; place-items: center; flex: none; }
-#app[data-surface] .board-icon svg { width: 70%; height: 70%; }
-#app[data-surface] .board-about { font-size: clamp(14px, 2.4dvh, 19px); color: var(--muted); text-align: right; }
-@media (max-width: 400px) { #app[data-surface] .board-about { display: none; } }
-
 /* Topic areas list: six rows in one column. */
 #app[data-surface] .areas-list { grid-template-columns: 1fr; }
+#app[data-surface] .board-about { font-size: clamp(14px, 2.4dvh, 19px); color: var(--muted); text-align: right; }
+@media (max-width: 400px) { #app[data-surface] .board-about { display: none; } }
 #app[data-surface] .areas-list .topic-row { min-height: clamp(44px, 9dvh, 72px); }
 #app[data-surface] .areas-list .topic-name { font-size: clamp(19px, 3.6dvh, 28px); }
 /* Area list has plenty of room, so it is never squeezed like the long topic lists. */
@@ -203,11 +195,7 @@
 #app[data-surface] .areas-list .topic-name { font-size: clamp(19px, 3.6dvh, 28px) !important; }
 #app[data-surface] .areas-list .topic-mark { width: 28px !important; height: 28px !important; }
 
-/* Question of the day: on the board menu, and its own screen. */
-#app[data-surface] .board-qotd-note { flex: none; display: inline-grid; place-items: center; min-width: 40px; }
-#app[data-surface] .board-qotd-note svg { width: 22px; height: 22px; }
-#app[data-surface] .board-qotd-note:empty { display: none; }
-#app[data-surface] .board-qotd-note:not(.is-new) { background: transparent; color: var(--ok); }
+/* Question of the day. */
 #app[data-surface] .qotd-body { gap: clamp(8px, 1.6dvh, 14px); }
 #app[data-surface] .qotd-answers .answer-btn { min-height: clamp(48px, 9dvh, 80px); font-size: clamp(20px, 4dvh, 32px); }
 #app[data-surface] .qotd-answers .answer-btn:disabled { opacity: 0.55; }
