@@ -1663,14 +1663,52 @@ export const DRAWN = [
       px(g, K, 3, 25, 6, 1); px(g, K, 1, 26, 10, 2); px(g, W, 2, 26, 8, 1); px(g, W, 5, 25, 2, 1);
     },
   },
-  // The dorm: a white chalk paw on the pet shop easel (7 x 8).
+  // Dorm: the guinea pig's pen (44 x 28), sawdust inside, with a little house, hay and a water bottle.
+  // The guinea pig and the bars in front of it are drawn by npcs.js.
   {
-    name: 'paw_sign', w: 7, h: 8,
+    name: 'guinea_pen', w: 44, h: 28,
     draw(g) {
-      const C = '#f6f3ea';
-      for (const x of [1, 3, 5]) px(g, C, x, 0, 1, 2);
-      px(g, C, 0, 2, 1, 2); px(g, C, 6, 2, 1, 2);
-      px(g, C, 2, 3, 3, 2); px(g, C, 1, 5, 5, 2); px(g, C, 2, 7); px(g, C, 4, 7);
+      const K = '#2b2230', BAR = '#c9ccd6', SAW = '#ecd9a8', SAWD = '#d6bd84', W = '#b27a48', WD = '#8c5c34';
+      px(g, 'rgba(0,0,0,0.16)', 1, 26, 43, 2);
+      px(g, K, 0, 1, 44, 26); px(g, SAW, 1, 12, 42, 14); px(g, '#8f8a9c', 1, 2, 42, 10);
+      for (let x = 3; x < 43; x += 4) px(g, BAR, x, 2, 1, 10);
+      px(g, BAR, 1, 2, 42, 1); px(g, SAWD, 1, 12, 42, 1);
+      for (const [x, y] of [[16, 15], [22, 18], [27, 14], [33, 20], [19, 21], [38, 17]]) px(g, SAWD, x, y, 2, 1);
+      // The little wooden house, with a round door.
+      px(g, K, 2, 6, 14, 12); px(g, W, 3, 9, 12, 8); px(g, '#d64a4a', 3, 7, 12, 3); px(g, '#a83636', 3, 9, 12, 1);
+      px(g, WD, 3, 16, 12, 1); px(g, K, 6, 11, 6, 7); px(g, '#4a2f1c', 7, 12, 4, 6);
+      // Hay, and a water bottle on the bars.
+      px(g, '#c8b23c', 34, 11, 7, 3); px(g, '#e6d469', 35, 10, 5, 2); px(g, '#c8b23c', 33, 13, 2, 1);
+      px(g, K, 25, 3, 5, 8); px(g, '#8fd0f2', 26, 4, 3, 5); px(g, '#e4572e', 26, 3, 3, 1); px(g, BAR, 27, 10, 1, 3);
+    },
+  },
+  // Dorm bedroom: two paint pots and a roller (26 x 21). Tapped to decorate.
+  {
+    name: 'paint_pots', w: 26, h: 21,
+    draw(g) {
+      const K = '#2b2230';
+      px(g, 'rgba(0,0,0,0.16)', 1, 19, 25, 2);
+      for (const [x, c, d] of [[0, '#e0523f', '#b03a2b'], [13, '#3f7fe0', '#2c5cad']]) {
+        px(g, K, x, 7, 12, 13); px(g, '#c9ccd6', x + 1, 8, 10, 11); px(g, '#9aa0b0', x + 9, 11, 2, 8); px(g, '#eef0f5', x + 2, 12, 1, 6);
+        px(g, c, x + 1, 8, 10, 3); px(g, d, x + 1, 10, 10, 1); px(g, c, x + 3, 11, 2, 4); px(g, c, x + 6, 11, 1, 2);
+      }
+      px(g, K, 5, 0, 13, 6); px(g, '#ffc94d', 6, 1, 11, 4); px(g, '#ffe39a', 6, 1, 11, 1); px(g, '#d99a1f', 6, 4, 11, 1);
+      px(g, K, 18, 2, 3, 1); px(g, K, 20, 2, 1, 6);
+    },
+  },
+  // Dorm pet area: a crate with a paw on it, pet things peeping out (28 x 24). Tapped for the pet shop.
+  {
+    name: 'paw_crate', w: 28, h: 24,
+    draw(g) {
+      const K = '#2b2230', W = '#c98b4a', WD = '#9a6430', WL = '#dca566', CREAM = '#f6ead0';
+      px(g, 'rgba(0,0,0,0.16)', 1, 22, 27, 2);
+      px(g, K, 3, 0, 7, 7); px(g, '#e0523f', 4, 1, 5, 5); px(g, '#f7a093', 5, 1, 2, 1); // a ball
+      px(g, K, 12, 1, 13, 6); px(g, '#fffdf2', 13, 2, 3, 4); px(g, '#fffdf2', 21, 2, 3, 4); px(g, '#fffdf2', 16, 3, 5, 2); // a bone
+      px(g, K, 0, 6, 28, 17); px(g, W, 1, 7, 26, 15); px(g, WL, 1, 7, 26, 1); px(g, WD, 1, 11, 26, 1); px(g, WD, 1, 17, 26, 1);
+      px(g, WD, 1, 7, 2, 15); px(g, WD, 25, 7, 2, 15);
+      px(g, CREAM, 8, 9, 12, 11); px(g, CREAM, 9, 8, 10, 13);
+      for (const [x, y] of [[9, 12], [11, 10], [15, 10], [17, 12]]) px(g, K, x, y, 2, 2);
+      px(g, K, 12, 14, 4, 1); px(g, K, 11, 15, 6, 3);
     },
   },
 ];

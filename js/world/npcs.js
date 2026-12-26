@@ -10,6 +10,7 @@
 import { TILE } from './sprites.js';
 import { PROP_AT } from './atlas.js';
 import { lineFor } from '../data/said.js';
+import { GUINEA, GUINEA_STEP, GUINEA_COLOURS } from './guinea-art.js';
 
 const KID = { w: 16, h: 32, frames: 6, order: ['right', 'up', 'left', 'down'] };
 const KID_SPEED = 26; // pixels per second, slower than the goshawk
@@ -38,6 +39,15 @@ const sideOnly = (n) => n.kind === 'cat' || n.kind === 'pet';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+// Draws a small picture kept as rows of letters, one pixel each. flip: facing left.
+function drawPixels(ctx, rows, colours, x, y, flip) {
+  rows.forEach((row, j) => [...row].forEach((ch, i) => {
+    if (!colours[ch]) return;
+    ctx.fillStyle = colours[ch];
+    ctx.fillRect(x + (flip ? row.length - 1 - i : i), y + j, 1, 1);
+  }));
+}
 
 export function createNpcs(room, { image, propsImage, walkable, findPath, onPet }) {
   const tileOf = (n) => ({ x: Math.floor(n.x / TILE), y: Math.floor(n.y / TILE) });
@@ -68,7 +78,7 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
   // A dorm pet starts on its nap tile and runs over to greet the child straight away.
   function makePet(d) {
     if (d.place) {
-      // Budgie or fish: fixed in place, greeting with a flutter or a dart round the tank.
+      // Budgie, fish or guinea pig: fixed in place, greeting with a flutter, a dart or a hop.
       return {
         kind: 'pet', species: d.species, id: d.id, name: d.name, fixed: true, place: d.place,
         x: d.place.x * TILE + TILE, y: d.place.y * TILE + TILE * 1.5, state: 'idle', clock: 0, moving: false,
@@ -77,7 +87,7 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
     }
     const c = centre(d.spot);
     return {
-      kind: 'pet', species: d.species, id: d.id, name: d.name, spot: d.spot, drop: d.spot,
+      kind: 'pet', species: d.species, id: d.id, name: d.name, spot: d.spot, drop: d.drop || d.spot,
       wander: (d.wander || []).filter((t) => walkable(t.x, t.y)), bowls: d.bowls || null,
       state: 'greet', timer: 0, wanders: 0, x: c.x, y: c.y, dir: 'right', path: [], wait: rand(200, 700),
       clock: 0, moving: false, hold: 0, followFor: 0, retarget: 0, hearts: 0, hop: 0, eat: 0,
@@ -363,6 +373,7 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
 
   // Where a fixed pet's prop sits (the same sum as the engine uses for props), in world pixels.
   function fixedAt(n) {
+    if (n.species === 'guinea') return { x: n.place.x * TILE + 2, y: n.place.y * TILE + 4, w: 44, h: 28 };
     if (n.species === 'fish') return { x: n.place.x * TILE, y: n.place.y * TILE, w: 32, h: 32 };
     return { x: n.place.x * TILE + 2, y: n.place.y * TILE + 4, w: 12, h: 28 };
   }
@@ -379,8 +390,28 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
     }));
   }
 
+  // The guinea pig potters up and down its pen, sits for a while each end, and hops when it is happy.
+  const PEN_MS = 9000;
+  function drawGuinea(n, ctx, now, a) {
+    const t = (now % PEN_MS) / PEN_MS;
+    // 0 to 1 and back: still, walk right, still, walk left.
+    const k = t < 0.3 ? 0 : t < 0.5 ? (t - 0.3) / 0.2 : t < 0.8 ? 1 : 1 - (t - 0.8) / 0.2;
+    const eating = n.eat > 0;
+    const walking = !eating && n.hop <= 0 && ((t >= 0.3 && t < 0.5) || t >= 0.8);
+    const x = a.x + (eating ? 25 : 14 + Math.round(k * 14));
+    const lift = n.hop > 0 ? Math.round(Math.abs(Math.sin(now / 110)) * 4) : 0;
+    const y = a.y + 15 - lift + (eating && Math.floor(now / 220) % 2 ? 1 : 0);
+    drawPixels(ctx, walking && Math.floor(now / 140) % 2 ? GUINEA_STEP : GUINEA, GUINEA_COLOURS, x, y, !eating && t >= 0.8);
+    // The low front of the pen, over its feet.
+    ctx.fillStyle = '#2b2230'; ctx.fillRect(a.x, a.y + 23, 44, 4);
+    ctx.fillStyle = '#5ab4e0'; ctx.fillRect(a.x + 1, a.y + 24, 42, 2);
+    ctx.fillStyle = '#9ad6f2'; ctx.fillRect(a.x + 1, a.y + 24, 42, 1);
+    drawHearts({ ...n, x: x + 6 }, ctx, now, y - 2);
+  }
+
   function drawFixed(n, ctx, now) {
     const a = fixedAt(n);
+    if (n.species === 'guinea') { drawGuinea(n, ctx, now, a); return; }
     if (n.species === 'fish') {
       // The pack's tank animation, faster when the fish are excited.
       const quick = n.hop > 0 || n.eat > 0;

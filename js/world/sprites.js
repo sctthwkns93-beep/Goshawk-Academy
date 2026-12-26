@@ -158,6 +158,9 @@ const BEHAVIOUR = {
   // shop pieces (Part D). A table lamp sits on top of the desk or drawers (sort draws it after them).
   dorm_bed: { block: [2, 3] },
   dorm_nightstand: { block: [1, 1] },
+  dorm_stairs: { block: [0, 0], layer: 'floor' },
+  dorm_rail_5: { block: [0, 0] },
+  dorm_rail_7: { block: [0, 0] },
   dorm_desk: { block: [2, 1] },
   dorm_lamp_table: { block: [0, 0], sort: 4 },
   dorm_lamp_floor: { block: [1, 1] },
@@ -297,8 +300,10 @@ const DRAWN_BEHAVIOUR = {
   pet_palace: { block: [2, 1] },
   pet_bowls: { block: [0, 0], layer: 'floor' },
   budgie_perch: { block: [1, 1] },
-  // The dorm's pet shop easel sign (drawn after the easel).
-  paw_sign: { block: [0, 0], sort: 6 },
+  guinea_pen: { block: [3, 1] },
+  // Tapped to open the dorm's shop: paint pots in the bedroom, a paw crate in the pet area.
+  paint_pots: { block: [2, 1] },
+  paw_crate: { block: [2, 1] },
 };
 
 // Where each drawn prop sits on the custom sheet (the cone takes the top left corner).

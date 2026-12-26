@@ -947,7 +947,7 @@ button.star-chip { cursor: pointer; }
 .ov-year-note { font-size: 15px; }
 
 /* Dorm: Decorate mode bar and the decoration shop (js/screens/world.js, app/dorm-design.md). */
-.dorm-decor-bar { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 64px); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: calc(100% - 24px); padding: 8px 8px 8px 16px; border-radius: 16px; background: rgba(29, 27, 42, 0.85); color: #ffe08a; font-weight: 700; }
+.dorm-decor-bar { position: absolute; left: calc(env(safe-area-inset-left) + 12px); top: calc(env(safe-area-inset-top) + 12px); display: flex; align-items: center; gap: 12px; max-width: calc(100% - 150px); padding: 8px 8px 8px 16px; border-radius: 16px; background: rgba(29, 27, 42, 0.85); color: #ffe08a; font-weight: 700; }
 .dorm-decor-bar[hidden] { display: none; }
 .dorm-done { background: #ffc94d; color: #3a2600; }
 .dorm-board-btns { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 12px; }

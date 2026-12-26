@@ -36,6 +36,7 @@ SHEET = {
     'bath': I16 + 'Theme_Sorter/3_Bathroom_16x16.png',
     'shop': I16 + 'Theme_Sorter/21_Clothing_Store.png',
     'bdr': I16 + 'Theme_Sorter/4_Bedroom_16x16.png',
+    'ups': I16 + 'Theme_Sorter/17_Visibile_Upstairs_System_16x16.png',
     'glassdoor': PACK + '/3_Animated_objects/16x16/spritesheets/animated_door_glass_double.png',
 }
 _cache = {}
@@ -211,6 +212,10 @@ PROPS = {
     'dorm_shelf': ('bdr', 64, 1312, 32, 32, {'trim': True, 'largest': True}),
     'dorm_frame_a': ('liv', 0, 416, 16, 32, {'trim': True, 'largest': True}),
     'dorm_frame_b': ('liv', 16, 416, 16, 32, {'trim': True, 'largest': True}),
+    # The dorm's two floors (Scott, 26 Dec 2026, app/dorm-rework.md): the stairs and the banisters.
+    'dorm_stairs': ('ups', 8, 288, 32, 64),
+    'dorm_rail_5': ('rail', 80),
+    'dorm_rail_7': ('rail', 112),
     'rug_mat': ('bath', 32, 448, 32, 32, {'trim': True, 'largest': True}),
 }
 
@@ -249,6 +254,14 @@ def fill_holes(im, colour):
     return im
 
 def cut(spec):
+    if spec[0] == 'rail':
+        # ('rail', width): the pack's wooden banister, its middle repeated (every 4 pixels) to any width.
+        seg = sheet('ups').crop((146, 329, 191, 343)); w, h = seg.size
+        out = Image.new('RGBA', (spec[1], h))
+        out.paste(seg.crop((0, 0, 8, h)), (0, 0))
+        for x in range(8, spec[1] - 8): out.paste(seg.crop((8 + (x - 8) % 4, 0, 9 + (x - 8) % 4, h)), (x, 0))
+        out.paste(seg.crop((w - 8, 0, w, h)), (spec[1] - 8, 0))
+        return out
     if spec[0] == 'stack':
         # ('stack', [(sheet, x, y, w, h), ...]): pieces joined top to bottom (same width).
         parts = [sheet(k).crop((x, y, x + w, y + h)) for (k, x, y, w, h) in spec[1]]

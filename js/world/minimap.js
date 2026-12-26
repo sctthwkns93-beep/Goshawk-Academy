@@ -12,11 +12,11 @@ import { TILE } from './sprites.js';
 // A NEW ROOM needs a place in both layouts and corridors joining it to the hall.
 const LAYOUTS = {
   wide: {
-    rooms: { atrium: [0, 0], verbshire: [5, -17], trophy: [-25, -26], bathroom: [33, -16], sumerset: [-25, 6], fossil_falls: [45, 6] },
+    rooms: { atrium: [0, 0], verbshire: [5, -17], trophy: [-25, -26], bathroom: [33, -22], sumerset: [-25, 6], fossil_falls: [45, 6] },
     corridors: [[-12, -2, 2, 2], [-12, 0, 29, 2], [16, 0, 2, 4], [20, -2, 2, 2], [45, -2, 2, 2], [25, 0, 22, 2], [25, 0, 2, 4], [-3, 13, 4, 2], [41, 13, 4, 2]],
   },
   tall: {
-    rooms: { atrium: [0, 0], verbshire: [6, -44], trophy: [-9, -26], bathroom: [24, -16], sumerset: [-7, 29], fossil_falls: [24, 29] },
+    rooms: { atrium: [0, 0], verbshire: [6, -44], trophy: [-9, -26], bathroom: [24, -22], sumerset: [-7, 29], fossil_falls: [24, 29] },
     corridors: [[20, -29, 2, 29], [4, -2, 2, 2], [4, 0, 14, 2], [16, 0, 2, 4], [36, -2, 2, 2], [25, 0, 13, 2], [25, 0, 2, 4], [3, 15, 2, 14], [38, 15, 2, 14]],
   },
 };

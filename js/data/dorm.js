@@ -7,7 +7,8 @@ import { fixedId } from './ids.js';
 import { addStarsLocally } from './rewards.js';
 
 // Which items fit which spots (spot ids are in js/world/maps/bathroom.js, decor).
-const WALL = ['wall_1', 'wall_2', 'wall_3'];
+const WALL = ['wall_1', 'wall_2', 'wall_3', 'pet_wall_1', 'pet_wall_2'];
+const BEANBAG = ['beanbag', 'beanbag_2'];
 
 // Each item: id, name, price (50 small, 100 medium, 200 large, 500 rare), spots it fits, and the
 // props drawn for it. Prop x and y are tiles from the spot's top left; ox and oy nudge in pixels.
@@ -15,8 +16,8 @@ export const DECOR = [
   // Wall pictures and the clock (its rim takes the theme colour).
   { id: 'frame_monster', name: 'Monster picture', price: 50, spots: WALL, props: [{ name: 'dorm_frame_a', x: 0, y: 0, ox: 8, oy: 1 }] },
   { id: 'frame_smiley', name: 'Smiley picture', price: 50, spots: WALL, props: [{ name: 'dorm_frame_b', x: 0, y: 0, ox: 8, oy: 1 }] },
-  { id: 'frame_butterfly', name: 'Butterfly frame', price: 50, spots: WALL, props: [{ name: 'frame_butterfly', x: 0, y: 0, oy: 2 }] },
-  { id: 'frame_beetle', name: 'Beetle frame', price: 50, spots: WALL, props: [{ name: 'frame_beetle', x: 0, y: 0, oy: 2 }] },
+  { id: 'frame_butterfly', name: 'Butterfly frame', price: 50, spots: WALL, props: [{ name: 'frame_butterfly', x: 0, y: 0, oy: -10 }] },
+  { id: 'frame_beetle', name: 'Beetle frame', price: 50, spots: WALL, props: [{ name: 'frame_beetle', x: 0, y: 0, oy: -10 }] },
   { id: 'wall_clock', name: 'Wall clock', price: 100, spots: WALL, props: [{ name: 'clock_wall', x: 0, y: 0, ox: 8, oy: 2 }] },
   // Furniture.
   { id: 'desk', name: 'Desk with lamp', price: 200, spots: ['desk'], props: [
@@ -28,22 +29,24 @@ export const DECOR = [
   { id: 'lamp_glow', name: 'Glowing floor lamp', price: 50, spots: ['lamp'], props: [{ name: 'lamp_floor', x: 0, y: 0 }] },
   { id: 'toy_shelf', name: 'Toy shelf', price: 100, spots: ['shelf'], props: [{ name: 'dorm_shelf', x: 0, y: 0, oy: 2 }] },
   { id: 'bookcase', name: 'Bookcase', price: 200, spots: ['shelf'], props: [{ name: 'bookcase', x: 0, y: 0 }] },
-  { id: 'beanbag_red', name: 'Red beanbag', price: 100, spots: ['beanbag'], props: [{ name: 'beanbag_red', x: 0, y: 0 }] },
-  { id: 'beanbag_yellow', name: 'Yellow beanbag', price: 100, spots: ['beanbag'], props: [{ name: 'beanbag_yellow', x: 0, y: 0 }] },
-  { id: 'beanbag_teal', name: 'Teal beanbag', price: 100, spots: ['beanbag'], props: [{ name: 'beanbag_teal', x: 0, y: 0 }] },
+  { id: 'beanbag_red', name: 'Red beanbag', price: 100, spots: BEANBAG, props: [{ name: 'beanbag_red', x: 0, y: 0 }] },
+  { id: 'beanbag_yellow', name: 'Yellow beanbag', price: 100, spots: BEANBAG, props: [{ name: 'beanbag_yellow', x: 0, y: 0 }] },
+  { id: 'beanbag_teal', name: 'Teal beanbag', price: 100, spots: BEANBAG, props: [{ name: 'beanbag_teal', x: 0, y: 0 }] },
   // Pet extras.
   { id: 'scratch_post', name: 'Scratching post', price: 100, spots: ['post'], props: [{ name: 'pet_post', x: 0, y: 0 }] },
   { id: 'pet_cushion', name: 'Pet cushion', price: 100, spots: ['pet_bed'], props: [{ name: 'pet_cushion', x: 0, y: 0, oy: -2 }] },
   { id: 'pet_palace', name: 'Gold pet palace', price: 500, rare: true, spots: ['palace'], props: [{ name: 'pet_palace', x: 0, y: 0 }] },
   // Streak rewards: never sold, given at streak day 7 and day 30 (js/data/daily.js). Hidden in the
   // shop until owned.
-  { id: 'streak_flame', name: 'Streak flame picture', price: 0, streak: true, spots: WALL, props: [{ name: 'streak_flame_pic', x: 0, y: 0, ox: 4, oy: 1 }] },
+  { id: 'streak_flame', name: 'Streak flame picture', price: 0, streak: true, spots: WALL, props: [{ name: 'streak_flame_pic', x: 0, y: 0, ox: 4, oy: -10 }] },
   { id: 'streak_lamp', name: 'Golden flame lamp', price: 0, streak: true, spots: ['lamp'], props: [{ name: 'streak_lamp', x: 0, y: 0 }] },
 ];
 
 const BY_ID = Object.fromEntries(DECOR.map((d) => [d.id, d]));
 export const decorItem = (id) => BY_ID[id] || null;
 export const decorShopId = (id) => `dorm_item_${id}`;
+// Spots nothing in the shop fits yet are left out, so Decorate mode never outlines an empty choice.
+export const decorSpots = (room) => (room.decor || []).filter((s) => DECOR.some((d) => d.spots.includes(s.id)));
 export const decorFor = (spotId) => DECOR.filter((d) => d.spots.includes(spotId)).sort((a, b) => a.price - b.price);
 
 // The child's saved dorm, always with a spots object. Unknown items are ignored.
@@ -85,9 +88,10 @@ export async function saveDorm(child, dorm) {
 
 // ---------- Pets (Part E) ----------
 // Bought with stars at the Dorm shop, then named. One of each kind. The cat and dog wander; the
-// budgie lives on its perch and the fish in their tank. Saved in dorm.pets: { cat: { name, arrived } }.
+// budgie lives on its perch, the fish in their tank and the guinea pig in its pen. Saved in dorm.pets: { cat: { name, arrived } }.
 export const PETS = [
   { kind: 'budgie', name: 'Budgie', price: 100, names: ['Kiwi', 'Sunny', 'Pip', 'Mango', 'Bluebell'] },
+  { kind: 'guinea', name: 'Guinea pig', price: 200, names: ['Nibbles', 'Peanut', 'Clover', 'Truffle', 'Popcorn'] },
   { kind: 'cat', name: 'Cat', price: 200, names: ['Whiskers', 'Mittens', 'Luna', 'Pepper', 'Socks'] },
   { kind: 'fish', name: 'Fish tank', price: 200, names: ['Bubbles', 'Goldie', 'Splash', 'Finn', 'Coral'] },
   { kind: 'dog', name: 'Dog', price: 500, names: ['Biscuit', 'Buddy', 'Rolo', 'Daisy', 'Scout'] },
@@ -107,20 +111,21 @@ export function addPet(dorm, kind, name, day) {
 
 // Where pets nap and wander in the dorm, and the npcs entries for the room (js/world/npcs.js).
 const WANDER = [
-  { x: 9, y: 5 }, { x: 11, y: 8 }, { x: 13, y: 6 }, { x: 15, y: 8 }, { x: 17, y: 5 },
-  { x: 19, y: 8 }, { x: 21, y: 6 }, { x: 22, y: 9 }, { x: 16, y: 10 }, { x: 10, y: 10 },
+  { x: 23, y: 14 }, { x: 25, y: 13 }, { x: 28, y: 15 }, { x: 30, y: 14 }, { x: 24, y: 17 },
+  { x: 29, y: 18 }, { x: 20, y: 17 }, { x: 14, y: 12 }, { x: 10, y: 13 }, { x: 24, y: 6 }, { x: 27, y: 6 },
 ];
 export function petNpcs(room, dorm) {
   const pets = petsOf(dorm);
   const bowls = room.petPlaces && room.petPlaces.bowls;
   const out = [];
   if (pets.cat) out.push({ kind: 'pet', species: 'cat', id: 'pet_cat', name: pets.cat.name, bowls, wander: WANDER,
-    spot: dorm.spots.pet_bed ? { x: 22, y: 12 } : { x: 20, y: 8 } });
+    ...(dorm.spots.pet_bed ? { spot: { x: 26.5, y: 17 }, drop: { x: 27, y: 17 } } : { spot: { x: 28, y: 15 } }) });
   if (pets.dog) out.push({ kind: 'pet', species: 'dog', id: 'pet_dog', name: pets.dog.name, bowls, wander: WANDER,
-    spot: { x: 16, y: 8 } });
+    spot: { x: 24, y: 14 } });
   const places = room.petPlaces || {};
   if (pets.budgie && places.perch) out.push({ kind: 'pet', species: 'budgie', id: 'pet_budgie', name: pets.budgie.name, place: places.perch });
   if (pets.fish && places.tank) out.push({ kind: 'pet', species: 'fish', id: 'pet_fish', name: pets.fish.name, place: places.tank });
+  if (pets.guinea && places.pen) out.push({ kind: 'pet', species: 'guinea', id: 'pet_guinea', name: pets.guinea.name, place: places.pen });
   return out;
 }
 

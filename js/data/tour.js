@@ -99,9 +99,9 @@ export const STOPS = [
   { id: 'trophy', room: 'trophy', title: 'Trophy room', caption: 'tour.trophy', seconds: 7, sound: 'twinkle',
     path: [{ at: 0, x: 14, y: 20 }, { at: 3.5, x: 14, y: 12 }, { at: 7, x: 14, y: 5 }] },
   { id: 'bathroom', room: 'bathroom', title: 'Dorm', caption: 'tour.bathroom', seconds: 6, sound: 'splash',
-    path: [{ at: 0, x: 13, y: 12 }, { at: 6, x: 13, y: 7 }] },
+    path: [{ at: 0, x: 13, y: 18 }, { at: 6, x: 13, y: 13 }] },
   { id: 'mirror', room: 'bathroom', caption: 'tour.mirror', seconds: 6.5, sound: 'sparkle', sparkle: 'mirror', stars: true,
-    path: [{ at: 0, x: 13, y: 7 }, { at: 2, x: 13.5, y: 5 }] },
+    path: [{ at: 0, x: 13, y: 13 }, { at: 2, x: 13.5, y: 11 }] },
 ];
 
 // Fills in the child's name.

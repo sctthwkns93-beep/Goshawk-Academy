@@ -31,7 +31,7 @@ function albumPages(data, images) {
       groups: [{ items: [...FISH.filter((f) => !f.rare), ...FISH.filter((f) => f.rare)].map(fishItem) }] },
     { id: 'supplies', title: 'School supplies', short: 'Supplies', how: 'They sometimes turn up on the end of your fishing line.', tab: supplySprite('ruler'),
       groups: [{ items: SUPPLIES.map((sp) => { const at = data.supplies.get(sp.id); return { id: sp.id, found: !!at, name: capital(sp.name), canvas: supplySprite(sp.id), lines: at ? [onDay(at)] : [] }; }) }] },
-    { id: 'pets', title: 'Pets', how: 'Choose a pet at the shop board in your dorm.', tab: petPicture('cat', images),
+    { id: 'pets', title: 'Pets', how: 'Choose a pet at the paw crate in your dorm.', tab: petPicture('cat', images),
       groups: [{ items: PETS.map((p) => { const mine = data.pets.get(p.kind); return { id: p.kind, found: !!mine, name: mine ? mine.name : p.name, canvas: petPicture(p.kind, images), lines: mine ? [p.name, `Arrived ${onDay(mine.arrived)}`] : ['Not in your dorm yet'], known: true }; }) }] },
     { id: 'treasures', title: 'Lost treasures', short: 'Treasures', how: 'Pass a lesson and look out for a sparkle somewhere in the school.', tab: treasureSprite('storybook'),
       groups: ['maths', 'english', 'science'].map((subject) => ({ subject, items: TREASURES.filter((t) => t.subject === subject).map((t) => {

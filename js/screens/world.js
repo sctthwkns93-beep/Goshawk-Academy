@@ -44,7 +44,7 @@ import { LOOK, FACT_PICS } from '../content/world/facts.js';
 import { residentGreeting } from '../content/world/owl.js';
 import { icon } from '../icons.js';
 import { inQuietHours } from '../data/usage.js';
-import { decorItem, decorFor, decorShopId, dormOf, placedProps, placeItem, saveDorm, PETS, petShopId, petsOf, cleanPetName, addPet, petNpcs, petCareStar } from '../data/dorm.js';
+import { decorItem, decorFor, decorShopId, dormOf, decorSpots, placedProps, placeItem, saveDorm, PETS, petShopId, petsOf, cleanPetName, addPet, petNpcs, petCareStar } from '../data/dorm.js';
 import { getOwnedItemIds } from '../data/avatar.js';
 import { renderCharacter } from '../avatar.js';
 import { dailyState, starsWaiting, collectTasks, nextMilestone, STREAK, handInLost, carrying, setCarrying, lostFor, DAILY_STARS, coinFor, coinFound, collectCoin, cheeseFor, cheeseSeen, collectCheese } from '../data/daily.js';
@@ -347,7 +347,9 @@ export async function showWorld(child, opts = {}) {
     if (spot.talk) return owlSays(spot, false);
     if (spot.open) return openStation(spot);
     if (spot.wardrobe) return openWardrobe();
-    if (spot.dormShop) return openDormBoard();
+    // The dorm: paint pots start Decorate mode, the paw crate opens the pet shop.
+    if (spot.dormShop === 'decorate') { playPop(); if (!decorating) startDecorating(); return; }
+    if (spot.dormShop === 'pets') { playPop(); return openPetShop(); }
     if (spot.photo) return openPhoto(spot.photo);
     if (spot.art !== undefined) return openArt(HALL_ART[spot.art]);
     if (spot.jar) return openJar();
@@ -565,7 +567,7 @@ export async function showWorld(child, opts = {}) {
         guiding = false; // the child is choosing their own way
         // Decorate mode: tapping an outline opens its choices straight away, wherever the character is.
         if (decorating && room.decor) {
-          const d = room.decor.find((s) => t.x >= s.x && t.x < s.x + s.w && t.y >= s.y && t.y < s.y + s.h);
+          const d = decorSpots(room).find((s) => t.x >= s.x && t.x < s.x + s.w && t.y >= s.y && t.y < s.y + s.h);
           if (d) { openDecorSpot(d); return false; }
         }
         return true;
@@ -608,13 +610,14 @@ export async function showWorld(child, opts = {}) {
       if (pets.length) {
         const pl = r.petPlaces;
         const extra = [];
-        // Bowls for the cat and dog, the perch for the budgie, the tank for the fish.
+        // Bowls for the cat and dog, the perch for the budgie, the tank for the fish, the guinea pig's pen.
         if (pets.some((p) => p.species === 'cat' || p.species === 'dog')) extra.push({ name: 'pet_bowls', x: pl.bowls.x, y: pl.bowls.y, ox: 8, oy: 5 });
         if (pets.some((p) => p.species === 'budgie')) extra.push({ name: 'budgie_perch', x: pl.perch.x, y: pl.perch.y });
         if (pets.some((p) => p.species === 'fish')) extra.push({ name: 'fish_tank_0', x: pl.tank.x, y: pl.tank.y });
+        if (pets.some((p) => p.species === 'guinea')) extra.push({ name: 'guinea_pen', x: pl.pen.x, y: pl.pen.y, ox: 0 });
         r = { ...r, npcs: [...(r.npcs || []), ...pets], props: [...r.props, ...extra] };
       }
-      if (decorating && !forMap) r = { ...r, outlines: r.decor };
+      if (decorating && !forMap) r = { ...r, outlines: decorSpots(r) };
     }
     // Today's secret cheese string, if it is hidden in this room and not found yet.
     if (!forMap && cheeseHidden() && !inQuietHours(child)) {
@@ -1076,15 +1079,6 @@ export async function showWorld(child, opts = {}) {
   };
 
   // ---------- Dorm ----------
-  // The pet shop easel: Decorate (Part D) and the pet shop (Part E, coming soon).
-  function openDormBoard() {
-    playPop();
-    let close = null;
-    const deco = el('button', { class: 'btn', onclick: () => { close(); startDecorating(); } }, 'Decorate my dorm');
-    const pets = el('button', { class: 'btn', onclick: () => { close(); openPetShop(); } }, 'Pet shop');
-    close = popup('Dorm shop', 'Make your dorm your own. Spend stars on pictures, furniture and things for pets.', el('div', { class: 'dorm-board-btns' }, deco, pets));
-  }
-
   // The pet shop: buy a pet with stars, then give it a name. One of each kind.
   async function openPetShop() {
     if (busy) return;
@@ -1189,6 +1183,7 @@ export async function showWorld(child, opts = {}) {
       cat: `${pet.name} purrs and rubs against your legs.`,
       budgie: `${pet.name} chirps a happy little song.`,
       fish: `${pet.name} swims up to the glass to say hello.`,
+      guinea: `${pet.name} squeaks and trots over to see you. Wheek, wheek!`,
     };
     const line = el('p', { class: 'dorm-note' }, LINES[pet.species] || `${pet.name} is happy to see you.`);
     const act = (what) => async () => {
