@@ -2,6 +2,9 @@
 // The sessions themselves (time, catches) go through saveActivity like every other game.
 import { supabase } from '../supabase.js';
 import { allRows } from './rows.js';
+import { readFinished } from './arcade.js';
+
+export const FISHING_ACTIVITY = 'game_fishing';
 
 // The same table also holds the album's lost treasures, saved with 'treasure_' in front of the id.
 const TREASURE = 'treasure_';
@@ -39,7 +42,7 @@ export async function getFishingFinds(childId) {
 // Returns a Map of fish id to { cm, count }. Throws if it cannot be read.
 export async function readFishRecords(childId) {
   const data = await allRows(() => supabase.from('sessions').select('details')
-    .eq('child_id', childId).eq('activity', 'game_fishing'));
+    .eq('child_id', childId).eq('activity', FISHING_ACTIVITY));
   const records = new Map();
   for (const row of data) {
     for (const c of (row.details && row.details.catches) || []) noteCatch(records, c.id, c.cm);
@@ -55,3 +58,20 @@ export function noteCatch(records, id, cm) {
   if (cm > old.cm) { old.cm = cm; return 'record'; }
   return null;
 }
+
+// ---------- Family leaderboard (26 Dec 2026, js/data/arcade.js) ----------
+// Finished rounds for one or more children: [{ childId, at, stars, fish, cm, big }].
+// fish: how many were caught. cm and big: the length and kind of the biggest one (0 and null if none).
+// Rounds from before the leaderboard count too.
+export function readRounds(childIds) {
+  return readFinished(FISHING_ACTIVITY, childIds, (d) => ({ fish: Number(d.fish) || 0, ...biggest(d.catches || []) }));
+}
+
+export function biggest(catches) {
+  const top = catches.reduce((b, c) => (!b || c.cm > b.cm ? c : b), null);
+  return { cm: top ? top.cm : 0, big: top ? top.id : null };
+}
+
+const bestBy = (rounds, score) => rounds.reduce((b, r) => (score(r) > 0 && (!b || score(r) > score(b)) ? r : b), null);
+export const mostFish = (rounds) => bestBy(rounds, (r) => r.fish);
+export const biggestFish = (rounds) => bestBy(rounds, (r) => r.cm);

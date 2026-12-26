@@ -1,19 +1,22 @@
 // The fishing game: a plaza mini game on the atrium pond (see app/fishing-game-brief.md).
 // Tap to cast, wait for the float to dip under the water, tap again to hook the fish, then
 // hold to keep the fish inside the green reel bar until the catch meter fills (19 Dec 2026).
-// A 60 second round; the clock keeps running while reeling. Fish are always thrown back; now and then a school supply comes up.
-// Step 4a: the game itself. Saving finds and the session comes in step 4b.
+// A 60 second round; the clock stops while reeling and while a catch is shown (26 Dec 2026). Fish are
+// always thrown back; now and then a school supply comes up. Stars and leaderboard as in the arcade games.
 import { el, show, backTo, confirmBox, openPopup } from '../ui.js';
 import { icon } from '../icons.js';
 import { loadImages, WALKER } from '../world/sprites.js';
 import { characterOf, characterSheets } from '../world/character.js';
 import { playCorrect } from '../engine/sounds.js';
-import { guarded, showGameEnd, showLoading, newId } from './maths/games/kit.js';
+import { guarded, showGameEnd, showLoading, newId, bestLine } from './maths/games/kit.js';
 import { saveOrKeep } from '../data/outbox.js';
+import { addStarsLocally } from '../data/rewards.js';
+import { thisWeek, arcadeStars, starsToday } from '../data/arcade.js';
+import { familyOf, showLeaderboard, gameIntro, boardButton } from './arcade-board.js';
 import { accentOf, accentShades, handleShades } from '../data/accent.js';
 import { tintImages } from '../world/accent-tint.js';
 import { localDay } from '../data/progress.js';
-import { getFishingFinds, readFishRecords, noteCatch } from '../data/fishing.js';
+import { getFishingFinds, readFishRecords, noteCatch, readRounds, mostFish, biggestFish, biggest, FISHING_ACTIVITY } from '../data/fishing.js';
 import { openAlbumFor } from './album.js';
 import { FISHING, pickCatch, withArticle, newReel, stepReel, reelLevelOf } from '../content/fishing.js';
 import { FISH, SUPPLIES, fishSprite, supplySprite, spriteUrl } from '../content/fishing-art.js';
@@ -48,6 +51,7 @@ function shadowOf(id) {
   return shadows.get(id);
 }
 
+const fishName = (id) => (FISH.find((f) => f.id === id) || { name: 'Fish' }).name;
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -58,6 +62,7 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
   const floatColour = accentShades(accent) ? accentShades(accent).base : '#e4572e';
   const loading = showLoading(onExit);
   let images, pack;
+  let family, rounds; // rounds: null when they could not be read (offline): no leaderboard, the game still runs
   let recordsKnown = false; // false when the earlier catches could not be read (offline)
   try {
     let saved;
@@ -70,11 +75,17 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
     if (look) images = { ...images, idle: look.idle, run: look.run };
     images = tintImages(images, accentOf(child));
     saved.forEach((_, id) => found.add(id)); // supplies found on earlier visits
+    family = await familyOf(child);
+    rounds = await readRounds(family.map((c) => c.id)).catch(() => null);
   } catch {
     if (document.body.contains(loading)) loading.querySelector('.bar-note').textContent = 'Could not load the pond. Check the internet connection.';
     return;
   }
   if (!document.body.contains(loading)) return; // Went back while it was loading.
+
+  const mine = rounds ? rounds.filter((r) => r.childId === child.id) : [];
+  const best = mostFish(mine);
+  const weekBest = rounds ? mostFish(thisWeek(rounds)) : null;
 
   // ---- State ----
   // intro, ready, casting, waiting, bite, reel, result, popup
@@ -126,14 +137,24 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
   // The collection album at its fish page, with this visit's catches included.
   const openAlbum = () => openAlbumFor(child, { startPage: 'fish', found, records: recordsKnown ? records : null, images });
 
-  const intro = el('div', { class: 'fishing-intro card centre-text' },
-    el('h2', {}, 'Go fishing'),
-    el('p', {}, 'Tap to cast your line. When the float dips under the water, tap again to hook the fish.'),
-    el('p', {}, 'Then hold your finger down to lift the green bar, and let go to drop it. Keep the fish inside the bar until the meter fills up.'),
-    el('p', {}, `You have ${S.roundSeconds} seconds. The fish always go back in the pond. Who knows what else you might pull up?`),
-    el('div', { class: 'row' },
-      el('button', { class: 'btn btn-ghost', onclick: () => openAlbum() }, 'Album'),
-      el('button', { class: 'btn', onclick: begin }, 'Start fishing')));
+  // The family leaderboard, two boards: most fish in one go, and the biggest fish.
+  const boardGoes = () => (rounds || []).flatMap((r) => [{ ...r, level: 'most' }, { ...r, level: 'big' }]);
+  const pickBoard = (list) => (list.length && list[0].level === 'big' ? biggestFish(list) : mostFish(list));
+  const boardText = (r) => (r.level === 'big' ? `${fishName(r.big)}, ${r.cm} cm` : `${r.fish} fish`);
+  const showBoard = () => showLeaderboard({ child, family, goes: boardGoes(), pickBest: pickBoard, text: boardText, none: 'No fish yet',
+    levels: [{ key: 'most', name: 'Most fish' }, { key: 'big', name: 'Biggest fish' }], level: 'most' });
+
+  const intro = gameIntro({
+    className: 'fishing-intro', title: 'Go fishing', family, goes: rounds, pickBest: mostFish, text: (r) => `${r.fish} fish`,
+    lines: [
+      ['fishing.intro.1', 'Tap to cast. When the float dips under, tap again to hook the fish.'],
+      ['fishing.intro.2', 'Hold to lift the green bar, let go to drop it. Keep the fish inside until the meter is full.'],
+      ['fishing.intro.3', `You have ${S.roundSeconds} seconds. The clock stops while you reel.`],
+    ],
+    best: best ? `Your most in one go: ${best.fish} fish` : null,
+    start: 'Start fishing', onStart: begin, openBoard: () => showBoard(),
+  });
+  intro.querySelector('.arcade-start').after(el('button', { class: 'btn btn-ghost fishing-album-btn', onclick: () => openAlbum() }, 'Album'));
 
   const stage = el('div', { class: 'fishing-stage' }, canvas, castBtn, intro);
   const node = backTo(el('div', { class: 'screen activity fishing' },
@@ -325,8 +346,11 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
     rings = rings.filter((r) => r.age < r.max);
     if (state === 'intro') return;
 
-    // The clock runs while a round is going (not on the end after-cast, not during a pop-up).
-    if (timeLeft > 0) {
+    // The clock runs while a round is going, but stops while a fish is being reeled in (and during
+    // a pop-up), so a big fish never uses up the round.
+    clock.classList.toggle('is-stopped', state === 'reel');
+    fill.classList.toggle('is-stopped', state === 'reel');
+    if (timeLeft > 0 && state !== 'reel') {
       timeLeft = Math.max(0, timeLeft - dt);
       fill.style.width = `${(timeLeft / (S.roundSeconds * 1000)) * 100}%`;
       clock.textContent = `${Math.ceil(timeLeft / 1000)}s`;
@@ -657,16 +681,17 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
 
   // Saves the round: the time (so the daily limit counts it) and any new supplies.
   // Safe to call twice. Kept on the device and sent later if the connection is down.
-  function saveRound(finished) {
+  function saveRound(finished, stars = 0) {
     if (roundSaved || !startedAt) return Promise.resolve(false);
     roundSaved = true;
     const endedAt = new Date();
+    if (stars > 0) addStarsLocally(child.id, stars);
     return saveOrKeep({
-      stars: { id: newId(), amount: 0 },
+      stars: { id: newId(), amount: stars },
       sessionId,
       childId: child.id,
       subject: 'plaza',
-      activity: 'game_fishing',
+      activity: FISHING_ACTIVITY,
       topicId: null,
       mode: 'game',
       finished,
@@ -678,7 +703,7 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
       levels: {},
       // catches: every fish caught with its length, for the album and records.
       details: { casts, fish: caught.filter((c) => c.kind === 'fish').length, supplies: supplies.length, found: supplies,
-        escaped: misses, catches: caught.filter((c) => c.kind === 'fish').map((c) => ({ id: c.fish.id, cm: c.cm })) },
+        escaped: misses, catches: catches(), stars },
       fishingFinds: supplies.map((id) => ({ itemId: id, foundAt: foundAt[id] })),
     });
   }
@@ -694,24 +719,37 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
     onExit();
   }
 
+  const catches = () => caught.filter((c) => c.kind === 'fish').map((c) => ({ id: c.fish.id, cm: c.cm }));
+
   function finish() {
     if (over) return;
     over = true;
-    const fishCount = caught.filter((c) => c.kind === 'fish').length;
-    const title = caught.length >= 6 ? 'Brilliant fishing!' : caught.length >= 3 ? 'Nice catching!' : 'Good try!';
+    const fishCount = catches().length;
+    const top = biggest(catches());
+    const isNew = !best || fishCount > best.fish;
+    const topWeek = fishCount > 0 && (!weekBest || fishCount > weekBest.fish);
+    // The arcade rule: up to 3 stars a day, and nothing for a go without a fish.
+    const stars = fishCount > 0 ? arcadeStars({ isNew, topWeek, earnedToday: rounds ? starsToday(rounds, child.id) : null }) : 0;
+    const saving = saveRound(true, stars);
+    if (rounds) rounds.push({ childId: child.id, at: startedAt.toISOString(), stars, fish: fishCount, ...top });
+    const lead = rounds && topWeek && family.length > 1;
+    const title = lead ? 'Top of the board!' : fishCount >= 9 ? 'Brilliant fishing!' : fishCount >= 4 ? 'Nice catching!' : 'Good try!';
     const supplyLine = supplies.length
       ? el('p', { class: 'end-score' }, `New school supplies: ${supplies.map((id) => SUPPLIES.find((s) => s.id === id).name).join(', ')}`)
-      : el('p', { class: 'end-score' }, 'No new school supplies this time');
+      : null;
     showGameEnd({
       child,
       title,
       lines: [
-        el('p', { class: 'end-score' }, `You caught ${fishCount} fish in ${S.roundSeconds} seconds`),
+        el('p', { class: 'end-score' }, `You caught ${fishCount} fish${top.big ? `. The biggest was ${withArticle(fishName(top.big).toLowerCase())}, ${top.cm} cm` : ''}`),
         supplyLine,
-        el('button', { class: 'btn btn-ghost', onclick: () => openAlbum() }, 'Album'),
+        rounds && (fishCount > 0 || best) ? bestLine({ isNew, first: !best, text: best ? `Your most in one go: ${best.fish} fish` : null }) : null,
+        lead ? el('p', { class: 'end-best end-best-new' }, icon('star'), 'Most fish in the family this week!') : null,
+        fishCount > 0 && !stars ? el('p', { class: 'end-score muted' }, "You've earned today's fishing stars. Fish again for fun, or to beat your score!") : null,
+        el('div', { class: 'row fishing-end-row' }, rounds ? boardButton(() => showBoard()) : null, el('button', { class: 'btn btn-ghost', onclick: () => openAlbum() }, 'Album')),
       ],
-      stars: 0,
-      saving: saveRound(true),
+      stars,
+      saving,
       onAgain: () => playFishing(child, { onExit, found, records: recordsKnown ? records : null, rng, settings }),
       onExit,
     });

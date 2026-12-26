@@ -29,12 +29,14 @@ export const FISH_INFO = {
 
 // How the reel bar behaves at each level. Heights are fractions of the bar (0 bottom, 1 top).
 // zone: green bar height. every: ms between the fish's moves. range: how far one move can go.
+// Made easier on 26 Dec 2026 (Scott): a child with slow reactions (about half a second) now lands
+// nearly every level 1 and 2 fish, about 8 in 10 at level 3 and about half at level 4.
 // speed: how quickly the fish reaches where it is heading. fill and drain: catch meter per second.
 export const REEL_LEVELS = {
-  1: { zone: 0.36, every: [1000, 1900], range: 0.35, speed: 2.2, fill: 0.36, drain: 0.2 },
-  2: { zone: 0.3, every: [700, 1400], range: 0.5, speed: 3.2, fill: 0.32, drain: 0.22 },
-  3: { zone: 0.26, every: [500, 1100], range: 0.65, speed: 4.4, fill: 0.28, drain: 0.24 },
-  4: { zone: 0.25, every: [450, 950], range: 0.7, speed: 5, fill: 0.26, drain: 0.24 },
+  1: { zone: 0.38, every: [1100, 2000], range: 0.34, speed: 2.1, fill: 0.36, drain: 0.16 },
+  2: { zone: 0.33, every: [800, 1550], range: 0.46, speed: 2.9, fill: 0.32, drain: 0.18 },
+  3: { zone: 0.275, every: [600, 1200], range: 0.6, speed: 3.9, fill: 0.28, drain: 0.21 },
+  4: { zone: 0.265, every: [500, 1000], range: 0.68, speed: 4.6, fill: 0.26, drain: 0.205 },
   // A school supply does not fight: it just sinks slowly to the bottom.
   supply: { zone: 0.36, sink: true, speed: 0.5, fill: 0.4, drain: 0.2 },
 };
