@@ -9,18 +9,22 @@ import { dormOf, petsOf, PETS } from './dorm.js';
 import { addStarsLocally } from './rewards.js';
 import { fixedId } from './ids.js';
 
-const fishNeeded = (page) => FISH.filter((f) => f.page === page && !f.rare).map((f) => f.id);
+// The rare koi are a bonus: the Fish page can be finished without them.
+const FISH_NEEDED = FISH.filter((f) => !f.rare).map((f) => f.id);
 
 // What counts towards each page, as [ids needed, collection holding them].
 const NEEDED = {
-  // The rare koi are a bonus: a fish page can be finished without its koi.
-  fish: fishNeeded('fish'),
-  more_fish: fishNeeded('more_fish'),
+  fish: FISH_NEEDED,
+  more_fish: FISH_NEEDED,
   supplies: SUPPLIES.map((s) => s.id),
   pets: PETS.map((p) => p.kind),
   treasures: TREASURES.map((t) => t.id),
 };
-export const PAGE_IDS = Object.keys(NEEDED);
+// The Fish page has two prizes (Scott merged its two tabs, 26 Dec 2026): 'fish' for any six kinds, and
+// 'more_fish' for every kind. Every other page has one prize, for finding everything.
+export const FIRST_FISH = 6;
+const GOAL = { fish: FIRST_FISH };
+export const PAGE_IDS = Object.keys(NEEDED); // the prizes, each with its own lamp on the cabinet
 
 // Everything in the album: Maps of id to its details. Throws when it cannot be checked (offline),
 // so a full album is never shown as an empty one.
@@ -36,7 +40,7 @@ export async function loadAlbum(child, { records = null, found = null } = {}) {
 export function pageCount(data, page) {
   const need = NEEDED[page];
   const have = need.filter((id) => data[page].has(id)).length;
-  return { have, total: need.length, full: have === need.length };
+  return { have, total: need.length, full: have >= (GOAL[page] || need.length) };
 }
 
 // Pays the star bonus for every finished page not paid yet. The fixed id means a page can never

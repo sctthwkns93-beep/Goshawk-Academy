@@ -60,25 +60,24 @@ export function outline(canvas) {
 // ---- Fish (side on, facing right) ----
 
 // Pixel pictures made in Gemini by Scott (26 Dec 2026), in js/content/fish-pixels.js.
-// page: the album page it belongs to (fish or more_fish). rare: a bonus fish, not needed to finish its
-// page, which never swims about in the background. small: drawn at half size on the pond.
+// rare: a bonus fish, not needed to finish the album's Fish page, which never swims about in the background. small: drawn at half size on the pond.
 export const FISH = [
-  { id: 'goldfish', name: 'Goldfish', page: 'fish' },
-  { id: 'roach', name: 'Roach', page: 'fish' },
-  { id: 'perch', name: 'Perch', page: 'fish' },
-  { id: 'minnow', name: 'Minnow', page: 'fish', small: true },
-  { id: 'trout', name: 'Trout', page: 'fish' },
-  { id: 'carp', name: 'Carp', page: 'fish' },
-  { id: 'golden_koi', name: 'Golden koi', page: 'fish', rare: true },
+  { id: 'goldfish', name: 'Goldfish' },
+  { id: 'roach', name: 'Roach' },
+  { id: 'perch', name: 'Perch' },
+  { id: 'minnow', name: 'Minnow', small: true },
+  { id: 'trout', name: 'Trout' },
+  { id: 'carp', name: 'Carp' },
+  { id: 'golden_koi', name: 'Golden koi', rare: true },
   // Eight more, 26 Dec 2026.
-  { id: 'stickleback', name: 'Stickleback', page: 'more_fish', small: true },
-  { id: 'gudgeon', name: 'Gudgeon', page: 'more_fish', small: true },
-  { id: 'rudd', name: 'Rudd', page: 'more_fish' },
-  { id: 'bream', name: 'Bream', page: 'more_fish' },
-  { id: 'tench', name: 'Tench', page: 'more_fish' },
-  { id: 'eel', name: 'Eel', page: 'more_fish' },
-  { id: 'pike', name: 'Pike', page: 'more_fish' },
-  { id: 'ghost_koi', name: 'Ghost koi', page: 'more_fish', rare: true },
+  { id: 'stickleback', name: 'Stickleback', small: true },
+  { id: 'gudgeon', name: 'Gudgeon', small: true },
+  { id: 'rudd', name: 'Rudd' },
+  { id: 'bream', name: 'Bream' },
+  { id: 'tench', name: 'Tench' },
+  { id: 'eel', name: 'Eel' },
+  { id: 'pike', name: 'Pike' },
+  { id: 'ghost_koi', name: 'Ghost koi', rare: true },
 ];
 
 function drawFish(id) {

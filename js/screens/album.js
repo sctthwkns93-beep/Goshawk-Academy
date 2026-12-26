@@ -1,13 +1,12 @@
-// The collection album: a book with five pages, opened from the album cabinet in the trophy room
-// and from the fishing game (app/album-design.md). Fish, more fish, school supplies, pets
-// and lost treasures.
+// The collection album: a book with four pages, opened from the album cabinet in the trophy room
+// and from the fishing game (app/album-design.md). Fish, school supplies, pets and lost treasures.
 // Things not found yet are dark shapes. A finished page turns gold and pays a one-off star bonus.
 import { el, openPopup } from '../ui.js';
 import { FISH, SUPPLIES, fishSprite, supplySprite, spriteUrl } from '../content/fishing-art.js';
 import { TREASURES, treasureSprite } from '../content/treasures.js';
 import { PETS } from '../data/dorm.js';
 import { ALBUM_STARS } from '../balance.js';
-import { loadAlbum, pageCount, payFullPages } from '../data/album.js';
+import { loadAlbum, pageCount, payFullPages, FIRST_FISH } from '../data/album.js';
 import { petPicture } from '../world/pet-pictures.js';
 import { playFanfare } from '../engine/sounds.js';
 
@@ -29,9 +28,7 @@ function albumPages(data, images) {
   };
   return [
     { id: 'fish', title: 'Fish', how: 'Catch fish at the pond in the hall.', tab: fishSprite('goldfish'),
-      groups: [{ items: FISH.filter((f) => f.page === 'fish').map(fishItem) }] },
-    { id: 'more_fish', look: 'fish', title: 'More fish', how: 'Eight more fish live in the same pond.', tab: fishSprite('rudd'),
-      groups: [{ items: FISH.filter((f) => f.page === 'more_fish').map(fishItem) }] },
+      groups: [{ items: [...FISH.filter((f) => !f.rare), ...FISH.filter((f) => f.rare)].map(fishItem) }] },
     { id: 'supplies', title: 'School supplies', short: 'Supplies', how: 'They sometimes turn up on the end of your fishing line.', tab: supplySprite('ruler'),
       groups: [{ items: SUPPLIES.map((sp) => { const at = data.supplies.get(sp.id); return { id: sp.id, found: !!at, name: capital(sp.name), canvas: supplySprite(sp.id), lines: at ? [onDay(at)] : [] }; }) }] },
     { id: 'pets', title: 'Pets', how: 'Choose a pet at the shop board in your dorm.', tab: petPicture('cat', images),
@@ -41,11 +38,14 @@ function albumPages(data, images) {
         const at = data.treasures.get(t.id);
         return { id: t.id, found: !!at, name: t.name, canvas: treasureSprite(t.id), lines: [], fact: t.fact, at };
       }) })) },
-  ].map((p) => ({ ...p, ...pageCount(data, p.id), prize: ALBUM_STARS[p.id] }));
+    // prizes: the Fish page has two (js/data/album.js), the others one each.
+  ].map((p) => (p.id === 'fish'
+    ? { ...p, ...pageCount(data, 'more_fish'), prizes: ['fish', 'more_fish'], first: pageCount(data, 'fish').full }
+    : { ...p, ...pageCount(data, p.id), prizes: [p.id] }));
 }
 
 // Opens the album for a child.
-//   startPage: 'fish', 'more_fish', 'supplies', 'pets' or 'treasures' (a page finished just now is shown first)
+//   startPage: 'fish', 'supplies', 'pets' or 'treasures' (a page finished just now is shown first)
 //   records, found: this visit's fishing, which may not be saved yet
 //   images: the school's pictures, for the pets
 //   onClose({ paid }): paid is the list of pages that paid their stars this time
@@ -96,10 +96,18 @@ export function openAlbumFor(child, { startPage = 'fish', records = null, found 
       t.setAttribute('aria-selected', String(pages[i] === p));
       t.classList.toggle('is-gold', pages[i].full);
     });
-    sheet.className = `album-sheet page-${p.id}${p.look ? ` page-${p.look}` : ''}${gold ? ' is-gold' : ''}`;
-    const prize = !gold ? `Finish the page for ${p.prize} stars` : waiting.includes(p.id) ? `${p.prize} stars waiting for the internet` : `${p.prize} stars earned`;
+    sheet.className = `album-sheet page-${p.id}${gold ? ' is-gold' : ''}`;
+    const worth = (ids) => ids.reduce((n, id2) => n + ALBUM_STARS[id2], 0);
+    const total = worth(p.prizes);
+    const paidNow = worth(p.prizes.filter((q) => paid.includes(q)));
+    const due = worth(p.prizes.filter((q) => waiting.includes(q)));
+    const prize = due ? `${due} stars waiting for the internet`
+      : gold ? `${total} stars earned`
+        : p.prizes.length < 2 ? `Finish the page for ${total} stars`
+          : p.first ? `${ALBUM_STARS.fish} stars earned. Find all ${p.total} for ${ALBUM_STARS.more_fish} more`
+            : `Find ${FIRST_FISH} kinds for ${ALBUM_STARS.fish} stars, all ${p.total} for ${ALBUM_STARS.more_fish} more`;
     sheet.replaceChildren(...[
-      paid.includes(p.id) ? el('p', { class: 'album-prize', role: 'status' }, `Page finished! You earned ${p.prize} stars.`) : null,
+      paidNow ? el('p', { class: 'album-prize', role: 'status' }, `${gold ? 'Page finished!' : `You found ${FIRST_FISH} kinds of fish!`} You earned ${paidNow} stars.`) : null,
       el('div', { class: 'album-head' },
         el('div', {}, el('h2', {}, p.title), el('p', {}, gold ? 'You found them all!' : p.how)),
         el('div', { class: 'album-score' },
@@ -127,7 +135,7 @@ export function openAlbumFor(child, { startPage = 'fish', records = null, found 
       tabs = pages.map((p) => el('button', { class: 'album-tab', type: 'button', role: 'tab', onclick: () => turnTo(p.id) },
         el('img', { alt: '', src: spriteUrl(p.tab, 3) }), el('span', {}, p.short || p.title)));
       tabRow.replaceChildren(...tabs);
-      turnTo(paid[0] || startPage);
+      turnTo((pages.find((p) => p.prizes.includes(paid[0])) || {}).id || startPage);
       if (paid.length) playFanfare();
     } catch {
       if (done) return;

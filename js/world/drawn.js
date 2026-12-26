@@ -116,7 +116,7 @@ const STAR = ['....#....', '....#....', '...###...', '#########', '.#######.', '
 // An unlit lamp: one for each page of the album.
 function lamp(g, x, y) { px(g, K, x + 1, y, 5, 7); px(g, K, x, y + 1, 7, 5); px(g, '#6b5a45', x + 1, y + 1, 5, 5); px(g, '#857158', x + 2, y + 2, 2, 1); }
 
-// The cabinet's carved top, with a lamp for each page.
+// The cabinet's carved top, with a lamp for each prize (fish has two).
 function cabinetTop(g) {
   px(g, K, 3, 1, 58, 11); px(g, WOOD, 4, 2, 56, 9); px(g, WOOD_L, 4, 2, 56, 1);
   px(g, K, 0, 9, 64, 3); px(g, WOOD_L, 1, 10, 62, 1);

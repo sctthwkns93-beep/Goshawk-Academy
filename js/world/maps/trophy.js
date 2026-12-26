@@ -165,7 +165,7 @@ export function museumProps(state) {
       out.push({ name: `cert_pin_${(a.colour || '#3f7fe0').slice(1)}`, x: bx, y: 1, ox, oy });
     });
   }
-  // A lamp along the top of the album cabinet for each finished page: fish, more fish, supplies, pets, treasures.
+  // A lamp along the top of the album cabinet for each album prize: six kinds of fish, all the fish, supplies, pets, treasures.
   ['fish', 'more_fish', 'supplies', 'pets', 'treasures'].forEach((page, i) => {
     if ((state.goldPages || []).includes(page)) out.push({ name: 'album_lamp', x: 12, y: 1, ox: 3 + i * 11, oy: 1, sort: 49 });
   });
