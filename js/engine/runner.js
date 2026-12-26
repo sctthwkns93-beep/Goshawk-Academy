@@ -238,6 +238,11 @@ async function startActivity(config) {
 
     const feedback = el('div', { class: 'feedback', 'aria-live': 'assertive' });
     const input = makeInput(q, answer);
+    // Year 2 also hears the choices, after the question. readChoices: false marks the questions
+    // where hearing them would give the answer away or be no help (spelling, grammar, punctuation).
+    const readText = child.year_group === 2 && q.type === 'choice' && q.readChoices !== false
+      ? `${q.say || q.prompt} ${q.choices.map((c) => `${String(c).replace(/[.!?]+$/, '')}.`).join(' ')}`
+      : q.say || q.prompt;
     const timeBar = config.secondsPerQuestion || round ? el('div', { class: 'time-bar' }, el('span', { class: 'time-fill' })) : null;
     const rightSoFar = state.results.filter((r) => r.correct).length;
     const clock = round ? el('span', { class: 'activity-count' }) : null;
@@ -248,7 +253,7 @@ async function startActivity(config) {
       q.picture ? picture(q.picture) : null,
       el('div', { class: 'question-line' },
         el('p', { class: `question-prompt${q.prompt.length > 40 ? ' question-long' : ''}` }, q.prompt),
-        speakerButton(q.say || q.prompt, config.silent && !config.speaker)));
+        speakerButton(readText, config.silent && !config.speaker)));
 
     cleanup = () => {
       clearTimeout(timer);
@@ -281,7 +286,7 @@ async function startActivity(config) {
 
     // Read the question out straight away if the parent has turned this on for the child.
     // Spelling dictation is always read out, because the words are the question.
-    if ((q.alwaysSay || (child.auto_read_aloud && !config.silent)) && canSpeak()) speak(spokenForm(q.say || q.prompt));
+    if ((q.alwaysSay || (child.auto_read_aloud && !config.silent)) && canSpeak()) speak(spokenForm(readText));
 
     // Look, cover, write: show the word until the child taps Cover, then let them type it.
     function showLook() {

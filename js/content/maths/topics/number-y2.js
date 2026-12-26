@@ -65,11 +65,11 @@ function numberWords(level) {
   if (kind === 'figures') return { idPart: `figures.${x}`, type: 'number', prompt: `Write the number ${text}.`, answer: x, hint, explanation };
   if (kind === 'word') {
     return {
-      idPart: `word.${x}`, type: 'choice', prompt: `Which word is ${x}?`,
+      idPart: `word.${x}`, type: 'choice', readChoices: false, prompt: `Which word is ${x}?`,
       choices: choices(text, () => { const w = near(); return Number.isNaN(w) ? 'NaN' : words(w); }), answer: text, hint, explanation,
     };
   }
-  return { idPart: `pick.${x}`, type: 'choice', prompt: `Which number is ${text}?`, choices: choices(x, near), answer: String(x), hint, explanation };
+  return { idPart: `pick.${x}`, type: 'choice', readChoices: false, prompt: `Which number is ${text}?`, choices: choices(x, near), answer: String(x), hint, explanation };
 }
 
 function comparing(level) {
@@ -82,7 +82,7 @@ function comparing(level) {
     b = Math.min(100, Math.max(10, b));
     const answer = a > b ? '>' : a < b ? '<' : '=';
     return {
-      idPart: `sign.${a}.${b}`, type: 'choice', prompt: `${a} ? ${b}`, say: `Which sign goes between ${a} and ${b}?`,
+      idPart: `sign.${a}.${b}`, type: 'choice', readChoices: false, prompt: `${a} ? ${b}`, say: `Which sign goes between ${a} and ${b}?`,
       choices: ['<', '=', '>'], answer, answerText: `${a} ${answer} ${b}`,
       hint: 'The wide, open side points to the bigger number.',
       explanation: a === b ? 'The two numbers are the same.' : `${Math.max(a, b)} is bigger, so the open side points to ${Math.max(a, b)}.`,

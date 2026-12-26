@@ -334,6 +334,16 @@
 @media (max-height: 620px) and (max-width: 699px) {
   #app[data-surface][data-room="english"] .has-passage:has(.feedback-hint, .feedback-wrong, .feedback-ok) .passage { height: 16dvh; }
 }
+/* Upright phones and tablets: the passage takes all the height the question and answers leave
+   free, never less than its share above. */
+@media (orientation: portrait) {
+  #app[data-surface][data-room="english"] .activity-body.has-passage .passage { flex: 1 1 0; height: auto; min-height: 30dvh; }
+  #app[data-surface][data-room="english"] .activity-body.has-passage:has(.feedback-hint, .feedback-wrong, .feedback-ok) .passage { height: auto; min-height: 20dvh; }
+  #app[data-surface][data-room="english"] .activity-body.has-passage .reading-q { flex: 0 0 auto; }
+}
+@media (orientation: portrait) and (max-height: 620px) {
+  #app[data-surface][data-room="english"] .activity-body.has-passage:has(.feedback-hint, .feedback-wrong, .feedback-ok) .passage { height: auto; min-height: 16dvh; }
+}
 /* Reading answers size to their content (the shared rule sizes them from free space, which the
    passage uses up, so True and False had no height). */
 #app[data-surface][data-room="english"] .has-passage .answer-grid { flex: 0 0 auto; max-height: none; grid-auto-rows: auto; }

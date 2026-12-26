@@ -60,6 +60,12 @@ export function spokenForm(text) {
     .replace(/\s[-−]\s/g, ' minus ')
     .replace(/\s[x×]\s/g, ' times ')
     .replace(/\s÷\s/g, ' divided by ')
-    .replace(/£(\d+)\.(\d{2})/g, '$1 pounds $2')
-    .replace(/(\d+)p\b/g, '$1 pence');
+    .replace(/£(\d+)\.(\d{2})/g, (all, pounds, pence) => {
+      const p = Number(pence);
+      const penceWords = p ? `${p} ${p === 1 ? 'penny' : 'pence'}` : '';
+      if (pounds === '0') return penceWords || '0 pence';
+      const poundWords = `${pounds} ${pounds === '1' ? 'pound' : 'pounds'}`;
+      return penceWords ? `${poundWords} and ${penceWords}` : poundWords;
+    })
+    .replace(/(\d+)p\b/g, (all, n) => `${n} ${n === '1' ? 'penny' : 'pence'}`);
 }

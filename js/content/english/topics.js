@@ -17,6 +17,9 @@ export const AREAS = [
   { key: 'vocabulary', name: 'Vocabulary' },
 ];
 
+// Vocabulary topics about spelling: their choices are not read aloud.
+const NO_READ_CHOICES = ['homophones', 'word-endings'];
+
 export const TOPIC_START_LEVEL = 3;
 export const TOPIC_EXPECTED_LEVEL = 5;
 
@@ -75,7 +78,8 @@ export function makeQuestion(topic, i) {
   };
   const spoken = (text) => text.replace(/_+/g, 'blank').replace(/\^/g, '');
   if (line.kind === 'C') {
-    return { ...base, type: 'choice', choices: shuffle([line.answer, ...line.wrong]), answer: line.answer, say: spoken(line.prompt) };
+    return { ...base, type: 'choice', choices: shuffle([line.answer, ...line.wrong]), answer: line.answer, say: spoken(line.prompt),
+      readChoices: !NO_READ_CHOICES.includes(topic.key) && topic.area !== 'grammar' && topic.area !== 'punctuation' };
   }
   if (line.kind === 'F') {
     return { ...base, type: 'truefalse', answer: line.answer, say: spoken(line.prompt) };
