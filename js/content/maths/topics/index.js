@@ -4,6 +4,7 @@ import { NUMBER_Y2_TOPICS } from './number-y2.js';
 import { TIMES_FRACTIONS_Y2_TOPICS } from './times-fractions-y2.js';
 import { MEASURE_Y2_TOPICS } from './measure-y2.js';
 import { SHAPE_DATA_Y2_TOPICS } from './shape-data-y2.js';
+import { NUMBER_Y3_TOPICS } from './number-y3.js';
 import { NUMBER_TOPICS } from './number.js';
 import { FRACTION_TOPICS } from './fractions.js';
 import { MEASURE_TOPICS } from './measure.js';
@@ -38,9 +39,9 @@ export const TOPIC_EXPECTED_LEVEL = 5;
 // Years still being built. They stay out of the app until every lesson is written, so a child
 // never sees half a year. Put a year here while it is being built (and in HIDDEN_YEAR_GROUPS in
 // js/config.js if parents should not be able to choose it yet).
-const HIDDEN_YEARS = [];
+const HIDDEN_YEARS = [3]; // Year 3 is being built (26 Dec 2026)
 
-export const ALL_TOPICS = [...NUMBER_Y2_TOPICS, ...TIMES_FRACTIONS_Y2_TOPICS, ...MEASURE_Y2_TOPICS, ...SHAPE_DATA_Y2_TOPICS, ...NUMBER_TOPICS, ...NUMBER_Y6_TOPICS, ...FRACTION_TOPICS, ...FRACTION_Y6_TOPICS, ...MEASURE_TOPICS, ...MEASURE_Y6_TOPICS, ...SHAPE_TOPICS, ...DATA_TOPICS, ...SHAPE_DATA_Y6_TOPICS, ...RATIO_Y6_TOPICS].map((t) => ({ ...t, id: `maths.${t.key}` }));
+export const ALL_TOPICS = [...NUMBER_Y2_TOPICS, ...TIMES_FRACTIONS_Y2_TOPICS, ...MEASURE_Y2_TOPICS, ...SHAPE_DATA_Y2_TOPICS, ...NUMBER_Y3_TOPICS, ...NUMBER_TOPICS, ...NUMBER_Y6_TOPICS, ...FRACTION_TOPICS, ...FRACTION_Y6_TOPICS, ...MEASURE_TOPICS, ...MEASURE_Y6_TOPICS, ...SHAPE_TOPICS, ...DATA_TOPICS, ...SHAPE_DATA_Y6_TOPICS, ...RATIO_Y6_TOPICS].map((t) => ({ ...t, id: `maths.${t.key}` }));
 export const TOPICS = ALL_TOPICS.filter((t) => !HIDDEN_YEARS.includes(t.year));
 
 export const TOPIC_YEARS = [...new Set(TOPICS.map((t) => t.year))].sort();
