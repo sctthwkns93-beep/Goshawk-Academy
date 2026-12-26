@@ -252,7 +252,8 @@ async function startActivity(config) {
       q.again ? el('p', { class: 'question-again', 'data-audio-id': 'lesson.again' }, 'You missed this one last time') : null,
       q.picture ? picture(q.picture) : null,
       el('div', { class: 'question-line' },
-        el('p', { class: `question-prompt${q.prompt.length > 40 ? ' question-long' : ''}` }, q.prompt),
+        // Smaller text for long questions, and sooner when a picture and the number pad share the screen.
+        el('p', { class: `question-prompt${q.prompt.length > (q.picture && q.type === 'number' ? 28 : 40) ? ' question-long' : ''}` }, q.prompt),
         speakerButton(readText, config.silent && !config.speaker)));
 
     cleanup = () => {

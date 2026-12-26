@@ -693,3 +693,111 @@ export function blockGraph(names, list) {
   });
   return svg(WIDE, base + 26, body);
 }
+
+// ---------- Year 3 pictures. Wide and low as well. ----------
+
+// A strip along a ruler marked in millimetres, from 0 to its length (up to 100 mm).
+export function mmRuler(mm) {
+  const x0 = 20;
+  const s = 3.4;
+  let body = `<rect x="${x0}" y="10" width="${(mm * s).toFixed(1)}" height="22" fill="${FILL}" stroke="${LINE}" stroke-width="2"/><rect x="4" y="38" width="372" height="58" rx="4" fill="none" stroke="${LINE}" stroke-width="2.5"/>`;
+  for (let i = 0; i <= 100; i += 1) {
+    const x = (x0 + i * s).toFixed(1);
+    const len = i % 10 === 0 ? 24 : i % 5 === 0 ? 17 : 10;
+    body += `<line x1="${x}" y1="38" x2="${x}" y2="${38 + len}" stroke="${LINE}" stroke-width="${i % 10 === 0 ? 2.5 : 1.2}"/>`;
+    if (i % 10 === 0) body += `<text x="${x}" y="82" text-anchor="middle" font-size="17" font-weight="600" fill="${TEXT}">${i / 10}</text>`;
+  }
+  return svg(WIDE, 100, body);
+}
+
+// Kitchen scales: a half circle dial from 0 to top. by: each mark; label: how often a number is written.
+export function weighDial(value, top, by, label, unit) {
+  const c = [WIDE / 2, 124];
+  const ray = (v, r) => { const a = Math.PI * (1 - v / top); return [c[0] + r * Math.cos(a), c[1] - r * Math.sin(a)]; };
+  let body = `<path d="M${c[0] - 112},${c[1]} a112,112 0 0 1 224,0 z" fill="var(--card)" stroke="${LINE}" stroke-width="3.5"/>`;
+  for (let v = 0; v <= top; v += by) {
+    const big = v % label === 0;
+    const [x1, y1] = ray(v, 110); const [x2, y2] = ray(v, big ? 94 : 101);
+    body += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${TEXT}" stroke-width="${big ? 3 : 1.8}"/>`;
+    if (big) { const [x, y] = ray(v, 76); body += `<text x="${x.toFixed(1)}" y="${Math.min(y + 6, c[1] - 5).toFixed(1)}" text-anchor="middle" font-size="16" font-weight="600" fill="${TEXT}">${v}</text>`; }
+  }
+  const [nx, ny] = ray(value, 92);
+  body += `<line x1="${c[0]}" y1="${c[1]}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#d92d3a" stroke-width="4" stroke-linecap="round"/><circle cx="${c[0]}" cy="${c[1]}" r="8" fill="${TEXT}"/><text x="${c[0] + 150}" y="${c[1] - 6}" text-anchor="middle" font-size="19" font-weight="600" fill="${TEXT}">${unit}</text>`;
+  return svg(WIDE, 134, body);
+}
+
+// A shape with a length written beside each side. points go clockwise, in picture units around 0,0.
+export function sidesShape(points, labels) {
+  const c = [WIDE / 2, 72];
+  const list = points.map(([x, y]) => [x + c[0], y + c[1]]);
+  let body = shapeOf(list);
+  list.forEach((p, i) => {
+    if (!labels[i]) return;
+    const q = list[(i + 1) % list.length];
+    const [dx, dy] = [q[0] - p[0], q[1] - p[1]];
+    const len = Math.hypot(dx, dy);
+    // Outwards is to the left of the way round. Wide labels need more room beside upright sides.
+    const [ox, oy] = [dy / len, -dx / len];
+    const x = (p[0] + q[0]) / 2 + ox * (14 + Math.abs(ox) * 20);
+    const y = (p[1] + q[1]) / 2 + oy * 14 + 6;
+    body += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="17" font-weight="600" fill="${TEXT}">${labels[i]}</text>`;
+  });
+  return svg(WIDE, 144, body);
+}
+
+// An angle with its inside shaded. deg is under 180; turn spins the whole picture.
+export function plainAngle(deg, turn = 0) {
+  const p = (d, r) => along(0, 0, r, d);
+  const a = p(turn, 105); const b = p(turn + deg, 105);
+  const xs = [0, a[0], b[0]]; const ys = [0, a[1], b[1]];
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  // Shrink to fit a low picture, then put it in the middle.
+  const k = Math.min(1, 118 / (y1 - y0 || 1));
+  const move = `translate(${(WIDE / 2 - ((x0 + x1) / 2) * k).toFixed(1)},${(66 - ((y0 + y1) / 2) * k).toFixed(1)}) scale(${k.toFixed(3)})`;
+  const [s, e] = [p(turn, 42), p(turn + deg, 42)];
+  return svg(WIDE, 132, `<g transform="${move}"><path d="M0,0 L${at(s)} A42,42 0 0 0 ${at(e)} Z" fill="${FILL}" fill-opacity="0.6"/><polyline points="${at(a)} 0,0 ${at(b)}" fill="none" stroke="${LINE}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>`);
+}
+
+// Straight lines: 'horizontal', 'vertical', 'diagonal', or a pair: 'parallel', 'perpendicular', 'neither'.
+// turn spins a pair, so children do not only know them upright.
+export function linesPicture(kind, turn = 0) {
+  const c = [WIDE / 2, 65];
+  const seg = (x1, y1, x2, y2) => `<line x1="${c[0] + x1}" y1="${c[1] + y1}" x2="${c[0] + x2}" y2="${c[1] + y2}" stroke="${LINE}" stroke-width="5" stroke-linecap="round"/>`;
+  const body = {
+    horizontal: seg(-80, 0, 80, 0), vertical: seg(0, -55, 0, 55), diagonal: seg(-50, 45, 50, -45),
+    parallel: seg(-55, -20, 55, -20) + seg(-55, 20, 55, 20), perpendicular: seg(-55, 15, 55, 15) + seg(0, -50, 0, 50), neither: seg(-55, 22, 55, 22) + seg(-50, -30, 50, 8),
+  }[kind];
+  return svg(WIDE, 130, `<g transform="rotate(${turn} ${c[0]} ${c[1]})">${body}</g>`);
+}
+
+// A low bar chart, up to 6 scale lines high. step: what each line is worth.
+export function lowBars(names, list, step) {
+  const s = 18;
+  const lines = Math.ceil(Math.max(...list) / step);
+  const base = lines * s + 10;
+  const w = 78;
+  const x0 = (WIDE - names.length * w) / 2 + 16;
+  let body = '';
+  for (let v = 0; v <= lines; v += 1) body += `<line x1="${x0 - 6}" y1="${base - v * s}" x2="${x0 + names.length * w}" y2="${base - v * s}" stroke="${LINE}" stroke-width="${v ? 1 : 3}" stroke-opacity="${v ? 0.4 : 1}"/><text x="${x0 - 12}" y="${base - v * s + 5}" text-anchor="end" font-size="15" font-weight="600" fill="${TEXT}">${v * step}</text>`;
+  names.forEach((name, i) => {
+    const h = (list[i] / step) * s;
+    const x = x0 + i * w + w / 2;
+    body += `<rect x="${x - 20}" y="${(base - h).toFixed(1)}" width="40" height="${h.toFixed(1)}" fill="${FILL}" stroke="${LINE}" stroke-width="2"/><text x="${x}" y="${base + 19}" text-anchor="middle" font-size="17" font-weight="600" fill="${TEXT}">${capital(name)}</text>`;
+  });
+  return svg(WIDE, base + 26, body);
+}
+
+// A low table: a heading row, then rows that start with a name.
+export function lowTable(rows) {
+  const h = 34;
+  const first = 96;
+  const w = (WIDE - 6 - first) / (rows[0].length - 1);
+  let body = '';
+  rows.forEach((row, r) => row.forEach((cell, k) => {
+    const x = 3 + (k ? first + (k - 1) * w : 0);
+    const cw = k ? w : first;
+    const head = r === 0 || k === 0;
+    body += `<rect x="${x.toFixed(1)}" y="${3 + r * h}" width="${cw.toFixed(1)}" height="${h}" fill="${head ? FILL : 'none'}" fill-opacity="0.25" stroke="${LINE}" stroke-width="2"/><text x="${(x + cw / 2).toFixed(1)}" y="${3 + r * h + 24}" text-anchor="middle" font-size="18" font-weight="600" fill="${TEXT}">${cell}</text>`;
+  }));
+  return svg(WIDE, rows.length * h + 6, body);
+}
