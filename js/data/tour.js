@@ -60,7 +60,7 @@ export const OUTSIDE = {
     crest: [0.15, 1.7],
     hole: [0.5, 1.4],
     clouds: [0.9, 2.8],
-    welcome: 2.4,            // the head teacher's recorded welcome starts
+    welcome: 1.9,            // the head teacher's recorded welcome starts
     tilt: [1.1, 3.0],
     swoop: [9.2, 10.9],
     doors: [9.4, 10.1],
