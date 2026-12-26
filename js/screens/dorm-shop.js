@@ -13,6 +13,7 @@ import { localDay } from '../data/progress.js';
 import { DECOR, SHOP_TABS, decorSpots, decorItem, decorShopId, dormOf, placeItem, saveDorm, PETS, petShopId, petsOf, cleanPetName, addPet, furnish } from '../data/dorm.js';
 import { PROPS, TILE } from '../world/sprites.js';
 import { petPicture } from '../world/pet-pictures.js';
+import { PET_COLOURS, petColour } from '../world/pet-colours.js';
 import { createWorld } from '../world/engine.js';
 import { playTada, playCoins, playPop } from '../engine/sounds.js';
 
@@ -83,6 +84,11 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
   let wanted = spotId; // the spot the child asked to fill
   let sel = null; // the thing being tried: { pet } or { item, spot }
 
+  // The colour picked for each pet so far; one that lives here keeps its own for good.
+  const picked = {};
+  const colourOf = (pet) => { const home = petsOf(dorm)[pet.kind]; return petColour(pet.kind, home ? home.colour : picked[pet.kind]); };
+  // 'Ginger cat', or 'Pink fish'.
+  const petWords = (pet) => `${colourOf(pet).name} ${pet.kind === 'fish' ? 'fish' : pet.name.toLowerCase()}`;
   const has = (id) => Boolean(owned && owned.has(id));
   const placeOf = (itemId) => (Object.entries(dorm.spots).find(([, id]) => id === itemId) || [])[0] || null;
 
@@ -96,7 +102,7 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
     let outline = null;
     if (sel.pet) {
       const kind = sel.pet.kind;
-      if (!petsOf(dorm)[kind]) shown = addPet(dorm, kind, sel.pet.name, localDay());
+      if (!petsOf(dorm)[kind]) shown = addPet(dorm, kind, sel.pet.name, localDay(), colourOf(sel.pet).id);
       at = PET_VIEW[kind];
     } else {
       shown = placeItem(dorm, sel.spot, sel.item.id);
@@ -181,7 +187,7 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
     else if (mine) label = el('span', { class: 'wd-price wd-own' }, 'Owned');
     else label = el('span', { class: `wd-price${stars < thing.price ? ' wd-dear' : ''}` }, icon('star'), String(thing.price));
     let thumb;
-    if (pet) { thumb = petPicture(thing.kind, images); thumb.className = 'wd-thumb'; } else thumb = decorPicture(thing, images);
+    if (pet) { thumb = petPicture(thing.kind, images, colourOf(thing).id); thumb.className = 'wd-thumb'; } else thumb = decorPicture(thing, images);
     return el('button', {
       class: `wd-cell${on ? ' wd-on' : ''}${thing.rare || thing.streak ? ' wd-rare' : ''}`, 'aria-pressed': String(on),
       'aria-label': `${thing.name}${mine ? '' : `, ${thing.price} stars`}`,
@@ -212,9 +218,14 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
     const home = sel.pet && petsOf(dorm)[sel.pet.kind];
     const here = sel.item && dorm.spots[sel.spot] === sel.item.id;
     badge.hidden = Boolean(home || here);
-    plate.textContent = home ? home.name : thing.name;
+    plate.textContent = home ? home.name : sel.pet ? petWords(sel.pet) : thing.name;
     spotsBtn.hidden = Boolean(sel.pet);
-    dots.replaceChildren(...(sel.item && sel.item.spots.length > 1 ? sel.item.spots.map((s, i) => el('button', {
+    // A pet not home yet: its colours. A decoration that fits several places: the places.
+    if (sel.pet) dots.replaceChildren(...(home ? [] : PET_COLOURS[sel.pet.kind].map((c) => el('button', {
+      class: `wd-dot${c === colourOf(sel.pet) ? ' wd-on' : ''}`, style: `background:${c.dot}`, 'aria-label': c.name, 'aria-pressed': String(c === colourOf(sel.pet)),
+      onclick: () => { if (working) return; picked[sel.pet.kind] = c.id; playPop(); drawGrid(); drawSide(); look(); },
+    }))));
+    else dots.replaceChildren(...(sel.item.spots.length > 1 ? sel.item.spots.map((s, i) => el('button', {
       class: `wd-dot ds-dot${s === sel.spot ? ' wd-on' : ''}${dorm.spots[s] && s !== sel.spot ? ' ds-full' : ''}`, 'aria-label': `Place ${i + 1}${dorm.spots[s] ? `, now ${decorItem(dorm.spots[s]).name}` : ''}`,
       onclick: () => { if (working) return; wanted = s; sel = { ...sel, spot: s }; drawSide(); look(); },
     }, String(i + 1))) : []));
@@ -246,7 +257,7 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
 
   async function buy() {
     const thing = sel.pet || sel.item;
-    const yes = await confirmBox({ title: `Buy the ${thing.name.toLowerCase()}?`, text: `This costs ${thing.price} stars. You have ${stars}.`, confirmLabel: 'Buy', cancelLabel: 'Not now' });
+    const yes = await confirmBox({ title: `Buy the ${sel.pet ? petWords(sel.pet).toLowerCase() : thing.name.toLowerCase()}?`, text: `This costs ${thing.price} stars. You have ${stars}.`, confirmLabel: 'Buy', cancelLabel: 'Not now' });
     if (!yes) return;
     const id = sel.pet ? petShopId(sel.pet.kind) : decorShopId(sel.item.id);
     action.disabled = true;
@@ -282,8 +293,8 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
 
   async function bringHome() {
     const pet = sel.pet;
-    const name = await askPetName(pet, petPicture(pet.kind, images));
-    if (await keep(addPet(dorm, pet.kind, name, localDay()))) playTada();
+    const name = await askPetName(pet, petPicture(pet.kind, images, colourOf(pet).id));
+    if (await keep(addPet(dorm, pet.kind, name, localDay(), colourOf(pet).id))) playTada();
   }
 
   // ---------- Putting it together ----------

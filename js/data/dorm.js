@@ -99,7 +99,7 @@ export async function saveDorm(child, dorm) {
 
 // ---------- Pets (Part E) ----------
 // Bought with stars at the Dorm shop, then named. One of each kind. The cat and dog wander; the
-// budgie lives on its perch, the fish in their tank and the guinea pig in its pen. Saved in dorm.pets: { cat: { name, arrived } }.
+// budgie lives on its perch, the fish in their tank and the guinea pig in its pen. Saved in dorm.pets: { cat: { name, arrived, colour } }.
 export const PETS = [
   { kind: 'budgie', name: 'Budgie', price: 100, names: ['Kiwi', 'Sunny', 'Pip', 'Mango', 'Bluebell'] },
   { kind: 'guinea', name: 'Guinea pig', price: 200, names: ['Nibbles', 'Peanut', 'Clover', 'Truffle', 'Popcorn'] },
@@ -116,8 +116,9 @@ export function cleanPetName(text) {
   return /^[A-Za-z][A-Za-z '\-]{0,11}$/.test(name) ? name : null;
 }
 
-export function addPet(dorm, kind, name, day) {
-  return { ...dorm, pets: { ...petsOf(dorm), [kind]: { name, arrived: day } } };
+// colour: one of the pet's colours (js/world/pet-colours.js).
+export function addPet(dorm, kind, name, day, colour) {
+  return { ...dorm, pets: { ...petsOf(dorm), [kind]: { name, arrived: day, ...(colour ? { colour } : {}) } } };
 }
 
 // Where pets nap and wander in the dorm, and the npcs entries for the room (js/world/npcs.js).
@@ -129,14 +130,14 @@ export function petNpcs(room, dorm) {
   const pets = petsOf(dorm);
   const bowls = room.petPlaces && room.petPlaces.bowls;
   const out = [];
-  if (pets.cat) out.push({ kind: 'pet', species: 'cat', id: 'pet_cat', name: pets.cat.name, bowls, wander: WANDER,
+  if (pets.cat) out.push({ kind: 'pet', species: 'cat', id: 'pet_cat', name: pets.cat.name, colour: pets.cat.colour, bowls, wander: WANDER,
     ...(dorm.spots.pet_bed ? { spot: { x: 26.5, y: 17 }, drop: { x: 27, y: 17 } } : { spot: { x: 28, y: 15 } }) });
-  if (pets.dog) out.push({ kind: 'pet', species: 'dog', id: 'pet_dog', name: pets.dog.name, bowls, wander: WANDER,
+  if (pets.dog) out.push({ kind: 'pet', species: 'dog', id: 'pet_dog', name: pets.dog.name, colour: pets.dog.colour, bowls, wander: WANDER,
     spot: { x: 24, y: 14 } });
   const places = room.petPlaces || {};
-  if (pets.budgie && places.perch) out.push({ kind: 'pet', species: 'budgie', id: 'pet_budgie', name: pets.budgie.name, place: places.perch });
-  if (pets.fish && places.tank) out.push({ kind: 'pet', species: 'fish', id: 'pet_fish', name: pets.fish.name, place: places.tank });
-  if (pets.guinea && places.pen) out.push({ kind: 'pet', species: 'guinea', id: 'pet_guinea', name: pets.guinea.name, place: places.pen });
+  if (pets.budgie && places.perch) out.push({ kind: 'pet', species: 'budgie', id: 'pet_budgie', name: pets.budgie.name, colour: pets.budgie.colour, place: places.perch });
+  if (pets.fish && places.tank) out.push({ kind: 'pet', species: 'fish', id: 'pet_fish', name: pets.fish.name, colour: pets.fish.colour, place: places.tank });
+  if (pets.guinea && places.pen) out.push({ kind: 'pet', species: 'guinea', id: 'pet_guinea', name: pets.guinea.name, colour: pets.guinea.colour, place: places.pen });
   return out;
 }
 

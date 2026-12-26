@@ -11,6 +11,7 @@ import { TILE } from './sprites.js';
 import { PROP_AT } from './atlas.js';
 import { lineFor } from '../data/said.js';
 import { GUINEA, GUINEA_STEP, GUINEA_COLOURS } from './guinea-art.js';
+import { petColour, petSheet, budgiePaint, BUDGIE } from './pet-colours.js';
 
 const KID = { w: 16, h: 32, frames: 6, order: ['right', 'up', 'left', 'down'] };
 const KID_SPEED = 26; // pixels per second, slower than the goshawk
@@ -80,14 +81,14 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
     if (d.place) {
       // Budgie, fish or guinea pig: fixed in place, greeting with a flutter, a dart or a hop.
       return {
-        kind: 'pet', species: d.species, id: d.id, name: d.name, fixed: true, place: d.place,
+        kind: 'pet', species: d.species, id: d.id, name: d.name, colour: d.colour, fixed: true, place: d.place,
         x: d.place.x * TILE + TILE, y: d.place.y * TILE + TILE * 1.5, state: 'idle', clock: 0, moving: false,
         hearts: 2200, hop: 1800, eat: 0, hold: 0, path: [], dir: 'right',
       };
     }
     const c = centre(d.spot);
     return {
-      kind: 'pet', species: d.species, id: d.id, name: d.name, spot: d.spot, drop: d.drop || d.spot,
+      kind: 'pet', species: d.species, id: d.id, name: d.name, sheet: petSheet(image, d.species, d.colour), spot: d.spot, drop: d.drop || d.spot,
       wander: (d.wander || []).filter((t) => walkable(t.x, t.y)), bowls: d.bowls || null,
       state: 'greet', timer: 0, wanders: 0, x: c.x, y: c.y, dir: 'right', path: [], wait: rand(200, 700),
       clock: 0, moving: false, hold: 0, followFor: 0, retarget: 0, hearts: 0, hop: 0, eat: 0,
@@ -378,16 +379,18 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
     return { x: n.place.x * TILE + 2, y: n.place.y * TILE + 4, w: 12, h: 28 };
   }
 
-  // The budgie, 12 x 8, drawn a pixel at a time. wings: 0 folded, 1 up.
-  const BIRD = ['....kkk.....', '...kyyyk....', '...kyykyo...', '..kgyyyk....', '..kggggGk...', '..kgGgggk...', '...kgggk....', '....kGk.....'];
-  const BIRD_UP = ['....kkk.....', '...kyyyk....', 'kk.kyykyo...', 'kgkgyyyk....', '.kgggggGk...', '..kgGgggk...', '...kgggk....', '....kGk.....'];
-  const BIRD_C = { k: '#2b2230', y: '#f6d646', o: '#f08c28', g: '#5cbe5a', G: '#378c46' };
-  function drawBird(ctx, x, y, up) {
-    (up ? BIRD_UP : BIRD).forEach((row, j) => [...row].forEach((ch, i) => {
-      if (!BIRD_C[ch]) return;
-      ctx.fillStyle = BIRD_C[ch];
-      ctx.fillRect(x + i, y + j, 1, 1);
-    }));
+  // The budgie with its wings up, 12 x 8 like BUDGIE.
+  const BUDGIE_UP = ['....kkk.....', '...kyyyk....', 'kk.kyykyo...', 'kgkgyyyk....', '.kgggggGk...', '..kgGgggk...', '...kgggk....', '....kGk.....'];
+
+  // One fish in the child's colour, 7 x 4, swimming to and fro in the window of the tank. The tiny
+  // orange one in the pack's own art stays as its friend.
+  const SWIMMER = ['b..bbb.', 'bbbllkb', 'bbbbbbb', 'b..ddd.'];
+  function drawSwimmer(n, ctx, now, a, quick) {
+    const [b, l, d] = petColour('fish', n.colour).fish;
+    const t = (now / (quick ? 1300 : 5200)) % 2;
+    const back = t > 1;
+    const x = a.x + 7 + Math.round((back ? 2 - t : t) * 11);
+    drawPixels(ctx, SWIMMER, { b, l, d, k: '#2b2230' }, x, a.y + 21 + (Math.sin(now / 500) > 0 ? 1 : 0), back);
   }
 
   // The guinea pig potters up and down its pen, sits for a while each end, and hops when it is happy.
@@ -401,7 +404,7 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
     const x = a.x + (eating ? 25 : 14 + Math.round(k * 14));
     const lift = n.hop > 0 ? Math.round(Math.abs(Math.sin(now / 110)) * 4) : 0;
     const y = a.y + 15 - lift + (eating && Math.floor(now / 220) % 2 ? 1 : 0);
-    drawPixels(ctx, walking && Math.floor(now / 140) % 2 ? GUINEA_STEP : GUINEA, GUINEA_COLOURS, x, y, !eating && t >= 0.8);
+    drawPixels(ctx, walking && Math.floor(now / 140) % 2 ? GUINEA_STEP : GUINEA, { ...GUINEA_COLOURS, ...petColour('guinea', n.colour).paint }, x, y, !eating && t >= 0.8);
     // The low front of the pen, over its feet.
     ctx.fillStyle = '#2b2230'; ctx.fillRect(a.x, a.y + 23, 44, 4);
     ctx.fillStyle = '#5ab4e0'; ctx.fillRect(a.x + 1, a.y + 24, 42, 2);
@@ -417,6 +420,7 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
       const quick = n.hop > 0 || n.eat > 0;
       const t = PROP_AT[`fish_tank_${Math.floor(now / (quick ? 70 : 170)) % 8}`];
       if (t && propsImage) ctx.drawImage(propsImage, t.sx, t.sy, t.w, t.h, a.x, a.y, t.w, t.h);
+      drawSwimmer(n, ctx, now, a, quick);
       if (n.eat > 0) {
         // Food flakes drifting down from the top of the tank.
         ctx.fillStyle = '#e8b062';
@@ -435,7 +439,7 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
     const lift = flutter ? Math.round(Math.abs(Math.sin(now / 130)) * 4) : 0;
     const peck = n.eat > 0 && Math.floor(now / 260) % 2 === 0 ? 1 : 0;
     if (n.eat > 0) { ctx.fillStyle = '#c89a52'; ctx.fillRect(a.x + 8, a.y + 5, 1, 1); ctx.fillRect(a.x + 10, a.y + 5, 1, 1); }
-    drawBird(ctx, a.x, a.y - 4 - lift + peck, up);
+    drawPixels(ctx, up ? BUDGIE_UP : BUDGIE, budgiePaint(n.colour), a.x, a.y - 4 - lift + peck);
     drawHearts({ ...n, x: a.x + 6 }, ctx, now, a.y - 6 - lift);
   }
 
@@ -444,8 +448,8 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
     const dog = n.species === 'dog';
     if (n.state === 'nap') {
       const at = napAt(n);
-      if (dog) ctx.drawImage(image, (Math.floor(now / 900) % 2) * 24, DOG_NAP_Y, 24, 16, at.x, at.y, 24, 16);
-      else ctx.drawImage(image, (Math.floor(now / 220) % NAP_FRAMES) * 48, CAT_NAP_Y, 48, 16, at.x, at.y, 48, 16);
+      if (dog) ctx.drawImage(n.sheet, (Math.floor(now / 900) % 2) * 24, DOG_NAP_Y, 24, 16, at.x, at.y, 24, 16);
+      else ctx.drawImage(n.sheet, (Math.floor(now / 220) % NAP_FRAMES) * 48, CAT_NAP_Y, 48, 16, at.x, at.y, 48, 16);
       return;
     }
     const eating = n.state === 'eat' && !n.path.length;
@@ -458,7 +462,7 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
     ctx.fill();
     const rows = dog ? DOG_WALK_Y : CAT_WALK_Y;
     const top = Math.round(n.y + TILE / 2 - (dog ? 16 : 14) - lift + dip);
-    ctx.drawImage(image, f * 16, rows[n.dir] || rows.right, 16, 16, Math.round(n.x - 8), top, 16, 16);
+    ctx.drawImage(n.sheet, f * 16, rows[n.dir] || rows.right, 16, 16, Math.round(n.x - 8), top, 16, 16);
     drawHearts(n, ctx, now, top);
   }
 
