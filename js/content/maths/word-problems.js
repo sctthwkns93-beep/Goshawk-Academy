@@ -1,10 +1,11 @@
-// Maths word problems for Years 4, 5 and 6. Each template makes a fresh problem with random numbers
+// Maths word problems for Years 2, 4, 5 and 6. Each template makes a fresh problem with random numbers
 // and names. Add, change or remove templates freely; answers are always worked out in code.
 //
 // Template: { id, year, min, make(r) } where min is the lowest level it appears at (1 to 10)
 // and make returns { text, answer, unit, money, hint, steps } (steps = worked explanation lines).
 // For a time answer use { text, choices, answer } instead (tap buttons).
 import { rand, pick, n, choices, shuffle, sayFractions } from './topics/helpers.js';
+import { TOPIC_YEARS } from './topics/index.js';
 
 // Made-up names, each with the pronoun the problems use for them.
 export const NAMES = [
@@ -34,6 +35,79 @@ function timeChoices(answerMins) {
 }
 
 export const WORD_TEMPLATES = [
+  // ---------- Year 2 (short sentences, numbers to 100, tables of 2, 5 and 10; money in pence only) ----------
+  { id: 'y2.shells', year: 2, min: 1, make: ({ a }) => { const x = rand(11, 60); const y = rand(2, 9); return {
+    text: `${a} has ${x} shells. She finds ${y} more. How many shells now?`, answer: x + y, unit: 'shells',
+    hint: 'More means add.', steps: [`${x} + ${y} = ${x + y}`] }; } },
+  { id: 'y2.birds', year: 2, min: 1, make: () => { const x = rand(12, 40); const y = rand(2, 9); return {
+    text: `${x} birds sit in a tree. ${y} fly away. How many birds are left?`, answer: x - y, unit: 'birds',
+    hint: 'Some fly away, so take away.', steps: [`${x} - ${y} = ${x - y}`] }; } },
+  { id: 'y2.socks', year: 2, min: 1, make: () => { const k = rand(2, 10); return {
+    text: `How many socks are in ${k} pairs?`, answer: k * 2, unit: 'socks',
+    hint: 'A pair is 2. Count in 2s.', steps: [`${k} × 2 = ${k * 2}`] }; } },
+  { id: 'y2.fingers', year: 2, min: 1, make: () => { const k = rand(2, 9); return {
+    text: `${k} children each hold up 10 fingers. How many fingers is that?`, answer: k * 10, unit: 'fingers',
+    hint: 'Count in tens.', steps: [`${k} × 10 = ${k * 10}`] }; } },
+  { id: 'y2.halfgrapes', year: 2, min: 1, make: ({ a }) => { const x = rand(2, 10) * 2; return {
+    text: `${a} has ${x} grapes. She eats half of them. How many does she eat?`, answer: x / 2, unit: 'grapes',
+    hint: 'Half means share into 2 equal parts.', steps: [`Half of ${x} is ${x / 2}`] }; } },
+  { id: 'y2.tower', year: 2, min: 1, make: () => { const x = rand(1, 7) * 10; const y = rand(1, 9 - x / 10) * 10; return {
+    text: `A tower has ${x} red bricks and ${y} blue bricks. How many bricks altogether?`, answer: x + y, unit: 'bricks',
+    hint: 'Altogether means add. Add the tens.', steps: [`${x} + ${y} = ${x + y}`] }; } },
+  { id: 'y2.hands', year: 2, min: 2, make: () => { const k = rand(2, 10); return {
+    text: `One hand has 5 fingers. How many fingers are on ${k} hands?`, answer: k * 5, unit: 'fingers',
+    hint: 'Count in 5s.', steps: [`${k} × 5 = ${k * 5}`] }; } },
+  { id: 'y2.share', year: 2, min: 2, make: ({ a }) => { const d = pick([2, 5, 10]); const each = rand(2, d === 10 ? 6 : 9); return {
+    text: `${a} shares ${d * each} cards with ${d} friends. They all get the same. How many cards does each friend get?`, answer: each, unit: 'cards',
+    hint: `Share into ${d} equal groups.`, steps: [`${d * each} ÷ ${d} = ${each}`] }; } },
+  { id: 'y2.stamps', year: 2, min: 2, make: ({ a, b }) => { const y = rand(12, 45); const x = y + pick([10, 20, 30, rand(2, 9)]); return {
+    text: `${a} has ${x} stamps. ${b} has ${y} stamps. How many more does ${a} have?`, answer: x - y, unit: 'stamps',
+    hint: 'How many more means find the difference.', steps: [`${x} - ${y} = ${x - y}`] }; } },
+  { id: 'y2.ribbon', year: 2, min: 2, make: () => { const x = rand(3, 9) * 10; const y = rand(1, x / 10 - 1) * 10; return {
+    text: `A ribbon is ${x} cm long. ${y} cm is cut off. How long is it now, in cm?`, answer: x - y, unit: 'cm',
+    hint: 'Some is cut off, so take away.', steps: [`${x} - ${y} = ${x - y}`] }; } },
+  { id: 'y2.sweetcost', year: 2, min: 2, make: ({ a }) => { const x = rand(5, 40); const y = rand(5, 40); return {
+    text: `${a} buys an apple for ${x}p and a pear for ${y}p. How many pence does she spend?`, answer: x + y, unit: 'pence',
+    hint: 'Add the two prices.', steps: [`${x}p + ${y}p = ${x + y}p`] }; } },
+  { id: 'y2.classes', year: 2, min: 3, make: () => { const x = rand(21, 32); const y = rand(21, 32); return {
+    text: `There are ${x} children in one class and ${y} in another. How many children altogether?`, answer: x + y, unit: 'children',
+    hint: 'Add the tens. Then add the ones.', steps: [`${x} + ${y} = ${x + y}`] }; } },
+  { id: 'y2.pages', year: 2, min: 3, make: ({ a }) => { const x = rand(40, 90); const y = rand(12, 36); return {
+    text: `${a}'s book has ${x} pages. She has read ${y}. How many pages are left?`, answer: x - y, unit: 'pages',
+    hint: 'Take away the pages she has read.', steps: [`${x} - ${y} = ${x - y}`] }; } },
+  { id: 'y2.change', year: 2, min: 3, make: ({ a }) => { const paid = pick([20, 50]); const x = rand(3, paid - 3); return {
+    text: `${a} buys a badge for ${x}p. She pays with a ${paid}p coin. How many pence change?`, answer: paid - x, unit: 'pence',
+    hint: `Count on from ${x} to ${paid}.`, steps: [`${paid}p - ${x}p = ${paid - x}p`] }; } },
+  { id: 'y2.quartercake', year: 2, min: 3, make: () => { const each = rand(2, 8); return {
+    text: `There are ${each * 4} cakes. A quarter of them are chocolate. How many are chocolate?`, answer: each, unit: 'cakes',
+    hint: 'A quarter means share into 4 equal parts.', steps: [`${each * 4} shared into 4 equal parts is ${each}`] }; } },
+  { id: 'y2.egghunt', year: 2, min: 3, make: ({ a, b }) => { const x = rand(3, 9); const y = rand(3, 9); const z = rand(3, 9); return {
+    text: `${a} finds ${x} eggs, ${b} finds ${y} and Dad finds ${z}. How many eggs altogether?`, answer: x + y + z, unit: 'eggs',
+    hint: 'Look for two numbers that make 10.', steps: [`${x} + ${y} = ${x + y}`, `${x + y} + ${z} = ${x + y + z}`] }; } },
+  { id: 'y2.wheels', year: 2, min: 3, make: () => { const k = rand(2, 9); return {
+    text: `Bikes have 2 wheels. ${k * 2} wheels are in the shed. How many bikes is that?`, answer: k, unit: 'bikes',
+    hint: 'How many 2s make the number?', steps: [`${k * 2} ÷ 2 = ${k}`] }; } },
+  { id: 'y2.film', year: 2, min: 3, make: () => { const h = rand(1, 9); const len = pick([1, 2, 3]); const words = (x) => `${((x + 11) % 12) + 1} o'clock`; return {
+    text: `A party starts at ${h} o'clock. It lasts ${len} hour${len > 1 ? "s" : ""}. What time does it end?`, choices: choices(words(h + len), () => words(h + pick([0, 1, 2, 3, 4, 5]))), answer: words(h + len),
+    hint: `Count on ${len} hour${len > 1 ? "s" : ""} from ${h}.`, steps: [`${len} hour${len > 1 ? "s" : ""} after ${h} o'clock is ${words(h + len)}`] }; } },
+  { id: 'y2.thirdballoons', year: 2, min: 4, make: () => { const each = rand(2, 8); return {
+    text: `A clown has ${each * 3} balloons. He gives away a third of them. How many does he give away?`, answer: each, unit: 'balloons',
+    hint: 'A third means share into 3 equal parts.', steps: [`${each * 3} shared into 3 equal parts is ${each}`] }; } },
+  { id: 'y2.missingmarbles', year: 2, min: 4, make: ({ a }) => { const x = rand(12, 40); const y = rand(6, 30); return {
+    text: `${a} had ${x} marbles. She won some more. Now she has ${x + y}. How many did she win?`, answer: y, unit: 'marbles',
+    hint: 'Start with the total. Take away the marbles she had first.', steps: [`${x + y} - ${x} = ${y}`] }; } },
+  { id: 'y2.bags', year: 2, min: 4, make: () => { const k = rand(2, 6); const extra = rand(1, 9); return {
+    text: `There are ${k} bags of 10 potatoes and ${extra} more. How many potatoes altogether?`, answer: k * 10 + extra, unit: 'potatoes',
+    hint: 'Work out the bags first. Then add the rest.', steps: [`${k} × 10 = ${k * 10}`, `${k * 10} + ${extra} = ${k * 10 + extra}`] }; } },
+  { id: 'y2.bus', year: 2, min: 5, make: () => { const x = rand(20, 45); const off = rand(3, 12); const on = rand(3, 12); return {
+    text: `${x} people are on a bus. ${off} get off and ${on} get on. How many are on the bus now?`, answer: x - off + on, unit: 'people',
+    hint: 'Do it in two steps. First take away, then add.', steps: [`${x} - ${off} = ${x - off}`, `${x - off} + ${on} = ${x - off + on}`] }; } },
+  { id: 'y2.toys', year: 2, min: 5, make: ({ a }) => { const p = pick([2, 5, 10]); const k = rand(2, p === 10 ? 4 : 6); const paid = p * k < 20 ? 20 : 50; return {
+    text: `Stickers cost ${p}p each. ${a} buys ${k} and pays with a ${paid}p coin. How many pence change?`, answer: paid - p * k, unit: 'pence',
+    hint: 'Work out the cost first. Then find the change.', steps: [`${k} × ${p}p = ${k * p}p`, `${paid}p - ${k * p}p = ${paid - k * p}p`] }; } },
+  { id: 'y2.rows', year: 2, min: 5, make: () => { const p = pick([2, 5, 10]); const k = rand(3, 6); const gone = rand(1, p * k - 1); return {
+    text: `Eggs sit in ${k} rows of ${p}. ${gone} ${gone === 1 ? "is" : "are"} used. How many eggs are left?`, answer: k * p - gone, unit: 'eggs',
+    hint: 'Work out how many eggs there were first.', steps: [`${k} × ${p} = ${k * p}`, `${k * p} - ${gone} = ${k * p - gone}`] }; } },
   // ---------- Year 4 ----------
   { id: 'y4.stickers', year: 4, min: 1, make: ({ a }) => { const x = rand(120, 480); const y = rand(105, 399); return {
     text: `${a} has ${x} stickers. She is given ${y} more. How many stickers does she have now?`, answer: x + y, unit: 'stickers',
@@ -292,7 +366,8 @@ export const WORD_TEMPLATES = [
     hint: 'Think of each adult ticket as 2 child tickets.', steps: [`${ad} adults cost the same as ${ad * 2} children, so ${parts} child tickets`, `${gbp(parts * child)} ÷ ${parts} = ${gbp(child)}`] }; } },
 ];
 
-export const WORD_YEARS = [4, 5, 6];
+// Only years whose Maths is switched on (HIDDEN_YEARS in topics/index.js), so Year 2 appears with it.
+export const WORD_YEARS = [...new Set(WORD_TEMPLATES.map((t) => t.year))].filter((y) => TOPIC_YEARS.includes(y)).sort();
 
 // Pick a template for a level, avoiding ones used recently. Templates near the level are more likely.
 export function wordProblem(year, level, recent = []) {

@@ -17,7 +17,7 @@ export function showWordProblems(child, { onBack, year = null }) {
     const recent = [];
     runActivity({
       child, subject: 'maths', activity: 'word_problems', topicId: `maths.word.y${shown}`,
-      topic: { startLevel: TOPIC_START_LEVEL, expectedLevels: { 3: TOPIC_EXPECTED_LEVEL, 4: TOPIC_EXPECTED_LEVEL, 5: TOPIC_EXPECTED_LEVEL, 6: TOPIC_EXPECTED_LEVEL } },
+      topic: { startLevel: TOPIC_START_LEVEL, expectedLevels: { 2: TOPIC_EXPECTED_LEVEL, 3: TOPIC_EXPECTED_LEVEL, 4: TOPIC_EXPECTED_LEVEL, 5: TOPIC_EXPECTED_LEVEL, 6: TOPIC_EXPECTED_LEVEL } },
       mode: 'practice', count: ROUND,
       nextQuestion: ({ level }) => {
         const q = wordProblem(shown, level, recent);

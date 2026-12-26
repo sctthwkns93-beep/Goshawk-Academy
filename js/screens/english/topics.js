@@ -10,7 +10,7 @@ import { getAllTopicProgress } from '../../data/progress.js';
 import { getLessonProgress, passId, subjectYearFor } from '../../data/lessons.js';
 
 const ROUND = 10;
-const SETTINGS = { startLevel: TOPIC_START_LEVEL, expectedLevels: { 3: TOPIC_EXPECTED_LEVEL, 4: TOPIC_EXPECTED_LEVEL, 5: TOPIC_EXPECTED_LEVEL, 6: TOPIC_EXPECTED_LEVEL } };
+const SETTINGS = { startLevel: TOPIC_START_LEVEL, expectedLevels: { 2: TOPIC_EXPECTED_LEVEL, 3: TOPIC_EXPECTED_LEVEL, 4: TOPIC_EXPECTED_LEVEL, 5: TOPIC_EXPECTED_LEVEL, 6: TOPIC_EXPECTED_LEVEL } };
 
 export function defaultYear(child) {
   if (TOPIC_YEARS.includes(child.year_group)) return child.year_group;
