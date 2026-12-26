@@ -7,9 +7,12 @@ import { supabase } from '../supabase.js';
 import { allRows } from './rows.js';
 import { localDay } from './progress.js';
 import { fixedId } from './ids.js';
-import { HOUSE } from '../balance.js';
+import { HOUSE, TESTER } from '../balance.js';
 
 const SUBJECTS = ['maths', 'english', 'science'];
+
+// The tester profile takes no part in the jar (Scott, 26 Dec 2026).
+export const jarChildren = (children) => children.filter((c) => (c.nickname || '').trim().toLowerCase() !== TESTER.name);
 
 // House points for one saved session. Games add nothing, and neither does anything stopped early.
 export function pointsFor(s) {
@@ -45,7 +48,7 @@ export function addUp(childIds, entries, today = localDay()) {
   };
 }
 
-export const usualSize = (children) => HOUSE.sizePerChild * Math.max(1, children.length);
+export const usualSize = (children) => HOUSE.sizePerChild * Math.max(1, jarChildren(children).length);
 
 async function readFamily() {
   const { data, error } = await supabase.from('families').select('id, jar').limit(1);
@@ -71,6 +74,7 @@ export async function jarState(children) {
   const family = await readFamily();
   if (!family || !family.jar) return null;
   let jar = family.jar;
+  children = jarChildren(children);
   // The very first time: the jar starts today, empty.
   if (!jar.started) {
     jar = { size: usualSize(children), reward: '', filled: 0, ...jar, started: new Date().toISOString() };
@@ -115,6 +119,8 @@ export async function settleJar(children) {
 // The stars for a full jar, for every child. Fixed ids, so nobody can ever be paid twice for one jar.
 export async function payFullJar(children, last) {
   const ref = `jar:${last.started}`;
+  children = jarChildren(children);
+  if (!children.length) return;
   const { error } = await supabase.from('star_transactions').upsert(
     children.map((c) => ({ id: fixedId(`${c.id}|${ref}`), child_id: c.id, amount: HOUSE.fullStars, reason: 'bonus', ref })),
     { onConflict: 'id', ignoreDuplicates: true });
@@ -125,7 +131,7 @@ export async function payFullJar(children, last) {
 // Null when it earns none (a game, or stopped early) or the jar cannot be read.
 export async function pointsJustAdded(children, childId, session) {
   const points = pointsFor(session);
-  if (!points) return null;
+  if (!points || !jarChildren(children).some((c) => c.id === childId)) return null;
   const jar = await jarState(children);
   if (!jar) return null;
   const all = jar.earnedToday[childId] || 0;

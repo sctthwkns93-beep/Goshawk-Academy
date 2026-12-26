@@ -4,9 +4,11 @@ import { el, openPopup } from '../ui.js';
 import { icon } from '../icons.js';
 import { characterOf, characterPreview } from '../world/character.js';
 import { HOUSE } from '../balance.js';
+import { jarChildren } from '../data/house-jar.js';
 
 // jar: from jarState. children: the family. onClose: after it closes (optional).
-export function showJar({ child, children, jar }) {
+export function showJar({ child, children: family, jar }) {
+  const children = jarChildren(family);
   let done = false;
   const close = () => { if (done) return; done = true; forget(); overlay.remove(); };
   const forget = openPopup(close);

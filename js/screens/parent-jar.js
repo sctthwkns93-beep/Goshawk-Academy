@@ -2,11 +2,12 @@
 // saved for, and starting again. Points come from learning only (js/data/house-jar.js).
 import { el, message, confirmBox, busy } from '../ui.js';
 import { HOUSE } from '../balance.js';
-import { jarState, changeJar, emptyJar, usualSize } from '../data/house-jar.js';
+import { jarState, changeJar, emptyJar, usualSize, jarChildren } from '../data/house-jar.js';
 
 const SIZES = [[0.5, 'About 4 days'], [1, 'About a week'], [2, 'About 2 weeks'], [4, 'About a month']];
 
-export function jarCard(children) {
+export function jarCard(family) {
+  const children = jarChildren(family);
   const inside = el('div', {}, el('p', { class: 'muted' }, 'Loading'));
   const card = el('section', { class: 'card' }, el('h2', {}, 'House points jar'), inside);
 
