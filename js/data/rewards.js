@@ -34,6 +34,8 @@ export function noteTesters(children) {
   }
 }
 
+export const isTester = (childId) => testers.has(childId);
+
 const cacheKey = (childId) => `goshawk.stars.${childId}`;
 
 // Last known balance on this device, shown straight away (and when offline).

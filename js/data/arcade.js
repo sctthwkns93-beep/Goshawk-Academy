@@ -5,6 +5,7 @@
 import { supabase } from '../supabase.js';
 import { allRows } from './rows.js';
 import { localDay } from './progress.js';
+import { isTester } from './rewards.js';
 
 // Finished goes of one game for one or more children, including any still waiting on this device to
 // be sent. read(details, { questions, seconds }) turns what was saved into the game's own fields, or
@@ -41,7 +42,8 @@ export const thisWeek = (goes, now = new Date()) => goes.filter((g) => new Date(
 
 // One row per child, best first, children with no go at the end: [{ child, go }] (go null if none).
 export function leaderboard(children, goes, pickBest) {
-  const rows = children.map((child) => ({ child, go: pickBest(goes.filter((g) => g.childId === child.id)) }));
+  // The tester profile is never on a leaderboard (Scott, 26 Dec 2026).
+  const rows = children.filter((c) => !isTester(c.id)).map((child) => ({ child, go: pickBest(goes.filter((g) => g.childId === child.id)) }));
   return rows.sort((a, b) => {
     if (!a.go || !b.go) return (a.go ? 0 : 1) - (b.go ? 0 : 1);
     const aWins = pickBest([a.go, b.go]) === a.go;

@@ -4,10 +4,13 @@ import { icon } from '../icons.js';
 import { getChildren } from '../data/family.js';
 import { characterOf, characterPreview } from '../world/character.js';
 import { leaderboard, thisWeek } from '../data/arcade.js';
+import { isTester } from '../data/rewards.js';
 
-// Every child on the account, always including the one playing (offline: just them).
+// Every child on the account, always including the one playing (offline: just them). The tester is
+// left out unless it is the one playing, so its scores never count against the children's.
 export async function familyOf(child) {
-  const family = await getChildren().catch(() => [child]);
+  const all = await getChildren().catch(() => [child]);
+  const family = all.filter((c) => c.id === child.id || !isTester(c.id));
   return family.some((c) => c.id === child.id) ? family : [child, ...family];
 }
 

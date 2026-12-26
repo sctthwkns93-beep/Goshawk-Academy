@@ -2,6 +2,7 @@
 // (a button for each child, plus Back); tapping a child starts the flight into the school. With only
 // one child, Play goes straight in. The Parents button opens the parent area.
 // Behind it, the school outside with children walking about (startBackdrop in intro.js).
+import { isTester } from '../data/rewards.js';
 import { el, show, message, openPopup } from '../ui.js';
 import { getChildren } from '../data/family.js';
 import { applyTheme } from '../themes.js';
@@ -61,7 +62,23 @@ export async function showPicker({ onPlay, onParent }) {
   let loading = getChildren();
   loading.catch(() => {});
 
-  const start = (child) => {
+  // The tester profile has unlimited stars, so it asks first (Scott, 26 Dec 2026).
+  function confirmTester(go) {
+    let closeBack = () => {};
+    const close = () => { closeBack(); overlay.remove(); };
+    const overlay = el('div', { class: 'overlay', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': 'Tester profile' },
+      el('div', { class: 'dialog centre-text' },
+        el('h2', {}, 'Are you sure?'),
+        el('p', {}, 'Tester is not to be used by students.'),
+        el('div', { class: 'row' },
+          el('button', { class: 'btn', onclick: close }, 'Go back'),
+          el('button', { class: 'btn btn-ghost', onclick: () => { close(); go(); } }, 'Continue as tester'))));
+    closeBack = openPopup(() => overlay.remove());
+    document.body.append(overlay);
+  }
+
+  const start = (child, sure = false) => {
+    if (!sure && isTester(child.id)) { confirmTester(() => start(child, true)); return; }
     for (const b of pick.querySelectorAll('button')) b.disabled = true;
     if (forget) { forget(); forget = null; }
     onPlay(child);
