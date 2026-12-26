@@ -254,6 +254,8 @@ const DRAWN_BEHAVIOUR = {
   photo_frame: { block: [0, 0], layer: 'wall' },
   photo_frame_2: { block: [0, 0], layer: 'wall' },
   streak_lamp: { block: [1, 1], light: { x: 6, y: 6, r: 44 } },
+  streak_rug: { block: [0, 0], layer: 'floor' },
+  streak_trophy: { block: [1, 1], light: { x: 8, y: 4, r: 30 } },
   star_plinth: { block: [2, 1] },
   cup_plinths: { block: [4, 1] },
   carpet_runner: { block: [0, 0], layer: 'floor' },

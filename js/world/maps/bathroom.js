@@ -105,7 +105,7 @@ export const BATHROOM = {
     // Bedroom. A wall spot is the whole height of the wall: its picture is centred (hang, engine.js).
     { id: 'wall_1', x: 19.5, y: 1, w: 2, h: 2, kind: 'wall' },
     { id: 'wall_2', x: 24, y: 1, w: 2, h: 2, kind: 'wall' },
-    { id: 'wall_3', x: 30, y: 1, w: 2, h: 2, kind: 'wall' },
+    { id: 'wall_3', x: 30.5, y: 1, w: 2, h: 2, kind: 'wall' },
     { id: 'desk', x: 20, y: 2, w: 2, h: 2, kind: 'floor' },
     { id: 'lamp', x: 22, y: 2, w: 1, h: 2, kind: 'floor' },
     { id: 'lamp_2', x: 27, y: 2, w: 1, h: 2, kind: 'floor' },

@@ -1154,6 +1154,34 @@ export const DRAWN = [
       px(g, K, 1, 25, 10, 5); px(g, GOLD_D, 2, 26, 8, 3); px(g, GOLD, 2, 26, 8, 1);
     },
   },
+  // Day 14: a round rug with a flame in the middle, lying flat on the floor.
+  {
+    name: 'streak_rug', w: 48, h: 30,
+    draw(g) {
+      const oval = (c, rx, ry) => { for (let y = 0; y < 30; y++) for (let x = 0; x < 48; x++) if (((x - 23.5) / rx) ** 2 + ((y - 14.5) / ry) ** 2 <= 1) px(g, c, x, y); };
+      oval(K, 24, 15); oval('#b8352c', 23, 14); oval('#ffc23d', 20.5, 11.8); oval('#1f3566', 19, 10.6); oval('#2b4f8f', 17, 9);
+      const rows = [
+        '........o........', '.......oo........', '.......ooo...o...', '...o..ooyoo..oo..', '...oo.oyyyo.ooo..', '..ooooyyyyooooo..',
+        '..ooyyyywyyyyoo..', '.ooyyyywwwyyyyoo.', '.ooyyywwwwwyyyoo.', '.ooyyywwwwwyyyoo.', '..ooyyywwwyyyoo..', '...oooyyyyyooo...', '.....ooooooo.....',
+      ];
+      const c = { o: '#f0622e', y: '#ffc23d', w: '#fff3c8' };
+      rows.forEach((r, j) => [...r].forEach((ch, i) => { if (c[ch]) px(g, c[ch], 15 + i, 8 + j); }));
+    },
+  },
+  // Day 21: a gold cup with a flame burning in it, on a dark wooden stand.
+  {
+    name: 'streak_trophy', w: 16, h: 29,
+    draw(g) {
+      const rows = [
+        '.......o........', '......oo........', '......ooo.o.....', '.....ooyo.oo....', '....ooyyyooo....', '....oyywyyoo....', '....oywwwyyo....',
+        '.kkkkkkkkkkkkkk.', 'kGkLLGGGGGGGDkGk', 'kGkLLGGGGGGDDkGk', 'kGkLLGGGGGGDDkGk', '.kGkLGGGGGGDkGk.', '..kkkLGGGGDkkk..', '....kLGGGDDk....',
+        '.....kGGGDk.....', '......kGDk......', '......kGDk......', '.....kLGGDk.....', '....kLGGGDDk....', '....kkkkkkkk....',
+        '..kkkkkkkkkkkk..', '..kllllllllllk..', '..kwwwwwwwwwwk..', '..kwLLLLLLLLwk..', '..kwGGGGGGGGwk..', '..kwwwwwwwwwwk..', '.kkkkkkkkkkkkkk.', '.kllllllllllllk.', '.kkkkkkkkkkkkkk.',
+      ];
+      const c = { k: K, o: '#f0622e', y: '#ffc23d', w: '#fff3c8', G: '#e8b830', L: '#ffe278', D: '#aa7814', l: '#96643c' };
+      rows.forEach((r, j) => [...r].forEach((ch, i) => { if (c[ch]) px(g, ch === 'w' && j > 19 ? '#6b4428' : c[ch], i, j); }));
+    },
+  },
   // A tall white plinth for the big star in the middle of the room.
   {
     name: 'star_plinth', w: 36, h: 28,
