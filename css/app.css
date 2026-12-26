@@ -90,12 +90,22 @@ button, input { font: inherit; }
 .dot { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--link); }
 .dot-on { background: var(--link); }
 .pin-msg { min-height: 8px; }
+.tester-ask .pin-wrap { padding: 0; margin: 0 auto 16px; }
 .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
 .pin-key {
   min-height: 72px; border-radius: 18px; border: none; cursor: pointer;
   background: #eef5fa; color: var(--text); font-size: 30px; font-weight: 500;
 }
 .pin-key:active { background: var(--line); }
+/* Phone held sideways: the tester PIN pad goes in two rows so it all fits. */
+@media (max-height: 560px) {
+  .dialog.tester-ask { max-width: 520px; padding: 12px 20px; }
+  .tester-ask h2, .tester-ask p { margin: 0 0 4px; }
+  .tester-ask .pin-dots { margin: 2px 0; }
+  .tester-ask .pin-pad { grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 6px; }
+  .tester-ask .pin-key { min-height: 48px; }
+  .tester-ask .pin-wrap { margin-bottom: 8px; }
+}
 .shake { animation: shake 0.35s; }
 @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
 

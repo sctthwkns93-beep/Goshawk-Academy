@@ -5,7 +5,7 @@ import { setPin, verifyPin, resetPinWithPassword } from '../data/family.js';
 const PIN_LENGTH = 4;
 
 // Draws a number pad. onComplete(pin) returns an error message to show, or nothing.
-function pinPad({ prompt, onComplete, extra = null }) {
+export function pinPad({ prompt, onComplete, extra = null }) {
   let digits = '';
   let locked = false;
   const dots = el('div', { class: 'pin-dots', 'aria-live': 'polite' });

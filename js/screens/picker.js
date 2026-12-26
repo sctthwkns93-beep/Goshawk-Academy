@@ -4,7 +4,8 @@
 // Behind it, the school outside with children walking about (startBackdrop in intro.js).
 import { isTester } from '../data/rewards.js';
 import { el, show, message, openPopup } from '../ui.js';
-import { getChildren } from '../data/family.js';
+import { getChildren, verifyPin } from '../data/family.js';
+import { pinPad } from './pin.js';
 import { applyTheme } from '../themes.js';
 import { DEFAULT_THEME } from '../config.js';
 import { icon } from '../icons.js';
@@ -62,17 +63,26 @@ export async function showPicker({ onPlay, onParent }) {
   let loading = getChildren();
   loading.catch(() => {});
 
-  // The tester profile has unlimited stars, so it asks first (Scott, 26 Dec 2026).
+  // The tester profile has unlimited stars, so it needs the parent PIN (Scott, 26 Dec 2026).
   function confirmTester(go) {
     let closeBack = () => {};
     const close = () => { closeBack(); overlay.remove(); };
     const overlay = el('div', { class: 'overlay', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': 'Tester profile' },
-      el('div', { class: 'dialog centre-text' },
+      el('div', { class: 'dialog centre-text tester-ask' },
         el('h2', {}, 'Are you sure?'),
         el('p', {}, 'Tester is not to be used by students.'),
-        el('div', { class: 'row' },
-          el('button', { class: 'btn', onclick: close }, 'Go back'),
-          el('button', { class: 'btn btn-ghost', onclick: () => { close(); go(); } }, 'Continue as tester'))));
+        pinPad({
+          prompt: 'Enter the parent PIN to continue',
+          onComplete: async (pin) => {
+            const result = await verifyPin(pin);
+            if (!overlay.isConnected) return; // closed while the PIN was being checked
+            if (result === 'ok') { close(); go(); return; }
+            if (result === 'locked') return 'Too many tries. Please wait 5 minutes.';
+            if (result === 'no_pin') return 'Set a parent PIN in Parents first.';
+            return 'That PIN is not right. Please try again.';
+          },
+        }),
+        el('button', { class: 'btn', onclick: close }, 'Go back')));
     closeBack = openPopup(() => overlay.remove());
     document.body.append(overlay);
   }
@@ -114,7 +124,7 @@ export async function showPicker({ onPlay, onParent }) {
         el('button', { class: 'btn', onclick: onParent }, 'Open parent area')));
       return;
     }
-    if (children.length === 1) { start(children[0]); return; }
+    if (children.length === 1) { button.disabled = false; start(children[0]); return; }
     const row = el('div', { class: `launch-children${children.length > 3 ? ' many' : ''}` },
       ...children.map((child) => el('button', {
         class: 'launch-child', 'aria-label': `Play as ${child.nickname}`, onclick: () => start(child),
