@@ -15,7 +15,7 @@ F|A teddy bear is alive.|false|A teddy does not grow or eat.
 C|A wooden spoon is made from a tree. It is...|dead, but once alive|alive#never alive#a young tree|Wood comes from a tree.
 C|Which of these is living?|a worm|a clock#a sock#a coin|A worm feeds, grows and moves.
 F|Plants are alive even though they do not walk.|true|Plants grow and make new plants.
-C|Which of these has never been alive?|a metal nail|a paper bag#a woolly hat#a bone|Metal comes from the ground.
+C|Which of these was never part of a living thing?|a metal nail|a paper bag#a woolly hat#a bone|Metal comes from the ground.
 C|A car moves. Why is it not alive?|It does not grow or have young.|It has no wheels.#It is too big.#It is too fast.|Moving alone does not make something alive.
 C|Which is a sign that something is alive?|it feeds|it is shiny#it is heavy#it is cold|Living things feed.
 F|A feather that fell from a bird has never been alive.|false|It grew on a living bird.
@@ -55,22 +55,22 @@ C|Which of these is a habitat?|a hedge|a spoon#a sandwich#a jumper|Birds and ins
   { key: 'living.microhabitats', unit: 'living', name: 'Tiny habitats',
     hint: "A microhabitat is a very small habitat, such as under a log, under a stone or in the leaf litter.",
     data: `
-C|What is a microhabitat?|a very small habitat|a very big desert#a kind of animal#a type of weather|Micro means very small.
-C|Where might you find a woodlouse?|under a rotting log|up in the sky#in the sea#in a hot oven|Woodlice like damp, dark places.
+C|What is a microhabitat?|a very small habitat|a very big hot desert#a kind of small animal#a type of windy weather|Micro means very small.
+C|Where might you find a woodlouse?|under a rotting log|high up in the sky#deep in the sea#inside a hot oven|Woodlice like damp, dark places.
 C|Which of these is a microhabitat?|under a stone|the whole ocean#all of Africa#the sky|It is a small place where creatures live.
 F|Woodlice like damp, dark places.|true|They can dry out in the sun.
 C|Which creature might you find in the soil?|an earthworm|a penguin#a dolphin#a giraffe|Worms tunnel through soil.
-C|What should you do after looking under a stone?|put the stone back gently|leave it upside down#throw it away#stamp on it|This keeps the creatures' home safe.
+C|What should you do after looking under a stone?|put the stone back gently|leave it upside down there#throw it far away#stamp on the creatures|This keeps the creatures' home safe.
 C|Which would you find on a leaf?|a ladybird|a whale#a fox#a seal|Ladybirds look for greenfly on leaves.
 F|A rotting log can be home to many tiny animals.|true|It is damp and full of food.
 C|Where might a snail hide on a sunny day?|somewhere cool and damp|on a hot roof#in the middle of a road#in dry sand|Snails can dry out.
 C|What could you use to look closely at a tiny bug?|a magnifying glass|a ruler#a whisk#a spoon|It makes things look bigger.
 C|Which would you find in a pile of dead leaves?|a beetle|a shark#a swan#a zebra|Beetles hide and feed in leaf litter.
 F|A worm would be happiest on a dry, hot pavement.|false|A worm needs to stay damp.
-C|Which place is damp and dark?|under a plant pot|the top of a wall in the sun#a sunny window#a dry beach|Little sun gets under a pot.
+C|Which place is damp and dark?|under a plant pot|on top of a sunny wall#on a sunny window#on a dry beach|Little sun gets under a pot.
 C|Why do many minibeasts live under logs?|It is damp and safe there.|It is bright and dry there.#There are no plants at all.#It is very windy there.|The log gives shelter.
 F|A microhabitat can be found in a school garden.|true|Look under stones and leaves.
-C|What is leaf litter?|fallen leaves on the ground|leaves high in a tree#paper dropped in a park#a bin full of crisps|It makes a home for minibeasts.
+C|What is leaf litter?|fallen leaves on the ground|leaves growing high in a tree#paper dropped in a park#a bin full of crisp packets|It makes a home for minibeasts.
 C|Which creature spins a web in a bush?|a spider|a slug#a worm#a woodlouse|Spiders catch food in webs.
 C|You find lots of woodlice under a log but none on the path. Why?|The log is damp and dark.|The path is too damp.#Woodlice cannot walk.#Paths are too small.|They choose the place that suits them.
 F|You should take minibeasts home and keep them in a bag.|false|Look, then leave them where they live.
@@ -172,7 +172,7 @@ C|What is a seedling?|a very young plant|an old tree#a kind of soil#a small bird
 F|The petals are under the ground.|false|Petals are part of the flower.
 C|Which part of a carrot plant do we eat?|the root|the flower#the seed#the petal|A carrot is a swollen root.
 C|Which part of a lettuce do we eat?|the leaves|the roots#the petals#the trunk|Lettuce is made of leaves.
-C|What happens after a plant makes flowers?|it can make seeds|it turns into soil#its roots disappear#it becomes a bulb of glass|Seeds can grow new plants.
+C|What happens after a plant makes flowers?|it can make seeds|it turns into soil#its roots disappear#it turns back into a bulb|Seeds can grow new plants.
 F|A tree is a kind of plant.|true|Trees have roots, stems and leaves.
 C|What happens to a young plant as it grows?|it gets taller|it gets shorter#it loses all roots#it turns into a seed|Growing plants get bigger.
 ` },
