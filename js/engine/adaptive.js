@@ -14,7 +14,7 @@ export const DOWN_WINDOW = 3;
 
 // Level expected for each year group, used as the starting point and for mastery.
 // A topic can set its own with expectedLevels: { 3: 1, 4: 3, 5: 5, 6: 7 }.
-export const EXPECTED_LEVEL = { 3: 2, 4: 4, 5: 6, 6: 8 };
+export const EXPECTED_LEVEL = { 2: 1, 3: 2, 4: 4, 5: 6, 6: 8 };
 
 // Mastery: at least 80% right across the last 20 answers, at or above the expected level.
 export const MASTERY_ANSWERS = 20;

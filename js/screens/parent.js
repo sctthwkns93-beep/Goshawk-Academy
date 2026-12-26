@@ -8,7 +8,7 @@ import { setSoundEnabled } from '../engine/sounds.js';
 import { showChangePin } from './pin.js';
 import { showChildReport } from './parent-child.js';
 import { jarCard } from './parent-jar.js';
-import { YEAR_GROUPS } from '../config.js';
+import { YEAR_GROUPS, HIDDEN_YEAR_GROUPS, READ_ALOUD_YEARS } from '../config.js';
 
 export async function showParentArea({ onExit }) {
   const list = el('div', { class: 'list' }, el('p', { class: 'muted' }, 'Loading'));
@@ -78,9 +78,14 @@ function showChildForm({ child = null, onDone }) {
   const nickname = el('input', { id: 'nickname', maxlength: 20, value: child?.nickname ?? '', autocomplete: 'off', autofocus: !editing });
 
   const yearButtons = el('div', { class: 'choice-row', role: 'radiogroup', 'aria-label': 'Year group' });
-  const drawYears = () => yearButtons.replaceChildren(...YEAR_GROUPS.map((y) => el('button', {
+  const drawYears = () => yearButtons.replaceChildren(...YEAR_GROUPS.filter((y) => y === year || !HIDDEN_YEAR_GROUPS.includes(y)).map((y) => el('button', {
     type: 'button', role: 'radio', 'aria-checked': String(y === year),
-    class: y === year ? 'choice choice-on' : 'choice', onclick: () => { year = y; drawYears(); },
+    class: y === year ? 'choice choice-on' : 'choice', onclick: () => {
+      // Moving to a read aloud year switches it on; the parent can still switch it off before saving.
+      if (y !== year && READ_ALOUD_YEARS.includes(y)) readAloud.checked = true;
+      year = y;
+      drawYears();
+    },
   }, `Year ${y}`)));
   drawYears();
 
@@ -153,14 +158,17 @@ function showChildForm({ child = null, onDone }) {
     await busy(save, async () => {
       try {
         if (editing) await updateChild(child.id, settings);
-        else await addChild({ nickname: name, year_group: year });
+        else await addChild({ nickname: name, year_group: year, ...(READ_ALOUD_YEARS.includes(year) ? { auto_read_aloud: true } : {}) });
         onDone();
       } catch (err) {
         const text = String(err?.message || '');
         const missing = text.includes('auto_read_aloud');
+        const missingYear = text.includes('year_group');
         const missingPlaza = text.includes('plaza_games_on');
         const missingCave = text.includes('cave_on');
-        msgArea.append(message(missingCave
+        msgArea.append(message(missingYear
+          ? 'Could not save Year 2. Database patch 011 needs running in Supabase first.'
+          : missingCave
           ? 'Could not save the cave switch. Database patch 010 needs running in Supabase first.'
           : missing
           ? 'Could not save read aloud. The database step for Phase 9 (patch 002) needs running in Supabase first.'

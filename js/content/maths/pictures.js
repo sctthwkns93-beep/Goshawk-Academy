@@ -378,3 +378,38 @@ export function pieChart(slices) {
   });
   return svg(300, 260, body);
 }
+
+// Tens sticks (ten cubes each) and loose ones, for Year 2 place value.
+export function tensAndOnes(tens, ones) {
+  const s = 14;
+  const top = 6;
+  const cube = (x, y) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${FILL}" stroke="${LINE}" stroke-width="1.5"/>`;
+  const used = tens * 24 + (ones ? 16 + 54 : 0);
+  const w = Math.max(240, used + 12);
+  const left = (w - used) / 2;
+  let body = '';
+  for (let i = 0; i < tens; i += 1) for (let k = 0; k < 10; k += 1) body += cube(left + i * 24, top + k * s);
+  // The ones stand in rows of up to three, from the bottom, well clear of the sticks.
+  const x0 = left + tens * 24 + 16;
+  for (let i = 0; i < ones; i += 1) body += cube(x0 + (i % 3) * 20, top + 9 * s - Math.floor(i / 3) * 20);
+  return svg(w, top * 2 + 10 * s, body);
+}
+
+// A number line with a number at each end and an arrow above one place.
+// ticks: how many equal steps are marked (0: only the ends).
+export function numberLine(from, to, { ticks = 0, arrow }) {
+  const x1 = 30;
+  const x2 = 370;
+  const y = 70;
+  const at = (v) => x1 + ((v - from) / (to - from)) * (x2 - x1);
+  let body = `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${LINE}" stroke-width="4" stroke-linecap="round"/>`;
+  for (let i = 0; i <= (ticks || 1); i += 1) {
+    const x = x1 + (i / (ticks || 1)) * (x2 - x1);
+    const end = i === 0 || i === (ticks || 1);
+    body += `<line x1="${x.toFixed(1)}" y1="${y - (end ? 14 : 9)}" x2="${x.toFixed(1)}" y2="${y + (end ? 14 : 9)}" stroke="${LINE}" stroke-width="${end ? 4 : 3}" stroke-linecap="round"/>`;
+  }
+  for (const v of [from, to]) body += `<text x="${at(v)}" y="${y + 40}" text-anchor="middle" font-size="22" font-weight="600" fill="${TEXT}">${v}</text>`;
+  const a = at(arrow).toFixed(1);
+  body += `<line x1="${a}" y1="8" x2="${a}" y2="36" stroke="${FILL}" stroke-width="7" stroke-linecap="round"/><path d="M${a},54 l-13,-20 h26 z" fill="${FILL}"/>`;
+  return svg(400, 118, body);
+}

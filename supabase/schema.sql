@@ -72,7 +72,7 @@ create table public.child_profiles (
   id                   uuid primary key default gen_random_uuid(),
   family_id            uuid not null references public.families (id) on delete cascade,
   nickname             text not null check (char_length(trim(nickname)) between 1 and 20),
-  year_group           smallint not null check (year_group between 3 and 6),
+  year_group           smallint not null check (year_group between 2 and 6),  -- Year 2 since patch 011
   theme                text not null default 'ocean_reef',
   avatar               jsonb not null default '{}'::jsonb,   -- character look (avatar.character) and theme colour (avatar.accent)
   daily_limit_minutes  smallint check (daily_limit_minutes between 5 and 600),  -- null = no limit

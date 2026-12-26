@@ -28,12 +28,12 @@ export async function getChildren() {
     .order('created_at'));
 }
 
-export async function addChild({ nickname, year_group }) {
+export async function addChild({ nickname, year_group, auto_read_aloud }) {
   const familyId = check(await supabase.rpc('my_family_id'));
   const existing = await getChildren();
   return check(await supabase
     .from('child_profiles')
-    .insert({ family_id: familyId, nickname: nickname.trim(), year_group, sort_order: existing.length })
+    .insert({ family_id: familyId, nickname: nickname.trim(), year_group, sort_order: existing.length, ...(auto_read_aloud ? { auto_read_aloud } : {}) })
     .select()
     .single());
 }
