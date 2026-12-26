@@ -5,6 +5,7 @@ import { bootStep } from './boot.js';
 import { showLogin, showNewPassword } from './screens/login.js';
 import { showSetPin, showEnterPin } from './screens/pin.js';
 import { showPicker } from './screens/picker.js';
+import './data/idle.js';
 import { showWorld } from './screens/world.js';
 import { playIntro } from './screens/intro.js';
 import { showTour } from './screens/tour.js';

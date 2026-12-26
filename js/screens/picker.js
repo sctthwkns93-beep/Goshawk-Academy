@@ -29,12 +29,18 @@ export async function showPicker({ onPlay, onParent }) {
     el('button', { class: 'launch-parents', 'aria-label': 'Parent area', onclick: parents }, icon('settings'), el('span', {}, 'Parents')),
   ));
 
-  // "New version ready" shows only here, so it never interrupts a lesson or a game.
-  const banner = el('button', { class: 'launch-update', onclick: () => {
-    banner.disabled = true;
-    banner.textContent = 'Updating...';
+  // "New version ready" shows only here, so it never interrupts a lesson or a game. It is a large
+  // pop-up over the whole launch screen so it cannot be missed (Scott, 26 Dec 2026).
+  const button = el('button', { class: 'launch-update-btn', onclick: () => {
+    button.disabled = true;
+    button.textContent = 'Updating...';
     update();
-  } }, 'New version ready. Tap to update');
+  } }, 'Update now');
+  const banner = el('div', { class: 'launch-update', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'New version ready' },
+    el('div', { class: 'launch-update-card' },
+      el('p', { class: 'launch-update-title' }, 'New version ready!'),
+      el('p', { class: 'launch-update-text' }, 'Tap the button to get the latest Goshawk Academy.'),
+      button));
   const stop = onNewVersion(() => {
     if (!sky.isConnected) { stop(); return; }
     sky.parentElement.append(banner);
