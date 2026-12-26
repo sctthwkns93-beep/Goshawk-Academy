@@ -3,6 +3,7 @@
 // practice, which picks topics whose lessons are not passed yet. Other years are one tap away.
 // area: optional area key (for example 'muldiv') to show only that area's topics, used by
 // the classroom stations in the school world. Mixed practice then mixes only that area.
+import { nearestYear } from '../../config.js';
 import { el, show, screen, message } from '../../ui.js';
 import { icon } from '../../icons.js';
 import { applyTheme } from '../../themes.js';
@@ -18,7 +19,7 @@ const TOPIC_SETTINGS = { startLevel: TOPIC_START_LEVEL, expectedLevels: { 2: TOP
 export function defaultYear(child) {
   if (TOPIC_YEARS.includes(child.year_group)) return child.year_group;
   // Nearest year that has topics so far.
-  return TOPIC_YEARS.reduce((best, y) => (Math.abs(y - child.year_group) < Math.abs(best - child.year_group) ? y : best), TOPIC_YEARS[0]);
+  return nearestYear(TOPIC_YEARS, child.year_group);
 }
 
 export function mastered(row) {

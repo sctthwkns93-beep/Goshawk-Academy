@@ -1,7 +1,8 @@
 // Content for the English mini games.
 // Word Pairs: pairs of words that go together, by pack. Each line: first word|second word.
-// Synonyms and antonyms have an easier list (Years 3 and 4) and a harder list (Years 5 and 6).
+// Synonyms and antonyms have an easier list (Years 3 and 4) and a harder list (Years 5 and 6). A y2 list is for Year 2.
 // Word Swoop: short-answer choice questions from the topic banks (js/content/english/topics.js).
+import { nearestYear } from '../../config.js';
 import { TOPICS, TOPIC_YEARS } from './topics.js';
 import { shuffle } from '../maths/games.js';
 
@@ -15,9 +16,11 @@ const LISTS = {
     hard: 'generous|selfish,expand|shrink,optimistic|pessimistic,transparent|opaque,voluntary|compulsory,accept|refuse,ascend|descend,ancient|modern,include|exclude,victory|defeat,increase|decrease,maximum|minimum,temporary|permanent,frequent|rare',
   },
   contractions: {
+    y2: "do not|don't,cannot|can't,I am|I'm,it is|it's,did not|didn't,you are|you're,is not|isn't,we will|we'll,they are|they're,she is|she's",
     easy: "do not|don't,cannot|can't,will not|won't,I am|I'm,they are|they're,we have|we've,it is|it's,she will|she'll,did not|didn't,let us|let's,you are|you're,could have|could've,is not|isn't,they have|they've",
   },
   homophones: {
+    y2: 'hear|here,sea|see,son|sun,night|knight,blue|blew,write|right,bee|be,one|won,bear|bare,new|knew',
     easy: 'hear|here,sea|see,son|sun,tail|tale,meet|meat,knight|night,flour|flower,pair|pear,write|right,blue|blew,road|rode,peace|piece,bear|bare,break|brake,whether|weather,mail|male',
   },
 };
@@ -31,7 +34,7 @@ export const WORD_PAIRS_PACKS = [
 
 function listFor(pack, yearGroup) {
   const lists = LISTS[pack] || LISTS.synonyms;
-  const text = Number(yearGroup) >= 5 && lists.hard ? lists.hard : lists.easy;
+  const text = Number(yearGroup) === 2 && lists.y2 ? lists.y2 : Number(yearGroup) >= 5 && lists.hard ? lists.hard : lists.easy;
   return text.split(',').map((p) => p.split('|'));
 }
 
@@ -60,7 +63,7 @@ const SWOOP_POOL = new Map(TOPIC_YEARS.map((year) => [year, TOPICS.filter((t) =>
 
 export function swoopYear(yearGroup) {
   if (TOPIC_YEARS.includes(yearGroup)) return yearGroup;
-  return TOPIC_YEARS.reduce((b, y) => (Math.abs(y - yearGroup) < Math.abs(b - yearGroup) ? y : b), TOPIC_YEARS[0]);
+  return nearestYear(TOPIC_YEARS, yearGroup);
 }
 
 export function swoopPoolSize(year) { return SWOOP_POOL.get(year).length; }

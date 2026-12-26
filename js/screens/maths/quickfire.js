@@ -11,6 +11,7 @@ export const ROUND_SECONDS = 60;
 
 const LEVELS = [
   { key: 'auto', name: 'Just right for me' },
+  { key: 'y2', name: 'Year 2', year: 2 },
   { key: 'y3', name: 'Year 3', year: 3 },
   { key: 'y4', name: 'Year 4', year: 4 },
   { key: 'y5', name: 'Year 5', year: 5 },
@@ -72,7 +73,7 @@ export function showQuickfireSetup(child, { onBack }) {
       level: fixed ? EXPECTED_LEVEL[level.year] : undefined,
       best: typeof best === 'number' ? best : undefined,
       details: { setting: choice.level, qtype: choice.type },
-      nextQuestion: ({ level: lvl }) => quickfireQuestion(choice.type, lvl),
+      nextQuestion: ({ level: lvl }) => quickfireQuestion(choice.type, lvl, level.year || child.year_group),
       onExit: reopen,
     });
   }

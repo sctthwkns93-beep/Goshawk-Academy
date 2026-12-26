@@ -1,9 +1,11 @@
 // How much the school has bloomed (Phase F). One step for every unit the child has mastered,
 // counted as the certificates earned in Maths (six areas, seven in Year 6), Science (five units) and English (five),
 // as shown on the work boards (16 steps in all). The last known number is kept on the
-// device so the hall looks the same offline.
+// device so the hall looks the same offline. Year 2 has 15 certificates (Science has four units), so
+// earning every one counts as all 16 steps.
 import { certificateState } from '../screens/maths/certificates.js';
 
+const ALL_STEPS = 16;
 const key = (childId) => `goshawk.bloom.${childId}`;
 const seenKey = (childId) => `goshawk.bloomSeen.${childId}`;
 
@@ -16,11 +18,14 @@ export async function bloomCount(child) {
   if (typeof window !== 'undefined' && window.__worldBloom != null) return Number(window.__worldBloom);
   try {
     let n = 0;
+    let all = true;
     for (const subject of ['maths', 'science', 'english']) {
       const areas = await certificateState(child, subject);
-      if (areas) n += areas.filter((a) => a.earned).length;
-      else return cachedBloom(child.id);
+      if (!areas) return cachedBloom(child.id);
+      n += areas.filter((a) => a.earned).length;
+      if (areas.some((a) => !a.earned)) all = false;
     }
+    if (all) n = Math.max(n, ALL_STEPS);
     try { localStorage.setItem(key(child.id), String(n)); } catch { /* not important */ }
     return n;
   } catch {

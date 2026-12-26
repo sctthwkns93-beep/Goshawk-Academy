@@ -11,6 +11,7 @@
 //
 // Years come from each subject's topic files, so when Year 3 or Year 6 topics are added later,
 // their lessons, feathers and ranks appear automatically.
+import { nearestYear } from '../config.js';
 import { supabase } from '../supabase.js';
 import { passMarkFor, feathersFor, rankFor, lessonStars, RANKS } from '../balance.js';
 import { fixedId } from './ids.js';
@@ -32,7 +33,7 @@ export const lessonAreas = (subject, year) => lessonSubject(subject).areas(year)
 // The saved id for a passed lesson (the topic id already starts with the subject).
 export const passId = (topicId) => `lesson.${topicId}`;
 
-// Years that have lessons in a subject (today 4 and 5).
+// Years that have lessons in a subject (today 2, 4, 5 and 6).
 export const lessonYears = (subject) => lessonSubject(subject).years.slice();
 
 // The year a child starts on: their own year, or the nearest year that has lessons so far.
@@ -40,7 +41,7 @@ export function lessonYearFor(subject, child) {
   const years = lessonSubject(subject).years;
   const own = Number(child && child.year_group);
   if (years.includes(own)) return own;
-  return years.reduce((best, y) => (Math.abs(y - own) < Math.abs(best - own) ? y : best), years[0]);
+  return nearestYear(years, own);
 }
 
 // The year shown for a child on this device in a subject: the one last chosen with the year chip

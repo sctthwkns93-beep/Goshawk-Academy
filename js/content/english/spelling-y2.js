@@ -1,7 +1,6 @@
 // Year 2 spelling words: the official Year 2 common exception words (64) plus 36 words that practise
 // the Year 2 spelling rules. Same line format as spelling-words.js: word|a sentence using it once.
 // Lessons take 10 words in this order. Rule words are in lessons 3, 6, 9 and most of lesson 10.
-// Not wired in yet: it is added to SPELLING_LISTS when Year 2 is switched on.
 
 export const Y2_WORDS = `
 door|Please shut the door.

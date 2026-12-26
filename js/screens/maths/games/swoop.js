@@ -30,8 +30,8 @@ export const MATHS_SWOOP = {
   subject: 'maths',
   topic: 'maths.games.swoop',
   levelTopics: ['maths.games.swoop', 'maths.quickfire.mixed'],
-  question: (level) => {
-    const q = quickfireQuestion('mixed', level);
+  question: (level, child) => {
+    const q = quickfireQuestion('mixed', level, child.year_group);
     return { ...q, options: [q.answer, ...swoopDistractors(q.answer)] };
   },
   same: (a, b) => Math.abs(Number(a) - Number(b)) < 1e-9,

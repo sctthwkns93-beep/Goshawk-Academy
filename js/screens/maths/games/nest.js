@@ -3,6 +3,7 @@
 // then the next question (the character never goes backwards). Fewest questions, then best time.
 // Questions: a mix of the child's year topics (Topic practice), at each topic's saved level,
 // nudged up or down by how the game is going.
+import { nearestYear } from '../../../config.js';
 import { el, show, screen, backTo } from '../../../ui.js';
 import { icon } from '../../../icons.js';
 import { applyTheme } from '../../../themes.js';
@@ -81,7 +82,7 @@ export function bestText(best) {
 // Year group whose topics to use: the child's own, or the nearest that has topics so far.
 function topicYear(child, TOPIC_YEARS) {
   if (TOPIC_YEARS.includes(child.year_group)) return child.year_group;
-  return TOPIC_YEARS.reduce((b, y) => (Math.abs(y - child.year_group) < Math.abs(b - child.year_group) ? y : b), TOPIC_YEARS[0]);
+  return nearestYear(TOPIC_YEARS, child.year_group);
 }
 
 // A question picture drawn by the topic code (trusted SVG markup, never user input).

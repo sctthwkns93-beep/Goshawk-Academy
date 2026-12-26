@@ -1,5 +1,6 @@
 // Parent area: one child's Overview (ranks, feathers, lessons, stars; js/screens/parent-overview.js),
 // topic progress (strengths, work on next, every topic) and session history.
+import { nearestYear } from '../config.js';
 import { el, show, screen, message } from '../ui.js';
 import { icon } from '../icons.js';
 import { isMastered } from '../engine/adaptive.js';
@@ -31,7 +32,7 @@ const STATUS = {
 
 function topicYearFor(child, years = TOPIC_YEARS) {
   if (years.includes(child.year_group)) return child.year_group;
-  return years.reduce((b, y) => (Math.abs(y - child.year_group) < Math.abs(b - child.year_group) ? y : b), years[0]);
+  return nearestYear(years, child.year_group);
 }
 
 function clockText(nest) {
@@ -227,7 +228,8 @@ async function loadProgress(child, body, { subject, report, year, changeYear, ch
 // A word is learnt when it was last spelled right first time in a test (not in Practise).
 function spellingCard(progress) {
   const lists = SPELLING_LISTS.map((l) => ({ list: l, groups: groupWords(l.words, progress) }));
-  const tricky = lists.flatMap(({ groups }) => groups.tricky.map((w) => w.word));
+  // A few words are on two lists, so each is shown once.
+  const tricky = [...new Set(lists.flatMap(({ groups }) => groups.tricky.map((w) => w.word)))];
   return el('section', { class: 'card' },
     el('h2', {}, icon('target'), 'Spelling'),
     el('ul', { class: 'report-list' }, ...lists.map(({ list, groups }) => el('li', { class: 'report-topic' },

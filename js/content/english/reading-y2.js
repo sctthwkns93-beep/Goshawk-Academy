@@ -2,7 +2,6 @@
 // Original passages written for this app, about 100 to 150 words. Same line format as reading.js (see
 // the notes there). A paragraph starting with ## is a subheading.
 // Question IDs come from the passage ID and the line number, so only replace lines in place.
-// Not wired in yet: it is added to PASSAGES in reading.js when Year 2 is switched on.
 
 export const READING_Y2 = [
   { key: 'mitten', year: 2, type: 'story', title: 'The Red Mitten', text: `

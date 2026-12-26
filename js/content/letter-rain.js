@@ -1,6 +1,6 @@
 // Letter Rain: settings, words and falling letters (design in app/arcade-design.md, agreed 21 Dec 2026).
 // Words are 4 to 8 letters from the official spelling lists: Years 5 and 6 for Year 6 children
-// (Scott, 23 Dec 2026), Years 3 and 4 for everyone else.
+// (Scott, 23 Dec 2026), Year 2 words for Year 2 children, Years 3 and 4 for everyone else.
 import { findList } from './english/spelling-words.js';
 
 export const LETTER_RAIN = {
@@ -15,7 +15,7 @@ export const LETTER_RAIN = {
 
 // Lower case words of 4 to 8 letters, so nobody has to type a capital or gets stuck on a very long word.
 const rainList = (key) => findList(key).words.map((w) => w.word).filter((w) => /^[a-z]{4,8}$/.test(w));
-export const rainWords = (yearGroup) => rainList(Number(yearGroup) === 6 ? 'y56' : 'y34');
+export const rainWords = (yearGroup) => rainList({ 2: 'y2', 6: 'y56' }[Number(yearGroup)] || 'y34');
 
 // All the words for this year group in a new random order.
 export function shuffledWords(yearGroup, rng = Math.random) {

@@ -2,6 +2,8 @@
 // Each topic has 20 questions in three bands: the first 7 easy, the next 7 middle, the last 6 hard.
 // Level 1 to 3.5 asks easy ones, up to 6.5 middle, above that hard. Choices are shuffled each time.
 // A line may end with |@name to show a picture from the topic's pics (js/content/science/pictures.js).
+import { Y2_LIFE } from './bank-y2-life.js';
+import { Y2_ANIMALS, Y2_MATERIALS } from './bank-y2-animals.js';
 import { Y4_LIFE } from './bank-y4-life.js';
 import { Y4_PHYSICAL } from './bank-y4-physical.js';
 import { Y5_LIFE } from './bank-y5-life.js';
@@ -13,13 +15,14 @@ import { shuffle } from '../maths/games.js';
 // Units of the Science curriculum. A unit can have a different name in a different year.
 export const UNITS = [
   { key: 'living', name: 'Living things and their habitats', short: 'Living things' },
+  { key: 'plants', name: 'Plants', short: 'Plants' },
   { key: 'animals', name: 'Animals, including humans', short: 'Animals and humans', y5: { short: 'Human growth' } },
   { key: 'states', name: 'States of matter', short: 'States of matter' },
   { key: 'sound', name: 'Sound', short: 'Sound' },
   { key: 'evolution', name: 'Evolution and inheritance', short: 'Evolution' },
   { key: 'light', name: 'Light', short: 'Light' },
   { key: 'electricity', name: 'Electricity', short: 'Electricity' },
-  { key: 'materials', name: 'Properties and changes of materials', short: 'Materials' },
+  { key: 'materials', name: 'Properties and changes of materials', short: 'Materials', y2: { name: 'Uses of everyday materials', short: 'Everyday materials' } },
   { key: 'space', name: 'Earth and space', short: 'Earth and space' },
   { key: 'forces', name: 'Forces', short: 'Forces' },
 ];
@@ -46,6 +49,9 @@ function build(year, list) {
 }
 
 export const TOPICS = [
+  ...build(2, Y2_LIFE),
+  ...build(2, Y2_ANIMALS),
+  ...build(2, Y2_MATERIALS),
   ...build(4, Y4_LIFE),
   ...build(4, Y4_PHYSICAL),
   ...build(5, Y5_LIFE),

@@ -1,6 +1,8 @@
 // English topics (grammar, punctuation, vocabulary) built from the hand-written banks.
 // Each topic has 20 questions in three bands: the first 7 easy, the next 7 middle, the last 6 hard.
 // Level 1 to 3.5 asks easy ones, up to 6.5 middle, above that hard. Choices are shuffled each time.
+import { Y2_GRAMMAR } from './bank-y2-grammar.js';
+import { Y2_PUNCTUATION, Y2_VOCABULARY } from './bank-y2-punct.js';
 import { Y4_GRAMMAR } from './bank-y4-grammar.js';
 import { Y4_PUNCTUATION, Y4_VOCABULARY } from './bank-y4-punct.js';
 import { Y5_GRAMMAR } from './bank-y5-grammar.js';
@@ -44,6 +46,9 @@ function build(area, year, list) {
 }
 
 export const TOPICS = [
+  ...build('grammar', 2, Y2_GRAMMAR),
+  ...build('punctuation', 2, Y2_PUNCTUATION),
+  ...build('vocabulary', 2, Y2_VOCABULARY),
   ...build('grammar', 4, Y4_GRAMMAR),
   ...build('punctuation', 4, Y4_PUNCTUATION),
   ...build('vocabulary', 4, Y4_VOCABULARY),

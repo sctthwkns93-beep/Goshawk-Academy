@@ -35,11 +35,10 @@ export const areaName = (key, year) => (YEAR_NAMES[year] || {})[key] || (AREAS.f
 export const TOPIC_START_LEVEL = 3;
 export const TOPIC_EXPECTED_LEVEL = 5;
 
-// Years still being built. They stay out of the app until every area is written, so a child
-// never sees half a year. Year 2 (started 26 Dec 2026) stays hidden after its Maths is finished,
-// until Scott says to switch the new lessons on all together.
-// When it is taken out here, take it out of HIDDEN_YEAR_GROUPS in js/config.js too.
-const HIDDEN_YEARS = [2];
+// Years still being built. They stay out of the app until every lesson is written, so a child
+// never sees half a year. Put a year here while it is being built (and in HIDDEN_YEAR_GROUPS in
+// js/config.js if parents should not be able to choose it yet).
+const HIDDEN_YEARS = [];
 
 export const ALL_TOPICS = [...NUMBER_Y2_TOPICS, ...TIMES_FRACTIONS_Y2_TOPICS, ...MEASURE_Y2_TOPICS, ...SHAPE_DATA_Y2_TOPICS, ...NUMBER_TOPICS, ...NUMBER_Y6_TOPICS, ...FRACTION_TOPICS, ...FRACTION_Y6_TOPICS, ...MEASURE_TOPICS, ...MEASURE_Y6_TOPICS, ...SHAPE_TOPICS, ...DATA_TOPICS, ...SHAPE_DATA_Y6_TOPICS, ...RATIO_Y6_TOPICS].map((t) => ({ ...t, id: `maths.${t.key}` }));
 export const TOPICS = ALL_TOPICS.filter((t) => !HIDDEN_YEARS.includes(t.year));

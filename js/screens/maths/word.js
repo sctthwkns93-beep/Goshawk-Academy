@@ -1,4 +1,5 @@
 // Word problems: choose a year, then a round of problems that adapts as you go.
+import { nearestYear } from '../../config.js';
 import { el, show, screen } from '../../ui.js';
 import { icon } from '../../icons.js';
 import { applyTheme } from '../../themes.js';
@@ -10,7 +11,7 @@ const ROUND = 8;
 
 export function showWordProblems(child, { onBack, year = null }) {
   applyTheme(child.theme);
-  const shown = year || (WORD_YEARS.includes(child.year_group) ? child.year_group : WORD_YEARS.reduce((b, y) => (Math.abs(y - child.year_group) < Math.abs(b - child.year_group) ? y : b), WORD_YEARS[0]));
+  const shown = year || (WORD_YEARS.includes(child.year_group) ? child.year_group : nearestYear(WORD_YEARS, child.year_group));
   const reopen = () => showWordProblems(child, { onBack, year: shown });
 
   function start() {

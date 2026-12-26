@@ -46,11 +46,11 @@ export { shuffle };
 
 // ---------- Memory Pairs ----------
 // A board is 6 pairs: a question card and its answer card. Every pair on a board has a different
-// value, so each card has exactly one match. Pitched to the child's year group (3 to 6).
+// value, so each card has exactly one match. Pitched to the child's year group (2 to 6).
 
 export const PAIRS_PACKS = [
   { key: 'tables', name: 'Times tables' },
-  { key: 'fractions', name: 'Fractions and decimals' },
+  { key: 'fractions', name: 'Fractions and decimals', y2Name: 'Fractions' },
   { key: 'measures', name: 'Measures' },
   { key: 'mixed', name: 'Mixed' },
 ];
@@ -75,7 +75,7 @@ export function numText(x) {
 
 // Times tables: 7 × 8 with 56. Years 5 and 6 also get division facts.
 function tablesPair(year) {
-  const tables = year <= 3 ? [2, 3, 4, 5, 8, 10] : [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const tables = year === 2 ? [2, 5, 10] : year <= 3 ? [2, 3, 4, 5, 8, 10] : [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
   const t = pickOne(tables);
   const n = ri(2, 12);
   if (year >= 5 && Math.random() < 0.35) return { q: `${n * t} ÷ ${t}`, a: String(n), key: `n${n}` };
@@ -114,7 +114,15 @@ function equivalentPair(dens, maxDen) {
   return { q: `${n}/${d}`, a: `${n * k}/${d * k}`, key: `v${(n / d).toFixed(6)}` };
 }
 
+// Year 2: a fraction of an amount, such as "Half of 12" with 6.
+function amountPair() {
+  const [name, d] = pickOne([['Half', 2], ['A quarter', 4], ['A third', 3]]);
+  const n = ri(1, d === 2 ? 12 : 8);
+  return { q: `${name} of ${n * d}`, a: String(n), key: `n${n}` };
+}
+
 function fractionsPair(year) {
+  if (year === 2) return amountPair();
   const forms = (n, d, kinds) => {
     const text = { frac: fracText(n, d), dec: decText(n, d), pct: pctText(n, d) };
     const [x, y] = pickOne(kinds);
@@ -170,7 +178,15 @@ function unitText(x, unit) {
   return `${numText(x)} ${unit}`;
 }
 
+// Year 2: facts to know by heart, not changing units.
+const Y2_FACTS = [
+  ['1 metre', '100 cm'], ['half a metre', '50 cm'], ['1 hour', '60 minutes'], ['half an hour', '30 minutes'],
+  ['quarter of an hour', '15 minutes'], ['1 day', '24 hours'], ['1 minute', '60 seconds'], ['1 week', '7 days'],
+  ['2 weeks', '14 days'], ['1 year', '12 months'], ['£1', '100p'], ['£2', '200p'],
+];
+
 function measuresPair(year) {
+  if (year === 2) { const [q, a] = pickOne(Y2_FACTS); return { q, a, key: q }; }
   const m = pickOne(MEASURES.filter((k) => k.from <= year));
   let big;
   if (m.dim.startsWith('time') || m.dim === 'days') {
@@ -198,7 +214,7 @@ const PAIR_MAKERS = { tables: tablesPair, fractions: fractionsPair, measures: me
 
 // A board of n pairs for a pack and year group. Each pair: { id, pack, q, a }.
 export function pairsDeck(pack, yearGroup, n = 6) {
-  const year = Math.min(6, Math.max(3, Number(yearGroup) || 4));
+  const year = Math.min(6, Math.max(2, Number(yearGroup) || 4));
   const makers = pack === 'mixed'
     ? shuffle(['tables', 'tables', 'fractions', 'fractions', 'measures', 'measures']).slice(0, n)
     : Array(n).fill(pack);

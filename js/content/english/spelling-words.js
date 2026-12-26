@@ -3,6 +3,7 @@
 // The sentence is shown with a gap and read aloud, so the child knows which word is meant.
 // Where the official list gives variants such as accident(ally), one form is used.
 // Words written as pairs, such as busy/business, are two separate words here.
+import { Y2_WORDS } from './spelling-y2.js'; // the Year 2 words are in their own file
 
 const Y34 = `
 accidentally|I accidentally knocked over my drink.
@@ -222,12 +223,13 @@ function parse(key, block) {
 }
 
 export const SPELLING_LISTS = [
+  { key: 'y2', name: 'Year 2 words', words: parse('y2', Y2_WORDS) },
   { key: 'y34', name: 'Years 3 and 4 words', words: parse('y34', Y34) },
   { key: 'y56', name: 'Years 5 and 6 words', words: parse('y56', Y56) },
 ];
 
-export const defaultList = (yearGroup) => (yearGroup >= 5 ? 'y56' : 'y34');
-export const findList = (key) => SPELLING_LISTS.find((l) => l.key === key) || SPELLING_LISTS[0];
+export const defaultList = (yearGroup) => (yearGroup >= 5 ? 'y56' : Number(yearGroup) === 2 ? 'y2' : 'y34');
+export const findList = (key) => SPELLING_LISTS.find((l) => l.key === key) || findList('y34');
 export const wordTopicId = (word) => `english.spelling.word.${word.toLowerCase()}`;
 
 // The sentence with the word replaced by a gap.

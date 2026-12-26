@@ -55,7 +55,10 @@ export const MATHS_PAIRS = {
 export function showPairsStart(child, { onBack, game = MATHS_PAIRS }) {
   applyTheme(child.theme);
   const saved = remembered(game, child.id);
-  let pack = game.packs.some((p) => p.key === saved) ? saved : game.packs[0].key;
+  // A pack can be for some years only, and can have a shorter name for Year 2.
+  const year = Number(child.year_group);
+  const packs = game.packs.filter((p) => !p.years || p.years.includes(year));
+  let pack = packs.some((p) => p.key === saved) ? saved : packs[0].key;
   const reopen = () => showPairsStart(child, { onBack, game });
   const bestNote = el('p', { class: 'qf-best' });
   let best = null;
@@ -75,7 +78,7 @@ export function showPairsStart(child, { onBack, game = MATHS_PAIRS }) {
     el('div', { class: 'card qf-card centre-text game-start' },
       el('p', { class: 'lead' }, game.lead),
       el('h2', {}, 'Cards'),
-      el('div', { class: 'chip-row chip-row-centre' }, ...game.packs.map((p) => el('button', {
+      el('div', { class: 'chip-row chip-row-centre' }, ...packs.map((p) => el('button', {
         class: 'chip', 'aria-pressed': String(p.key === pack),
         onclick: (e) => {
           pack = p.key;
@@ -83,7 +86,7 @@ export function showPairsStart(child, { onBack, game = MATHS_PAIRS }) {
           e.currentTarget.setAttribute('aria-pressed', 'true');
           loadBest();
         },
-      }, p.name))),
+      }, (year === 2 && p.y2Name) || p.name))),
       bestNote,
       el('button', {
         class: 'btn btn-wide btn-big',

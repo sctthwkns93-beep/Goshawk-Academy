@@ -1,5 +1,6 @@
 // English topic practice: grammar, punctuation and vocabulary topics by area, with ticks for mastered
 // topics, a "Try next" marker and Mixed practice. Same layout as Maths topic practice.
+import { nearestYear } from '../../config.js';
 import { el, show, screen, message } from '../../ui.js';
 import { icon } from '../../icons.js';
 import { applyTheme } from '../../themes.js';
@@ -14,7 +15,7 @@ const SETTINGS = { startLevel: TOPIC_START_LEVEL, expectedLevels: { 2: TOPIC_EXP
 
 export function defaultYear(child) {
   if (TOPIC_YEARS.includes(child.year_group)) return child.year_group;
-  return TOPIC_YEARS.reduce((best, y) => (Math.abs(y - child.year_group) < Math.abs(best - child.year_group) ? y : best), TOPIC_YEARS[0]);
+  return nearestYear(TOPIC_YEARS, child.year_group);
 }
 
 export const mastered = (row) => Boolean(row) && isMastered(row.recent, Number(row.level), TOPIC_EXPECTED_LEVEL);

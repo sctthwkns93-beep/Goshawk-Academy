@@ -12,9 +12,15 @@ export const QUICKFIRE_TYPES = [
   { key: 'div', name: 'Dividing' },
 ];
 
+// Year 2 children have the same levels, one year easier: levels 1 and 2 are Year 2 sums, then Year 3
+// and so on. Pass yearGroup 2 to yearForLevel and quickfireQuestion for them.
 const YEAR_START = { 3: 1, 4: 3, 5: 5, 6: 7 };
 
-export function yearForLevel(level) {
+export function yearForLevel(level, yearGroup) {
+  const year = levelYear(level);
+  return Number(yearGroup) === 2 ? year - 1 : year;
+}
+function levelYear(level) {
   if (level < 3) return 3;
   if (level < 5) return 4;
   if (level < 7) return 5;
@@ -29,6 +35,23 @@ function fmt(x) { return String(round2(x)); }
 
 // Each returns [prompt, answer, extra]. hard = the "normal" half of the year (false = easier half).
 const MAKERS = {
+  2: {
+    add: (hard) => {
+      if (!hard) { const a = rand(2, 15); const b = rand(1, Math.min(9, 20 - a)); return [`${a} + ${b}`, a + b]; }
+      if (Math.random() < 0.5) { const a = rand(11, 79); const b = rand(1, Math.floor((99 - a) / 10)) * 10; return [`${a} + ${b}`, a + b]; }
+      const a = rand(21, 89); const b = rand(2, 9); return [`${a} + ${b}`, a + b];
+    },
+    sub: (hard) => {
+      if (!hard) { const a = rand(6, 20); const b = rand(1, Math.min(9, a - 1)); return [`${a} - ${b}`, a - b]; }
+      if (Math.random() < 0.5) { const a = rand(31, 99); const b = rand(1, Math.floor(a / 10) - 1) * 10; return [`${a} - ${b}`, a - b]; }
+      const a = rand(21, 99); const b = rand(2, 9); return [`${a} - ${b}`, a - b];
+    },
+    mul: (hard) => { const t = pickOne([2, 5, 10]); const n = rand(1, hard ? 12 : 6); return [`${n} × ${t}`, n * t]; },
+    div: (hard) => {
+      if (!hard || Math.random() < 0.3) { const n = rand(1, 10); return [`Half of ${n * 2}`, n]; }
+      const t = pickOne([2, 5, 10]); const n = rand(1, 12); return [`${n * t} ÷ ${t}`, n];
+    },
+  },
   3: {
     add: (hard) => { const a = rand(10, hard ? 70 : 89); const b = hard ? rand(11, 100 - a) : rand(2, 9); return [`${a} + ${b}`, a + b]; },
     sub: (hard) => { const a = rand(hard ? 30 : 12, 99); const b = hard ? rand(11, a - 1) : rand(2, 9); return [`${a} - ${b}`, a - b]; },
@@ -97,9 +120,9 @@ const MAKERS = {
   },
 };
 
-export function quickfireQuestion(type, level) {
-  const year = yearForLevel(level);
-  const hard = level - YEAR_START[year] >= 1;
+export function quickfireQuestion(type, level, yearGroup) {
+  const year = yearForLevel(level, yearGroup);
+  const hard = level - YEAR_START[levelYear(level)] >= 1;
   const kind = type === 'mixed' ? pickOne(['add', 'sub', 'mul', 'div']) : type;
   const [text, answer, extra = {}] = MAKERS[year][kind](hard);
   return {

@@ -1,7 +1,6 @@
 // Sort it sets for Year 2 (see js/content/science/sort.js for the line format and the rules).
 // One line per item: word|group key|reason. Replace lines in place, never insert or reorder.
 // Every set has at least 12 items so a round of 10 always has a choice.
-// Not wired in yet: it is added to SETS in sort.js when Year 2 is switched on.
 
 export const SORT_Y2 = [
   {

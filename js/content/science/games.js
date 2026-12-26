@@ -1,19 +1,24 @@
 // Content for the Science mini games (Science Part D).
 // Science Pairs: pairs that go together, by pack. Each line: first|second. A pack may have an
-// easier list (Years 3 and 4) and a harder list (Years 5 and 6).
+// easier list (Years 3 and 4), a harder list (Years 5 and 6) and a y2 list for Year 2.
 // Within a list, every second card must match only its own first card, so a child who knows the
 // science is never caught out by two cards that both fit.
 // Science Swoop: short-answer choice questions from the Science topic banks (js/content/science/topics.js).
+import { nearestYear } from '../../config.js';
 import { TOPICS, TOPIC_YEARS } from './topics.js';
 import { shuffle } from '../maths/games.js';
 
 const LISTS = {
   words: {
+    y2: 'habitat|where it lives,herbivore|eats only plants,carnivore|eats only meat,omnivore|eats plants and meat,predator|hunts other animals,roots|take in water,stem|holds a plant up,leaf|makes food from light,seed|grows into a plant,germs|can make you ill,waterproof|keeps water out,see-through|like clear glass',
     easy: 'predator|hunts other animals,prey|is hunted for food,herbivore|eats only plants,carnivore|eats only meat,habitat|where it lives,vibration|shaking to and fro,insulator|blocks electricity,conductor|lets electricity flow,evaporate|liquid to gas,condense|gas to liquid,freeze|liquid to solid,melt|solid to liquid,pitch|how high a sound is,volume|how loud a sound is,molar|grinding tooth,canine|tearing tooth',
     hard: 'gravity|pulls things down,friction|force when surfaces rub,orbit|path round the Sun,soluble|can dissolve,insoluble|cannot dissolve,pivot|point a lever turns on,germination|a seed starts to grow,pollination|pollen reaches a flower,axis|line Earth spins on,satellite|goes round a planet,reversible|can be undone,irreversible|cannot be undone,solution|dissolved mixture,metamorphosis|big change in body shape,puberty|body becomes adult,air resistance|slows a parachute',
   },
   habitats: {
     easy: 'camel|desert,polar bear|Arctic,penguin|Antarctic,orangutan|rainforest,dolphin|ocean,frog|pond,squirrel|woodland,crab|rock pool,mountain goat|mountains,zebra|grassland,bat|cave,earthworm|soil,puffin|sea cliffs',
+  },
+  young: {
+    y2: 'dog|puppy,cat|kitten,sheep|lamb,cow|calf,horse|foal,hen|chick,duck|duckling,frog|tadpole,pig|piglet,butterfly|caterpillar,kangaroo|joey,goose|gosling',
   },
   space: {
     easy: 'Mars|the red planet,Jupiter|the biggest planet,Mercury|closest to the Sun,Neptune|furthest planet,Saturn|bright rings,Venus|hottest planet,the Sun|a star,the Moon|orbits Earth,Earth|has living things,one day|Earth spins once,one year|Earth orbits once,a crater|dent from a space rock',
@@ -23,12 +28,14 @@ const LISTS = {
 export const SCIENCE_PAIRS_PACKS = [
   { key: 'words', name: 'Word and meaning', instruction: 'Turn over two cards. Match each science word with its meaning.' },
   { key: 'habitats', name: 'Animal and habitat', instruction: 'Turn over two cards. Match each animal with where it lives.' },
-  { key: 'space', name: 'Space facts', instruction: 'Turn over two cards. Match each name with its fact.' },
+  // Year 2 has no space lessons, so those children get animals and their young instead.
+  { key: 'young', name: 'Animals and young', instruction: 'Turn over two cards. Match each animal with its young.', years: [2] },
+  { key: 'space', name: 'Space facts', instruction: 'Turn over two cards. Match each name with its fact.', years: [3, 4, 5, 6] },
 ];
 
 function listFor(pack, yearGroup) {
   const lists = LISTS[pack] || LISTS.words;
-  const text = Number(yearGroup) >= 5 && lists.hard ? lists.hard : lists.easy;
+  const text = Number(yearGroup) === 2 && lists.y2 ? lists.y2 : Number(yearGroup) >= 5 && lists.hard ? lists.hard : lists.easy || lists.y2;
   return text.split(',').map((p) => p.split('|'));
 }
 
@@ -57,7 +64,7 @@ const SWOOP_POOL = new Map(TOPIC_YEARS.map((year) => [year, TOPICS.filter((t) =>
 
 export function swoopYear(yearGroup) {
   if (TOPIC_YEARS.includes(yearGroup)) return yearGroup;
-  return TOPIC_YEARS.reduce((b, y) => (Math.abs(y - yearGroup) < Math.abs(b - yearGroup) ? y : b), TOPIC_YEARS[0]);
+  return nearestYear(TOPIC_YEARS, yearGroup);
 }
 
 export function swoopPool(year) { return SWOOP_POOL.get(year) || []; }

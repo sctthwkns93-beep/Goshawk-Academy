@@ -9,6 +9,7 @@
 // Every item must belong in exactly one group. Leave out anything a child could fairly argue
 // belongs in another group (for example sand, which pours but is a solid).
 
+import { SORT_Y2 } from './sort-y2.js';
 import { SORT_Y4 } from './sort-y4.js';
 import { SORT_Y5 } from './sort-y5.js';
 import { SORT_Y6 } from './sort-y6.js';
@@ -16,8 +17,8 @@ import { SORT_Y6 } from './sort-y6.js';
 export const SORT_ROUND = 10;
 export const SORT_MIN_PER_GROUP = 2;
 
-// Sets are kept in one file per year (sort-y4.js, sort-y5.js, sort-y6.js).
-const SETS = [...SORT_Y4, ...SORT_Y5, ...SORT_Y6];
+// Sets are kept in one file per year (sort-y2.js, sort-y4.js, sort-y5.js, sort-y6.js).
+const SETS = [...SORT_Y2, ...SORT_Y4, ...SORT_Y5, ...SORT_Y6];
 
 // Shuffle with an optional random source (tests pass a seeded one).
 function shuffle(list, rng = Math.random) {

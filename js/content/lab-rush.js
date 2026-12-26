@@ -19,7 +19,7 @@ export const LAB_RUSH = {
 };
 
 // The sets used: short things to read, short bin names. Year 6 children get all the Year 6 sets
-// (Scott, 23 Dec 2026). Everyone else gets Years 4 and 5, one year then the other.
+// (Scott, 23 Dec 2026), Year 2 children the Year 2 sets. Everyone else gets Years 4 and 5, one year then the other.
 const USED = {
   4: ['y4.living.vert', 'y4.living.vclass', 'y4.animals.diet', 'y4.animals.chain', 'y4.states.sgl', 'y4.sound.pitch', 'y4.sound.loud', 'y4.sound.made', 'y4.electricity.cond', 'y4.electricity.power'],
   5: ['y5.living.cycle', 'y5.living.seed', 'y5.materials.sol', 'y5.materials.rev', 'y5.materials.mag', 'y5.space.body', 'y5.forces.mech'],
@@ -39,7 +39,8 @@ const setsOf = (year) => USED[year].map((id) => SORT_SETS.find((s) => s.id === i
 // The sets for one go, in order, for a child in this year group. No set twice until all are used.
 // Years 4 and 5 take turns, Year 4 first.
 export function labSets(yearGroup, rng = Math.random) {
-  if (Number(yearGroup) === 6) return shuffled(SORT_SETS.filter((s) => s.year === 6), rng);
+  const own = Number(yearGroup);
+  if (own === 2 || own === 6) return shuffled(SORT_SETS.filter((s) => s.year === own), rng);
   const four = shuffled(setsOf(4), rng);
   const five = shuffled(setsOf(5), rng);
   const order = [];
