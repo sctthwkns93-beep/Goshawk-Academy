@@ -42,9 +42,10 @@ button.album-card { cursor: pointer; }
 .album-card.unseen .album-name { color: var(--soft); }
 .is-gold .album-card { box-shadow: inset 0 0 0 2px #edc766; }
 
-.page-fish { --px: 6; }
+.page-fish { --px: 5; }
 .page-pets { --px: 4; }
 .page-fish .rare { grid-column: span 2; flex-direction: row; gap: 24px; }
+.page-more_fish .rare { grid-column: auto; flex-direction: column; gap: 8px; }
 .page-fish .rare:not(.unseen) { background: #fff0b8; box-shadow: inset 0 0 0 3px var(--gold); }
 .page-pets .album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .page-pets .album-card { flex-direction: row; gap: 26px; }
@@ -60,14 +61,17 @@ button.album-card { cursor: pointer; }
 
 /* Tablet upright and phones. */
 @media (max-width: 900px) {
+  .album-tabs { gap: 6px; padding: 0 70px 0 18px; }
+  .album-tab { gap: 6px; padding: 8px 6px 6px; font-size: 15px; }
+  .album-tab img { height: 24px; }
   .page-treasures .album-card { flex-direction: column; justify-content: center; gap: 4px; text-align: center; padding: 8px 6px 14px; }
-  .page-fish { --px: 5; }
+  .page-fish { --px: 3.5; }
 }
 @media (max-width: 600px) {
   .album-overlay { padding: max(8px, calc(env(safe-area-inset-top) + 6px)) max(8px, calc(env(safe-area-inset-right) + 6px)) max(8px, calc(env(safe-area-inset-bottom) + 6px)) max(8px, calc(env(safe-area-inset-left) + 6px)); }
   .album { --px: 3; height: 100%; }
   .album-tabs { gap: 4px; padding: 56px 8px 0; }
-  .album-tab { flex: 1 1 0; flex-direction: column; gap: 2px; font-size: 13px; padding: 6px 2px 4px; }
+  .album-tab { flex: 1 1 0; flex-direction: column; gap: 2px; font-size: min(13px, 3.1vw); padding: 6px 0 4px; }
   .album-tab img { height: 24px; }
   .album-cover { padding: 8px; border-radius: 16px; }
   .album-sheet { display: block; padding: 14px 12px; }
@@ -78,7 +82,7 @@ button.album-card { cursor: pointer; }
   .album-grid { grid-auto-rows: auto; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .album-name { font-size: 15px; }
   .album-line { font-size: 13px; }
-  .page-fish { --px: 4; }
+  .page-fish { --px: 3; }
   .page-fish .album-grid, .page-treasures .album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .page-pets { --px: 2; }
   .page-pets .album-grid { grid-template-columns: 1fr; }
@@ -92,7 +96,7 @@ button.album-card { cursor: pointer; }
   .album-sheet, .album-body, .album-group { display: block; }
   .album-head { margin-bottom: 10px; }
   .album-grid { grid-auto-rows: auto; margin-bottom: 10px; }
-  .page-fish { --px: 4; }
+  .page-fish { --px: 2.5; }
 }
 
 /* The star bonus banner, waiting and offline messages, and the golden koi's shimmer. */

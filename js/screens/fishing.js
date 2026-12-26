@@ -51,6 +51,12 @@ function shadowOf(id) {
   return shadows.get(id);
 }
 
+// The pond is drawn with this many screen dots to each scene pixel, so small fish keep their detail.
+const FINE = 2;
+// How big a fish is drawn on the pond, in scene pixels per picture pixel. On the reel bar all are half size.
+const pondSize = (id) => ((FISH.find((f) => f.id === id) || {}).small ? 0.5 : 1);
+const REEL_SIZE = 0.5;
+
 const fishName = (id) => (FISH.find((f) => f.id === id) || { name: 'Fish' }).name;
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -117,7 +123,7 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
   let roundSaved = false;
 
   // Fish swimming about under the water for atmosphere (positions across the water, 0..1).
-  const background = FISH.filter((f) => f.id !== 'golden_koi');
+  const background = FISH.filter((f) => !f.rare).sort(() => Math.random() - 0.5);
   const swimmers = Array.from({ length: 6 }, (_, i) => ({
     id: background[i % background.length].id,
     x: Math.random(),
@@ -135,7 +141,9 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
   const castBtn = el('button', { class: 'btn fishing-cast', hidden: true }, 'Cast');
 
   // The collection album at its fish page, with this visit's catches included.
-  const openAlbum = () => openAlbumFor(child, { startPage: 'fish', found, records: recordsKnown ? records : null, images });
+  // Opens at the page of the last fish caught.
+  const lastPage = () => { const c = caught.filter((g) => g.kind === 'fish').pop(); return c ? c.fish.page : 'fish'; };
+  const openAlbum = () => openAlbumFor(child, { startPage: lastPage(), found, records: recordsKnown ? records : null, images });
 
   // The family leaderboard, two boards: most fish in one go, and the biggest fish.
   const boardGoes = () => (rounds || []).flatMap((r) => [{ ...r, level: 'most' }, { ...r, level: 'big' }]);
@@ -181,8 +189,8 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
     const scale = Math.max(3, Math.min(8, Math.floor(Math.min(w, h) / 110)));
     lw = Math.max(80, Math.round(w / scale));
     lh = Math.max(110, Math.round(h / scale));
-    canvas.width = lw;
-    canvas.height = lh;
+    canvas.width = lw * FINE;
+    canvas.height = lh * FINE;
     waterH = Math.round(lh * 0.68);
     feetY = waterH + 16;
     cx = Math.round(lw / 2);
@@ -292,9 +300,9 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
     const name = isFish ? got.fish.name.toLowerCase() : got.supply.name;
     const picture = isFish ? fishSprite(got.fish.id) : supplySprite(got.supply.id);
     let heading, text, button;
-    if (isFish && got.fish.id === 'golden_koi') {
+    if (isFish && got.fish.rare) {
       heading = `Wow! You caught ${withArticle(name)}!`;
-      text = `It is ${got.cm} cm long, the rarest fish in the pond. ${got.record === 'record' ? '' : 'A new fish for your album! '}Back it goes, shining all the way.`;
+      text = `It is ${got.cm} cm long, one of the rarest fish in the pond. ${got.record === 'record' ? '' : 'A new fish for your album! '}Back it goes, shining all the way.`;
       button = 'Throw it back';
     } else if (isFish) {
       heading = `You caught ${withArticle(name)}!`;
@@ -315,7 +323,7 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
       el('div', { class: 'dialog centre-text' },
         isFish && got.record ? el('p', { class: 'fishing-record' }, got.record === 'new' ? 'New fish!' : 'New record!') : null,
         el('h2', {}, heading),
-        el('img', { class: 'fishing-find', alt: name, src: spriteUrl(picture, 8) }),
+        el('img', { class: 'fishing-find', alt: name, src: spriteUrl(picture, 8), style: isFish ? `width:${picture.width * (got.fish.small ? 4 : 6)}px` : '' }),
         el('p', {}, text),
         el('div', { class: 'row' }, el('button', { class: 'btn', onclick: close }, button))));
     document.body.append(overlay);
@@ -339,8 +347,8 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
     // Fish under the water drift about all the time.
     for (const s of swimmers) {
       s.x += s.dir * s.speed * (dt / 1000);
-      if (s.x > 1.15) { s.x = -0.15; s.y = 0.12 + Math.random() * 0.76; }
-      if (s.x < -0.15) { s.x = 1.15; s.y = 0.12 + Math.random() * 0.76; }
+      if (s.x > 1.2) { s.x = -0.2; s.y = 0.12 + Math.random() * 0.76; }
+      if (s.x < -0.2) { s.x = 1.2; s.y = 0.12 + Math.random() * 0.76; }
     }
     rings.forEach((r) => { r.age += dt; });
     rings = rings.filter((r) => r.age < r.max);
@@ -408,6 +416,7 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
   // ---- Drawing ----
   function render() {
     if (!lw) return;
+    ctx.setTransform(FINE, 0, 0, FINE, 0, 0); // everything below is in scene pixels
     ctx.imageSmoothingEnabled = false;
     drawWater();
     drawSwimmers();
@@ -453,8 +462,10 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
       const y = toY(reel.fy);
       ctx.save();
       ctx.translate(bx + W / 2 + wob, y);
+      const size = got.kind === 'fish' ? REEL_SIZE : 1;
+      const w = sprite.width * size, h = sprite.height * size;
       ctx.scale(face, 1);
-      ctx.drawImage(sprite, -Math.round(sprite.width / 2), -Math.round(sprite.height / 2));
+      ctx.drawImage(sprite, -Math.round(w / 2), -Math.round(h / 2), w, h);
       ctx.restore();
     }
     // Catch meter.
@@ -509,7 +520,7 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
 
   function drawSwimmers() {
     ctx.globalAlpha = 0.4;
-    for (const s of swimmers) drawFishAt(shadowOf(s.id), Math.round(s.x * lw), Math.round(8 + s.y * (waterH - 24)), s.dir);
+    for (const s of swimmers) drawFishAt(shadowOf(s.id), Math.round(s.x * lw), Math.round(8 + s.y * (waterH - 24)), s.dir, pondSize(s.id));
     ctx.globalAlpha = 1;
     // The fish that is coming to bite swims to the float.
     if (visitor && (state === 'casting' || state === 'waiting' || state === 'bite')) {
@@ -518,9 +529,12 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
       const elapsed = state === 'casting' ? 0 : Math.min(stateT, waitMs);
       const u = state === 'bite' ? 1 : Math.min(1, (state === 'casting' ? 0 : elapsed / total));
       const ease = 1 - (1 - u) * (1 - u);
-      const x = Math.round(visitor.x0 + (f.x - visitor.x0 - visitor.dir * 6) * ease);
+      // Its nose stops at the float.
+      const size = pondSize(visitor.id);
+      const nose = Math.max(4, (shadowOf(visitor.id).width * size) / 2 - 5);
+      const x = Math.round(visitor.x0 + (f.x - visitor.x0 - visitor.dir * nose) * ease);
       ctx.globalAlpha = 0.55;
-      drawFishAt(shadowOf(visitor.id), x, Math.round(visitor.y), visitor.dir);
+      drawFishAt(shadowOf(visitor.id), x, Math.round(visitor.y), visitor.dir, size);
       ctx.globalAlpha = 1;
     }
   }
@@ -637,7 +651,8 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(tilt);
-      ctx.drawImage(sprite, -sprite.width, -sprite.height, sprite.width * 2, sprite.height * 2);
+      const size = pondSize(got.fish.id);
+      ctx.drawImage(sprite, (-sprite.width * size) / 2, (-sprite.height * size) / 2, sprite.width * size, sprite.height * size);
       ctx.restore();
     } else {
       ctx.drawImage(sprite, x - sprite.width, y - sprite.height, sprite.width * 2, sprite.height * 2);

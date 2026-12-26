@@ -16,7 +16,8 @@ export const FISHING = {
 };
 
 // Each fish: how often it turns up (weight), how hard it is to reel in (level 1 to 4) and its
-// length range in cm. Small fish are common and gentle; the golden koi is very rare and wild.
+// length range in cm. Small fish are common and gentle; the two koi are very rare (each about 1 fish
+// in 64) and wild. When adding fish, keep the koi at about that share of the total weight.
 export const FISH_INFO = {
   minnow: { weight: 3, level: 1, cm: [4, 10] },
   roach: { weight: 3, level: 1, cm: [10, 30] },
@@ -24,7 +25,16 @@ export const FISH_INFO = {
   perch: { weight: 2, level: 2, cm: [12, 35] },
   trout: { weight: 1, level: 3, cm: [25, 60] },
   carp: { weight: 1, level: 3, cm: [30, 80] },
-  golden_koi: { weight: 0.2, level: 4, cm: [40, 90] },
+  golden_koi: { weight: 0.4, level: 4, cm: [40, 90] },
+  // Eight more, 26 Dec 2026.
+  stickleback: { weight: 3, level: 1, cm: [3, 8] },
+  gudgeon: { weight: 3, level: 1, cm: [8, 18] },
+  rudd: { weight: 2, level: 2, cm: [12, 35] },
+  bream: { weight: 2, level: 2, cm: [20, 60] },
+  tench: { weight: 1, level: 3, cm: [25, 60] },
+  eel: { weight: 1, level: 3, cm: [30, 90] },
+  pike: { weight: 0.6, level: 4, cm: [40, 110] },
+  ghost_koi: { weight: 0.4, level: 4, cm: [40, 90] },
 };
 
 // How the reel bar behaves at each level. Heights are fractions of the bar (0 bottom, 1 top).

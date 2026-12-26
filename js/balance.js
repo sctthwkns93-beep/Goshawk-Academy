@@ -91,7 +91,7 @@ export const DAILY_STARS = {
 };
 
 // Collection album: a one-off bonus the first time each page is finished (js/data/album.js).
-export const ALBUM_STARS = { fish: 100, supplies: 100, pets: 100, treasures: 200 };
+export const ALBUM_STARS = { fish: 100, more_fish: 100, supplies: 100, pets: 100, treasures: 200 };
 
 // Lost treasures (js/data/treasure-hunt.js): the first pass of a lesson may hide a treasure from that
 // subject somewhere in the school.

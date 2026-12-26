@@ -1,8 +1,11 @@
-// Pixel art for the fishing game, drawn in code (the pack has no calculator, float or swimming fish).
-// Every picture is drawn on a tiny canvas one pixel at a time, then given a dark outline, so
+// Pixel art for the fishing game: the fish pictures, and the school supplies drawn in code (the pack
+// has no calculator or float). Every supply is drawn on a tiny canvas one pixel at a time, then given a dark outline, so
 // they match the pack's look. Draw them scaled up with image smoothing OFF.
 
+import { FISH_PIXELS } from './fish-pixels.js';
+
 const OUTLINE = '#2f3142';
+const KEYS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; // as in tools/bake-fish-art.py
 
 export function canvasOf(w, h) {
   const c = document.createElement('canvas');
@@ -54,46 +57,38 @@ export function outline(canvas) {
   }
 }
 
-// ---- Fish (side on, facing right, 20 x 14 with room for the outline) ----
+// ---- Fish (side on, facing right) ----
 
-// Each species: colours and shape. Fish are always thrown back, so these only appear
-// swimming and for a moment when one is caught.
+// Pixel pictures made in Gemini by Scott (26 Dec 2026), in js/content/fish-pixels.js.
+// page: the album page it belongs to (fish or more_fish). rare: a bonus fish, not needed to finish its
+// page, which never swims about in the background. small: drawn at half size on the pond.
 export const FISH = [
-  { id: 'goldfish', name: 'Goldfish', body: '#ff9f1c', belly: '#ffd166', fin: '#ff6b00', rx: 6, ry: 4 },
-  { id: 'roach', name: 'Roach', body: '#aeb8c6', belly: '#e6ebf2', fin: '#e5533d', back: '#6f7d93', rx: 7, ry: 3.4 },
-  { id: 'perch', name: 'Perch', body: '#7ea04d', belly: '#e9edc9', fin: '#e5533d', stripe: '#386641', rx: 7, ry: 4 },
-  { id: 'minnow', name: 'Minnow', body: '#6bb7e0', belly: '#d7effa', fin: '#9ad1ee', back: '#1d4e89', stripe: '#1d4e89', rx: 5, ry: 2.6 },
-  { id: 'trout', name: 'Trout', body: '#d9a0a0', belly: '#f7dede', fin: '#c97b7b', spots: '#7b1e22', back: '#8a8f6e', rx: 7.5, ry: 3.6 },
-  { id: 'carp', name: 'Carp', body: '#c58940', belly: '#e8c27c', fin: '#a3661f', rx: 8, ry: 5 },
-  // Very rare and very hard to reel in (added 19 Dec 2026). Kept last so it never swims about in the background.
-  { id: 'golden_koi', name: 'Golden koi', body: '#f4c430', belly: '#fff1a8', fin: '#ffb000', back: '#d99a00', shine: '#ffffff', rx: 7.5, ry: 4 },
+  { id: 'goldfish', name: 'Goldfish', page: 'fish' },
+  { id: 'roach', name: 'Roach', page: 'fish' },
+  { id: 'perch', name: 'Perch', page: 'fish' },
+  { id: 'minnow', name: 'Minnow', page: 'fish', small: true },
+  { id: 'trout', name: 'Trout', page: 'fish' },
+  { id: 'carp', name: 'Carp', page: 'fish' },
+  { id: 'golden_koi', name: 'Golden koi', page: 'fish', rare: true },
+  // Eight more, 26 Dec 2026.
+  { id: 'stickleback', name: 'Stickleback', page: 'more_fish', small: true },
+  { id: 'gudgeon', name: 'Gudgeon', page: 'more_fish', small: true },
+  { id: 'rudd', name: 'Rudd', page: 'more_fish' },
+  { id: 'bream', name: 'Bream', page: 'more_fish' },
+  { id: 'tench', name: 'Tench', page: 'more_fish' },
+  { id: 'eel', name: 'Eel', page: 'more_fish' },
+  { id: 'pike', name: 'Pike', page: 'more_fish' },
+  { id: 'ghost_koi', name: 'Ghost koi', page: 'more_fish', rare: true },
 ];
 
-function drawFish(f) {
-  const c = canvasOf(22, 14);
-  const ctx = c.getContext('2d');
-  const { px, ellipse, line } = pen(ctx);
-  const cx = 12, cy = 7;
-  // Tail (on the left, the fish faces right).
-  const tx = cx - f.rx - 1;
-  for (let i = 0; i < 4; i++) line(tx + 2 - i, cy, tx - 1 - i, cy - 2 - i + (i > 2 ? 1 : 0), f.fin);
-  for (let i = 0; i < 4; i++) line(tx + 2 - i, cy, tx - 1 - i, cy + 2 + i - (i > 2 ? 1 : 0), f.fin);
-  ellipse(cx, cy, f.rx, f.ry, f.body);
-  // Lighter belly and darker back.
-  for (let x = Math.floor(cx - f.rx + 1); x <= Math.ceil(cx + f.rx - 2); x++) px(x, Math.round(cy + f.ry - 1), f.belly);
-  if (f.back) for (let x = Math.floor(cx - f.rx + 2); x <= Math.ceil(cx + f.rx - 2); x++) px(x, Math.round(cy - f.ry + 1), f.back);
-  // Top fin.
-  line(cx - 2, Math.round(cy - f.ry), cx, Math.round(cy - f.ry) - 2, f.fin);
-  px(cx + 1, Math.round(cy - f.ry) - 1, f.fin);
-  // Markings.
-  if (f.stripe) for (const dx of [-2, 1, 4]) for (let y = -f.ry + 1; y <= f.ry - 1; y++) px(cx + dx, Math.round(cy + y), f.stripe);
-  if (f.spots) [[-3, -1], [-1, 1], [1, -2], [3, 0], [-5, 1], [2, 2]].forEach(([dx, dy]) => px(cx + dx, cy + dy, f.spots));
-  // Sparkles on a shiny fish.
-  if (f.shine) [[-2, -1], [-1, -2], [3, 1]].forEach(([dx, dy]) => px(cx + dx, cy + dy, f.shine));
-  // Eye.
-  px(cx + f.rx - 3, cy - 1, '#ffffff');
-  px(cx + f.rx - 2, cy - 1, '#1b1b2f');
-  outline(c);
+function drawFish(id) {
+  const { colours, rows } = FISH_PIXELS[id];
+  const shades = colours.split(' ');
+  const c = canvasOf(rows[0].length, rows.length);
+  const { px } = pen(c.getContext('2d'));
+  rows.forEach((row, y) => [...row].forEach((key, x) => {
+    if (key !== '.') px(x, y, `#${shades[KEYS.indexOf(key)]}`);
+  }));
   return c;
 }
 
@@ -237,7 +232,7 @@ const cache = new Map();
 // A fish or supply picture as a small canvas. Draw it with imageSmoothingEnabled = false.
 export function fishSprite(id) {
   const key = `fish:${id}`;
-  if (!cache.has(key)) cache.set(key, drawFish(FISH.find((f) => f.id === id)));
+  if (!cache.has(key)) cache.set(key, drawFish(id));
   return cache.get(key);
 }
 

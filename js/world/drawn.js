@@ -120,7 +120,7 @@ function lamp(g, x, y) { px(g, K, x + 1, y, 5, 7); px(g, K, x, y + 1, 7, 5); px(
 function cabinetTop(g) {
   px(g, K, 3, 1, 58, 11); px(g, WOOD, 4, 2, 56, 9); px(g, WOOD_L, 4, 2, 56, 1);
   px(g, K, 0, 9, 64, 3); px(g, WOOD_L, 1, 10, 62, 1);
-  [9, 22, 35, 48].forEach((x) => lamp(g, x, 2));
+  [7, 18, 29, 40, 51].forEach((x) => lamp(g, x, 2));
 }
 
 // The album itself, closed and standing up, 22 x 26.

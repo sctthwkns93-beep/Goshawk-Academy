@@ -9,12 +9,13 @@ import { dormOf, petsOf, PETS } from './dorm.js';
 import { addStarsLocally } from './rewards.js';
 import { fixedId } from './ids.js';
 
-// A bonus fish: the fish page can be finished without it, because it is so rare.
-export const RARE_FISH = 'golden_koi';
+const fishNeeded = (page) => FISH.filter((f) => f.page === page && !f.rare).map((f) => f.id);
 
 // What counts towards each page, as [ids needed, collection holding them].
 const NEEDED = {
-  fish: FISH.filter((f) => f.id !== RARE_FISH).map((f) => f.id),
+  // The rare koi are a bonus: a fish page can be finished without its koi.
+  fish: fishNeeded('fish'),
+  more_fish: fishNeeded('more_fish'),
   supplies: SUPPLIES.map((s) => s.id),
   pets: PETS.map((p) => p.kind),
   treasures: TREASURES.map((t) => t.id),
@@ -28,7 +29,7 @@ export async function loadAlbum(child, { records = null, found = null } = {}) {
   const [finds, fish] = await Promise.all([readFinds(child.id), records || readFishRecords(child.id)]);
   const supplies = new Map(finds.supplies);
   for (const id of found || []) if (!supplies.has(id)) supplies.set(id, new Date().toISOString());
-  return { fish, supplies, pets: new Map(Object.entries(petsOf(dormOf(child)))), treasures: finds.treasures };
+  return { fish, more_fish: fish, supplies, pets: new Map(Object.entries(petsOf(dormOf(child)))), treasures: finds.treasures };
 }
 
 // How many of a page's things have been found, out of how many.

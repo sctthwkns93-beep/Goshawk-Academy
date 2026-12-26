@@ -165,9 +165,9 @@ export function museumProps(state) {
       out.push({ name: `cert_pin_${(a.colour || '#3f7fe0').slice(1)}`, x: bx, y: 1, ox, oy });
     });
   }
-  // A lamp along the top of the album cabinet for each finished page: fish, supplies, pets, treasures.
-  ['fish', 'supplies', 'pets', 'treasures'].forEach((page, i) => {
-    if ((state.goldPages || []).includes(page)) out.push({ name: 'album_lamp', x: 12, y: 1, ox: 5 + i * 13, oy: 1, sort: 49 });
+  // A lamp along the top of the album cabinet for each finished page: fish, more fish, supplies, pets, treasures.
+  ['fish', 'more_fish', 'supplies', 'pets', 'treasures'].forEach((page, i) => {
+    if ((state.goldPages || []).includes(page)) out.push({ name: 'album_lamp', x: 12, y: 1, ox: 3 + i * 11, oy: 1, sort: 49 });
   });
   // Best scores board: a line lights up for each subject's quick-fire best.
   const b = state.bests;

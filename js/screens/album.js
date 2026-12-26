@@ -1,12 +1,13 @@
-// The collection album: a book with four pages, opened from the album cabinet in the trophy room
-// and from the fishing game (app/album-design.md). Fish, school supplies, pets and lost treasures.
+// The collection album: a book with five pages, opened from the album cabinet in the trophy room
+// and from the fishing game (app/album-design.md). Fish, more fish, school supplies, pets
+// and lost treasures.
 // Things not found yet are dark shapes. A finished page turns gold and pays a one-off star bonus.
 import { el, openPopup } from '../ui.js';
 import { FISH, SUPPLIES, fishSprite, supplySprite, spriteUrl } from '../content/fishing-art.js';
 import { TREASURES, treasureSprite } from '../content/treasures.js';
 import { PETS } from '../data/dorm.js';
 import { ALBUM_STARS } from '../balance.js';
-import { loadAlbum, pageCount, payFullPages, RARE_FISH } from '../data/album.js';
+import { loadAlbum, pageCount, payFullPages } from '../data/album.js';
 import { petPicture } from '../world/pet-pictures.js';
 import { playFanfare } from '../engine/sounds.js';
 
@@ -23,12 +24,14 @@ function picture(canvas, alt) {
 function albumPages(data, images) {
   const fishItem = (f) => {
     const r = data.fish.get(f.id);
-    const rare = f.id === RARE_FISH;
+    const rare = !!f.rare;
     return { id: f.id, rare, found: !!r, name: f.name, canvas: fishSprite(f.id), lines: r ? [`Biggest: ${r.cm} cm`, `Caught: ${r.count}`] : [rare ? 'Very rare. A bonus fish!' : 'Not caught yet'] };
   };
   return [
     { id: 'fish', title: 'Fish', how: 'Catch fish at the pond in the hall.', tab: fishSprite('goldfish'),
-      groups: [{ items: FISH.map(fishItem) }] },
+      groups: [{ items: FISH.filter((f) => f.page === 'fish').map(fishItem) }] },
+    { id: 'more_fish', look: 'fish', title: 'More fish', how: 'Eight more fish live in the same pond.', tab: fishSprite('rudd'),
+      groups: [{ items: FISH.filter((f) => f.page === 'more_fish').map(fishItem) }] },
     { id: 'supplies', title: 'School supplies', short: 'Supplies', how: 'They sometimes turn up on the end of your fishing line.', tab: supplySprite('ruler'),
       groups: [{ items: SUPPLIES.map((sp) => { const at = data.supplies.get(sp.id); return { id: sp.id, found: !!at, name: capital(sp.name), canvas: supplySprite(sp.id), lines: at ? [onDay(at)] : [] }; }) }] },
     { id: 'pets', title: 'Pets', how: 'Choose a pet at the shop board in your dorm.', tab: petPicture('cat', images),
@@ -42,7 +45,7 @@ function albumPages(data, images) {
 }
 
 // Opens the album for a child.
-//   startPage: 'fish', 'supplies', 'pets' or 'treasures' (a page finished just now is shown first)
+//   startPage: 'fish', 'more_fish', 'supplies', 'pets' or 'treasures' (a page finished just now is shown first)
 //   records, found: this visit's fishing, which may not be saved yet
 //   images: the school's pictures, for the pets
 //   onClose({ paid }): paid is the list of pages that paid their stars this time
@@ -93,7 +96,7 @@ export function openAlbumFor(child, { startPage = 'fish', records = null, found 
       t.setAttribute('aria-selected', String(pages[i] === p));
       t.classList.toggle('is-gold', pages[i].full);
     });
-    sheet.className = `album-sheet page-${p.id}${gold ? ' is-gold' : ''}`;
+    sheet.className = `album-sheet page-${p.id}${p.look ? ` page-${p.look}` : ''}${gold ? ' is-gold' : ''}`;
     const prize = !gold ? `Finish the page for ${p.prize} stars` : waiting.includes(p.id) ? `${p.prize} stars waiting for the internet` : `${p.prize} stars earned`;
     sheet.replaceChildren(...[
       paid.includes(p.id) ? el('p', { class: 'album-prize', role: 'status' }, `Page finished! You earned ${p.prize} stars.`) : null,
