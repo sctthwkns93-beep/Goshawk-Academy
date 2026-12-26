@@ -1619,26 +1619,27 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
   // breathes, marbles dropping in, twinkles around it and a little hop now and then. With reduced
   // motion asked for, only a steady glow.
   function drawJar(p, now) {
-    const { sx, sy, w, h, sheet } = p.def;
+    const { w, h } = p.def;
     const t = calm ? 0 : now / 1000;
     const cx = p.px + w / 2;
-    const glow = ctx.createRadialGradient(cx, p.py + 22, 4, cx, p.py + 22, 30);
+    const glow = ctx.createRadialGradient(cx, p.py + 26, 4, cx, p.py + 26, 30);
     glow.addColorStop(0, `rgba(255, 214, 90, ${(0.55 + 0.25 * Math.sin(t * 3)).toFixed(3)})`);
     glow.addColorStop(1, 'rgba(255, 214, 90, 0)');
     ctx.fillStyle = glow;
     ctx.fillRect(cx - 30, p.py - 8, 60, 60);
     const beat = t % 3.6; // two quick hops every few seconds
     const hop = !calm && beat < 0.5 ? Math.round(Math.abs(Math.sin(beat * Math.PI * 4)) * 3) : 0;
-    ctx.drawImage(images[sheet || 'props'], sx, sy, w, h, p.px, p.py - hop, w, h);
+    ctx.drawImage(fineSprite(images, p.def, pixel), p.px, p.py - hop, w, h);
     if (calm) return;
     const MARBLES = ['#2ec4b6', '#ff7a59', '#ffc94d', '#c38bff', '#5ab4e0', '#7fd069'];
     const drop = (t % 1.2) / 0.8; // a marble falls down the glass, then a short wait
     if (drop < 1) {
       const n = Math.floor(t / 1.2);
       const x = Math.round(cx - 2 + ((n * 7) % 11) - 5);
-      const y = Math.round(p.py + 4 + drop * drop * 24 - hop);
-      ctx.fillStyle = '#2b2230';
-      ctx.fillRect(x, y, 5, 5);
+      const y = Math.round(p.py + 12 + drop * drop * 24 - hop);
+      ctx.fillStyle = '#2b2230'; // round, like the marbles in the jar
+      ctx.fillRect(x + 1, y, 3, 5);
+      ctx.fillRect(x, y + 1, 5, 3);
       ctx.fillStyle = MARBLES[n % MARBLES.length];
       ctx.fillRect(x + 1, y + 1, 3, 3);
       ctx.fillStyle = '#ffffff';

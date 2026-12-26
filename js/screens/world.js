@@ -628,7 +628,7 @@ export async function showWorld(child, opts = {}) {
     if (r.jarAt && house) {
       const { x, y, ox = 0 } = r.jarAt;
       const level = house.jar.full ? JAR_LEVELS : Math.min(JAR_LEVELS - 1, Math.ceil(house.jar.share * JAR_LEVELS));
-      r = { ...r, props: [...r.props, { name: `house_jar_${level}`, x, y, ox, block: [3, 1] }],
+      r = { ...r, props: [...r.props, { name: `house_jar_${level}`, x, y, ox, oy: -4, block: [3, 1] }],
         spots: [...(r.spots || []), { id: 'jar', x, y, w: 3, h: 3, label: 'Look at the house points', tag: 'House points', colour: 'trophy', jar: true }] };
     }
     if (r.party && house && house.jar.party) {

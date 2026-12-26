@@ -29,6 +29,8 @@ export const SHEETS = {
   portalClosed: 'img/world/portal-closed.png',
   // The golden goshawk, from Scott's Gemini picture (cut out at one pixel per block, 94 x 95).
   statue: 'img/world/goshawk-statue.png',
+  // The house points jar at every fill level (tools/bake-jar.py).
+  jar: 'img/world/house-jar.png',
 };
 
 // Floors: a block of tiles on the room sheet, repeated across the room.
@@ -188,8 +190,6 @@ const DRAWN_BEHAVIOUR = {
   st_measure: { block: [2, 1] },
   st_shape: { block: [2, 1] },
   machine_tables: { block: [2, 1] },
-  // The house points jar, by how full it is (js/world/drawn.js).
-  ...Object.fromEntries(Array.from({ length: 11 }, (_, n) => [`house_jar_${n}`, { block: [2, 1] }])),
   // The hall party. The flags hang overhead, in front of everyone.
   balloons_a0: { block: [1, 1] }, balloons_a1: { block: [1, 1] }, balloons_b0: { block: [1, 1] }, balloons_b1: { block: [1, 1] },
   party_flags: { block: [0, 0], sort: 9999 },
@@ -340,6 +340,8 @@ export const PROPS = {
   // The golden goshawk statue: shown at three quarters of its picture's size (sw, sh: the picture;
   // see fineSprite). blockX: only the plinth blocks the way, this many tiles in from the left.
   goshawk_statue: { sheet: 'statue', sx: 0, sy: 0, sw: 94, sh: 95, w: 70, h: 71, block: [2, 1], blockX: 2, light: { x: 35, y: 30, r: 56, soft: 0.35 } },
+  // The house points jar, by how full it is, from Scott's picture (tools/bake-jar.py).
+  ...Object.fromEntries(Array.from({ length: 11 }, (_, n) => [`house_jar_${n}`, { sheet: 'jar', sx: n * 120, sy: 0, sw: 120, sh: 200, w: 30, h: 50, block: [2, 1] }])),
   // Drawn in code (see CUSTOM below), not from the pack.
   cone: { sheet: 'custom', sx: 0, sy: 0, w: 12, h: 14, block: [1, 1] },
 };
@@ -374,7 +376,7 @@ const fine = new Map();
 export function fineSprite(images, def, pixel) {
   const w = Math.max(1, Math.round(def.w * pixel));
   const h = Math.max(1, Math.round(def.h * pixel));
-  const key = `${def.sheet}:${w}`;
+  const key = `${def.sheet}:${def.sx}:${w}`;
   if (fine.has(key)) return fine.get(key);
   // Bigger first with hard edges, then down to size, so every edge stays crisp.
   const k = Math.ceil((w * 2) / def.sw);
