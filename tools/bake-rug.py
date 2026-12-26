@@ -1,15 +1,17 @@
-# Cuts the hall's foyer rug out of Scott's repainted hall picture (26 Dec 2026).
-# Run: python3 tools/bake-rug.py <hall picture> img/world/hall-rug.png
+# Turns Scott's goshawk rug picture (magenta background) into the hall's foyer rug (26 Dec 2026).
+# Run: python3 tools/bake-rug.py <picture> img/world/hall-rug.png
+# 4 pixels to one game pixel (drawn 60 x 36).
 import sys
 import numpy as np
 from PIL import Image
 
 src = Image.open(sys.argv[1]).convert('RGB')
-k = src.width / 2496  # the box below was read off the picture at 2496 pixels wide
-rug = src.resize((240, 152), Image.LANCZOS, box=(1129.2 * k, 1278 * k, 1365.5 * k, 1426 * k))
-a = np.array(rug).astype(int)
-alpha = np.full(a.shape[:2], 255, np.uint8)
-# The two ends are tassels: keep the gold threads and let the floor show between them.
-for cols in (slice(0, 8), slice(232, 240)):
-    alpha[:, cols] = np.where(a[:, cols, 0] - a[:, cols, 2] > 45, 255, 0)
-Image.fromarray(np.dstack([a.astype(np.uint8), alpha])).save(sys.argv[2])
+a = np.array(src).astype(int)
+solid = np.minimum(a[..., 0], a[..., 2]) - a[..., 1] <= 90
+ys, xs = np.where(solid)
+rgba = Image.fromarray(np.dstack([a.astype(np.uint8), (solid * 255).astype(np.uint8)]))
+rgba = rgba.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+# Premultiplied, so no magenta bleeds into the edges.
+rug = np.array(rgba.convert('RGBa').resize((240, 144), Image.LANCZOS).convert('RGBA'))
+rug[..., 3] = np.where(rug[..., 3] >= 110, 255, 0)
+Image.fromarray(rug).save(sys.argv[2])

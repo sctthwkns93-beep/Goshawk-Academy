@@ -81,10 +81,10 @@ export const ATRIUM = {
     { name: 'lily_flower', x: 19, y: 11 },
     { name: 'lily', x: 23, y: 13 },
     { name: 'lily_flower', x: 25, y: 12 },
-    { name: 'hedge', x: 11, y: 6 },
-    { name: 'hedge', x: 27, y: 6 },
-    { name: 'flower_bed', x: 11, y: 16 },
-    { name: 'flower_bed_pink', x: 27, y: 16 },
+    { name: 'planter_red', x: 11, y: 6, oy: 1 },
+    { name: 'planter_blue', x: 27, y: 6, oy: 1 },
+    { name: 'planter_yellow', x: 11, y: 16, oy: -2 },
+    { name: 'planter_pink', x: 27, y: 16, oy: -2 },
     // One bench on each side path of the garden (the cat naps on the floor beside the right hand one).
     { name: 'bench_side_r', x: 12, y: 12 },
     { name: 'bench_side_l', x: 29, y: 12 },
@@ -114,7 +114,7 @@ export const ATRIUM = {
     // Bottom right alcove (x 29 to 33, y 20 to 22): kept empty for something new later.
     { name: 'portal', x: 9, y: 20 },
     // Entrance foyer.
-    { name: 'rug_hall', x: 19, y: 20, oy: 1 },
+    { name: 'rug_hall', x: 19, y: 20, oy: 2 },
     { name: 'sofa_grey_r', x: 15, y: 20 },
     { name: 'sofa_grey_l', x: 25, y: 20 },
     { name: 'plant', x: 15, y: 23 },

@@ -771,7 +771,14 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       // A prop with frames (a list of piece names, all the same size) moves through them every
       // ms milliseconds, faster while an experiment on it is playing.
       const d = p.frames ? PROPS[p.frames[Math.floor(now / (busyFx(p) ? 70 : p.ms || 150)) % p.frames.length]] : p.def;
-      if (d.sway) {
+      if (d.sway && d.sw) {
+        // The same lean for a picture finer than the room's art (see fineSprite).
+        const img = fineSprite(images, d, pixel);
+        const cut = Math.round(img.height * d.sway);
+        const at = (cut / img.height) * d.h;
+        ctx.drawImage(img, 0, 0, img.width, cut, p.px + swayOffset(p, now), p.py, d.w, at);
+        ctx.drawImage(img, 0, cut, img.width, img.height - cut, p.px, p.py + at, d.w, d.h - at);
+      } else if (d.sway) {
         // Plants: the leafy top leans a pixel now and then while the pot stays still.
         const cut = Math.round(d.h * d.sway);
         const lean = swayOffset(p, now);
