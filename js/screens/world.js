@@ -8,6 +8,7 @@ import { HALL_ART } from '../content/world/hall-art.js';
 import { characterOf, characterSheets, characterSitting, needsCharacter } from '../world/character.js';
 import { showWardrobe } from './wardrobe.js';
 import { showDormShop } from './dorm-shop.js';
+import { showLegendary } from './legendary.js';
 import { createWorld } from '../world/engine.js';
 import { tintImages } from '../world/accent-tint.js';
 import { accentOf } from '../data/accent.js';
@@ -712,14 +713,15 @@ export async function showWorld(child, opts = {}) {
         const stars = await collectTasks(child.id, daily);
         if (stars) { note = `Well done! You collected ${stars} ${stars === 1 ? 'star' : 'stars'}.`; playTwinkle(); }
         for (const m of won) {
-          note += ` Day ${m.day} streak prize: ${m.stars} stars`;
-          note += m.item ? ` and the ${decorItem(m.item).name.toLowerCase()} for your dorm!` : '!';
+          const prize = [m.stars ? `${m.stars} stars` : '', m.item ? `the ${decorItem(m.item).name.toLowerCase()} for your dorm` : ''].filter(Boolean);
+          note += ` Day ${m.day} streak prize: ${prize.join(' and ')}!`;
         }
         if (won.some((m) => m.item)) {
           playTada();
           // Straight to its own place in the dorm. If that fails it is still owned: Put back in the shop.
           const dorm = won.filter((m) => m.item).reduce((d, m) => placeItem(d, m.item), dormOf(child));
           await saveDorm(child, dorm).catch(() => {});
+          if (won.some((m) => m.item && decorItem(m.item).legendary)) await showLegendary(images);
         }
       }
     } catch {

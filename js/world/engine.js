@@ -5,7 +5,7 @@ import { createNpcs } from './npcs.js';
 import { paintGround } from './ground.js';
 import { dayState, worldHour } from './daylight.js';
 import { blend } from '../statusbar.js';
-import { TILE, FLOORS, WALLS, PROPS, WALKER } from './sprites.js';
+import { TILE, FLOORS, WALLS, PROPS, WALKER, fineSprite } from './sprites.js';
 import { LETTERS, LETTER_WALL } from './drawn.js';
 
 const SPEED = 72; // pixels per second (about 4.5 tiles)
@@ -78,7 +78,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     const [bw, bh] = p.block || def.block;
     for (let dy = 0; dy < bh; dy++) {
       for (let dx = 0; dx < bw; dx++) {
-        const tx = p.x + dx;
+        const tx = p.x + dx + (def.blockX || 0);
         const ty = p.y + th - 1 - dy - (def.lift || 0);
         if (solid[ty] && tx < W) solid[ty][tx] = true;
       }
@@ -250,7 +250,18 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
   const standing = placed.filter((p) => !p.def.layer);
 
   // The walker stands with its feet on the middle of a tile.
-  const begin = entry || room.start;
+  let begin = entry || room.start;
+  // Something new may now stand where the child was (a decoration just put out): start beside it.
+  if (!tour && !walkable(begin.x, begin.y)) {
+    let best = null;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const d = Math.hypot(x - begin.x, y - begin.y);
+        if (walkable(x, y) && (!best || d < best.d)) best = { x, y, d };
+      }
+    }
+    if (best) begin = { ...begin, x: best.x, y: best.y };
+  }
   const walker = {
     x: begin.x * TILE + TILE / 2,
     y: begin.y * TILE + TILE / 2,
@@ -753,6 +764,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     const items = standing.map((p) => ({ y: p.name === 'portal' || p.name === 'portal_closed' ? p.py : p.sortY, draw: () => {
       if (p.name === 'portal') return drawPortal(p, now);
       if (p.name.startsWith('house_jar_')) return drawJar(p, now);
+      if (p.name === 'goshawk_statue') return drawStatue(p, now);
       // A prop with frames (a list of piece names, all the same size) moves through them every
       // ms milliseconds, faster while an experiment on it is playing.
       const d = p.frames ? PROPS[p.frames[Math.floor(now / (busyFx(p) ? 70 : p.ms || 150)) % p.frames.length]] : p.def;
@@ -1344,8 +1356,8 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       const cy = p.py + l.y;
       const r = l.r * flicker;
       const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, r);
-      g.addColorStop(0, `rgba(255, 214, 140, ${(0.5 * sky.dark).toFixed(3)})`);
-      g.addColorStop(0.45, `rgba(255, 190, 110, ${(0.2 * sky.dark).toFixed(3)})`);
+      g.addColorStop(0, `rgba(255, 214, 140, ${(0.5 * sky.dark * (l.soft || 1)).toFixed(3)})`);
+      g.addColorStop(0.45, `rgba(255, 190, 110, ${(0.2 * sky.dark * (l.soft || 1)).toFixed(3)})`);
       g.addColorStop(1, 'rgba(255, 170, 90, 0)');
       ctx.fillStyle = g;
       ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
@@ -1567,6 +1579,38 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       ctx.fillStyle = ['#7dffa8', '#c9ffd9', '#ffffff'][i % 3];
       const r = k < 0.5 ? 2 : 1;
       ctx.fillRect(x, y, r, r);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // The golden goshawk (a 100 day streak): a soft gold glow that breathes, and gold sparkles drifting
+  // up past it. With reduced motion asked for, only a steady glow.
+  function drawStatue(p, now) {
+    const { w, h } = p.def;
+    const t = calm ? 0 : now / 1000;
+    const cx = p.px + w / 2;
+    const cy = p.py + h * 0.42;
+    const glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, 58);
+    glow.addColorStop(0, `rgba(255, 226, 120, ${(0.7 + 0.15 * Math.sin(t * 1.6)).toFixed(3)})`);
+    glow.addColorStop(0.55, 'rgba(255, 214, 90, 0.28)');
+    glow.addColorStop(1, 'rgba(255, 214, 90, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(cx - 58, cy - 58, 116, 116);
+    ctx.fillStyle = 'rgba(30, 20, 30, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(cx, p.py + h - 1, 23, 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.drawImage(fineSprite(images, p.def, pixel), p.px, p.py, w, h);
+    if (calm) return;
+    for (let i = 0; i < 12; i++) {
+      const k = (t * 0.16 + i / 12) % 1;
+      const n = Math.floor(t * 0.16 + i / 12) + i * 7;
+      const x = Math.round(cx + ((n * 23) % 81) - 40 + Math.sin(t * 1.3 + i) * 3);
+      const y = Math.round(p.py + h - 6 - k * (h + 6));
+      ctx.globalAlpha = Math.sin(k * Math.PI) * (0.6 + 0.4 * Math.sin(t * 5 + i * 2));
+      ctx.fillStyle = ['#fff6c9', '#ffe278', '#ffffff'][i % 3];
+      ctx.fillRect(x, y, 1, 1);
+      if (i % 2) { ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); }
     }
     ctx.globalAlpha = 1;
   }

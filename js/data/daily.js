@@ -24,8 +24,8 @@ export { DAILY_STARS, STREAK };
 // learning activity pays a flat STREAK.daily stars, collected at the notice board. A shield forgives
 // one missed day: the streak carries on but that day does not add to the number. A new shield is
 // earned after every STREAK.shieldEvery days in a row, and only one is held at a time. A second
-// missed day in a row (or a missed day with no shield) starts again at day 1. Milestones (day 7, 14,
-// 21, 30) pay once per child, ever, and day 7 and 30 also give a streak-only dorm item.
+// missed day in a row (or a missed day with no shield) starts again at day 1. Milestones
+// (STREAK.milestones) pay once per child, ever, and most also give a streak-only dorm item.
 
 // Days in a row, from the days learnt (YYYY-MM-DD strings), replaying every day from the first.
 // Today is not counted as missed until it is over, so a streak still shows until the day is missed.
@@ -202,7 +202,16 @@ export async function dailyState(childId, now = new Date(), { plaza = true } = {
       const mine = await supabase.from('star_transactions').select('ref').eq('child_id', childId).like('ref', 'streak:%');
       if (mine.error) throw mine.error;
       const paid = new Set(mine.data.map((r) => Number(r.ref.split(':')[1])));
-      state.streak = { ...run, claimed: claimed.has(ref(day, 'streak')), due: run.playedToday ? milestonesDue(run.length, paid) : [], gotItems: [], paid: [...paid] };
+      let due = run.playedToday ? milestonesDue(run.length, paid) : [];
+      // Days 14 and 21 gave only stars before 26 Dec 2026: a child already paid still gets the item.
+      const items = STREAK.milestones.filter((m) => m.item && paid.has(m.day));
+      if (items.length) {
+        const have = await supabase.from('owned_items').select('item_id').eq('child_id', childId).in('item_id', items.map((m) => `dorm_item_${m.item}`));
+        if (have.error) throw have.error;
+        const got = new Set(have.data.map((r) => r.item_id));
+        due = [...items.filter((m) => !got.has(`dorm_item_${m.item}`)).map((m) => ({ ...m, stars: 0 })), ...due];
+      }
+      state.streak = { ...run, claimed: claimed.has(ref(day, 'streak')), due, gotItems: [], paid: [...paid] };
     }
     if (state.lostReturned) setCarrying(childId, false, day);
   } catch {
@@ -255,8 +264,8 @@ export async function collectTasks(childId, state) {
       if (owned.error && owned.error.code !== '23505') throw owned.error;
       state.streak.gotItems.push(m.item);
     }
-    await payRef(childId, `streak:${m.day}`, m.stars);
-    state.streak.paid.push(m.day);
+    if (m.stars) await payRef(childId, `streak:${m.day}`, m.stars); // 0: the stars were paid before
+    if (!state.streak.paid.includes(m.day)) state.streak.paid.push(m.day);
     added += m.stars;
   }
   state.streak.due = [];

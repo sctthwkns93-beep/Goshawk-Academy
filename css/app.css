@@ -1420,3 +1420,30 @@ button.star-chip { cursor: pointer; }
 .ios-full .screen.swoop, .ios-full .screen.pairs, .ios-full .screen.fishing, .ios-full .screen.racer,
 .ios-full .screen.rain, .ios-full .screen.bear, .ios-full .screen.cab { height: 100vh; }
 .ios-full .surface-backdrop { bottom: auto; height: calc(100vh + 40px); }
+
+/* Streak prizes in the dorm shop, and the golden goshawk (js/screens/legendary.js, app/streak-prizes.md). */
+.wd-price.wd-day { color: #ffb547; white-space: nowrap; }
+@media (max-width: 760px), (max-height: 560px) and (max-width: 960px) {
+  .ds-grid .wd-price.wd-day { font-size: 11px; }
+  .ds-grid .wd-rare .wd-ribbon { font-size: 9px; letter-spacing: 0; padding: 0 4px; top: -2px; }
+  .ds-grid .wd-rare .wd-thumb { margin-top: 14px; }
+}
+.wd-win { background: #7a4a12; font-size: 17px; cursor: default; }
+.wd-cell.wd-legendary { background: linear-gradient(135deg, #6b4a08, #c9971f 45%, #6b4a08); border-color: #ffe278; box-shadow: 0 0 14px rgba(255, 214, 90, 0.6); }
+.wd-legendary .wd-ribbon { background: linear-gradient(90deg, #7a3fd0, #2f7fe0); }
+.wd-legendary .wd-price.wd-day { color: #fff6c9; }
+.lg { background: radial-gradient(circle at 50% 42%, #5a3f10, #1a1430 70%); overflow: hidden; }
+.lg-box { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(14px, 2vh); width: 100%; max-height: 100%; box-sizing: border-box; padding: 10px 16px; text-align: center; color: #fff; }
+.lg-title { position: relative; z-index: 1; font-size: clamp(28px, min(7vh, 10vw), 58px); line-height: 1.1; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #ffd65a; text-shadow: 0 3px 0 #7a4e1e, 0 0 26px rgba(255, 214, 90, 0.7); animation: lg-pop 0.6s 0.9s ease-out both; }
+.lg-stage { position: relative; width: min(80vw, 50vh, 470px); aspect-ratio: 94 / 95; flex-shrink: 1; min-height: 0; }
+.lg-statue { position: relative; display: block; width: 100%; height: 100%; image-rendering: pixelated; animation: lg-rise 1.1s ease-out both; }
+.lg-rays { position: absolute; left: 50%; top: 50%; width: 220%; aspect-ratio: 1; margin: -110% 0 0 -110%; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 214, 90, 0.38) 0 10deg, transparent 10deg 24deg); -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%); animation: lg-turn 26s linear infinite; }
+.lg-text { position: relative; margin: 0; max-width: 30em; font-size: clamp(15px, 2.4vh, 20px); font-weight: 600; }
+.lg-go { position: relative; }
+.lg-bit { position: absolute; top: -20px; width: 9px; height: 14px; opacity: 0; animation: lg-fall 3s linear infinite; pointer-events: none; }
+@keyframes lg-rise { from { transform: translateY(45%) scale(0.5); opacity: 0; } 70% { transform: translateY(-3%) scale(1.05); opacity: 1; } to { transform: none; opacity: 1; } }
+@keyframes lg-pop { from { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } to { transform: none; opacity: 1; } }
+@keyframes lg-turn { to { transform: rotate(360deg); } }
+@keyframes lg-fall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(110vh) rotate(700deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .lg-title, .lg-statue, .lg-rays { animation: none; } }
+@media (max-height: 480px) { .lg-stage { width: 44vh; } }

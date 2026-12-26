@@ -103,16 +103,19 @@ export const TREASURE_HUNT = {
 // Daily streak (reworked 21 Dec 2026): a flat amount for every day in a row, a shield that forgives
 // one missed day (a new one after every shieldEvery days in a row, one held at a time), and
 // one-off milestone prizes. A milestone pays once per child, ever. item is a streak-only dorm item
-// (id in js/data/dorm.js), which cannot be bought.
+// (id in js/data/dorm.js, which gives the same day), which cannot be bought. After day 30 there are
+// stars every further 30 days, and day 100 is the rarest prize in the game (Scott, 26 Dec 2026).
 export const STREAK = {
   daily: 10,
   shieldEvery: 7,
   milestones: [
     { day: 7, stars: 100, item: 'streak_flame' },
-    { day: 14, stars: 50 },
-    { day: 21, stars: 50 },
+    { day: 14, stars: 100, item: 'streak_rug' },
+    { day: 21, stars: 100, item: 'streak_trophy' },
     { day: 30, stars: 300, item: 'streak_lamp' },
-  ],
+    { day: 100, stars: 500, item: 'goshawk_statue' },
+    ...Array.from({ length: 12 }, (_, i) => ({ day: 60 + i * 30, stars: 100 })), // 60, 90 and on to 390
+  ].sort((a, b) => a.day - b.day),
 };
 
 // Parent area Overview: average stars per day over these periods (days, counting today). Every

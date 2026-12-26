@@ -8,7 +8,7 @@ import { el, show, backTo, confirmBox, message, openPopup } from '../ui.js';
 import { icon } from '../icons.js';
 import { applyTheme } from '../themes.js';
 import { getOwnedItemIds } from '../data/avatar.js';
-import { cachedStars, getStarBalance, buyItem } from '../data/rewards.js';
+import { cachedStars, getStarBalance, buyItem, isTester } from '../data/rewards.js';
 import { localDay } from '../data/progress.js';
 import { DECOR, SHOP_TABS, decorShopId, dormOf, placeItem, saveDorm, PET_SLOTS, petShopId, petsOf, cleanPetName, addPet, furnish } from '../data/dorm.js';
 import { PROPS, TILE } from '../world/sprites.js';
@@ -16,6 +16,7 @@ import { petPicture } from '../world/pet-pictures.js';
 import { PET_COLOURS, petColour } from '../world/pet-colours.js';
 import { createWorld } from '../world/engine.js';
 import { playTada, playPop, playSplash, playFlap } from '../engine/sounds.js';
+import { showLegendary } from './legendary.js';
 import { flyStars, sparkleBurst, starsLand } from './shop-fun.js';
 
 // Where the window looks for each pet, in tiles (the cat and dog potter about near here).
@@ -27,6 +28,13 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // A picture of a decoration, drawn from the room art just as it stands in the room.
 function decorPicture(item, images) {
+  const only = PROPS[item.props[0].name];
+  if (only.sw) {
+    // A finer picture than the room's art (the golden goshawk): shown whole.
+    const c = el('canvas', { class: 'wd-thumb', width: only.sh + 4, height: only.sh + 4 });
+    c.getContext('2d').drawImage(images[only.sheet], only.sx, only.sy, only.sw, only.sh, 2 + Math.floor((only.sh - only.sw) / 2), 2, only.sw, only.sh);
+    return c;
+  }
   const parts = item.props.map((p) => {
     const def = PROPS[p.name];
     const tw = Math.ceil(def.w / TILE);
@@ -101,6 +109,8 @@ export function showDormShop(child, { room, images, tab = 'pets', backdrop = nul
   // 'Ginger cat', or 'Pink fish'.
   const petWords = (pet) => `${colourOf(pet).name} ${pet.kind === 'fish' ? 'fish' : pet.name.toLowerCase()}`;
   const has = (id) => Boolean(owned && owned.has(id));
+  // A decoration the child has. The tester has won every streak prize (js/data/dorm.js, dormOf).
+  const hasItem = (item) => has(decorShopId(item.id)) || Boolean(owned && item.streak && isTester(child.id));
   const isOut = (item) => dorm.spots[item.spot] === item.id;
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -148,7 +158,7 @@ export function showDormShop(child, { room, images, tab = 'pets', backdrop = nul
     } else {
       shown = placeItem(dorm, sel.item.id);
       const s = spotOf(sel.item.spot);
-      at = { x: s.x + s.w / 2, y: s.y + s.h / 2 };
+      at = { x: s.x + s.w / 2, y: s.y + s.h / 2 + (sel.item.legendary ? 0.5 : 0) };
     }
     eye.tx = at.x * TILE;
     eye.ty = at.y * TILE;
@@ -168,7 +178,7 @@ export function showDormShop(child, { room, images, tab = 'pets', backdrop = nul
         const enter = Boolean(joy && joy.pet && !calm);
         return n.place ? { ...n, enter } : { ...n, wander: near, ...(enter ? { enter, from: RUN_IN[n.species] } : { stay: true, from: middle }) };
       }),
-    }, { tour: true, zoom: view.clientWidth > 380 ? 2 : 1.5, entry: { x: Math.floor(at.x), y: Math.floor(at.y), dir: 'down' } });
+    }, { tour: true, zoom: view.clientWidth > 380 ? 2 : sel.item && sel.item.legendary ? 1 : 1.5, entry: { x: Math.floor(at.x), y: Math.floor(at.y), dir: 'down' } });
     world.aim(eye.x, eye.y);
     if (joy) celebrate(joy, world, at);
   }
@@ -197,14 +207,14 @@ export function showDormShop(child, { room, images, tab = 'pets', backdrop = nul
   function leave(then) { if (working || left) return; stop(); then(); }
   const say = (text) => note.replaceChildren(message(text));
 
-  const listFor = (id) => (id === 'pets' ? PET_SLOTS.filter((p) => !p.after || petsOf(dorm)[p.after]) : DECOR.filter((d) => d.tab === id && (!d.streak || has(decorShopId(d.id))))
-    .sort((a, b) => a.price - b.price));
+  const listFor = (id) => (id === 'pets' ? PET_SLOTS.filter((p) => !p.after || petsOf(dorm)[p.after]) : DECOR.filter((d) => d.tab === id)
+    .sort((a, b) => (a.streak || 0) - (b.streak || 0) || a.price - b.price)); // streak prizes last, by day
 
   // What to try first on a tab: the first thing not owned yet.
   function firstOn(id) {
     if (id === 'pets') return { pet: listFor('pets').find((p) => !petsOf(dorm)[p.slot]) || PET_SLOTS[0] };
     const all = listFor(id);
-    return { item: all.find((d) => !has(decorShopId(d.id))) || all[0] };
+    return { item: all.find((d) => !d.streak && !hasItem(d)) || all[0] };
   }
 
   function drawTabs() {
@@ -219,18 +229,19 @@ export function showDormShop(child, { room, images, tab = 'pets', backdrop = nul
   function tile(thing) {
     const pet = tab === 'pets';
     const id = pet ? petShopId(thing.slot) : decorShopId(thing.id);
-    const mine = has(id);
+    const mine = pet ? has(id) : hasItem(thing);
     const on = pet ? sel.pet === thing : sel.item === thing;
     let label;
     if (pet && petsOf(dorm)[thing.slot]) label = el('span', { class: 'wd-price wd-own' }, petsOf(dorm)[thing.slot].name);
     else if (!pet && mine && isOut(thing)) label = el('span', { class: 'wd-price wd-free' }, 'In my room');
     else if (mine) label = el('span', { class: 'wd-price wd-own' }, 'Owned');
+    else if (thing.streak) label = el('span', { class: 'wd-price wd-day' }, `Day ${thing.streak} streak`);
     else label = el('span', { class: `wd-price${stars < thing.price ? ' wd-dear' : ''}` }, icon('star'), String(thing.price));
     let thumb;
     if (pet) { thumb = petPicture(thing.kind, images, colourOf(thing).id); thumb.className = 'wd-thumb'; } else thumb = decorPicture(thing, images);
     return el('button', {
-      class: `wd-cell${on ? ' wd-on' : ''}${thing.rare || thing.streak ? ' wd-rare' : ''}`, 'aria-pressed': String(on),
-      'aria-label': `${thing.title || thing.name}${mine ? '' : `, ${thing.price} stars`}`,
+      class: `wd-cell${on ? ' wd-on' : ''}${thing.rare || thing.streak ? ' wd-rare' : ''}${thing.legendary ? ' wd-legendary' : ''}`, 'aria-pressed': String(on),
+      'aria-label': `${thing.title || thing.name}${mine ? '' : thing.streak ? `, won with a ${thing.streak} day streak` : `, ${thing.price} stars`}`,
       onclick: () => {
         if (working) return;
         note.replaceChildren();
@@ -242,7 +253,7 @@ export function showDormShop(child, { room, images, tab = 'pets', backdrop = nul
       },
     },
       el('span', { class: `wd-corner ${mine ? 'wd-tick' : 'wd-lock'}` }, mine ? '✓' : '🔒'),
-      thing.rare || thing.streak ? el('span', { class: 'wd-ribbon' }, thing.rare ? 'Rare' : 'Streak') : null,
+      thing.rare || thing.streak ? el('span', { class: 'wd-ribbon' }, thing.legendary ? 'Legendary' : thing.rare ? 'Rare' : 'Streak') : null,
       thumb, el('span', { class: 'wd-cname' }, thing.title || thing.name), label);
   }
 
@@ -271,11 +282,12 @@ export function showDormShop(child, { room, images, tab = 'pets', backdrop = nul
     const id = sel.pet ? petShopId(sel.pet.slot) : decorShopId(sel.item.id);
     if (home) set('wd-done', () => {}, 'Lives here ✓');
     else if (!owned) set('wd-need', () => {}, failed ? 'Shop closed' : 'Opening...');
-    else if (has(id)) {
+    else if (sel.pet ? has(id) : hasItem(sel.item)) {
       if (sel.pet) set('wd-equip', () => run(bringHome), 'Bring home');
       else if (here) set('wd-equip', () => run(() => put(false)), 'Put away');
       else set('wd-equip', () => run(() => put(true)), 'Put back');
-    } else if (stars < thing.price) set('wd-need', () => {}, `Need ${thing.price - stars} more `, icon('star'));
+    } else if (thing.streak) set('wd-win', () => {}, `Win it on day ${thing.streak}`);
+    else if (stars < thing.price) set('wd-need', () => {}, `Need ${thing.price - stars} more `, icon('star'));
     else set('wd-buy', () => run(buy), 'Buy ', icon('star'), ` ${thing.price}`);
   }
 
@@ -328,6 +340,8 @@ export function showDormShop(child, { room, images, tab = 'pets', backdrop = nul
 
   async function put(out, bought = false) {
     if (!await keep(placeItem(dorm, sel.item.id, out))) return;
+    // The tester sees the big moment here, without a 100 day streak.
+    if (out && sel.item.legendary && isTester(child.id)) await showLegendary(images);
     if (out) party = { bought, rare: Boolean(sel.item.rare) }; else playPop();
   }
 

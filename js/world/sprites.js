@@ -27,6 +27,8 @@ export const SHEETS = {
   // The portal in the hall floor, from Scott's picture (made small by tools/bake-portal.py).
   portal: 'img/world/portal.png',
   portalClosed: 'img/world/portal-closed.png',
+  // The golden goshawk, from Scott's Gemini picture (cut out at one pixel per block, 94 x 95).
+  statue: 'img/world/goshawk-statue.png',
 };
 
 // Floors: a block of tiles on the room sheet, repeated across the room.
@@ -239,7 +241,7 @@ const DRAWN_BEHAVIOUR = {
   lost_book: { block: [0, 0] },
   lost_ball: { block: [0, 0] },
   lost_pencils: { block: [0, 0] },
-  // Lamps: light is where the glow is centred (x, y from the top left) and its radius, in pixels.
+  // Lamps: light is where the glow is centred (x, y from the top left) and its radius, in pixels. soft: weaker than usual (1).
   lamp_floor: { block: [1, 1], light: { x: 5, y: 6, r: 38 } },
   lamp_wall: { block: [0, 0], layer: 'wall', light: { x: 5, y: 8, r: 30 } },
   notice_board: { block: [0, 0], layer: 'wall' },
@@ -335,6 +337,9 @@ export const PROPS = {
   portal: { sheet: 'portal', sx: 0, sy: 0, w: 48, h: 42, block: [3, 2] },
   // Shown instead when a parent has switched the cave off.
   portal_closed: { sheet: 'portalClosed', sx: 0, sy: 0, w: 48, h: 42, block: [3, 2] },
+  // The golden goshawk statue: shown at three quarters of its picture's size (sw, sh: the picture;
+  // see fineSprite). blockX: only the plinth blocks the way, this many tiles in from the left.
+  goshawk_statue: { sheet: 'statue', sx: 0, sy: 0, sw: 94, sh: 95, w: 70, h: 71, block: [2, 1], blockX: 2, light: { x: 35, y: 30, r: 56, soft: 0.35 } },
   // Drawn in code (see CUSTOM below), not from the pack.
   cone: { sheet: 'custom', sx: 0, sy: 0, w: 12, h: 14, block: [1, 1] },
 };
@@ -362,6 +367,33 @@ const CUSTOM = {
     ],
   },
 };
+
+// A prop whose picture is finer than the room's art (def.sw, def.sh), made smaller smoothly for a screen
+// with this many pixels to one art pixel. Dropping pixels instead would leave it ragged.
+const fine = new Map();
+export function fineSprite(images, def, pixel) {
+  const w = Math.max(1, Math.round(def.w * pixel));
+  const h = Math.max(1, Math.round(def.h * pixel));
+  const key = `${def.sheet}:${w}`;
+  if (fine.has(key)) return fine.get(key);
+  // Bigger first with hard edges, then down to size, so every edge stays crisp.
+  const k = Math.ceil((w * 2) / def.sw);
+  const big = document.createElement('canvas');
+  big.width = def.sw * k;
+  big.height = def.sh * k;
+  const b = big.getContext('2d');
+  b.imageSmoothingEnabled = false;
+  b.drawImage(images[def.sheet], def.sx, def.sy, def.sw, def.sh, 0, 0, big.width, big.height);
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d');
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(big, 0, 0, w, h);
+  fine.set(key, c);
+  return c;
+}
 
 // Builds one small picture sheet from CUSTOM, so drawn props work like pack props.
 function buildCustomSheet() {

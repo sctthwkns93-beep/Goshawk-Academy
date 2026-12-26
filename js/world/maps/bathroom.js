@@ -116,6 +116,10 @@ export const BATHROOM = {
     { id: 'beanbag_2', x: 30, y: 6, w: 2, h: 1, kind: 'floor' },
     { id: 'beanbag_3', x: 26, y: 6, w: 2, h: 1, kind: 'floor' },
     { id: 'corner', x: 19, y: 6, w: 2, h: 2, kind: 'floor' },
+    { id: 'rug', x: 28, y: 4, w: 4, h: 2, kind: 'floor' },
+    { id: 'trophy', x: 30, y: 2, w: 1, h: 2, kind: 'floor' },
+    // The first room: the golden goshawk (a 100 day streak), under the big mirror.
+    { id: 'statue', x: 10, y: 10, w: 6, h: 5, kind: 'floor' },
     // Pet area.
     { id: 'pet_wall_1', x: 19.5, y: 9, w: 2, h: 2, kind: 'wall' },
     { id: 'pet_wall_2', x: 28, y: 9, w: 2, h: 2, kind: 'wall' },

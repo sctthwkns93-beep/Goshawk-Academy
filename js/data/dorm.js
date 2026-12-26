@@ -5,7 +5,7 @@
 // { spots: { <spot id>: <item id> } }. Pets are added in Part E.
 import { supabase } from '../supabase.js';
 import { fixedId } from './ids.js';
-import { addStarsLocally } from './rewards.js';
+import { addStarsLocally, isTester } from './rewards.js';
 
 // Each item: id, name, price (50 small, 100 medium, 200 large, 500 rare), its own spot (ids in
 // js/world/maps/bathroom.js, decor; never give two items the same one), and the
@@ -37,10 +37,14 @@ export const DECOR = [
   { id: 'scratch_post', name: 'Scratching post', price: 100, spot: 'post', props: [{ name: 'pet_post', x: 0, y: 0 }] },
   { id: 'pet_cushion', name: 'Pet cushion', price: 100, spot: 'pet_bed', props: [{ name: 'pet_cushion', x: 0, y: 0, oy: -2 }] },
   { id: 'pet_palace', name: 'Gold pet palace', price: 500, rare: true, spot: 'palace', props: [{ name: 'pet_palace', x: 0, y: 0 }] },
-  // Streak rewards: never sold, given at streak day 7 and day 30 (js/data/daily.js). Hidden in the
-  // shop until owned.
-  { id: 'streak_flame', name: 'Streak flame picture', price: 0, streak: true, spot: 'pet_wall_3', props: [{ name: 'streak_flame_pic', x: 0, y: 0, ox: 4 }] },
-  { id: 'streak_lamp', name: 'Golden flame lamp', price: 0, streak: true, spot: 'lamp_3', props: [{ name: 'streak_lamp', x: 0, y: 0 }] },
+  // Streak rewards: never sold, given on the streak day in streak (the prizes are STREAK in
+  // js/balance.js). The shop shows them locked with their day, to try but not to buy. The golden
+  // goshawk is the only legendary item: the rarest thing in the game.
+  { id: 'streak_flame', name: 'Streak flame picture', price: 0, streak: 7, spot: 'pet_wall_3', props: [{ name: 'streak_flame_pic', x: 0, y: 0, ox: 4 }] },
+  { id: 'streak_rug', name: 'Flame rug', price: 0, streak: 14, spot: 'rug', props: [{ name: 'streak_rug', x: 0, y: 0, ox: 8 }] },
+  { id: 'streak_trophy', name: 'Flame trophy', price: 0, streak: 21, spot: 'trophy', props: [{ name: 'streak_trophy', x: 0, y: 0 }] },
+  { id: 'goshawk_statue', name: 'Golden goshawk', price: 0, streak: 100, legendary: true, spot: 'statue', props: [{ name: 'goshawk_statue', x: 0, y: 0, ox: 8, oy: 6 }] },
+  { id: 'streak_lamp', name: 'Golden flame lamp', price: 0, streak: 30, spot: 'lamp_3', props: [{ name: 'streak_lamp', x: 0, y: 0 }] },
 ];
 
 // The shop's tabs (js/screens/dorm-shop.js). Each decoration's tab follows from where it goes.
@@ -63,6 +67,12 @@ export function dormOf(child) {
   const d = (child && child.dorm && typeof child.dorm === 'object') ? child.dorm : {};
   const spots = {};
   for (const id of Object.values(d.spots || {})) if (BY_ID[id]) spots[BY_ID[id].spot] = id;
+  // The tester has won every streak prize already (Scott, 26 Dec 2026): all out to begin with, then
+  // put away or put back like anything else (unlocked is saved with the first change).
+  if (child && isTester(child.id) && !d.unlocked) {
+    for (const item of DECOR) if (item.streak) spots[item.spot] = item.id;
+    return { ...d, spots, unlocked: true };
+  }
   return { ...d, spots };
 }
 
