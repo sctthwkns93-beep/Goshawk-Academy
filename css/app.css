@@ -1334,6 +1334,11 @@ button.star-chip { cursor: pointer; }
 .ios-full .tour, .ios-full .tour-rooms, .ios-full .launch-sky, .ios-full #boot {
   bottom: auto; height: 100vh; box-sizing: border-box;
 }
+/* The page underneath must be full height too: iPadOS cuts floating layers off where the page ends
+   (this is why the launch screen was right but the school was not). */
+.ios-full, .ios-full body, .ios-full #app:not([data-surface]) { min-height: 100vh; }
+/* If any gap is ever left below the school, it matches the dark around the rooms, not the blue. */
+.ios-full body:has(.world) { background: #26232f; }
 .ios-full .launch { min-height: 100vh; }
 .ios-full .screen.swoop, .ios-full .screen.pairs, .ios-full .screen.fishing, .ios-full .screen.racer,
 .ios-full .screen.rain, .ios-full .screen.bear, .ios-full .screen.cab { height: 100vh; }
