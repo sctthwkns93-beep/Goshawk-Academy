@@ -142,7 +142,7 @@ async function runTour(child, { replay, done }) {
   // load, the tour ends there and goes on to the character maker.
   let roomsReady = null;
   const prepare = () => {
-    roomsReady = roomsReady || prepareRooms({ audio, skippable: replay }).catch(() => { done(); return null; });
+    roomsReady = roomsReady || prepareRooms({ audio, skippable: replay, cave: child.cave_on !== false }).catch(() => { done(); return null; });
     return roomsReady;
   };
   const flight = flyThrough({

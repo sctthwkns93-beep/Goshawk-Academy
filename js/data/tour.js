@@ -31,6 +31,7 @@ export const LINES = {
   'tour.pond': 'The fishing pond. What will you catch?',
   'tour.arcade': 'The arcade! Every classroom has a games machine too.',
   'tour.notice': 'The notice board. Daily tasks earn bonus stars, and there is a secret to find every day.',
+  'tour.portal': 'A magic portal... Something is coming soon!',
   'tour.maths': 'The Maths room. Times tables, problems and quick-fire sums.',
   'tour.english': 'The English room, for reading, spelling and writing.',
   'tour.science': 'The Science room. Try experiments and find out how things work.',
@@ -88,34 +89,39 @@ export const OUTSIDE = {
 //         seconds from the start of the stop); it eases from point to point and stops at the walls.
 //   zoom: 1 is the school's usual view, below 1 shows more of the room (only used as a room fades in).
 //   sound: one of the room sounds in js/screens/tour.js (SOUNDS), played as the stop starts.
+//   cave: true leaves the stop out when the cave is switched off for this child.
 //   sparkle: optional spot id that sparkles during the stop. stars: true shows the star chip.
 //   show: true on any one stop shows that room dressed with SHOW_DORM throughout.
 // Keep the whole tour under 75 seconds, as a new child cannot skip it: these stops plus about 10.7
 // seconds outside.
 export const STOPS = [
-  { id: 'hall', room: 'atrium', title: 'The hall', caption: 'tour.hall', seconds: 5, zoom: 0.85, sound: 'water',
-    path: [{ at: 0, x: 21, y: 21 }, { at: 5, x: 21, y: 15 }] },
+  { id: 'hall', room: 'atrium', title: 'The hall', caption: 'tour.hall', seconds: 4.5, zoom: 0.85, sound: 'water',
+    path: [{ at: 0, x: 21, y: 21 }, { at: 4.5, x: 21, y: 15 }] },
   // Still in the hall (no fade): the pond, the arcade machine and the notice board.
-  { id: 'pond', room: 'atrium', caption: 'tour.pond', seconds: 5, sound: 'splash', sparkle: 'fishing',
+  { id: 'pond', room: 'atrium', caption: 'tour.pond', seconds: 4.5, sound: 'splash', sparkle: 'fishing',
     path: [{ at: 0, x: 21, y: 15 }, { at: 3, x: 21, y: 10 }] },
   { id: 'arcade', room: 'atrium', caption: 'tour.arcade', seconds: 4.5, sound: 'sparkle', sparkle: 'arcade',
     path: [{ at: 0, x: 21, y: 10 }, { at: 2.5, x: 13, y: 5 }] },
   { id: 'notice', room: 'atrium', caption: 'tour.notice', seconds: 5, sound: 'sparkle', sparkle: 'notice', glow: 'notice',
     path: [{ at: 0, x: 13, y: 5 }, { at: 2.5, x: 9, y: 6 }] },
-  { id: 'maths', room: 'sumerset', title: 'Maths', caption: 'tour.maths', seconds: 5.5, sound: 'chalk',
-    path: [{ at: 0, x: 19, y: 8 }, { at: 2.75, x: 11, y: 4 }, { at: 5.5, x: 5, y: 10 }] },
-  { id: 'english', room: 'verbshire', title: 'English', caption: 'tour.english', seconds: 5.5, sound: 'page',
-    path: [{ at: 0, x: 16, y: 12 }, { at: 2.75, x: 16, y: 4 }, { at: 5.5, x: 5, y: 9 }] },
-  { id: 'science', room: 'fossil_falls', title: 'Science', caption: 'tour.science', seconds: 5.5, sound: 'bubbles',
-    path: [{ at: 0, x: 3, y: 8 }, { at: 2.75, x: 8, y: 4 }, { at: 5.5, x: 18, y: 9 }] },
-  { id: 'trophy', room: 'trophy', title: 'Trophy room', caption: 'tour.trophy', seconds: 5.5, sound: 'twinkle',
-    path: [{ at: 0, x: 14, y: 20 }, { at: 2.75, x: 14, y: 12 }, { at: 5.5, x: 14, y: 5 }] },
+  // A teaser for the cave (app/cave-design.md). Left out when a parent has switched the cave off.
+  // When the cave is built, change its caption.
+  { id: 'portal', room: 'atrium', caption: 'tour.portal', seconds: 4.5, sound: 'rumble', sparkle: 'portal', cave: true,
+    path: [{ at: 0, x: 9, y: 6 }, { at: 2, x: 10.5, y: 20 }] },
+  { id: 'maths', room: 'sumerset', title: 'Maths', caption: 'tour.maths', seconds: 5, sound: 'chalk',
+    path: [{ at: 0, x: 19, y: 8 }, { at: 2.5, x: 11, y: 4 }, { at: 5, x: 5, y: 10 }] },
+  { id: 'english', room: 'verbshire', title: 'English', caption: 'tour.english', seconds: 5, sound: 'page',
+    path: [{ at: 0, x: 16, y: 12 }, { at: 2.5, x: 16, y: 4 }, { at: 5, x: 5, y: 9 }] },
+  { id: 'science', room: 'fossil_falls', title: 'Science', caption: 'tour.science', seconds: 5, sound: 'bubbles',
+    path: [{ at: 0, x: 3, y: 8 }, { at: 2.5, x: 8, y: 4 }, { at: 5, x: 18, y: 9 }] },
+  { id: 'trophy', room: 'trophy', title: 'Trophy room', caption: 'tour.trophy', seconds: 5, sound: 'twinkle',
+    path: [{ at: 0, x: 14, y: 20 }, { at: 2.5, x: 14, y: 12 }, { at: 5, x: 14, y: 5 }] },
   // The dorm, fully decorated: in past the mirror, through to the pets, up to the bedroom, and back.
-  { id: 'bathroom', room: 'bathroom', title: 'Dorm', caption: 'tour.bathroom', seconds: 4.5, sound: 'splash', show: true,
-    path: [{ at: 0, x: 13, y: 18 }, { at: 4.5, x: 13, y: 13 }] },
-  { id: 'pets', room: 'bathroom', caption: 'tour.pets', seconds: 5.5, sound: 'twinkle', sparkle: 'pet_shop',
+  { id: 'bathroom', room: 'bathroom', title: 'Dorm', caption: 'tour.bathroom', seconds: 4, sound: 'splash', show: true,
+    path: [{ at: 0, x: 13, y: 18 }, { at: 4, x: 13, y: 13 }] },
+  { id: 'pets', room: 'bathroom', caption: 'tour.pets', seconds: 5, sound: 'twinkle', sparkle: 'pet_shop',
     path: [{ at: 0, x: 13, y: 13 }, { at: 2.4, x: 26, y: 14 }] },
-  { id: 'bedroom', room: 'bathroom', caption: 'tour.bedroom', seconds: 5.5, sound: 'sparkle', sparkle: 'decorate',
+  { id: 'bedroom', room: 'bathroom', caption: 'tour.bedroom', seconds: 5, sound: 'sparkle', sparkle: 'decorate',
     path: [{ at: 0, x: 26, y: 14 }, { at: 2.2, x: 25.5, y: 4 }] },
   { id: 'mirror', room: 'bathroom', caption: 'tour.mirror', seconds: 6.5, sound: 'sparkle', sparkle: 'mirror', stars: true,
     path: [{ at: 0, x: 25.5, y: 4 }, { at: 2.2, x: 13.5, y: 11 }] },

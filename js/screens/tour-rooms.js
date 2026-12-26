@@ -10,7 +10,7 @@ import { createWorld } from '../world/engine.js';
 import { loadImages, TILE } from '../world/sprites.js';
 import { ROOMS } from '../world/maps/rooms.js';
 import {
-  soundIsOn, worldSoundsOn, playWhoosh, playTrickle, playChalk, playPage, playBubbles, playTwinkle, playSplash, playPop,
+  soundIsOn, worldSoundsOn, playWhoosh, playTrickle, playChalk, playPage, playBubbles, playTwinkle, playSplash, playPop, playRumble,
 } from '../engine/sounds.js';
 import { STOPS, LINES, AUDIO, SHOW_DORM } from '../data/tour.js';
 import { furnish } from '../data/dorm.js';
@@ -27,6 +27,7 @@ const SOUNDS = {
   bubbles: () => playBubbles(6),
   twinkle: () => playTwinkle(),
   splash: () => playSplash(),
+  rumble: () => playRumble(),
   sparkle: () => { playTwinkle(); setTimeout(playPop, 400); },
 };
 
@@ -97,8 +98,8 @@ export function createTourAudio() {
 // prepareRooms() loads the pictures and puts the first room on screen (under the fly-through).
 // Then play() runs the stops and resolves when the tour has reached the end.
 // skippable: a Skip button and Back end it early (replays only). onSkip is called if so.
-export async function prepareRooms({ audio, skippable = false }) {
-  const stops = STOPS.filter((s) => ROOMS[s.room] && s.seconds > 0);
+export async function prepareRooms({ audio, skippable = false, cave = true }) {
+  const stops = STOPS.filter((s) => ROOMS[s.room] && s.seconds > 0 && (cave || !s.cave));
   if (!stops.length) throw new Error('No tour stops');
   const images = await loadImages();
 
@@ -125,6 +126,8 @@ export async function prepareRooms({ audio, skippable = false }) {
     const first = along(stop.path || [], 0) || ROOMS[stop.room].start;
     tourSpots = (ROOMS[stop.room].spots || []).map((sp) => ({ ...sp, glow: false }));
     let room = ROOMS[stop.room];
+    // The cave switched off by a parent: the closed lid, as in the school (js/screens/world.js).
+    if (!cave) room = { ...room, props: room.props.map((q) => (q.name === 'portal' ? { ...q, name: 'portal_closed' } : q)) };
     if (stops.some((s) => s.show && s.room === stop.room)) {
       room = furnish(room, SHOW_DORM);
       room.npcs = room.npcs.map((n) => (n.place ? n : { ...n, stay: true, wander: SHOW_DORM.potter }));
