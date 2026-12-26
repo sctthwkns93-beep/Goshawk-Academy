@@ -1,48 +1,46 @@
 // The dorm: decoration catalogue, where things are placed, and saving (app/dorm-design.md).
 // A child buys an item once (owned_items id 'dorm_item_<id>', paid with stars like the Wardrobe)
-// and places it on one decoration spot at a time. Placements are saved in child_profiles.dorm
-// (patch 007) as { spots: { <spot id>: <item id> } }. Pets are added in Part E.
+// and it goes to its own fixed place in the room, one place per item (Scott, 26 Dec 2026). It can
+// only be put away or put back. What is out is saved in child_profiles.dorm (patch 007) as
+// { spots: { <spot id>: <item id> } }. Pets are added in Part E.
 import { supabase } from '../supabase.js';
 import { fixedId } from './ids.js';
 import { addStarsLocally } from './rewards.js';
 
-// Which items fit which spots (spot ids are in js/world/maps/bathroom.js, decor).
-const WALL = ['wall_1', 'wall_2', 'wall_3', 'pet_wall_1', 'pet_wall_2'];
-const BEANBAG = ['beanbag', 'beanbag_2'];
-
-// Each item: id, name, price (50 small, 100 medium, 200 large, 500 rare), spots it fits, and the
+// Each item: id, name, price (50 small, 100 medium, 200 large, 500 rare), its own spot (ids in
+// js/world/maps/bathroom.js, decor; never give two items the same one), and the
 // props drawn for it. Prop x and y are tiles from the spot's top left; ox and oy nudge in pixels.
 export const DECOR = [
   // Wall pictures and the clock (its rim takes the theme colour).
-  { id: 'frame_monster', name: 'Monster picture', price: 50, spots: WALL, props: [{ name: 'dorm_frame_a', x: 0, y: 0, ox: 8 }] },
-  { id: 'frame_smiley', name: 'Smiley picture', price: 50, spots: WALL, props: [{ name: 'dorm_frame_b', x: 0, y: 0, ox: 8 }] },
-  { id: 'frame_butterfly', name: 'Butterfly frame', price: 50, spots: WALL, props: [{ name: 'frame_butterfly', x: 0, y: 0 }] },
-  { id: 'frame_beetle', name: 'Beetle frame', price: 50, spots: WALL, props: [{ name: 'frame_beetle', x: 0, y: 0 }] },
-  { id: 'wall_clock', name: 'Wall clock', price: 100, spots: WALL, props: [{ name: 'clock_wall', x: 0, y: 0, ox: 8 }] },
-  // Furniture.
-  { id: 'desk', name: 'Desk with lamp', price: 200, spots: ['desk'], props: [
+  { id: 'frame_monster', name: 'Monster picture', price: 50, spot: 'wall_1', props: [{ name: 'dorm_frame_a', x: 0, y: 0, ox: 8 }] },
+  { id: 'frame_smiley', name: 'Smiley picture', price: 50, spot: 'pet_wall_2', props: [{ name: 'dorm_frame_b', x: 0, y: 0, ox: 8 }] },
+  { id: 'frame_butterfly', name: 'Butterfly frame', price: 50, spot: 'wall_2', props: [{ name: 'frame_butterfly', x: 0, y: 0 }] },
+  { id: 'frame_beetle', name: 'Beetle frame', price: 50, spot: 'pet_wall_1', props: [{ name: 'frame_beetle', x: 0, y: 0 }] },
+  { id: 'wall_clock', name: 'Wall clock', price: 100, spot: 'wall_3', props: [{ name: 'clock_wall', x: 0, y: 0, ox: 8 }] },
+  // Furniture. The dorm's teal beanbag is always teal; the one in the English room takes the theme colour.
+  { id: 'desk', name: 'Desk with lamp', price: 200, spot: 'desk', props: [
     { name: 'dorm_desk', x: 0, y: 0, oy: 1 },
     { name: 'chair_back', x: 0, y: 2, ox: 6, oy: -6 },
     { name: 'dorm_lamp_table', x: 1, y: 0, ox: 2 },
   ] },
-  { id: 'lamp_blue', name: 'Blue floor lamp', price: 50, spots: ['lamp'], props: [{ name: 'dorm_lamp_floor', x: 0, y: -1, oy: 1 }] },
-  { id: 'lamp_glow', name: 'Glowing floor lamp', price: 50, spots: ['lamp'], props: [{ name: 'lamp_floor', x: 0, y: 0 }] },
-  { id: 'toy_shelf', name: 'Toy shelf', price: 100, spots: ['shelf'], props: [{ name: 'dorm_shelf', x: 0, y: 0, oy: 2 }] },
-  { id: 'bookcase', name: 'Bookcase', price: 200, spots: ['shelf'], props: [{ name: 'bookcase', x: 0, y: 0 }] },
-  { id: 'beanbag_red', name: 'Red beanbag', price: 100, spots: BEANBAG, props: [{ name: 'beanbag_red', x: 0, y: 0 }] },
-  { id: 'beanbag_yellow', name: 'Yellow beanbag', price: 100, spots: BEANBAG, props: [{ name: 'beanbag_yellow', x: 0, y: 0 }] },
-  { id: 'beanbag_teal', name: 'Teal beanbag', price: 100, spots: BEANBAG, props: [{ name: 'beanbag_teal', x: 0, y: 0 }] },
-  { id: 'telescope', name: 'Telescope', price: 200, spots: ['corner'], props: [{ name: 'telescope', x: 0, y: 0 }] },
-  { id: 'music_box', name: 'Music box', price: 200, spots: ['music'], props: [{ name: 'music_box', x: 0, y: 0 }] },
-  { id: 'plant', name: 'Potted plant', price: 50, spots: ['pet_plant'], props: [{ name: 'pot_plant_b', x: 0, y: 0 }] },
+  { id: 'lamp_blue', name: 'Blue floor lamp', price: 50, spot: 'lamp', props: [{ name: 'dorm_lamp_floor', x: 0, y: -1, oy: 1 }] },
+  { id: 'lamp_glow', name: 'Glowing floor lamp', price: 50, spot: 'lamp_2', props: [{ name: 'lamp_floor', x: 0, y: 0 }] },
+  { id: 'toy_shelf', name: 'Toy shelf', price: 100, spot: 'shelf_2', props: [{ name: 'dorm_shelf', x: 0, y: 0, oy: 2 }] },
+  { id: 'bookcase', name: 'Bookcase', price: 200, spot: 'shelf', props: [{ name: 'bookcase', x: 0, y: 0 }] },
+  { id: 'beanbag_red', name: 'Red beanbag', price: 100, spot: 'beanbag', props: [{ name: 'beanbag_red', x: 0, y: 0 }] },
+  { id: 'beanbag_yellow', name: 'Yellow beanbag', price: 100, spot: 'beanbag_2', props: [{ name: 'beanbag_yellow', x: 0, y: 0 }] },
+  { id: 'beanbag_teal', name: 'Teal beanbag', price: 100, spot: 'beanbag_3', props: [{ name: 'beanbag_teal_plain', x: 0, y: 0 }] },
+  { id: 'telescope', name: 'Telescope', price: 200, spot: 'corner', props: [{ name: 'telescope', x: 0, y: 0 }] },
+  { id: 'music_box', name: 'Music box', price: 200, spot: 'music', props: [{ name: 'music_box', x: 0, y: 0 }] },
+  { id: 'plant', name: 'Potted plant', price: 50, spot: 'pet_plant', props: [{ name: 'pot_plant_b', x: 0, y: 0 }] },
   // Pet extras.
-  { id: 'scratch_post', name: 'Scratching post', price: 100, spots: ['post'], props: [{ name: 'pet_post', x: 0, y: 0 }] },
-  { id: 'pet_cushion', name: 'Pet cushion', price: 100, spots: ['pet_bed'], props: [{ name: 'pet_cushion', x: 0, y: 0, oy: -2 }] },
-  { id: 'pet_palace', name: 'Gold pet palace', price: 500, rare: true, spots: ['palace'], props: [{ name: 'pet_palace', x: 0, y: 0 }] },
+  { id: 'scratch_post', name: 'Scratching post', price: 100, spot: 'post', props: [{ name: 'pet_post', x: 0, y: 0 }] },
+  { id: 'pet_cushion', name: 'Pet cushion', price: 100, spot: 'pet_bed', props: [{ name: 'pet_cushion', x: 0, y: 0, oy: -2 }] },
+  { id: 'pet_palace', name: 'Gold pet palace', price: 500, rare: true, spot: 'palace', props: [{ name: 'pet_palace', x: 0, y: 0 }] },
   // Streak rewards: never sold, given at streak day 7 and day 30 (js/data/daily.js). Hidden in the
   // shop until owned.
-  { id: 'streak_flame', name: 'Streak flame picture', price: 0, streak: true, spots: WALL, props: [{ name: 'streak_flame_pic', x: 0, y: 0, ox: 4 }] },
-  { id: 'streak_lamp', name: 'Golden flame lamp', price: 0, streak: true, spots: ['lamp'], props: [{ name: 'streak_lamp', x: 0, y: 0 }] },
+  { id: 'streak_flame', name: 'Streak flame picture', price: 0, streak: true, spot: 'pet_wall_3', props: [{ name: 'streak_flame_pic', x: 0, y: 0, ox: 4 }] },
+  { id: 'streak_lamp', name: 'Golden flame lamp', price: 0, streak: true, spot: 'lamp_3', props: [{ name: 'streak_lamp', x: 0, y: 0 }] },
 ];
 
 // The shop's tabs (js/screens/dorm-shop.js). Each decoration's tab follows from where it goes.
@@ -53,21 +51,18 @@ export const SHOP_TABS = [
   { id: 'petthings', name: 'Pet things', icon: '🧶' },
 ];
 const PET_SPOTS = ['post', 'pet_bed', 'palace'];
-for (const d of DECOR) d.tab = d.spots === WALL ? 'wall' : PET_SPOTS.includes(d.spots[0]) ? 'petthings' : 'furniture';
+for (const d of DECOR) d.tab = /wall/.test(d.spot) ? 'wall' : PET_SPOTS.includes(d.spot) ? 'petthings' : 'furniture';
 
 const BY_ID = Object.fromEntries(DECOR.map((d) => [d.id, d]));
 export const decorItem = (id) => BY_ID[id] || null;
 export const decorShopId = (id) => `dorm_item_${id}`;
-// Spots nothing in the shop fits yet are left out, so Decorate mode never outlines an empty choice.
-// A wall spot's outline goes round the middle of the wall, where its picture hangs.
-export const decorSpots = (room) => (room.decor || []).filter((s) => DECOR.some((d) => d.spots.includes(s.id)))
-  .map((s) => (s.kind === 'wall' ? { ...s, y: s.y + 0.5, h: 1.3 } : s));
 
-// The child's saved dorm, always with a spots object. Unknown items are ignored.
+// The child's saved dorm, always with a spots object. Unknown items are ignored, and every item is put
+// on its own spot, wherever it was saved (before 26 Dec 2026 some could be moved about).
 export function dormOf(child) {
   const d = (child && child.dorm && typeof child.dorm === 'object') ? child.dorm : {};
   const spots = {};
-  for (const [spot, id] of Object.entries(d.spots || {})) if (BY_ID[id]) spots[spot] = id;
+  for (const id of Object.values(d.spots || {})) if (BY_ID[id]) spots[BY_ID[id].spot] = id;
   return { ...d, spots };
 }
 
@@ -82,11 +77,11 @@ export function placedProps(decorSpots, dorm) {
   return out;
 }
 
-// Put an item on a spot (moving it off any other spot), or clear the spot (itemId null).
-export function placeItem(dorm, spotId, itemId) {
+// Put an item out in its own place, or put it away (out: false).
+export function placeItem(dorm, itemId, out = true) {
   const spots = { ...dorm.spots };
-  if (itemId) for (const [s, id] of Object.entries(spots)) if (id === itemId) delete spots[s];
-  if (itemId) spots[spotId] = itemId; else delete spots[spotId];
+  const { spot } = BY_ID[itemId];
+  if (out) spots[spot] = itemId; else delete spots[spot];
   return { ...dorm, spots };
 }
 

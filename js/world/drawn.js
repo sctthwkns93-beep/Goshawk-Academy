@@ -693,6 +693,8 @@ export const DRAWN = [
   { name: 'beanbag_red', w: 24, h: 18, draw(g) { beanbag(g, '#ff7a59', '#ffad96', '#d95a3c'); } },
   { name: 'beanbag_yellow', w: 24, h: 18, draw(g) { beanbag(g, '#f6c945', '#ffe694', '#d0a028'); } },
   { name: 'beanbag_teal', w: 24, h: 18, draw(g) { beanbag(g, '#2ec4b6', '#8ae6dc', '#1f9a8f'); } },
+  // The dorm's own: the same, but not on the theme colour list (accent-tint.js), so it stays teal.
+  { name: 'beanbag_teal_plain', w: 24, h: 18, draw(g) { beanbag(g, '#2ec4b6', '#8ae6dc', '#1f9a8f'); } },
   // A round rainbow rug for the reading nook.
   {
     name: 'rug_rainbow', w: 80, h: 60,

@@ -135,14 +135,14 @@ export const STOPS = [
     path: [{ at: 0, x: 25.5, y: 4 }, { at: 2.2, x: 13.5, y: 11 }] },
 ];
 
-// The dorm the tour shows: every decoration spot filled and one of each pet, so children see what
+// The dorm the tour shows: everything the shop sells and one of each pet, so children see what
 // they are working towards (Scott, 26 Dec 2026). A child's own dorm still starts empty.
 // potter: where the cat and dog wander, so they are in the pet area when the tour gets there.
 export const SHOW_DORM = {
   potter: [{ x: 23, y: 15 }, { x: 25, y: 13 }, { x: 28, y: 15 }, { x: 25, y: 16 }],
   spots: {
-    wall_1: 'frame_monster', wall_2: 'frame_butterfly', wall_3: 'wall_clock', desk: 'desk', lamp: 'lamp_glow',
-    shelf: 'bookcase', music: 'music_box', beanbag: 'beanbag_teal', beanbag_2: 'beanbag_red', corner: 'telescope',
+    wall_1: 'frame_monster', wall_2: 'frame_butterfly', wall_3: 'wall_clock', desk: 'desk', lamp: 'lamp_blue', lamp_2: 'lamp_glow',
+    shelf: 'bookcase', shelf_2: 'toy_shelf', music: 'music_box', beanbag: 'beanbag_red', beanbag_2: 'beanbag_yellow', beanbag_3: 'beanbag_teal', corner: 'telescope',
     pet_wall_1: 'frame_beetle', pet_wall_2: 'frame_smiley', pet_plant: 'plant', post: 'scratch_post',
     pet_bed: 'pet_cushion', palace: 'pet_palace',
   },

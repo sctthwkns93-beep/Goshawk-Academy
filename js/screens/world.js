@@ -44,7 +44,7 @@ import { LOOK, FACT_PICS } from '../content/world/facts.js';
 import { residentGreeting } from '../content/world/owl.js';
 import { icon } from '../icons.js';
 import { inQuietHours, playStatus } from '../data/usage.js';
-import { decorItem, dormOf, decorSpots, furnish, petCareStar } from '../data/dorm.js';
+import { decorItem, dormOf, placeItem, saveDorm, furnish, petCareStar } from '../data/dorm.js';
 import { renderCharacter } from '../avatar.js';
 import { dailyState, starsWaiting, collectTasks, nextMilestone, STREAK, handInLost, carrying, setCarrying, lostFor, DAILY_STARS, coinFor, coinFound, collectCoin, cheeseFor, cheeseSeen, collectCheese } from '../data/daily.js';
 import { localDay } from '../data/progress.js';
@@ -135,8 +135,6 @@ export async function showWorld(child, opts = {}) {
   let treasures = [];
   // Trophy room: whether today's gold coin is still hidden (false until checked, so it never shows offline).
   let coinHidden = false;
-  // The dorm's Decorate mode: outlines on the decoration spots, tap one to choose what goes there.
-  let decorating = Boolean(at && at.decorate);
 
   const leave = () => { if (current) current.stop(); current = null; onBack(); };
 
@@ -209,9 +207,9 @@ export async function showWorld(child, opts = {}) {
   }
   function showGuide() {
     const s = guideSpot();
-    nextBtn.hidden = !s || decorating;
+    nextBtn.hidden = !s;
     if (s) nextBtn.replaceChildren(icon('compass'), el('span', {}, `Next lesson: ${next.name}`));
-    if (current) current.setGuide(s && !decorating ? s.id : null);
+    if (current) current.setGuide(s ? s.id : null);
   }
   function walkGuide() {
     const s = guideSpot();
@@ -331,12 +329,8 @@ export async function showWorld(child, opts = {}) {
     if (near.arcade && ambientBeat % 3 === 0) playBlips(2);
   }, 1000);
 
-  // Decorate mode (dorm): a hint at the top and a Done button.
-  const decorBar = el('div', { class: 'dorm-decor-bar', hidden: true },
-    el('span', {}, 'Tap a glowing outline to decorate'),
-    el('button', { class: 'world-btn dorm-done', onclick: () => stopDecorating() }, 'Done'));
 
-  show(backTo(el('div', { class: 'world' }, canvas, hud, mapBtn, menuBtn, decorBar, fade), askLeave));
+  show(backTo(el('div', { class: 'world' }, canvas, hud, mapBtn, menuBtn, fade), askLeave));
 
   // The Interact button shows what the nearby thing does.
   function setNear(spot) {
@@ -534,8 +528,6 @@ export async function showWorld(child, opts = {}) {
 
   // Swap rooms behind a quick fade. from: the room we came out of.
   function enter(id, from) {
-    // Leaving a room always ends Decorate mode.
-    decorating = false;
     const next = ROOMS[id] && forChild(ROOMS[id]);
     if (!next) return;
     // Look again at the trophies each time the trophy room is entered.
@@ -558,7 +550,6 @@ export async function showWorld(child, opts = {}) {
 
   function start(entry) {
     if (current) current.stop();
-    decorBar.hidden = !(decorating && room.decor);
     setNear(null);
     current = createWorld(canvas, images, dress(room), {
       sitting: () => characterSitting(characterOf(child)), // for the benches by the pond
@@ -582,13 +573,8 @@ export async function showWorld(child, opts = {}) {
         if (document.querySelector('.overlay')) return;
         use(spot);
       },
-      onTap: (t) => {
+      onTap: () => {
         guiding = false; // the child is choosing their own way
-        // Decorate mode: tapping an outline opens its choices straight away, wherever the character is.
-        if (decorating && room.decor) {
-          const d = decorSpots(room).find((s) => t.x >= s.x && t.x < s.x + s.w && t.y >= s.y && t.y < s.y + s.h);
-          if (d) { openDormShop('furniture', d.id); return false; }
-        }
         return true;
       },
     });
@@ -617,14 +603,11 @@ export async function showWorld(child, opts = {}) {
   // The room as this child sees it today: the lost item where it is waiting, the reception desk
   // when it is being carried, a "!" on the board when there is something new. All of it is
   // hidden in quiet hours.
-  // forMap: for the school map, leaving out today's hidden things and Decorate mode.
+  // forMap: for the school map, leaving out today's hidden things.
   function dress(r0, { forMap = false } = {}) {
     let r = r0;
-    // The dorm: the child's placed decorations, and the outlines in Decorate mode.
-    if (r.decor) {
-      r = furnish(r, dormOf(child));
-      if (decorating && !forMap) r = { ...r, outlines: decorSpots(r) };
-    }
+    // The dorm: the child's decorations and pets.
+    if (r.decor) r = furnish(r, dormOf(child));
     // Today's secret cheese string, if it is hidden in this room and not found yet.
     if (!forMap && cheeseHidden() && !inQuietHours(child)) {
       const c = cheeseFor(localDay());
@@ -732,7 +715,12 @@ export async function showWorld(child, opts = {}) {
           note += ` Day ${m.day} streak prize: ${m.stars} stars`;
           note += m.item ? ` and the ${decorItem(m.item).name.toLowerCase()} for your dorm!` : '!';
         }
-        if (won.some((m) => m.item)) playTada();
+        if (won.some((m) => m.item)) {
+          playTada();
+          // Straight to its own place in the dorm. If that fails it is still owned: Put back in the shop.
+          const dorm = won.filter((m) => m.item).reduce((d, m) => placeItem(d, m.item), dormOf(child));
+          await saveDorm(child, dorm).catch(() => {});
+        }
       }
     } catch {
       note = 'Could not collect your stars just now. Try again later.';
@@ -1079,8 +1067,7 @@ export async function showWorld(child, opts = {}) {
 
   // ---------- Dorm ----------
   // The dorm shop (js/screens/dorm-shop.js), full screen like the Wardrobe. tab: where it opens.
-  // spotId: the outline tapped in Decorate mode, which it goes back to afterwards.
-  function openDormShop(tab, spotId = null) {
+  function openDormShop(tab) {
     if (!current || busy) return;
     busy = true;
     const at2 = current.position();
@@ -1089,10 +1076,9 @@ export async function showWorld(child, opts = {}) {
     current.stop();
     current = null;
     const here = { room: room.id, entry: { x: at2.x, y: at2.y, dir: at2.dir } };
-    // The star button opens it from any room: choosing a spot then goes to the dorm.
+    // The star button opens it from any room.
     const dorm = room.decor ? room : forChild(ROOMS.bathroom);
-    const spots = room.decor ? here : { room: dorm.id, entry: null };
-    showDormShop(child, { room: dorm, images, tab, spotId, backdrop: snapshot, onDone: () => again({ ...here, decorate: Boolean(spotId) }), onSpots: () => again({ ...spots, decorate: true }) });
+    showDormShop(child, { room: dorm, images, tab, backdrop: snapshot, onDone: () => again(here) });
   }
 
   // Tapping a pet: say hello, feed or play. The first care each day gives 1 star (never twice).
@@ -1130,11 +1116,6 @@ export async function showWorld(child, opts = {}) {
     const t = el('div', { class: `dorm-toast${wraps ? ' wraps' : ''}`, role: 'status' }, text);
     document.querySelector('.world')?.append(t);
     setTimeout(() => t.remove(), ms);
-  }
-
-  function stopDecorating() {
-    const at2 = current ? current.position() : null;
-    again({ room: room.id, entry: at2 ? { x: at2.x, y: at2.y, dir: at2.dir } : null });
   }
 
   try {

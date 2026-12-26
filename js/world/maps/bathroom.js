@@ -100,7 +100,7 @@ export const BATHROOM = {
   start: { x: 12, y: 18, dir: 'up' },
   // Where the character stands after leaving the Wardrobe: the mat in front of the mirror.
   mat: { x: 12, y: 10, dir: 'down' },
-  // Decoration spots for the shop: x, y, w, h in tiles; kind wall or floor.
+  // Where each decoration goes: one spot for each item in js/data/dorm.js. x, y, w, h in tiles; kind wall or floor.
   decor: [
     // Bedroom. A wall spot is the whole height of the wall: its picture is centred (hang, engine.js).
     { id: 'wall_1', x: 19.5, y: 1, w: 2, h: 2, kind: 'wall' },
@@ -108,14 +108,19 @@ export const BATHROOM = {
     { id: 'wall_3', x: 30, y: 1, w: 2, h: 2, kind: 'wall' },
     { id: 'desk', x: 20, y: 2, w: 2, h: 2, kind: 'floor' },
     { id: 'lamp', x: 22, y: 2, w: 1, h: 2, kind: 'floor' },
+    { id: 'lamp_2', x: 27, y: 2, w: 1, h: 2, kind: 'floor' },
+    { id: 'lamp_3', x: 19, y: 2, w: 1, h: 2, kind: 'floor' },
     { id: 'shelf', x: 28, y: 2, w: 2, h: 2, kind: 'floor' },
     { id: 'music', x: 31, y: 2, w: 2, h: 2, kind: 'floor' },
     { id: 'beanbag', x: 28, y: 6, w: 2, h: 1, kind: 'floor' },
     { id: 'beanbag_2', x: 30, y: 6, w: 2, h: 1, kind: 'floor' },
+    { id: 'beanbag_3', x: 26, y: 6, w: 2, h: 1, kind: 'floor' },
     { id: 'corner', x: 19, y: 6, w: 2, h: 2, kind: 'floor' },
     // Pet area.
     { id: 'pet_wall_1', x: 19.5, y: 9, w: 2, h: 2, kind: 'wall' },
     { id: 'pet_wall_2', x: 28, y: 9, w: 2, h: 2, kind: 'wall' },
+    { id: 'pet_wall_3', x: 30.5, y: 9, w: 2, h: 2, kind: 'wall' },
+    { id: 'shelf_2', x: 27, y: 11, w: 2, h: 2, kind: 'floor' },
     { id: 'pet_plant', x: 22, y: 17, w: 1, h: 2, kind: 'floor' },
     { id: 'post', x: 32, y: 14, w: 1, h: 2, kind: 'floor' },
     { id: 'pet_bed', x: 26, y: 17, w: 2, h: 1, kind: 'floor' },

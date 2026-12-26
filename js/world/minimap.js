@@ -42,7 +42,6 @@ export function roomPicture(images, room) {
   const still = {
     ...room,
     daylight: false,
-    outlines: null,
     // Door signs are replaced by the map's own name plaques, and nothing glows.
     spots: (room.spots || []).map((s) => ({ ...s, sign: null, tag: null, glow: false })),
   };

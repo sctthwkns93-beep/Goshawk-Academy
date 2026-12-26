@@ -226,6 +226,7 @@ const DRAWN_BEHAVIOUR = {
   beanbag_red: { block: [2, 1] },
   beanbag_yellow: { block: [2, 1] },
   beanbag_teal: { block: [2, 1] },
+  beanbag_teal_plain: { block: [2, 1] },
   rug_rainbow: { block: [0, 0], layer: 'floor' },
   // The atrium.
   water_cooler: { block: [1, 1] },
