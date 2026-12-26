@@ -347,7 +347,7 @@ export const PROPS = {
   // The hall's foyer rug, from Scott's goshawk rug picture (tools/bake-rug.py).
   rug_hall: { sheet: 'rug', sx: 0, sy: 0, sw: 240, sh: 144, w: 60, h: 36, block: [0, 0], layer: 'floor' },
   // The four flower planters round the hall pond, from Scott's picture (tools/bake-planters.py).
-  ...Object.fromEntries(['red', 'blue', 'yellow', 'pink'].map((c, n) => [`planter_${c}`, { sheet: 'planters', sx: n * 256, sy: 0, sw: 256, sh: 164, w: 64, h: 41, block: [4, 2], sway: 0.65 }])),
+  ...Object.fromEntries(['red', 'blue', 'yellow', 'pink'].map((c, n) => [`planter_${c}`, { sheet: 'planters', sx: n * 256, sy: 0, sw: 256, sh: 164, w: 64, h: 41, block: [4, 2] }])),
   // Drawn in code (see CUSTOM below), not from the pack.
   cone: { sheet: 'custom', sx: 0, sy: 0, w: 12, h: 14, block: [1, 1] },
 };
