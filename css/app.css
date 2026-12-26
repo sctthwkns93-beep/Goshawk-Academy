@@ -1327,3 +1327,14 @@ button.star-chip { cursor: pointer; }
 .screen.climb { background: #96d6be; }
 .climb-best { color: #ffd34d; }
 .climb .lost-controls { justify-content: center; }
+
+/* iPad and iPhone Home Screen app (class set in js/app.js): bottom: 0 can fall short of the screen
+   edge there, but 100vh does not, so full-screen layers take their height from it. */
+.ios-full .world, .ios-full .wd, .ios-full .overlay, .ios-full .wm-overlay, .ios-full .intro,
+.ios-full .tour, .ios-full .tour-rooms, .ios-full .launch-sky, .ios-full #boot {
+  bottom: auto; height: 100vh; box-sizing: border-box;
+}
+.ios-full .launch { min-height: 100vh; }
+.ios-full .screen.swoop, .ios-full .screen.pairs, .ios-full .screen.fishing, .ios-full .screen.racer,
+.ios-full .screen.rain, .ios-full .screen.bear, .ios-full .screen.cab { height: 100vh; }
+.ios-full .surface-backdrop { bottom: auto; height: calc(100vh + 40px); }

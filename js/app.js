@@ -26,6 +26,9 @@ bootStep(0.5);   // every script has arrived
 // gesturestart is Safari's own event for two fingers.
 document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
 document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+// iPad and iPhone Home Screen app: fixed full-screen layers can stop short of the bottom edge,
+// leaving a strip of page colour. The class lets css/app.css size them to the whole screen.
+if (navigator.standalone) document.documentElement.classList.add('ios-full');
 startStatusBar();
 
 // Parent area always needs the PIN. Leaving it returns to the profile picker,
