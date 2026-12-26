@@ -23,12 +23,16 @@ import { treasureSprite } from '../content/treasures.js';
 import { spriteUrl } from '../content/fishing-art.js';
 import { ALBUM_STARS, HOUSE } from '../balance.js';
 import { getEarnedBadges } from '../data/rewards.js';
+import { getOwnedItemIds } from '../data/avatar.js';
 import { checkBadges } from '../data/badge-check.js';
 import { badgeMedal } from './badge-popup.js';
 import { openMap, roomPicture } from '../world/minimap.js';
 import { openWorldMenu, starCount } from '../world/menu.js';
 import { showTour } from './tour.js';
 import { playFishing } from './fishing.js';
+import { openTackleBox } from './tackle-box.js';
+import { chosenTackle } from '../data/tackle.js';
+import { warnIfLow } from './time-warning.js';
 import { showArcade } from './arcade-menu.js';
 import { gamesOn } from '../content/arcades.js';
 import { setSurface, clearSurface } from '../surface.js';
@@ -39,7 +43,7 @@ import { showCertificates, certificateState } from './maths/certificates.js';
 import { LOOK, FACT_PICS } from '../content/world/facts.js';
 import { residentGreeting } from '../content/world/owl.js';
 import { icon } from '../icons.js';
-import { inQuietHours } from '../data/usage.js';
+import { inQuietHours, playStatus } from '../data/usage.js';
 import { decorItem, dormOf, decorSpots, furnish, petCareStar } from '../data/dorm.js';
 import { renderCharacter } from '../avatar.js';
 import { dailyState, starsWaiting, collectTasks, nextMilestone, STREAK, handInLost, carrying, setCarrying, lostFor, DAILY_STARS, coinFor, coinFound, collectCoin, cheeseFor, cheeseSeen, collectCheese } from '../data/daily.js';
@@ -144,8 +148,31 @@ export async function showWorld(child, opts = {}) {
   let stars = starCount(child);
   const starChip = el('button', { class: 'star-chip world-stars', 'aria-label': 'Your stars', onclick: () => {
     if (busy) return;
-    popup('Your stars', `You have ${stars.textContent} stars. Spend them in the Wardrobe at the dorm mirror, in the Dorm shop, or on rods and bait in the fishing Tackle box.`);
+    openStars();
   } }, icon('star'), stars);
+  // Where stars can be spent, one tap away (Scott, 26 Dec 2026). Leaving a shop comes back to here.
+  function openStars() {
+    if (!current) return;
+    let close = () => {};
+    const go = (label, open) => el('button', { class: 'btn', onclick: () => { close(); open(); } }, label);
+    const box = el('div', { class: 'dorm-board-btns' },
+      go('Wardrobe', () => openWardrobe()),
+      go('Dorm shop', () => openDormShop('furniture')),
+      child.plaza_games_on === false ? null : go('Fishing tackle', openTackle));
+    close = popup('Your stars', `You have ${stars.textContent} stars. Where would you like to spend them?`, box);
+    const done = box.closest('.dialog').querySelector('.row .btn');
+    done.textContent = 'Close';
+    done.classList.add('btn-ghost');
+  }
+  async function openTackle() {
+    if (busy) return;
+    busy = true;
+    const owned = await getOwnedItemIds(child.id).catch(() => null);
+    busy = false;
+    if (!canvas.isConnected) return;
+    if (!owned) { popup('Not just now', 'Could not open the Tackle box. Check the internet connection and try again.'); return; }
+    openTackleBox(child, { owned, chosen: chosenTackle(child.id, owned), onClose: refreshStars });
+  }
   function refreshStars() {
     const fresh = starCount(child);
     stars.replaceWith(fresh);
@@ -476,12 +503,13 @@ export async function showWorld(child, opts = {}) {
   function openWardrobe() {
     if (!current) return;
     busy = true;
+    const at = current.position();
     let snapshot = null;
     try { snapshot = canvas.toDataURL('image/jpeg', 0.7); } catch { snapshot = null; }
     current.stop();
     current = null;
-    // Back on the mat in front of the mirror, facing the room.
-    const back = () => again({ room: room.id, entry: room.mat || { x: 9, y: 4, dir: 'down' } });
+    // Back on the mat in front of the mirror, facing the room (or where they were, from the star button).
+    const back = () => again({ room: room.id, entry: room.mat || { x: at.x, y: at.y, dir: 'down' } });
     showWardrobe(child, { backdrop: snapshot, onBack: back, onDone: back });
   }
 
@@ -1060,8 +1088,11 @@ export async function showWorld(child, opts = {}) {
     try { snapshot = canvas.toDataURL('image/jpeg', 0.7); } catch { snapshot = null; }
     current.stop();
     current = null;
-    const back = (decorate) => () => again({ room: room.id, entry: { x: at2.x, y: at2.y, dir: at2.dir }, decorate });
-    showDormShop(child, { room, images, tab, spotId, backdrop: snapshot, onDone: back(Boolean(spotId)), onSpots: back(true) });
+    const here = { room: room.id, entry: { x: at2.x, y: at2.y, dir: at2.dir } };
+    // The star button opens it from any room: choosing a spot then goes to the dorm.
+    const dorm = room.decor ? room : forChild(ROOMS.bathroom);
+    const spots = room.decor ? here : { room: dorm.id, entry: null };
+    showDormShop(child, { room: dorm, images, tab, spotId, backdrop: snapshot, onDone: () => again({ ...here, decorate: Boolean(spotId) }), onSpots: () => again({ ...spots, decorate: true }) });
   }
 
   // Tapping a pet: say hello, feed or play. The first care each day gives 1 star (never twice).
@@ -1119,6 +1150,7 @@ export async function showWorld(child, opts = {}) {
     hintTreasure();
     partyStarts();
     jarNews();
+    playStatus(child).then((status) => { if (canvas.isConnected) warnIfLow(child, status); }).catch(() => { /* no message this time */ });
     nextLesson(child).then((n) => { if (canvas.isConnected) { next = n; showGuide(); } }).catch(() => { /* no pointer this time */ });
     // New decorations since last time: say so once.
     const seen = lastSeenBloom(child.id);

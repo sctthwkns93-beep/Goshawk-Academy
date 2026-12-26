@@ -507,7 +507,13 @@ async function startActivity(config) {
     // onSaved(card): after a finished activity is saved, while its end screen is still up.
     if (config.onSaved) saving.then((ok) => { if (ok && document.body.contains(endScreen)) config.onSaved(endScreen.querySelector('.end-card')); });
 
-    if (config.onFinish) config.onFinish({ ...state, right, total, level: tracker.level, stars });
+    // onFinish may return { start, main }: a "Next lesson" button for the end screen (lessons).
+    const next = config.onFinish ? config.onFinish({ ...state, right, total, level: tracker.level, stars }) : null;
+    if (next) {
+      const row = endScreen.querySelector('.end-actions');
+      if (next.main) row.lastChild.classList.add('btn-ghost');
+      row.append(el('button', { class: `btn end-next${next.main ? '' : ' btn-ghost'}`, onclick: next.start }, 'Next lesson'));
+    }
   }
 
   askNext();

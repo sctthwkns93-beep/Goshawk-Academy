@@ -7,6 +7,7 @@ import { applyTheme } from '../themes.js';
 import { renderCharacter } from '../avatar.js';
 import { playStatus, addExtraMinutes, timeText } from '../data/usage.js';
 import { showEnterPin } from './pin.js';
+import { watchTime } from './time-warning.js';
 
 export const EXTRA_MINUTES = 15;
 const TIMES_UP = { id: 'limits.times_up', text: "Time's up for today!" };
@@ -68,6 +69,7 @@ export async function guardPlay(child, start, { onBack }) {
   if (status.quiet) { showRest(child, { onBack, until: status.until }); return; }
   if (status.timeUp) { showTimesUp(child, { onBack, retry: () => guardPlay(child, start, { onBack }) }); return; }
   start();
+  watchTime(child, status);
 }
 
 // End screens: once saving is done, if time is up (or quiet hours have started), swap

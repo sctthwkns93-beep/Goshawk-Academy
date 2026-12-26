@@ -14,14 +14,14 @@ import { icon, featherPicture, rankPicture } from '../../icons.js';
 import { runActivity } from '../../engine/runner.js';
 import { LESSON, lessonStars, passMarkFor, feathersFor, rankFor } from '../../balance.js';
 import { treasuresWaiting } from '../../data/treasure-hunt.js';
-import { lessonSubject, lessonActivity, lessonLevel, lessonsFor, isPass, lessonPassFor, passId, noteLessonLocally, getLessonProgress } from '../../data/lessons.js';
+import { lessonSubject, lessonActivity, lessonLevel, lessonsFor, isPass, lessonPassFor, passId, noteLessonLocally, getLessonProgress, yearSummary } from '../../data/lessons.js';
 import { lessonRunOptions, lessonBlocked, lessonSurface } from './options.js';
 import { switchSurface } from '../../surface.js';
 import { missedQuestions, keepMissed } from '../../data/missed.js';
 import { playFanfare } from '../../engine/sounds.js';
 import { LESSON_END } from '../../data/feedback-messages.js';
 import { localDay } from '../../data/progress.js';
-import { completesToday, markPlayed, todayBonusFor, markBonusPaid } from '../../data/today.js';
+import { storedToday, completesToday, markPlayed, todayBonusFor, markBonusPaid } from '../../data/today.js';
 
 // progress: from getLessonProgress (the board passes it; fetched here if not given).
 // onExit: Finish, Back and "Stop now?" all go here.
@@ -94,6 +94,26 @@ export async function startLesson(subject, child, topicId, { progress = null, on
     };
   }
 
+  // The lesson to go on to from the end screen: the other one of today's, or after a pass the next
+  // in the year. Null when there is none (Scott, 26 Dec 2026).
+  function nextUp({ passed }) {
+    const canPlay = (t) => t !== topicId && S.findTopic(t) && !lessonBlocked(S.findTopic(t));
+    const today = storedToday(subject, child.id, topic.year, day);
+    let next = today && today.topics.find((t) => !today.played.includes(t) && !known.passed.has(passId(t)) && canPlay(t));
+    if (!next && passed) {
+      const after = yearSummary(subject, known, topic.year).next;
+      if (after && canPlay(after.topicId)) next = after.topicId;
+    }
+    if (!next) return null;
+    return {
+      main: passed, // after a lesson not passed, "Have another go" stays the main button
+      start: () => {
+        if (look) switchSurface('blackboard');
+        startLesson(subject, child, next, { progress: known, onExit });
+      },
+    };
+  }
+
   return runActivity({
     child,
     subject: subject,
@@ -128,6 +148,7 @@ export async function startLesson(subject, child, topicId, { progress = null, on
       noteLessonLocally(subject, child.id, topicId, right, passed);
       if (passed) known.passed.add(id);
       if (right > best) known.best.set(topicId, right);
+      return nextUp({ passed });
     },
     // A first pass may have hidden a lost treasure in the school: say so, but not where.
     onSaved: async (card) => {

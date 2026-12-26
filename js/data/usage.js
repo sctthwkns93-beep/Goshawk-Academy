@@ -18,6 +18,7 @@ function writeJson(key, value) {
 // Called for every activity or game as it is saved (or kept for later). Counted once per session.
 export function recordLocalUsage(payload) {
   if (!payload || !payload.childId || !payload.day) return;
+  window.dispatchEvent(new Event('goshawk-counted')); // js/screens/time-warning.js stops watching
   const key = usageKey(payload.childId, payload.day);
   const tally = readJson(key, { ids: [], seconds: 0 });
   if (tally.ids.includes(payload.sessionId)) return;
@@ -80,5 +81,5 @@ export async function playStatus(child, now = new Date()) {
   const used = await usedSecondsToday(child.id, day);
   const allowed = (limit + getExtraMinutes(child.id, day)) * 60;
   const left = Math.max(0, allowed - used);
-  return { quiet, until: child.quiet_end, limited: true, timeUp: left <= 0, minutesLeft: Math.ceil(left / 60) };
+  return { quiet, until: child.quiet_end, limited: true, timeUp: left <= 0, minutesLeft: Math.ceil(left / 60), secondsLeft: left, allowedSeconds: allowed };
 }

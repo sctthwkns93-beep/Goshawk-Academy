@@ -184,8 +184,8 @@ function showChildForm({ child = null, onDone }) {
     el('label', {}, 'Year group'),
     yearButtons,
     timeSection,
-    msgArea,
-    save,
+    // Always in view when editing, as the page is long (Scott, 26 Dec 2026). Messages show just above it.
+    el('div', { class: editing ? 'save-bar' : '' }, msgArea, save),
     editing ? el('button', { type: 'button', class: 'btn btn-danger-ghost btn-wide', onclick: async (e) => {
       // Three warnings before anything is wiped (Scott, 21 Dec 2026): what goes, that it is final,
       // then typing the child's name.
