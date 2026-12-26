@@ -11,7 +11,7 @@ import { showQuickfireSetup } from './quickfire.js';
 import { showTimesTables } from './mtc.js';
 import { showTopics } from './topics.js';
 import { showWordProblems } from './word.js';
-import { AREAS } from '../../content/maths/topics/index.js';
+import { areaName } from '../../content/maths/topics/index.js';
 import { showQotd } from './qotd.js';
 import { getQotdAnswer } from '../../data/qotd.js';
 import { showLessonBoard } from '../lessons/board.js';
@@ -65,13 +65,14 @@ const BOARD_AREAS = [
   { area: 'measure', name: 'Measurement' },
   { area: 'shape,data', name: 'Shape and data' },
   { area: 'ratio', name: 'Ratio and algebra', years: [6] },
-].map((a) => ({ ...a, name: a.area.includes(',') ? a.name : (AREAS.find((x) => x.key === a.area) || a).name }));
+];
 
 function showTopicAreas(child, { onBack }) {
   applyTheme(child.theme);
   const reopen = () => showTopicAreas(child, { onBack });
   const year = subjectYearFor('maths', child);
-  const areas = BOARD_AREAS.filter((a) => !a.years || a.years.includes(year));
+  const areas = BOARD_AREAS.filter((a) => !a.years || a.years.includes(year))
+    .map((a) => ({ ...a, name: areaName(a.area, year) || a.name }));
   show(screen({ title: 'Topic practice', onBack },
     el('div', { class: 'card' },
       el('div', { class: 'topic-list areas-list' }, ...areas.map((a) => el('button', {

@@ -8,7 +8,7 @@ import { icon } from '../../icons.js';
 import { applyTheme } from '../../themes.js';
 import { runActivity } from '../../engine/runner.js';
 import { isMastered, clampLevel } from '../../engine/adaptive.js';
-import { AREAS, TOPICS, TOPIC_YEARS, TOPIC_START_LEVEL, TOPIC_EXPECTED_LEVEL, findTopic, topicQuestion } from '../../content/maths/topics/index.js';
+import { AREAS, areaName, TOPICS, TOPIC_YEARS, TOPIC_START_LEVEL, TOPIC_EXPECTED_LEVEL, findTopic, topicQuestion } from '../../content/maths/topics/index.js';
 import { getAllTopicProgress } from '../../data/progress.js';
 import { getLessonProgress, passId, subjectYearFor } from '../../data/lessons.js';
 
@@ -34,7 +34,7 @@ export function showTopics(child, { onBack, year = null, area = null, title = nu
   const wanted = year || subjectYearFor('maths', child);
   const shownYear = years.includes(wanted) ? wanted : years[years.length - 1];
   const reopen = () => showTopics(child, { onBack, year: shownYear, area, title });
-  const onlyArea = areaKeys.length ? { keys: areaKeys, name: title || (AREAS.find((a) => a.key === areaKeys[0]) || {}).name } : null;
+  const onlyArea = areaKeys.length ? { keys: areaKeys, name: (areaKeys.length === 1 && areaName(areaKeys[0], shownYear)) || title } : null;
   const body = el('div', { class: 'topics-body' }, el('p', { class: 'bar-note centre-text' }, 'Loading'));
 
   show(screen({ title: onlyArea ? onlyArea.name : 'Topic practice', onBack },
@@ -71,7 +71,7 @@ export function showTopics(child, { onBack, year = null, area = null, title = nu
         const list = topics.filter((t) => (onlyArea ? true : t.area === a.key));
         if (!list.length) return null;
         return el('div', { class: 'card' },
-          onlyArea ? null : el('h2', {}, a.name),
+          onlyArea ? null : el('h2', {}, areaName(a.key, shownYear)),
           el('div', { class: 'topic-list' }, ...list.map((t) => {
             const done = passed(t);
             return el('button', { class: `topic-row${done ? ' topic-done' : ''}`, onclick: () => startTopic(t) },

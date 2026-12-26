@@ -120,7 +120,8 @@ export const LESSON_SUBJECTS = {
     years: MATHS.TOPIC_YEARS,
     expectedLevel: MATHS.TOPIC_EXPECTED_LEVEL,
     // Only the areas that have lessons that year: Ratio and algebra is Year 6 only.
-    areas: (year) => MATHS_AREAS.filter((a) => MATHS.TOPICS.some((t) => t.year === year && a.topicAreas.includes(t.area))),
+    areas: (year) => MATHS_AREAS.filter((a) => MATHS.TOPICS.some((t) => t.year === year && a.topicAreas.includes(t.area)))
+      .map((a) => (a.topicAreas.length === 1 ? { ...a, name: MATHS.areaName(a.key, year) } : a)),
     units: (year, area) => MATHS.TOPICS.filter((t) => t.year === year && area.topicAreas.includes(t.area)).map(unitOf),
     findTopic: MATHS.findTopic,
     question: (topic, level) => MATHS.topicQuestion(topic, level),

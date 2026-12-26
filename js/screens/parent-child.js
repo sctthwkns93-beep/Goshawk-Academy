@@ -3,7 +3,7 @@
 import { el, show, screen, message } from '../ui.js';
 import { icon } from '../icons.js';
 import { isMastered } from '../engine/adaptive.js';
-import { AREAS, TOPICS, TOPIC_YEARS, TOPIC_EXPECTED_LEVEL } from '../content/maths/topics/index.js';
+import { AREAS, areaName, TOPICS, TOPIC_YEARS, TOPIC_EXPECTED_LEVEL } from '../content/maths/topics/index.js';
 import * as EN from '../content/english/topics.js';
 import { PASSAGES, readingTopicId } from '../content/english/reading.js';
 import { SPELLING_LISTS } from '../content/english/spelling-words.js';
@@ -45,7 +45,7 @@ const REPORTS = {
   maths: {
     name: 'Maths',
     years: TOPIC_YEARS,
-    areas: AREAS,
+    areas: (year) => AREAS.map((a) => ({ ...a, name: areaName(a.key, year) })),
     topics: TOPICS,
     tiles: (best) => [
       ['Quick-fire best', best.quickfire],

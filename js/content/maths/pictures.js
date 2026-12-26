@@ -385,7 +385,7 @@ export function tensAndOnes(tens, ones) {
   const top = 6;
   const cube = (x, y) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${FILL}" stroke="${LINE}" stroke-width="1.5"/>`;
   const used = tens * 24 + (ones ? 16 + 54 : 0);
-  const w = Math.max(240, used + 12);
+  const w = Math.max(360, used + 12);
   const left = (w - used) / 2;
   let body = '';
   for (let i = 0; i < tens; i += 1) for (let k = 0; k < 10; k += 1) body += cube(left + i * 24, top + k * s);
@@ -412,4 +412,142 @@ export function numberLine(from, to, { ticks = 0, arrow }) {
   const a = at(arrow).toFixed(1);
   body += `<line x1="${a}" y1="8" x2="${a}" y2="36" stroke="${FILL}" stroke-width="7" stroke-linecap="round"/><path d="M${a},54 l-13,-20 h26 z" fill="${FILL}"/>`;
   return svg(400, 118, body);
+}
+
+// Equal groups of dots, each group in its own ring, up to three groups in a row (Year 2).
+export function dotGroups(groups, each) {
+  const cols = each === 10 ? 2 : 3;
+  const perRow = each <= 5 ? each : 5;
+  const bw = Math.max(64, perRow * 18 + 16);
+  const bh = each > 5 ? 56 : 38;
+  const across = Math.min(cols, groups);
+  const w = across * (bw + 10) + 6;
+  const rows = Math.ceil(groups / cols);
+  let body = '';
+  for (let k = 0; k < groups; k += 1) {
+    const x = 6 + (k % cols) * (bw + 10);
+    const y = 6 + Math.floor(k / cols) * (bh + 10);
+    body += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="19" fill="none" stroke="${LINE}" stroke-width="2.5"/>`;
+    for (let i = 0; i < each; i += 1) {
+      const cx = x + bw / 2 + ((i % perRow) - (perRow - 1) / 2) * 18;
+      const cy = y + (each > 5 ? 19 + Math.floor(i / perRow) * 18 : bh / 2);
+      body += `<circle cx="${cx}" cy="${cy}" r="6.5" fill="${FILL}" stroke="${LINE}" stroke-width="1.5"/>`;
+    }
+  }
+  // Kept wide and low, so there is room for big number keys underneath.
+  const wide = Math.max(380, w);
+  return svg(wide, rows * (bh + 10) + 2, `<g transform="translate(${(wide - w) / 2},0)">${body}</g>`);
+}
+
+// A bar, circle or square in equal parts, with any chosen parts shaded (set: their numbers from 0).
+export function fractionShape(shape, parts, set) {
+  const fill = (i) => (set.includes(i) ? FILL : 'none');
+  if (shape === 'circle') {
+    const c = 80;
+    const r = 70;
+    let body = '';
+    for (let i = 0; i < parts; i += 1) {
+      const a = (k) => (k / parts) * 2 * Math.PI - Math.PI / 2;
+      const at = (k) => `${(c + r * Math.cos(a(k))).toFixed(1)},${(c + r * Math.sin(a(k))).toFixed(1)}`;
+      body += `<path d="M${c},${c} L${at(i)} A${r},${r} 0 0 1 ${at(i + 1)} Z" fill="${fill(i)}" stroke="${LINE}" stroke-width="3"/>`;
+    }
+    return svg(160, 160, body);
+  }
+  // A square in quarters is cut both ways; otherwise the parts are strips.
+  const [w, h] = shape === 'square' ? [140, 140] : [300, 70];
+  const cols = shape === 'square' ? (parts === 4 ? 2 : 1) : parts;
+  const rows = parts / cols;
+  let body = '';
+  for (let i = 0; i < parts; i += 1) {
+    body += `<rect x="${(4 + (i % cols) * (w / cols)).toFixed(1)}" y="${(4 + Math.floor(i / cols) * (h / rows)).toFixed(1)}" width="${(w / cols).toFixed(1)}" height="${(h / rows).toFixed(1)}" fill="${fill(i)}" stroke="${LINE}" stroke-width="3"/>`;
+  }
+  return svg(w + 8, h + 8, body);
+}
+
+// A bar in parts that are clearly NOT equal, with one shaded: it is not a half, third or quarter.
+export function unequalParts(parts, shaded) {
+  const sizes = { 2: [70, 230], 3: [50, 180, 70], 4: [40, 110, 35, 115] }[parts];
+  let x = 4;
+  let body = '';
+  sizes.forEach((s, i) => {
+    body += `<rect x="${x}" y="4" width="${s}" height="70" fill="${i === shaded ? FILL : 'none'}" stroke="${LINE}" stroke-width="3"/>`;
+    x += s;
+  });
+  return svg(308, 78, body);
+}
+
+// A pencil lying along a ruler from 0 to its length in cm (up to 15).
+export function ruler(length) {
+  const x0 = 22;
+  const s = 24;
+  const end = x0 + length * s;
+  let body = `<rect x="${x0}" y="12" width="${end - x0 - 16}" height="22" fill="${FILL}" stroke="${LINE}" stroke-width="2"/><path d="M${end - 16},12 L${end},23 L${end - 16},34 Z" fill="var(--card)" stroke="${LINE}" stroke-width="2" stroke-linejoin="round"/>`;
+  body += `<rect x="6" y="42" width="${15 * s + 32}" height="52" rx="4" fill="none" stroke="${LINE}" stroke-width="2.5"/>`;
+  for (let i = 0; i <= 15; i += 1) {
+    body += `<line x1="${x0 + i * s}" y1="42" x2="${x0 + i * s}" y2="58" stroke="${LINE}" stroke-width="2.5"/>`;
+    body += `<text x="${x0 + i * s}" y="78" text-anchor="middle" font-size="15" font-weight="600" fill="${TEXT}">${i}</text>`;
+  }
+  return svg(15 * s + 44, 100, body);
+}
+
+// A thermometer from 0 to 40, lying on its side so it fits above the number pad.
+// by: how many degrees each mark is.
+export function thermometer(value, by) {
+  const x0 = 62;
+  const s = 7.6;
+  let body = `<rect x="${x0 - 22}" y="14" width="${40 * s + 40}" height="22" rx="11" fill="none" stroke="${LINE}" stroke-width="2.5"/>`;
+  body += `<circle cx="28" cy="25" r="19" fill="#d92d3a" stroke="${LINE}" stroke-width="2.5"/><rect x="36" y="20" width="${(x0 + value * s - 36).toFixed(1)}" height="10" fill="#d92d3a"/>`;
+  for (let v = 0; v <= 40; v += by) {
+    const big = v % 10 === 0;
+    const x = (x0 + v * s).toFixed(1);
+    body += `<line x1="${x}" y1="40" x2="${x}" y2="${big ? 56 : 50}" stroke="${LINE}" stroke-width="${big ? 3 : 2}"/>`;
+    if (big) body += `<text x="${x}" y="76" text-anchor="middle" font-size="18" font-weight="600" fill="${TEXT}">${v}</text>`;
+  }
+  return svg(392, 84, body);
+}
+
+// A measuring jug filled to a mark. by: each mark; label: how often a number is written.
+export function jug(value, top, by, label) {
+  const y0 = 122;
+  const h = 104;
+  const y = (v) => (y0 - (v / top) * h).toFixed(1);
+  let body = `<rect x="70" y="${y(value)}" width="110" height="${(y0 - Number(y(value))).toFixed(1)}" fill="#5cb8ea"/>`;
+  body += `<path d="M58,10 L70,20 V${y0} H180 V10" fill="none" stroke="${LINE}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M180,34 h22 a10,10 0 0 1 10,10 v36 a10,10 0 0 1 -10,10 h-22" fill="none" stroke="${LINE}" stroke-width="4"/>`;
+  for (let v = by; v <= top; v += by) {
+    const big = v % label === 0;
+    body += `<line x1="70" y1="${y(v)}" x2="${big ? 100 : 88}" y2="${y(v)}" stroke="${LINE}" stroke-width="${big ? 3 : 2}"/>`;
+    if (big) body += `<text x="106" y="${(Number(y(v)) + 6).toFixed(1)}" font-size="17" font-weight="600" fill="${TEXT}">${v}</text>`;
+  }
+  return svg(380, 130, `<g transform="translate(55,0)">${body}</g>`); // wide and low, like the other pictures
+}
+
+// Coins (and £5 and £10 notes), drawn plainly with their value on. unit: 'p' or '£'.
+const COIN = { // radius, colour, seven sides
+  p1: [20, '#c9824f'], p2: [25, '#c9824f'], p5: [19, '#d3d7de'], p10: [25, '#d3d7de'], p20: [22, '#d3d7de', true], p50: [28, '#d3d7de', true],
+  '£1': [23, '#e3bd57'], '£2': [28, '#e3bd57'],
+};
+export function coins(list, unit) {
+  const dark = '#2b2a33';
+  let x = 6;
+  let body = '';
+  for (const v of list) {
+    const label = unit === 'p' ? `${v}p` : `£${v}`;
+    const coin = COIN[unit === 'p' ? `p${v}` : label];
+    if (!coin) {
+      body += `<rect x="${x}" y="10" width="92" height="50" rx="4" fill="${v === 5 ? '#8fc7c2' : '#e0a568'}" stroke="${dark}" stroke-width="2"/><rect x="${x + 5}" y="15" width="82" height="40" rx="2" fill="none" stroke="${dark}" stroke-width="1"/><text x="${x + 46}" y="42" text-anchor="middle" font-size="22" font-weight="600" fill="${dark}">${label}</text>`;
+      x += 100;
+      continue;
+    }
+    const [r, colour, seven] = coin;
+    const cx = x + r;
+    if (seven) {
+      const pts = [...Array(7).keys()].map((k) => { const a = (k / 7) * 2 * Math.PI - Math.PI / 2; return `${(cx + r * Math.cos(a)).toFixed(1)},${(35 + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+      body += `<polygon points="${pts}" fill="${colour}" stroke="${dark}" stroke-width="2" stroke-linejoin="round"/>`;
+    } else body += `<circle cx="${cx}" cy="35" r="${r}" fill="${colour}" stroke="${dark}" stroke-width="2"/>`;
+    if (label === '£2') body += `<circle cx="${cx}" cy="35" r="20" fill="#d3d7de" stroke="${dark}" stroke-width="1"/>`;
+    body += `<text x="${cx}" y="41" text-anchor="middle" font-size="${r < 21 ? 15 : 17}" font-weight="600" fill="${dark}">${label}</text>`;
+    x += r * 2 + 8;
+  }
+  const w = Math.max(200, x - 2);
+  return svg(w, 70, `<g transform="translate(${((w - (x - 2)) / 2).toFixed(1)},0)">${body}</g>`);
 }

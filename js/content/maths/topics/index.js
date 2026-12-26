@@ -1,6 +1,8 @@
 // All Maths topics. Areas set the order and headings on the topic screen.
 // Every topic: key (stable, part of the saved topic ID), year, area, name, make(level).
 import { NUMBER_Y2_TOPICS } from './number-y2.js';
+import { TIMES_FRACTIONS_Y2_TOPICS } from './times-fractions-y2.js';
+import { MEASURE_Y2_TOPICS } from './measure-y2.js';
 import { NUMBER_TOPICS } from './number.js';
 import { FRACTION_TOPICS } from './fractions.js';
 import { MEASURE_TOPICS } from './measure.js';
@@ -23,6 +25,11 @@ export const AREAS = [
   { key: 'ratio', name: 'Ratio and algebra' }, // Year 6 only
 ];
 
+// An area's name for a year. Year 2 has no decimals or percentages, so its area is just "Fractions"
+// (Scott, 26 Dec 2026).
+const YEAR_NAMES = { 2: { fractions: 'Fractions' } };
+export const areaName = (key, year) => (YEAR_NAMES[year] || {})[key] || (AREAS.find((a) => a.key === key) || {}).name;
+
 // Topic difficulty: start at level 3; mastered at level 5 or above (with 80% of the last 20 right).
 export const TOPIC_START_LEVEL = 3;
 export const TOPIC_EXPECTED_LEVEL = 5;
@@ -32,7 +39,7 @@ export const TOPIC_EXPECTED_LEVEL = 5;
 // When it is taken out here, take it out of HIDDEN_YEAR_GROUPS in js/config.js too.
 const HIDDEN_YEARS = [2];
 
-export const ALL_TOPICS = [...NUMBER_Y2_TOPICS, ...NUMBER_TOPICS, ...NUMBER_Y6_TOPICS, ...FRACTION_TOPICS, ...FRACTION_Y6_TOPICS, ...MEASURE_TOPICS, ...MEASURE_Y6_TOPICS, ...SHAPE_TOPICS, ...DATA_TOPICS, ...SHAPE_DATA_Y6_TOPICS, ...RATIO_Y6_TOPICS].map((t) => ({ ...t, id: `maths.${t.key}` }));
+export const ALL_TOPICS = [...NUMBER_Y2_TOPICS, ...TIMES_FRACTIONS_Y2_TOPICS, ...MEASURE_Y2_TOPICS, ...NUMBER_TOPICS, ...NUMBER_Y6_TOPICS, ...FRACTION_TOPICS, ...FRACTION_Y6_TOPICS, ...MEASURE_TOPICS, ...MEASURE_Y6_TOPICS, ...SHAPE_TOPICS, ...DATA_TOPICS, ...SHAPE_DATA_Y6_TOPICS, ...RATIO_Y6_TOPICS].map((t) => ({ ...t, id: `maths.${t.key}` }));
 export const TOPICS = ALL_TOPICS.filter((t) => !HIDDEN_YEARS.includes(t.year));
 
 export const TOPIC_YEARS = [...new Set(TOPICS.map((t) => t.year))].sort();
