@@ -148,6 +148,11 @@ export async function prepareRooms({ audio, skippable = false, cave = true }) {
     let room = ROOMS[stop.room];
     // The cave switched off by a parent: the closed lid, as in the school (js/screens/world.js).
     if (!cave) room = { ...room, props: room.props.map((q) => (q.name === 'portal' ? { ...q, name: 'portal_closed' } : q)) };
+    // The house points jar, shown half full (in the school it shows the family's own points).
+    if (room.jarAt) {
+      const { x, y, ox = 0 } = room.jarAt;
+      room = { ...room, props: [...room.props, { name: 'house_jar_5', x, y, ox, oy: -4, block: [3, 1] }] };
+    }
     if (stops.some((s) => s.show && s.room === stop.room)) {
       room = furnish(room, SHOW_DORM);
       room.npcs = room.npcs.map((n) => (n.place ? n : { ...n, stay: true, wander: SHOW_DORM.potter }));
