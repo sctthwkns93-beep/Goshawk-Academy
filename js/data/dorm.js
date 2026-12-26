@@ -32,6 +32,9 @@ export const DECOR = [
   { id: 'beanbag_red', name: 'Red beanbag', price: 100, spots: BEANBAG, props: [{ name: 'beanbag_red', x: 0, y: 0 }] },
   { id: 'beanbag_yellow', name: 'Yellow beanbag', price: 100, spots: BEANBAG, props: [{ name: 'beanbag_yellow', x: 0, y: 0 }] },
   { id: 'beanbag_teal', name: 'Teal beanbag', price: 100, spots: BEANBAG, props: [{ name: 'beanbag_teal', x: 0, y: 0 }] },
+  { id: 'telescope', name: 'Telescope', price: 200, spots: ['corner'], props: [{ name: 'telescope', x: 0, y: 0 }] },
+  { id: 'music_box', name: 'Music box', price: 200, spots: ['music'], props: [{ name: 'music_box', x: 0, y: 0 }] },
+  { id: 'plant', name: 'Potted plant', price: 50, spots: ['pet_plant'], props: [{ name: 'pot_plant_b', x: 0, y: 0 }] },
   // Pet extras.
   { id: 'scratch_post', name: 'Scratching post', price: 100, spots: ['post'], props: [{ name: 'pet_post', x: 0, y: 0 }] },
   { id: 'pet_cushion', name: 'Pet cushion', price: 100, spots: ['pet_bed'], props: [{ name: 'pet_cushion', x: 0, y: 0, oy: -2 }] },
@@ -98,8 +101,10 @@ export async function saveDorm(child, dorm) {
 }
 
 // ---------- Pets (Part E) ----------
-// Bought with stars at the Dorm shop, then named. One of each kind. The cat and dog wander; the
-// budgie lives on its perch, the fish in their tank and the guinea pig in its pen. Saved in dorm.pets: { cat: { name, arrived, colour } }.
+// Bought with stars at the Dorm shop, then named. One of each kind, but up to two cats and
+// two dogs (Scott, 26 Dec 2026: a pet keeps its colour for good, so a child can save for another). The
+// cats and dogs wander; the budgie lives on its perch, the fish in their tank and the guinea pig in its
+// pen. Saved in dorm.pets by slot: { cat: { name, arrived, colour }, cat_2: {...} }.
 export const PETS = [
   { kind: 'budgie', name: 'Budgie', price: 100, names: ['Kiwi', 'Sunny', 'Pip', 'Mango', 'Bluebell'] },
   { kind: 'guinea', name: 'Guinea pig', price: 200, names: ['Nibbles', 'Peanut', 'Clover', 'Truffle', 'Popcorn'] },
@@ -107,7 +112,13 @@ export const PETS = [
   { kind: 'fish', name: 'Fish tank', price: 200, names: ['Bubbles', 'Goldie', 'Splash', 'Finn', 'Coral'] },
   { kind: 'dog', name: 'Dog', price: 500, names: ['Biscuit', 'Buddy', 'Rolo', 'Daisy', 'Scout'] },
 ];
-export const petShopId = (kind) => `dorm_pet_${kind}`;
+// Every pet a child can have. slot: where it is saved; the first of a kind uses the kind itself.
+// after: the slot that must be filled first. title: its name on the shop tile.
+export const PET_SLOTS = PETS.flatMap((p) => [
+  { ...p, slot: p.kind, title: p.name },
+  ...(p.kind === 'cat' || p.kind === 'dog' ? [{ ...p, slot: `${p.kind}_2`, after: p.kind, title: `Second ${p.name.toLowerCase()}` }] : []),
+]);
+export const petShopId = (slot) => `dorm_pet_${slot}`;
 export const petsOf = (dorm) => (dorm && dorm.pets && typeof dorm.pets === 'object' ? dorm.pets : {});
 
 // A pet's name: 1 to 12 letters, spaces, hyphens or apostrophes. Returns the tidy name or null.
@@ -117,8 +128,8 @@ export function cleanPetName(text) {
 }
 
 // colour: one of the pet's colours (js/world/pet-colours.js).
-export function addPet(dorm, kind, name, day, colour) {
-  return { ...dorm, pets: { ...petsOf(dorm), [kind]: { name, arrived: day, ...(colour ? { colour } : {}) } } };
+export function addPet(dorm, slot, name, day, colour) {
+  return { ...dorm, pets: { ...petsOf(dorm), [slot]: { name, arrived: day, ...(colour ? { colour } : {}) } } };
 }
 
 // Where pets nap and wander in the dorm, and the npcs entries for the room (js/world/npcs.js).
@@ -130,10 +141,17 @@ export function petNpcs(room, dorm) {
   const pets = petsOf(dorm);
   const bowls = room.petPlaces && room.petPlaces.bowls;
   const out = [];
-  if (pets.cat) out.push({ kind: 'pet', species: 'cat', id: 'pet_cat', name: pets.cat.name, colour: pets.cat.colour, bowls, wander: WANDER,
-    ...(dorm.spots.pet_bed ? { spot: { x: 26.5, y: 17 }, drop: { x: 27, y: 17 } } : { spot: { x: 28, y: 15 } }) });
-  if (pets.dog) out.push({ kind: 'pet', species: 'dog', id: 'pet_dog', name: pets.dog.name, colour: pets.dog.colour, bowls, wander: WANDER,
-    spot: { x: 24, y: 14 } });
+  // Each cat and dog has its own place to nap and its own side of the bowls.
+  const homes = {
+    cat: { eatAt: { x: 27, y: 13 }, ...(dorm.spots.pet_bed ? { spot: { x: 26.5, y: 17 }, drop: { x: 27, y: 17 } } : { spot: { x: 28, y: 15 } }) },
+    cat_2: { eatAt: { x: 26, y: 13 }, spot: { x: 24, y: 17 } },
+    dog: { eatAt: { x: 28, y: 13 }, spot: { x: 24, y: 14 } },
+    dog_2: { eatAt: { x: 29, y: 13 }, spot: { x: 30, y: 14 } },
+  };
+  for (const [slot, home] of Object.entries(homes)) {
+    const pet = pets[slot];
+    if (pet) out.push({ kind: 'pet', species: slot.split('_')[0], id: `pet_${slot}`, name: pet.name, colour: pet.colour, bowls, wander: WANDER, ...home });
+  }
   const places = room.petPlaces || {};
   if (pets.budgie && places.perch) out.push({ kind: 'pet', species: 'budgie', id: 'pet_budgie', name: pets.budgie.name, colour: pets.budgie.colour, place: places.perch });
   if (pets.fish && places.tank) out.push({ kind: 'pet', species: 'fish', id: 'pet_fish', name: pets.fish.name, colour: pets.fish.colour, place: places.tank });
@@ -157,8 +175,8 @@ export function furnish(room, dorm) {
 
 // The care star: 1 star the first time each pet is looked after each day. The fixed id means it
 // can never be paid twice, even from two devices. Returns true when a star was paid now.
-export async function petCareStar(childId, kind, day) {
-  const ref = `pet:${day}:${kind}`;
+export async function petCareStar(childId, slot, day) {
+  const ref = `pet:${day}:${slot}`;
   const had = await supabase.from('star_transactions').select('ref').eq('child_id', childId).eq('ref', ref).limit(1);
   if (had.error) throw had.error;
   if (had.data.length) return false;

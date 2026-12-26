@@ -4,7 +4,7 @@
 import { el, openPopup } from '../ui.js';
 import { FISH, SUPPLIES, fishSprite, supplySprite, spriteUrl } from '../content/fishing-art.js';
 import { TREASURES, treasureSprite } from '../content/treasures.js';
-import { PETS } from '../data/dorm.js';
+import { PET_SLOTS } from '../data/dorm.js';
 import { ALBUM_STARS } from '../balance.js';
 import { loadAlbum, pageCount, payFullPages, FIRST_FISH } from '../data/album.js';
 import { petPicture } from '../world/pet-pictures.js';
@@ -32,7 +32,7 @@ function albumPages(data, images) {
     { id: 'supplies', title: 'School supplies', short: 'Supplies', how: 'They sometimes turn up on the end of your fishing line.', tab: supplySprite('ruler'),
       groups: [{ items: SUPPLIES.map((sp) => { const at = data.supplies.get(sp.id); return { id: sp.id, found: !!at, name: capital(sp.name), canvas: supplySprite(sp.id), lines: at ? [onDay(at)] : [] }; }) }] },
     { id: 'pets', title: 'Pets', how: 'Choose a pet at the paw crate in your dorm.', tab: petPicture('cat', images),
-      groups: [{ items: PETS.map((p) => { const mine = data.pets.get(p.kind); return { id: p.kind, found: !!mine, name: mine ? mine.name : p.name, canvas: petPicture(p.kind, images, mine && mine.colour), lines: mine ? [p.name, `Arrived ${onDay(mine.arrived)}`] : ['Not in your dorm yet'], known: true }; }) }] },
+      groups: [{ items: PET_SLOTS.filter((p) => !p.after || data.pets.has(p.slot)).map((p) => { const mine = data.pets.get(p.slot); return { id: p.slot, found: !!mine, name: mine ? mine.name : p.name, canvas: petPicture(p.kind, images, mine && mine.colour), lines: mine ? [p.name, `Arrived ${onDay(mine.arrived)}`] : ['Not in your dorm yet'], known: true }; }) }] },
     { id: 'treasures', title: 'Lost treasures', short: 'Treasures', how: 'Pass a lesson and look out for a sparkle somewhere in the school.', tab: treasureSprite('storybook'),
       groups: ['maths', 'english', 'science'].map((subject) => ({ subject, items: TREASURES.filter((t) => t.subject === subject).map((t) => {
         const at = data.treasures.get(t.id);

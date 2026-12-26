@@ -10,7 +10,7 @@ import { applyTheme } from '../themes.js';
 import { getOwnedItemIds } from '../data/avatar.js';
 import { cachedStars, getStarBalance, buyItem } from '../data/rewards.js';
 import { localDay } from '../data/progress.js';
-import { DECOR, SHOP_TABS, decorSpots, decorItem, decorShopId, dormOf, placeItem, saveDorm, PETS, petShopId, petsOf, cleanPetName, addPet, furnish } from '../data/dorm.js';
+import { DECOR, SHOP_TABS, decorSpots, decorItem, decorShopId, dormOf, placeItem, saveDorm, PET_SLOTS, petShopId, petsOf, cleanPetName, addPet, furnish } from '../data/dorm.js';
 import { PROPS, TILE } from '../world/sprites.js';
 import { petPicture } from '../world/pet-pictures.js';
 import { PET_COLOURS, petColour } from '../world/pet-colours.js';
@@ -48,9 +48,10 @@ function decorPicture(item, images) {
 }
 
 // Name a new pet. Resolves with the name (a suggested name if closed without one).
-function askPetName(pet, picture) {
+function askPetName(pet, picture, taken) {
   return new Promise((resolve) => {
-    const suggest = pet.names[Math.floor(Math.random() * pet.names.length)];
+    const free = pet.names.filter((n) => !taken.includes(n));
+    const suggest = free[Math.floor(Math.random() * free.length)];
     const input = el('input', { class: 'dorm-name-input', type: 'text', maxlength: 12, value: suggest, 'aria-label': 'Pet name', autocomplete: 'off' });
     const err = el('p', { class: 'dorm-note' }, 'Up to 12 letters.');
     let done = false;
@@ -92,7 +93,14 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
 
   // The colour picked for each pet so far; one that lives here keeps its own for good.
   const picked = {};
-  const colourOf = (pet) => { const home = petsOf(dorm)[pet.kind]; return petColour(pet.kind, home ? home.colour : picked[pet.kind]); };
+  // A second cat or dog starts on a colour the first one is not.
+  const colourOf = (pet) => {
+    const home = petsOf(dorm)[pet.slot];
+    if (home) return petColour(pet.kind, home.colour);
+    if (picked[pet.slot]) return petColour(pet.kind, picked[pet.slot]);
+    const first = pet.after && petColour(pet.kind, (petsOf(dorm)[pet.after] || {}).colour);
+    return PET_COLOURS[pet.kind].find((c) => c !== first);
+  };
   // 'Ginger cat', or 'Pink fish'.
   const petWords = (pet) => `${colourOf(pet).name} ${pet.kind === 'fish' ? 'fish' : pet.name.toLowerCase()}`;
   const has = (id) => Boolean(owned && owned.has(id));
@@ -139,7 +147,7 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
     let outline = null;
     if (sel.pet) {
       const kind = sel.pet.kind;
-      if (!petsOf(dorm)[kind]) shown = addPet(dorm, kind, sel.pet.name, localDay(), colourOf(sel.pet).id);
+      if (!petsOf(dorm)[sel.pet.slot]) shown = addPet(dorm, sel.pet.slot, sel.pet.name, localDay(), colourOf(sel.pet).id);
       at = PET_VIEW[kind];
     } else {
       shown = placeItem(dorm, sel.spot, sel.item.id);
@@ -157,7 +165,7 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
     world = createWorld(view, images, {
       ...still, spots: [], daylight: false, twinkle: null, outlines: outline,
       npcs: (still.npcs || []).map((n) => {
-        if (!sel.pet || n.species !== sel.pet.kind) return n;
+        if (!sel.pet || n.id !== `pet_${sel.pet.slot}`) return n;
         const enter = Boolean(joy && joy.pet && !calm);
         return n.place ? { ...n, enter } : { ...n, wander: near, ...(enter ? { enter, from: RUN_IN[n.species] } : {}) };
       }),
@@ -191,12 +199,12 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
   function leave(then) { if (working || left) return; stop(); then(); }
   const say = (text) => note.replaceChildren(message(text));
 
-  const listFor = (id) => (id === 'pets' ? PETS : DECOR.filter((d) => d.tab === id && (!d.streak || has(decorShopId(d.id))))
+  const listFor = (id) => (id === 'pets' ? PET_SLOTS.filter((p) => !p.after || petsOf(dorm)[p.after]) : DECOR.filter((d) => d.tab === id && (!d.streak || has(decorShopId(d.id))))
     .sort((a, b) => a.price - b.price));
 
   // What to try first on a tab: what is already on the wanted spot, else the first thing not owned yet.
   function firstOn(id) {
-    if (id === 'pets') return { pet: PETS.find((p) => !petsOf(dorm)[p.kind]) || PETS[0] };
+    if (id === 'pets') return { pet: listFor('pets').find((p) => !petsOf(dorm)[p.slot]) || PET_SLOTS[0] };
     const list = listFor(id).filter((d) => !wanted || d.spots.includes(wanted));
     const all = list.length ? list : listFor(id);
     const item = (wanted && all.find((d) => dorm.spots[wanted] === d.id)) || all.find((d) => !has(decorShopId(d.id))) || all[0];
@@ -219,11 +227,11 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
 
   function tile(thing) {
     const pet = tab === 'pets';
-    const id = pet ? petShopId(thing.kind) : decorShopId(thing.id);
+    const id = pet ? petShopId(thing.slot) : decorShopId(thing.id);
     const mine = has(id);
     const on = pet ? sel.pet === thing : sel.item === thing;
     let label;
-    if (pet && petsOf(dorm)[thing.kind]) label = el('span', { class: 'wd-price wd-own' }, petsOf(dorm)[thing.kind].name);
+    if (pet && petsOf(dorm)[thing.slot]) label = el('span', { class: 'wd-price wd-own' }, petsOf(dorm)[thing.slot].name);
     else if (!pet && mine && placeOf(thing.id)) label = el('span', { class: 'wd-price wd-free' }, 'In my room');
     else if (mine) label = el('span', { class: 'wd-price wd-own' }, 'Owned');
     else label = el('span', { class: `wd-price${stars < thing.price ? ' wd-dear' : ''}` }, icon('star'), String(thing.price));
@@ -231,7 +239,7 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
     if (pet) { thumb = petPicture(thing.kind, images, colourOf(thing).id); thumb.className = 'wd-thumb'; } else thumb = decorPicture(thing, images);
     return el('button', {
       class: `wd-cell${on ? ' wd-on' : ''}${thing.rare || thing.streak ? ' wd-rare' : ''}`, 'aria-pressed': String(on),
-      'aria-label': `${thing.name}${mine ? '' : `, ${thing.price} stars`}`,
+      'aria-label': `${thing.title || thing.name}${mine ? '' : `, ${thing.price} stars`}`,
       onclick: () => {
         if (working) return;
         note.replaceChildren();
@@ -244,7 +252,7 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
     },
       el('span', { class: `wd-corner ${mine ? 'wd-tick' : 'wd-lock'}` }, mine ? '✓' : '🔒'),
       thing.rare || thing.streak ? el('span', { class: 'wd-ribbon' }, thing.rare ? 'Rare' : 'Streak') : null,
-      thumb, el('span', { class: 'wd-cname' }, thing.name), label);
+      thumb, el('span', { class: 'wd-cname' }, thing.title || thing.name), label);
   }
 
   function drawGrid() {
@@ -256,7 +264,7 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
   // The badge, the name plate, the place buttons and the action button.
   function drawSide() {
     const thing = sel.pet || sel.item;
-    const home = sel.pet && petsOf(dorm)[sel.pet.kind];
+    const home = sel.pet && petsOf(dorm)[sel.pet.slot];
     const here = sel.item && dorm.spots[sel.spot] === sel.item.id;
     badge.hidden = Boolean(home || here);
     plate.textContent = home ? home.name : sel.pet ? petWords(sel.pet) : thing.name;
@@ -264,7 +272,7 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
     // A pet not home yet: its colours. A decoration that fits several places: the places.
     if (sel.pet) dots.replaceChildren(...(home ? [] : PET_COLOURS[sel.pet.kind].map((c) => el('button', {
       class: `wd-dot${c === colourOf(sel.pet) ? ' wd-on' : ''}`, style: `background:${c.dot}`, 'aria-label': c.name, 'aria-pressed': String(c === colourOf(sel.pet)),
-      onclick: () => { if (working) return; picked[sel.pet.kind] = c.id; playPop(); drawGrid(); drawSide(); look(); },
+      onclick: () => { if (working) return; picked[sel.pet.slot] = c.id; playPop(); drawGrid(); drawSide(); look(); },
     }))));
     else dots.replaceChildren(...(sel.item.spots.length > 1 ? sel.item.spots.map((s, i) => el('button', {
       class: `wd-dot ds-dot${s === sel.spot ? ' wd-on' : ''}${dorm.spots[s] && s !== sel.spot ? ' ds-full' : ''}`, 'aria-label': `Place ${i + 1}${dorm.spots[s] ? `, now ${decorItem(dorm.spots[s]).name}` : ''}`,
@@ -274,7 +282,7 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
     action.className = 'wd-btn wd-action';
     action.disabled = working;
     const set = (cls, onclick, ...what) => { action.classList.add(cls); action.onclick = onclick; action.replaceChildren(...what); };
-    const id = sel.pet ? petShopId(sel.pet.kind) : decorShopId(sel.item.id);
+    const id = sel.pet ? petShopId(sel.pet.slot) : decorShopId(sel.item.id);
     if (home) set('wd-done', () => {}, 'Lives here ✓');
     else if (!owned) set('wd-need', () => {}, failed ? 'Shop closed' : 'Opening...');
     else if (has(id)) {
@@ -301,7 +309,7 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
     const thing = sel.pet || sel.item;
     const yes = await confirmBox({ title: `Buy the ${sel.pet ? petWords(sel.pet).toLowerCase() : thing.name.toLowerCase()}?`, text: `This costs ${thing.price} stars. You have ${stars}.`, confirmLabel: 'Buy', cancelLabel: 'Not now' });
     if (!yes) return;
-    const id = sel.pet ? petShopId(sel.pet.kind) : decorShopId(sel.item.id);
+    const id = sel.pet ? petShopId(sel.pet.slot) : decorShopId(sel.item.id);
     action.disabled = true;
     const before = stars;
     try {
@@ -339,8 +347,8 @@ export function showDormShop(child, { room, images, tab = 'pets', spotId = null,
 
   async function bringHome() {
     const pet = sel.pet;
-    const name = await askPetName(pet, petPicture(pet.kind, images, colourOf(pet).id));
-    if (await keep(addPet(dorm, pet.kind, name, localDay(), colourOf(pet).id))) party = { pet: pet.kind, name };
+    const name = await askPetName(pet, petPicture(pet.kind, images, colourOf(pet).id), Object.values(petsOf(dorm)).map((p) => p.name));
+    if (await keep(addPet(dorm, pet.slot, name, localDay(), colourOf(pet).id))) party = { pet: pet.kind, name };
   }
 
   // ---------- Putting it together ----------

@@ -1,5 +1,5 @@
 // The colours each dorm pet comes in (Scott, 26 Dec 2026, app/dorm-rework.md). Chosen when it is
-// bought, in the price, and saved as dorm.pets.<kind>.colour. The first of each is the one it had
+// bought, in the price, and saved as dorm.pets.<slot>.colour. The first of each is the one it had
 // before colours, and what a pet without a saved colour gets. The school's own cat never changes.
 // dot: the button in the shop. map: the art's own colours to new ones (cat and dog, on the
 // classmates sheet). eye: a lighter eye, for coats too dark to see one. paint: letters to colours,

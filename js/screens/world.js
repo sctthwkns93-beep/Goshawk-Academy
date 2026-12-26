@@ -1095,7 +1095,7 @@ export async function showWorld(child, opts = {}) {
       close();
       if (current) current.care(pet.id, what);
       try {
-        if (await petCareStar(child.id, pet.species, localDay())) {
+        if (await petCareStar(child.id, pet.id.replace('pet_', ''), localDay())) {
           playCoins(2);
           refreshStars();
           toastStar(`+1 star for looking after ${pet.name}!`);

@@ -13,7 +13,7 @@ import { SORT_SETS } from '../content/science/sort.js';
 import { groupWords } from '../data/spelling.js';
 import { getAllTopicProgress, localDay } from '../data/progress.js';
 import { loadOverview } from './parent-overview.js';
-import { DECOR, PETS, dormOf, petsOf } from '../data/dorm.js';
+import { DECOR, PET_SLOTS, dormOf, petsOf } from '../data/dorm.js';
 import { racerSummary } from '../data/racer.js';
 import { lettersSummary } from '../data/letter-rain.js';
 import { labSummary } from '../data/lab-rush.js';
@@ -283,14 +283,14 @@ function arcadeCard({ title, summary, text, noun, none, played, practise, hint }
 function dormCard(child) {
   const dorm = dormOf(child);
   const pets = petsOf(dorm);
-  const owned = PETS.filter((p) => pets[p.kind]);
+  const owned = PET_SLOTS.filter((p) => pets[p.slot]);
   const placed = Object.values(dorm.spots).map((id) => DECOR.find((d) => d.id === id)).filter(Boolean);
   return el('section', { class: 'card' },
     el('h2', {}, icon('star'), 'Dorm and pets'),
     owned.length
       ? el('ul', { class: 'report-list' }, ...owned.map((p) => el('li', { class: 'report-topic' },
-        el('span', { class: 'report-topic-name' }, `${pets[p.kind].name} the ${p.name.toLowerCase()}`),
-        el('span', { class: 'muted' }, pets[p.kind].arrived ? `Arrived ${dayLabel(pets[p.kind].arrived).replace(/^(Today|Yesterday)$/, (w) => w.toLowerCase())}` : ''))))
+        el('span', { class: 'report-topic-name' }, `${pets[p.slot].name} the ${p.name.toLowerCase()}`),
+        el('span', { class: 'muted' }, pets[p.slot].arrived ? `Arrived ${dayLabel(pets[p.slot].arrived).replace(/^(Today|Yesterday)$/, (w) => w.toLowerCase())}` : ''))))
       : el('p', { class: 'muted' }, `${child.nickname} has no pets yet.`),
     el('h3', {}, 'Placed in the dorm'),
     placed.length

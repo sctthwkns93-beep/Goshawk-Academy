@@ -89,7 +89,7 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
     }
     const c = centre(d.from || d.spot); // from: where a new pet runs in from
     return {
-      kind: 'pet', first: Boolean(d.enter), species: d.species, id: d.id, name: d.name, sheet: petSheet(image, d.species, d.colour), spot: d.spot, drop: d.drop || d.spot,
+      kind: 'pet', first: Boolean(d.enter), species: d.species, id: d.id, name: d.name, sheet: petSheet(image, d.species, d.colour), spot: d.spot, drop: d.drop || d.spot, eatAt: d.eatAt,
       wander: (d.wander || []).filter((t) => walkable(t.x, t.y)), bowls: d.bowls || null,
       state: 'greet', timer: 0, wanders: 0, x: c.x, y: c.y, dir: 'right', path: [], wait: rand(200, 700),
       clock: 0, moving: false, hold: 0, followFor: 0, retarget: 0, hearts: 0, hop: 0, eat: 0,
@@ -224,7 +224,9 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
       if ((dx || dy) && walkable(t.x, t.y)) near.push(t);
     }
     near.sort((a, b) => Math.hypot(a.x - here.x, a.y - here.y) - Math.hypot(b.x - here.x, b.y - here.y));
-    return near[0] || null;
+    // Not where another cat or dog already is, or is on its way to, so two never stand as one.
+    const taken = list.filter((o) => o !== n && sideOnly(o) && !o.fixed).map((o) => tileOf(o.path && o.path.length ? o.path[o.path.length - 1] : o));
+    return near.find((t) => !taken.some((o) => o.x === t.x && o.y === t.y)) || near[0] || null;
   }
 
   function updatePet(n, dt, player) {
@@ -268,7 +270,7 @@ export function createNpcs(room, { image, propsImage, walkable, findPath, onPet 
     n.hold = 0; n.homing = false; n.path = [];
     if (what === 'feed' && n.bowls) {
       n.state = 'eat'; n.eat = EAT_MS;
-      goTo(n, { x: n.bowls.x + (n.species === 'dog' ? 1 : 0), y: n.bowls.y });
+      goTo(n, n.eatAt || n.bowls);
     } else {
       n.state = 'play'; n.hop = PLAY_MS; n.hearts = PLAY_MS; faceTowards(n, player);
     }
