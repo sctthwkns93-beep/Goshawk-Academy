@@ -1865,6 +1865,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
   }
 
   function stop() {
+    if (running && dig) dig.leave();
     running = false;
     observer.disconnect();
     for (const [type, fn] of listeners) canvas.removeEventListener(type, fn);

@@ -274,6 +274,13 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     coins = coins.filter((c) => !c.got);
   }
 
+  // Leaving the room: anything still on its way to the child is theirs.
+  function leave() {
+    if (over) return;
+    for (const c of coins) { if (c.note) visit.notes.push(c.note); else visit.coins += 1; }
+    coins = [];
+  }
+
   function update(dt) {
     if (play.paused()) return;
     safe = Math.max(0, safe - dt);
@@ -387,7 +394,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
   }
 
   return {
-    update, items, drawOver, swing: startSwing,
+    update, items, drawOver, leave, swing: startSwing,
     // The character flickers while it is safe after losing a heart (not on just coming in).
     hidden: () => !calm && flicker && safe > 0 && Math.floor(safe * 12) % 2 === 0,
     over: () => over,

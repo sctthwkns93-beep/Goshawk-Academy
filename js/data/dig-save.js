@@ -15,13 +15,27 @@ function writeLocal(childId, value) { try { localStorage.setItem(key(childId), J
 
 const tidy = (d) => ({ ...(d || {}), coins: Math.max(0, Math.floor(Number(d && d.coins) || 0)), relics: (d && d.relics) || {} });
 
+// Two copies made into one: what was saved, with this device's newer changes on top. Whatever a child has
+// won is never taken away by an older copy: relics, bosses, the deepest floor, and today's feather and
+// open hatch (an iPad left open since yesterday, say, while they played on another).
+const later = (a, b) => [a, b].filter(Boolean).sort().pop();
+function joinDig(saved, mine) {
+  const out = { ...saved, ...mine, relics: { ...saved.relics, ...mine.relics } };
+  if (saved.bosses || mine.bosses) out.bosses = { ...saved.bosses, ...mine.bosses };
+  if (saved.deepest || mine.deepest) {
+    out.deepest = { ...saved.deepest, ...mine.deepest };
+    for (const [era, floor] of Object.entries(saved.deepest || {})) out.deepest[era] = Math.max(floor, out.deepest[era] || 0);
+  }
+  for (const day of ['feather', 'hatch']) { const d = later(saved[day], mine[day]); if (d) out[day] = d; }
+  return out;
+}
+
 export function digOf(child) {
   const mine = readLocal(child.id);
   if (!child.dig) return tidy(mine && mine.dig);
   const saved = tidy(child.dig);
   if (!mine || !mine.waiting) return saved;
-  // Changes not sent yet. A relic is never taken away.
-  return { ...saved, ...tidy(mine.dig), relics: { ...saved.relics, ...tidy(mine.dig).relics } };
+  return joinDig(saved, tidy(mine.dig)); // changes not sent yet
 }
 
 // Change it on this device now. sendDig puts it in the database.
@@ -36,9 +50,12 @@ export function sendDig(child) {
   sending = sending.then(async () => {
     const mine = readLocal(child.id);
     if (!mine || !mine.waiting) return;
-    const dig = digOf(child);
+    // Another device may have saved since this one started: join on to what is there now.
+    const { data, error: unread } = await supabase.from('child_profiles').select('dig').eq('id', child.id).maybeSingle();
+    if (unread) return; // offline, or patch 013 not run: it stays waiting on this device
+    const dig = data && data.dig ? joinDig(tidy(data.dig), digOf(child)) : digOf(child);
     const { error } = await supabase.from('child_profiles').update({ dig }).eq('id', child.id);
-    if (error) return; // offline, or patch 013 not run: it stays waiting on this device
+    if (error) return;
     child.dig = dig;
     // Something may have changed while it was being sent.
     const now = readLocal(child.id);

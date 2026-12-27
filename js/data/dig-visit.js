@@ -12,7 +12,7 @@ export const relicsOf = (era) => LEVELS[era].relics;
 const STEPS = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] };
 const BACK = { n: 's', e: 'w', s: 'n', w: 'e' };
 
-export const HEARTS = 5;
+const HEARTS = 5;
 
 let visit = null; // { childId, era, rooms: { id: room }, hearts, most, coins }
 
@@ -40,7 +40,7 @@ export const deepestOf = (child, era) => (digOf(child).deepest || {})[era] || 0;
 const pick = (list, roll) => list[Math.floor(roll() * list.length)];
 
 // Rooms side by side, joined up: [{ x, y, doors: { n: index } }], the one climbed down into first.
-export function planFloor(count, roll = Math.random) {
+function planFloor(count, roll = Math.random) {
   const cells = [{ x: 0, y: 0, doors: {} }];
   while (cells.length < count) {
     const from = Math.floor(roll() * cells.length);
@@ -133,13 +133,14 @@ function noteFloor(child, era, floor) {
   if (Object.keys(more).length) { changeDig(child, more); sendDig(child); }
 }
 
-// The boss is beaten: the level starts again from floor 1 next time (Scott), and the hatch below opens.
+// The boss is beaten: the level starts again from floor 1 next time (Scott).
 export function pastBoss(child) {
   const { era } = visit;
   changeDig(child, { check: { ...digOf(child).check, [era]: 1 } });
   sendDig(child);
-  Object.values(visit.rooms)[0].way = { x: 7 * 16, y: 9 * 16 + 8, open: true };
 }
+// And the hatch in the boss's room opens, to go on deeper.
+export function openBelow() { Object.values(visit.rooms)[0].way = { x: 7 * 16, y: 9 * 16 + 8, open: true }; }
 
 export const visitRoom = (childId, id) => (visit && visit.childId === childId && visit.rooms[id]) || null;
 

@@ -34,7 +34,6 @@ export const DIG_PROPS = {
   dig_museum: { sheet: 'digDrawn', sx: 0, sy: 96, w: 80, h: 44, block: [5, 1] },
   dig_shop: { sheet: 'digDrawn', sx: 80, sy: 96, w: 80, h: 44, block: [5, 1] },
   dig_stairs: { sheet: 'digDrawn', sx: 160, sy: 96, w: 48, h: 32, block: [0, 0], layer: 'floor' },
-  dig_gate: { sheet: 'digDrawn', sx: 208, sy: 96, w: 32, h: 32, block: [0, 0], layer: 'wall' },
   dig_window: { sheet: 'digDrawn', sx: 240, sy: 96, w: 16, h: 20, block: [0, 0], layer: 'wall' },
   dig_house_door: { sheet: 'digDrawn', sx: 256, sy: 96, w: 16, h: 27, block: [0, 0], layer: 'wall' },
 };
@@ -93,7 +92,6 @@ function drawSheet() {
   piece(0, 96, 80, 44, drawMuseum);
   piece(80, 96, 80, 44, drawShop);
   piece(160, 96, 48, 32, drawStairs);
-  piece(208, 96, 32, 32, drawGate);
   piece(240, 96, 16, 20, drawWindow);
   piece(256, 96, 16, 27, drawHouseDoor);
   return c;
@@ -301,20 +299,6 @@ function drawStone(box) {
       .forEach(([y, sx, w, tone]) => { box(tone, x + sx, y, w, 6); box('#8b8490', x + sx, y, w, 1); box('#57515d', x + sx, y + 5, w, 1); });
     box('#3a3540', x, 31, 16, 1);
   }
-}
-
-// The boss's gate: iron bars across a dark archway, with a brass lock.
-function drawGate(box) {
-  box('#5f5966', 0, 0, 32, 32);
-  box('#8b8490', 0, 0, 32, 2);
-  box(LINE, 3, 3, 26, 29);
-  box('#17131d', 4, 4, 24, 28);
-  for (let x = 5; x < 28; x += 4) { box('#6b7280', x, 4, 2, 28); box('#a3abb8', x, 4, 1, 28); }
-  for (const y of [9, 25]) { box('#6b7280', 4, y, 24, 2); box('#a3abb8', 4, y, 24, 1); }
-  box(LINE, 11, 13, 10, 10);
-  box('#c9973a', 12, 14, 8, 8);
-  box('#f3d06b', 12, 14, 8, 1);
-  box(LINE, 15, 16, 2, 4);
 }
 
 // A lit sash window, and a front door with a knocker.

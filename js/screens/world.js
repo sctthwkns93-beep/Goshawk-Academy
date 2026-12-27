@@ -16,7 +16,7 @@ import { ROOMS } from '../world/maps/rooms.js';
 import { closePortal } from '../world/maps/atrium.js';
 import { loadDigImages } from '../world/dig.js';
 import { BOSS } from '../world/dig-boss.js';
-import { BOSS_EVERY, CHECKPOINT, WRONG_COINS, checkpointOf, deepestOf, nextFloor, pastBoss, startRun, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
+import { BOSS_EVERY, CHECKPOINT, WRONG_COINS, checkpointOf, deepestOf, nextFloor, openBelow, pastBoss, startRun, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
 import { featherFlees, featherFor, featherFound, featherSum, findFeather, hatchOpen, openHatch } from '../data/dig-feather.js';
 import { weaponOf } from '../content/dig-weapons.js';
 import { addWayHome } from '../world/maps/dig-rooms.js';
@@ -244,7 +244,7 @@ export async function showWorld(child, opts = {}) {
     enter(id, id === 'atrium' ? room.id : 'atrium');
   }
 
-  // The Time Dig: hearts and cave coins, and a small map of the maze that fills in as it is explored.
+  // The Time Dig: hearts and cave coins, and a small map of the floor that fills in as it is explored.
   const digChip = el('div', { class: 'dig-chip', hidden: true });
   const digMap = el('div', { class: 'dig-map', hidden: true });
   const bossBar = el('div', { class: 'dig-boss', hidden: true });
@@ -338,7 +338,11 @@ export async function showWorld(child, opts = {}) {
       if (what === 'coin' || what === 'hurt') showHearts();
       if (what === 'hurt') { digChip.classList.remove('is-hurt'); void digChip.offsetWidth; digChip.classList.add('is-hurt'); }
       if (what === 'bossHit') showBoss(data);
-      if (what === 'bossBeaten') setTimeout(bossWon, 2200);
+      if (what === 'bossBeaten') { // kept at once, so nothing can lose it, then shown when the smoke clears
+        const won = beatBoss(child, visitOf(child.id).era);
+        pastBoss(child);
+        setTimeout(() => bossWon(won), 2200);
+      }
       if (what === 'out') setTimeout(outOfHearts, 700);
     },
   } : null);
@@ -401,13 +405,13 @@ export async function showWorld(child, opts = {}) {
   }
 
   const BOSS_NAME = { victorians: 'the Grumpy Steam Engine' };
-  async function bossWon() {
+  async function bossWon(won) {
     const mine = visitOf(child.id);
     if (!canvas.isConnected || !mine || room.kind !== 'boss') return;
-    const stars = await beatBoss(child, mine.era);
+    const stars = await won;
     if (!canvas.isConnected) return;
     addWayHome(visitRoom(child.id, room.id));
-    pastBoss(child);
+    openBelow();
     room = forChild(visitRoom(child.id, room.id));
     restartHere();
     playTada();
