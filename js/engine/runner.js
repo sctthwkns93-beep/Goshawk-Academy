@@ -40,6 +40,7 @@ import { applyTheme } from '../themes.js';
 import { renderCharacter } from '../avatar.js';
 import { isCorrect, answerText } from './questions.js';
 import { makeInput } from './inputs.js';
+import { createWorkings } from './workings.js';
 import { playCorrect, playWrong, playFinish } from './sounds.js';
 import { createLevelTracker, expectedLevel, clampLevel } from './adaptive.js';
 import { canSpeak, speak, stopSpeaking, spokenForm } from './voice.js';
@@ -258,6 +259,8 @@ async function startActivity(config) {
       input.destroy();
     };
 
+    let work = null; // the workings paper (maths only)
+    const back = () => { if (work && work.isOpen()) work.close(); else exit(); };
     show(backTo(el('div', { class: 'screen activity' },
       el('header', { class: 'bar' },
         el('button', { class: 'icon-btn', 'aria-label': 'Stop', onclick: exit }, icon('close')),
@@ -277,7 +280,9 @@ async function startActivity(config) {
           questionCard,
           lookBox,
           input.node,
-          feedback)), exit));
+          feedback)), back));
+    // Not on timed or quick-fire questions, where the clock would run on behind it (Scott).
+    if (config.subject === 'maths' && mode !== 'quickfire' && !round && !config.secondsPerQuestion) work = createWorkings(input.node.parentNode);
     if (q.passage) restorePassageScroll();
 
     // Read the question out straight away if the parent has turned this on for the child.

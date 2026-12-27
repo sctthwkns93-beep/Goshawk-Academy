@@ -1,0 +1,49 @@
+/* Workings paper on maths questions (js/engine/workings.js). Loaded last so it wins over the
+   sizes in surface-fit.css. */
+.screen:has(.work-open) { position: relative; }
+.work-sheet { display: none; }
+#app .work-open {
+  align-self: flex-start; margin-top: auto; flex: none; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 14px 4px 10px;
+  border: 2.5px solid var(--line); border-radius: 14px; background: transparent; color: inherit; font-size: 20px; cursor: pointer;
+}
+.work-open svg { width: 26px; height: 26px; }
+.work-open:active { transform: scale(0.96); }
+
+/* Tablets and laptops: in the bottom left corner, beside the answers. */
+@media (min-width: 700px) {
+  #app .work-open { position: absolute; left: 16px; bottom: 14px; min-height: 52px; font-size: 24px; }
+}
+/* Upright tablets: a hint fills the bottom of the board, so the button sits under it. */
+@media (min-width: 700px) and (max-width: 1000px) {
+  #app .activity-body:has(.feedback-hint) > .work-open { position: static; }
+}
+/* Small phones: with a hint showing, a slimmer button leaves the keys more room. */
+@media (max-width: 600px) and (max-height: 700px) {
+  #app .activity-body:has(.feedback-hint) > .work-open { min-height: 32px; padding-top: 0; padding-bottom: 0; font-size: 17px; }
+  #app .activity-body:has(.feedback-hint) > .work-open svg { width: 20px; height: 20px; }
+}
+
+/* Paper out: the answers and hints wait behind it. */
+.is-working > .pad, #app[data-surface] .is-working.activity-body > .answer-grid, .is-working > .feedback, .is-working > .qotd-result, #app .is-working > .work-open { display: none !important; }
+.is-working > .work-sheet {
+  display: flex; flex-direction: column; flex: 1 1 0; min-height: 200px; overflow: hidden; border-radius: 8px;
+  background: #fdfbf3; color: #24407a; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.work-bar { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-bottom: 2px solid #e4a3a3; flex: none; }
+#app .work-tool { min-height: 40px; padding: 2px 16px; border: 2px solid #b9c6da; border-radius: 12px; background: #fff; color: #24407a; font-size: 20px; cursor: pointer; }
+#app .work-tool:disabled { opacity: 0.4; cursor: default; }
+.work-close { margin-left: auto; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #24407a; color: #fff; cursor: pointer; }
+.work-close svg { width: 24px; height: 24px; display: block; }
+.work-canvas {
+  --sq: 44px; flex: 1 1 0; min-height: 0; width: 100%; display: block; touch-action: none; cursor: crosshair;
+  background-image: linear-gradient(#cfdded 1.5px, transparent 1.5px), linear-gradient(90deg, #cfdded 1.5px, transparent 1.5px);
+  background-size: var(--sq) var(--sq);
+}
+@media (max-width: 600px) { .work-canvas { --sq: 34px; } }
+
+/* Once the question is answered and Next is showing, there is nothing left to work out. */
+.activity-body:has(.feedback .btn) > .work-open, .activity-body:has(.feedback-ok) > .work-open { display: none !important; }
+
+/* Question of the day: the question card is only as tall as its words, so the paper gets the rest. */
+#app .qotd-body.is-working > .question-card { flex: 0 0 auto; }

@@ -11,6 +11,7 @@ import { questionForDay as mathsQuestion } from '../../content/maths/qotd.js';
 import { questionForDay as scienceQuestion } from '../../content/science/qotd.js';
 import { questionForDay as englishQuestion } from '../../content/english/qotd.js';
 import { getQotdAnswer, saveQotdAnswer } from '../../data/qotd.js';
+import { createWorkings } from '../../engine/workings.js';
 import { newId } from './games/kit.js';
 
 const QUESTION_FOR = { maths: mathsQuestion, science: scienceQuestion, english: englishQuestion };
@@ -22,17 +23,18 @@ export function showQotd(child, { onBack, subject = 'maths' }) {
   const answers = el('div', { class: 'answer-grid qotd-answers' });
   const result = el('div', { class: 'qotd-result' });
 
-  show(screen({ title: 'Question of the day', onBack },
-    el('div', { class: 'activity-body qotd-body' },
-      el('div', { class: 'question-card', 'data-question-id': q.id },
-        el('div', { class: 'question-line' },
-          el('p', { class: `question-prompt${q.prompt.length > 40 ? ' question-long' : ''}` }, q.prompt),
-          canSpeak() ? el('button', { class: 'speak-btn', 'aria-label': 'Read aloud', onclick: () => speak(spokenForm(q.prompt)) }, icon('speaker')) : null)),
-      answers,
-      result)));
+  const body = el('div', { class: 'activity-body qotd-body' },
+    el('div', { class: 'question-card', 'data-question-id': q.id },
+      el('div', { class: 'question-line' },
+        el('p', { class: `question-prompt${q.prompt.length > 40 ? ' question-long' : ''}` }, q.prompt),
+        canSpeak() ? el('button', { class: 'speak-btn', 'aria-label': 'Read aloud', onclick: () => speak(spokenForm(q.prompt)) }, icon('speaker')) : null)),
+    answers,
+    result);
+  show(screen({ title: 'Question of the day', onBack }, body));
 
   getQotdAnswer(child.id, undefined, subject).then((done) => {
     if (done) return showDone(done, false);
+    if (subject === 'maths') createWorkings(body);
     answers.replaceChildren(...q.options.map((o) => el('button', { class: 'answer-btn answer-choice', onclick: () => pick(o) }, o)));
   });
 

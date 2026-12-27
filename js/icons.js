@@ -5,6 +5,7 @@ const PATHS = {
   users: '<circle cx="9" cy="8" r="4"/><path d="M3 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M21 21v-1a6 6 0 0 0-4-5.6"/>',
   back: '<path d="M15 6l-6 6 6 6"/>',
   book: '<path d="M3 5a2 2 0 0 1 2-2h6v18H5a2 2 0 0 1-2-2z"/><path d="M21 5a2 2 0 0 0-2-2h-6v18h6a2 2 0 0 0 2-2z"/>',
+  workings: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M13 7v5M10.5 9.5h5M8 15.5h8M8 18h8"/>',
   maths: '<path d="M4 7h6M7 4v6M14 7h6M4 17l5 0M14 15l5 5M19 15l-5 5"/>',
   flask: '<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>',
   check: '<path d="M5 12l5 5 9-10"/>',
