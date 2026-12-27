@@ -77,8 +77,8 @@ export async function askSum(images, [title, text], { a, b }) {
   return answer;
 }
 
-export function showWrong({ ask }, coins = 0) {
-  const words = coins ? `You still find ${coins} coins in the chest. What was hidden inside may turn up again deeper down.` : 'The chest has locked itself. What was inside may turn up on your next visit.';
+export function showWrong({ ask }, coins) {
+  const words = `You still find ${coins} coins in the chest. What was hidden inside may turn up again deeper down.`;
   return box('', (done) => [
     el('h2', {}, 'Not this time'),
     el('p', {}, 'The answer is:'),
@@ -89,7 +89,7 @@ export function showWrong({ ask }, coins = 0) {
 }
 
 // relic: a new one, with how many of the era's are found now. Otherwise coins (and perhaps a star).
-export function showPrize(images, { relic, found, of, stars, coins, heart, floors }) {
+export function showPrize(images, { relic, found, of, stars, coins, heart }) {
   const prizes = el('div', { class: 'dig-prizes' },
     stars ? el('span', {}, icon('star'), `+${stars}`) : null,
     coins ? el('span', {}, el('i', { class: 'dig-coin', 'aria-hidden': 'true' }), `+${coins}`) : null,
@@ -99,7 +99,7 @@ export function showPrize(images, { relic, found, of, stars, coins, heart, floor
     el('div', { class: 'dig-prize-pic' }, digPicture(images, relic ? relic.picture : 'vic_chest_open', relic ? 110 : 90)),
     relic ? el('p', { class: 'dig-prize-name' }, relic.name) : null,
     prizes,
-    relic ? el('p', {}, found === of ? floors ? `That is all ${of} relics!` : `That is all ${of} relics! Something is rattling at the gate...` : `${found} of ${of} relics found.`) : null,
+    relic ? el('p', {}, found === of ? `That is all ${of} relics!` : `${found} of ${of} relics found.`) : null,
     el('div', { class: 'row' }, button('Hooray!', () => done(true))),
   ], true);
 }
@@ -120,9 +120,4 @@ export function showBossPrize(images, { stars, name }) {
     el('p', {}, stars ? 'Its magic lets the time machine travel further back in time.' : 'Your coins are in your pocket, and the way home is open.'),
     el('div', { class: 'row' }, button('Hooray!', () => done(true))),
   ], true);
-}
-
-// A message with a choice. Returns true for yes.
-export function askYes([title, text], yes, no) {
-  return box('', (done) => [el('h2', {}, title), el('p', {}, text), el('div', { class: 'row' }, button(no, () => done(false), true), button(yes, () => done(true)))], false);
 }

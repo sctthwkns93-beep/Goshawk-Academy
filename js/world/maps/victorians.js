@@ -1,5 +1,5 @@
 // The Victorian level of the Time Dig: its room designs (see dig-rooms.js for how to read them).
-// 12 dig rooms, 4 of which are picked for each visit, and any of them may be flipped left to right.
+// 12 dig rooms, all used once before any comes up again, and any of them may be flipped left to right.
 const STREET = { floor: 'dig_cobbles', wall: 'dig_brick' };
 const SCHOOL = { floor: 'dig_pine', wall: 'dig_plaster' };
 const CELLAR = { floor: 'dig_flags', wall: 'dig_stone' };

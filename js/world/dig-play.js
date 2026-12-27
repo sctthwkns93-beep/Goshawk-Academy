@@ -343,7 +343,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     glow.addColorStop(1, 'rgba(143, 245, 230, 0)');
     ctx.fillStyle = glow;
     ctx.fillRect(x - 26, y - 26, 52, 52);
-    ctx.drawImage(image, x - w / 2, y - 22, w, h);
+    ctx.drawImage(image, x - w / 2, y - 24, w, h); // the middle of its opening is where the child stands
   }
 
   function drawCoin(c) {

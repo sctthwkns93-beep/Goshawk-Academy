@@ -5,7 +5,7 @@
 import { WEAPONS } from '../content/dig-weapons.js';
 import { MACHINE_AT, HISTORY_AT, VICTORIAN_AT } from './dig-atlas.js';
 
-const FILES = { digMachine: 'img/world/dig/machine.png', digHistory: 'img/world/dig/history.png', digVictorian: 'img/world/dig/victorian.png',
+const FILES = { digMachine: 'img/world/dig/machine.png', digHistory: 'img/world/dig/history.png', digVictorian: 'img/world/dig/victorian.png', digTrapdoor: 'img/world/dig/trapdoor.png',
   ...Object.fromEntries(WEAPONS.map((w) => [`weapon_${w.id}`, w.file])) };
 const FINE = 3; // picture pixels to one game pixel
 
@@ -21,6 +21,8 @@ export const DIG_PROPS = {
   // it blocks (room.blocked), and it is drawn before anyone standing on its deck (sort).
   // swirl: the middle of its doorway, how wide and tall that is, and where the steps begin to hide it.
   time_machine: fine('digMachine', MACHINE_AT.machine, { block: [0, 0], sort: -62, swirl: [64.2, 74.6, 14.2, 17.8, 93] }),
+  // The way down on every floor (js/world/dig-play.js), from Scott's Gemini trapdoor.
+  dig_hatch: fine('digTrapdoor', [0, 0, 102, 107], { block: [0, 0] }),
   // The way home from an era: the same doorway on its own.
   time_door: fine('digMachine', MACHINE_AT.doorway, { block: [0, 0], sort: -24, swirl: [20, 21.3, 14.2, 17.8, 39.5] }),
   hist_desk_book: fine('digHistory', HISTORY_AT.desk_book, { block: [2, 1] }),

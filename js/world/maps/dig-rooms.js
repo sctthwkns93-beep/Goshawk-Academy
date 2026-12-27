@@ -14,7 +14,7 @@ const PLAIN = 12; // rows in every room but the boss's, which is 15
 const TILE = 16;
 const tiles = (px) => Math.ceil(px / TILE);
 
-export function buildRoom({ id, name, design, doors, gate, kind, flip, middle }) {
+export function buildRoom({ id, name, design, doors, kind, flip, middle }) {
   const H = kind === 'boss' ? 15 : PLAIN;
   const grid = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => (
     x === 0 || x === W - 1 || y === 0 || y === H - 1 ? '#' : y < 3 ? 'W' : '.')));
@@ -43,10 +43,6 @@ export function buildRoom({ id, name, design, doors, gate, kind, flip, middle })
     if (piece === 'vic_chest') spots.push({ id: 'chest', x: at.x, y: foot, w: at.wide, h: 1, label: 'Open the chest', chest: true });
   }
   const blocked = [];
-  if (gate) {
-    props.push({ name: 'dig_gate', x: 6, y: 1 });
-    spots.push({ id: 'gate', x: 6, y: 1, w: 2, h: 2, label: 'Look at the gate', digGate: true });
-  }
   if (kind === 'start') {
     // The way home: the time machine's doorway in the top left corner. Its steps are walked on to.
     props.push({ name: 'time_door', x: 2, y: 1 });

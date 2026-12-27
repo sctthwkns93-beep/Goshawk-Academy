@@ -97,9 +97,3 @@ export async function beatBoss(child, era) {
   await sendDig(child);
   return DIG_STARS.boss;
 }
-// The gate has been opened: from now on the time machine can go straight to the boss.
-export const gateOpened = (child, era) => Boolean((digOf(child).gates || {})[era]);
-export function openGate(child, era) {
-  changeDig(child, { gates: { ...digOf(child).gates, [era]: localDay() } });
-  sendDig(child);
-}
