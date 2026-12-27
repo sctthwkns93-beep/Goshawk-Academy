@@ -45,6 +45,8 @@ export const SHEETS = {
   desk: 'img/world/reception-desk.png',
   // The classroom desks with their chairs, from Scott's Gemini picture (tools/bake-school-desks.py).
   schoolDesks: 'img/world/school-desks.png',
+  // The smaller plants and flowers, from Scott's Gemini pictures (tools/bake-greenery.py).
+  greenery: 'img/world/greenery.png',
   // The school locker, from Scott's Gemini picture (tools/bake-locker.py).
   locker: 'img/world/locker.png',
   // The entrance doors, floor lamp and wall lantern, from Scott's Gemini picture (tools/bake-doors-lamps.py).
@@ -349,8 +351,6 @@ let sheetH = 64;
 export const PROPS = {
   ...Object.fromEntries(Object.entries(BEHAVIOUR).map(([name, b]) => [name, { ...PROP_AT[name], ...b }])),
   ...Object.fromEntries(Object.entries(DRAWN_BEHAVIOUR).map(([name, b]) => [name, { sheet: 'custom', ...DRAWN_AT[name], ...b }])),
-  // A small hanging plant on a wall (the same picture as hang_plant).
-  hang_plant_wall: { ...PROP_AT.hang_plant, block: [0, 0], layer: 'wall' },
   // The way down to the cave. A placeholder picture for now (24 Dec 2026).
   portal: { sheet: 'portal', sx: 0, sy: 0, w: 48, h: 42, block: [3, 2] },
   // Shown instead when a parent has switched the cave off.
@@ -382,6 +382,18 @@ export const PROPS = {
   // A classroom desk with its chair tucked in, two tiles wide. It is three tiles tall, so y in a map is
   // two rows above the chair's legs.
   ...Object.fromEntries(['empty', 'book', 'apple', 'pencils'].map((d, n) => [`school_desk_${d}`, { sheet: 'schoolDesks', sx: n * 46, sy: 0, sw: 46, sh: 61, w: 26, h: 34, block: [2, 1] }])),
+  // The smaller plants and flowers, at about half their picture size.
+  plant_small: { sheet: 'greenery', sx: 0, sy: 0, sw: 30, sh: 50, w: 15, h: 25, block: [1, 1], sway: 0.6 },
+  pot_plant_a: { sheet: 'greenery', sx: 0, sy: 0, sw: 30, sh: 50, w: 15, h: 25, block: [1, 1] },
+  pot_plant_b: { sheet: 'greenery', sx: 31, sy: 0, sw: 30, sh: 64, w: 15, h: 32, block: [1, 1] },
+  pot_plant_c: { sheet: 'greenery', sx: 62, sy: 0, sw: 47, sh: 66, w: 23, h: 32, block: [1, 1] },
+  palm: { sheet: 'greenery', sx: 110, sy: 0, sw: 48, sh: 67, w: 23, h: 32, block: [1, 1], sway: 0.62 },
+  palm_small: { sheet: 'greenery', sx: 159, sy: 0, sw: 57, sh: 57, w: 27, h: 27, block: [1, 1] },
+  pot_sunflower: { sheet: 'greenery', sx: 217, sy: 0, sw: 28, sh: 37, w: 12, h: 16, block: [1, 1] },
+  pot_blue: { sheet: 'greenery', sx: 246, sy: 0, sw: 30, sh: 37, w: 13, h: 16, block: [1, 1] },
+  pot_purple: { sheet: 'greenery', sx: 277, sy: 0, sw: 32, sh: 35, w: 14, h: 16, block: [1, 1] },
+  flower_tub: { sheet: 'greenery', sx: 310, sy: 0, sw: 38, sh: 52, w: 16, h: 22, block: [1, 1] },
+  hang_plant_wall: { sheet: 'greenery', sx: 349, sy: 0, sw: 23, sh: 42, w: 10, h: 18, block: [0, 0], layer: 'wall' },
   // Broad-leaved pot plant, in place of the pack's (tools/bake-plants.py), at half its picture size.
   plant: { sheet: 'plants', sx: 0, sy: 0, sw: 34, sh: 43, w: 17, h: 22, block: [1, 1], sway: 0.62 },
   // The tall potted tree. It is three tiles tall, so y in a map is two rows above its pot.

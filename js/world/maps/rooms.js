@@ -68,7 +68,7 @@ export const SUMERSET = {
     // The arcade machine: all the Maths games in one menu (js/content/arcades.js).
     { name: 'rug_red', x: 2, y: 11 },
     { name: 'arcade_maths', x: 3, y: 9, arcade: true },
-    { name: 'pot_plant_a', x: 6, y: 10 },
+    { name: 'pot_plant_a', x: 6, y: 11 },
   ],
   // Sunlight from the two left windows, spreading across the floor, with dust floating in it.
   dust: true,

@@ -52,7 +52,7 @@ export const BATHROOM = {
     { name: 'shower', x: 3, y: 15, ox: 2 },
     { name: 'tree_pot', x: 6, y: 16, ox: 2 },
     { name: 'plant_small', x: 7, y: 13, ox: 2 },
-    { name: 'hang_plant_wall', x: 8, y: 7, ox: 3, oy: 4 },
+    { name: 'hang_plant_wall', x: 8, y: 7, ox: 3, oy: -9 },
     // The centrepiece: the big mirror, with a mat in front where the character stands to change.
     { name: 'big_mirror', x: 12, y: 6, ox: -8, oy: 4 },
     { name: 'rug_mat', x: 12, y: 10, oy: -2 },
@@ -66,7 +66,7 @@ export const BATHROOM = {
     { name: 'plant', x: 11, y: 17, ox: -7 },
     { name: 'plant', x: 14, y: 17, ox: -7 },
     // The alcove.
-    { name: 'hang_plant_wall', x: 17, y: 11, ox: 8, oy: 6 },
+    { name: 'hang_plant_wall', x: 17, y: 11, ox: 8, oy: -7 },
     // The bedroom: the bed (its stripes take the theme colour) with bedside drawers.
     { name: 'dorm_bed', x: 24, y: 2, oy: 2 },
     { name: 'dorm_nightstand', x: 26, y: 2 },
