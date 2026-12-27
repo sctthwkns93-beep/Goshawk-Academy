@@ -14,7 +14,7 @@ import { icon, rankPicture } from '../../icons.js';
 import { applyTheme } from '../../themes.js';
 import { getLessonProgress, yearSummary, lessonYears, subjectYearFor, rememberSubjectYear } from '../../data/lessons.js';
 import { getToday } from '../../data/today.js';
-import { lessonStars, RANKS } from '../../balance.js';
+import { lessonStars, feathersFor, RANKS } from '../../balance.js';
 import { startLesson } from './lesson.js';
 import { showAreaPath } from './path.js';
 
@@ -51,7 +51,7 @@ export function showLessonBoard(subject, child, { title, onBack, year = null, fr
     const today = getToday(child.id, summary);
     const open = (topicId) => startLesson(subject, child, topicId, { progress, onExit: reopen });
     body.replaceChildren(
-      rankCard(summary),
+      rankCard(summary, () => showRanks(summary)),
       todayCard(subject, summary, today, open),
       el('div', { class: 'pm-label' },
         el('span', { class: 'pm-label-main' }, 'My topics'),
@@ -82,11 +82,11 @@ function chooseYear(years, current, onPick) {
 
 // ---------- Rank card ----------
 
-function rankCard(s) {
+function rankCard(s, onOpen) {
   const next = s.nextRank;
   const into = next ? Math.min(1, s.feathers / next.feathers) : 1;
   const words = next ? `${s.feathers} of ${next.feathers} feathers to ${next.name}` : `${s.feathers} feathers. Year ${s.year} mastered!`;
-  return el('section', { class: 'pm-rank', 'aria-label': 'Your rank' },
+  return el('button', { class: 'pm-rank', 'aria-label': `Your rank: ${s.rank.name}. ${words}. Tap to see every rank`, onclick: onOpen },
     el('div', { class: 'pm-rank-badge' }, rankPicture(s.rank.id, 'pm-feather')),
     el('div', { class: 'pm-rank-main' },
       el('div', { class: 'pm-rank-top' },
@@ -95,6 +95,45 @@ function rankCard(s) {
       el('div', { class: 'pm-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(into * 100)) },
         el('div', { class: 'pm-bar-fill', style: `width:${Math.round(into * 100)}%` })),
       el('div', { class: 'pm-rank-note' }, words)));
+}
+
+// ---------- All ranks ----------
+
+// Lessons still to pass before a rank is reached, worked out the same way feathers are.
+function lessonsToGo(s, rank) {
+  let n = s.passed;
+  while (n < s.total && feathersFor(n, s.total) < rank.feathers) n += 1;
+  return n - s.passed;
+}
+
+// Tapping the rank card lists all five ranks. Ranks not reached yet are faded with a padlock
+// (Scott, 27 Dec 2026).
+function showRanks(s) {
+  let done = false;
+  const close = () => { if (done) return; done = true; forget(); overlay.remove(); };
+  const forget = openPopup(close);
+  const rows = RANKS.map((r) => {
+    const reached = s.feathers >= r.feathers;
+    const current = r.id === s.rank.id;
+    const toGo = reached ? 0 : lessonsToGo(s, r);
+    const note = current ? 'You are here'
+      : reached ? 'Reached'
+        : `${toGo} more ${toGo === 1 ? 'lesson' : 'lessons'} to go`;
+    return el('li', { class: `pm-ladder-row${current ? ' is-current' : ''}${reached ? '' : ' is-locked'}` },
+      el('span', { class: 'pm-ladder-badge' },
+        rankPicture(r.id, 'pm-ladder-pic'),
+        reached ? null : el('span', { class: 'pm-ladder-lock' }, icon('lock'))),
+      el('span', { class: 'pm-ladder-words' },
+        el('span', { class: 'pm-ladder-name' }, r.name),
+        el('span', { class: 'pm-ladder-note' }, `${r.feathers} feathers · ${note}`)));
+  });
+  const overlay = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'All ranks' },
+    el('div', { class: 'dialog pm-ladder' },
+      el('h2', {}, `Year ${s.year} ranks`),
+      el('ol', {}, ...rows),
+      el('button', { class: 'btn', onclick: close }, 'Close')));
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  document.body.append(overlay);
 }
 
 // ---------- Today's lesson ----------

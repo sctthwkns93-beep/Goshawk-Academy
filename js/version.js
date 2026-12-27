@@ -1,2 +1,2 @@
 // Written by tools/version.mjs. Do not edit by hand.
-export const VERSION = '36676daa7d29';
+export const VERSION = '425d1247bc4c';

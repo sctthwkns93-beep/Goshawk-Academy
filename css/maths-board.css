@@ -20,6 +20,7 @@
 #app[data-surface] .pm-rank {
   display: flex; align-items: center; gap: clamp(8px, 1.6dvh, 14px); padding: clamp(5px, 1dvh, 9px) clamp(10px, 1.6dvh, 14px);
   border: 2px solid var(--line); border-radius: 16px; background: rgba(255, 255, 255, 0.05);
+  width: 100%; box-sizing: border-box; font: inherit; color: inherit; text-align: left; cursor: pointer;
 }
 #app[data-surface] .pm-rank-badge {
   width: clamp(38px, 8.5dvh, 64px); height: clamp(38px, 8.5dvh, 64px); flex: none; border-radius: 50%;
@@ -165,4 +166,27 @@
   #app[data-surface] .pm-areas:has(.pm-area:nth-child(7)) { gap: 2px; }
   #app[data-surface] .pm-areas:has(.pm-area:nth-child(7)) .pm-area { min-height: 26px; padding-top: 0; padding-bottom: 0; }
   #app[data-surface] .pm-areas:has(.pm-area:nth-child(7)) .pm-area-name { line-height: 0.95; }
+}
+
+/* All ranks pop-up, opened from the rank card (27 Dec 2026). */
+.pm-ladder { max-width: 340px; text-align: center; padding: 18px; }
+.pm-ladder h2 { margin: 0 0 10px; }
+.pm-ladder ol { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.pm-ladder-row { display: flex; align-items: center; gap: 12px; padding: 6px 10px; border: 2px solid transparent; border-radius: 14px; }
+.pm-ladder-row.is-current { border-color: #f2c14e; background: rgba(242, 193, 78, 0.18); }
+.pm-ladder-badge { position: relative; flex: none; width: 56px; height: 56px; }
+.pm-ladder-pic { width: 100%; height: 100%; display: block; border-radius: 50%; object-fit: cover; }
+.pm-ladder-row.is-locked .pm-ladder-pic { opacity: 0.4; filter: grayscale(0.6); }
+.pm-ladder-lock { position: absolute; right: -4px; bottom: -4px; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #28364a; color: #fff; }
+.pm-ladder-lock svg { width: 14px; height: 14px; }
+.pm-ladder-words { display: flex; flex-direction: column; min-width: 0; }
+.pm-ladder-name { font-weight: 700; font-size: 1.15rem; }
+.pm-ladder-note { font-size: 0.9rem; opacity: 0.85; }
+.pm-ladder .btn { width: 100%; }
+@media (max-height: 700px) {
+  .pm-ladder { padding: 12px; }
+  .pm-ladder h2 { margin-bottom: 6px; font-size: 1.2rem; }
+  .pm-ladder ol { gap: 2px; margin-bottom: 8px; }
+  .pm-ladder-row { padding: 3px 8px; }
+  .pm-ladder-badge { width: 44px; height: 44px; }
 }
