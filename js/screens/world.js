@@ -16,7 +16,7 @@ import { ROOMS } from '../world/maps/rooms.js';
 import { closePortal } from '../world/maps/atrium.js';
 import { loadDigImages } from '../world/dig.js';
 import { BOSS } from '../world/dig-boss.js';
-import { startVisit, visitRoom, visitOf, endVisit, relicsOf, allRelics, bossRoom } from '../data/dig-visit.js';
+import { BOSS_EVERY, CHECKPOINT, WRONG_COINS, checkpointOf, deepestOf, nextFloor, pastBoss, startRun, usesFloors, startVisit, visitRoom, visitOf, endVisit, relicsOf, allRelics, bossRoom } from '../data/dig-visit.js';
 import { featherClue, featherFor, featherFound, findFeather, hatchOpen, openHatch } from '../data/dig-feather.js';
 import { weaponOf } from '../content/dig-weapons.js';
 import { addWayHome } from '../world/maps/dig-rooms.js';
@@ -282,7 +282,15 @@ export async function showWorld(child, opts = {}) {
     }
     visit.rooms[room.id].seen = true;
     showHearts();
-    digMap.innerHTML = mazeMap(visit.rooms, room.id);
+    drawDigMap(visit);
+    if (!visit.floors || busyWith === visit.floor) return;
+    busyWith = visit.floor; // said once, on coming down to this floor
+    const words = visit.checkpoint ? DIG_WORDS.checkpoint : visit.floor === 1 && deepestOf(child, visit.era) <= 1 ? DIG_WORDS.firstRun : null;
+    if (words) setTimeout(() => { if (canvas.isConnected && room.era) { playTwinkle(); popup(...words); } }, 600);
+  }
+  let busyWith = 0; // the floor whose message has been shown
+  function drawDigMap(visit) {
+    digMap.innerHTML = `${visit.floors ? `<b class="dig-floor">${DIG_WORDS.floor(visit.floor)}</b>` : ''}${mazeMap(visit.rooms, room.id)}`;
   }
   // The combat button (Scott, 27 Dec 2026): touch moves the character, this swings. It answers as the
   // finger goes down, and works while another finger is steering. The space bar does the same.
@@ -308,9 +316,12 @@ export async function showWorld(child, opts = {}) {
     const visit = visitOf(child.id);
     if (!visit || busy) return;
     const box = el('div', { class: 'dig-map-big', html: mazeMap(visit.rooms, room.id) });
-    popup('Your map', 'New rooms are added as you find them.', box,
+    const home = visit.floors ? el('button', { class: 'btn btn-ghost', onclick: () => { close(); playTwinkle(); enter('history', 'era'); } }, DIG_WORDS.goHome) : null;
+    const close = popup(visit.floors ? DIG_WORDS.floor(visit.floor) : 'Your map', visit.floors ? `Find the way down. The boss is on floor ${Math.ceil(visit.floor / BOSS_EVERY) * BOSS_EVERY}.` : 'New rooms are added as you find them.', box,
       visit.notes.length ? el('div', { class: 'dig-notes' }, el('b', {}, 'Your fact notes'), ...visit.notes.map((n) => el('p', { 'data-audio-id': `${n.ask.id}.note` }, n.ask.note))) : null);
-    box.closest('.dialog').querySelector('.row .btn').textContent = 'Close';
+    const row = box.closest('.dialog').querySelector('.row');
+    row.querySelector('.btn').textContent = 'Close';
+    if (home) row.prepend(home);
   }
   // What the action tells us (js/world/dig-play.js), with its sounds.
   const digPlay = () => (room.era && visitOf(child.id) ? {
@@ -318,6 +329,8 @@ export async function showWorld(child, opts = {}) {
     weapon: weaponOf(digOf(child)),
     paused: () => busy || Boolean(document.querySelector('.overlay, .wm-overlay, .school-map')),
     on(what, data) {
+      if (what === 'way') { playTwinkle(); drawDigMap(visitOf(child.id)); return; }
+      if (what === 'down') { goDown(); return; }
       if (what === 'note') { playPage(); visitOf(child.id).notes.push(data); showNote(images, data); return; }
       const sound = { swing: playFlap, knock: playClack, break: playShuffle, hit: playPop, beaten: playPlop, coin: () => playCoins(1), hurt: playGloop,
         bossWarn: () => playBlips(4), bossCharge: playRumble, bossCrash: playShuffle, bossHit: playPop, bossClang: playClack, bossThrow: playFlap, bossLand: playPlop, bossBeaten: playShuffle }[what];
@@ -329,16 +342,25 @@ export async function showWorld(child, opts = {}) {
       if (what === 'out') setTimeout(outOfHearts, 700);
     },
   } : null);
+  function goDown() {
+    const id = nextFloor(child);
+    if (!id) return;
+    playRumble();
+    enter(id, room.id);
+  }
   // The last heart: a tenth of the coins are lost and the child wakes up in the Old History Room.
   function outOfHearts() {
     if (!canvas.isConnected || !visitOf(child.id)) return;
-    const retry = room.kind === 'boss';
+    const { floors, floor, era } = visitOf(child.id);
+    const retry = room.kind === 'boss' && !floors;
+    const from = checkpointOf(child, era);
+    const reached = floors ? ` You reached floor ${floor}. Your deepest is floor ${deepestOf(child, era)}.${from > 1 ? ` You can start again from floor ${from}.` : ''}` : '';
     const lost = endVisit(child);
     const left = coinsOf(child);
     enter('history', 'era');
     setTimeout(() => {
       if (!canvas.isConnected) return;
-      popup(DIG_WORDS.out[0], `${DIG_WORDS.out[1]} ${lost ? `You dropped ${lost} ${lost === 1 ? 'coin' : 'coins'} on the way and have ${left} left.` : 'You kept all your coins.'}${retry ? ` ${DIG_WORDS.bossAgain}` : ''}`);
+      popup(DIG_WORDS.out[0], `${DIG_WORDS.out[1]} ${lost ? `You dropped ${lost} ${lost === 1 ? 'coin' : 'coins'} on the way and have ${left} left.` : 'You kept all your coins.'}${reached}${retry ? ` ${DIG_WORDS.bossAgain}` : ''}`);
     }, 900);
   }
 
@@ -387,11 +409,13 @@ export async function showWorld(child, opts = {}) {
     const stars = await beatBoss(child, mine.era);
     if (!canvas.isConnected) return;
     addWayHome(visitRoom(child.id, room.id));
+    if (mine.floors) pastBoss(child);
     room = forChild(visitRoom(child.id, room.id));
     restartHere();
     playTada();
     if (current) { const at = current.position(); current.burst({ x: at.x - 1, y: at.y - 2, w: 3 }); }
     await showBossPrize(images, { stars, name: BOSS_NAME[mine.era] });
+    if (mine.floors && canvas.isConnected) popup(...DIG_WORDS.below);
   }
 
   // A relic chest: one history question. Right opens it; wrong locks it for the rest of the visit.
@@ -402,13 +426,18 @@ export async function showWorld(child, opts = {}) {
     playPop();
     const answer = await askChest(images, chest);
     if (answer === 'later' || !canvas.isConnected) return;
+    const { floors } = visitOf(child.id);
     if (answer === 'wrong') {
       chest.state = 'locked';
       playClack();
-      await showWrong(chest);
+      if (floors) { changeDig(child, { coins: coinsOf(child) + WRONG_COINS }); sendDig(child); showHearts(); }
+      await showWrong(chest, floors ? WRONG_COINS : 0);
       return;
     }
     chest.state = 'open';
+    // On the floors a right answer gives a heart back.
+    const heart = floors && visitOf(child.id).hearts < visitOf(child.id).most;
+    if (heart) visitOf(child.id).hearts += 1;
     const prop = room.props.find((p) => p.name === 'vic_chest');
     if (prop) prop.name = 'vic_chest_open';
     if (chest.fresh) {
@@ -416,7 +445,7 @@ export async function showWorld(child, opts = {}) {
       keepRelic(child, chest.relic.id).then(() => { if (canvas.isConnected) refreshStars(); });
       restartHere();
       playTada();
-      await showPrize(images, { relic: chest.relic, stars: DIG_STARS.relic, found: relics.filter((r) => hasRelic(child, r.id)).length, of: relics.length });
+      await showPrize(images, { relic: chest.relic, stars: DIG_STARS.relic, found: relics.filter((r) => hasRelic(child, r.id)).length, of: relics.length, heart, floors });
       return;
     }
     changeDig(child, { coins: coinsOf(child) + AGAIN_COINS });
@@ -425,7 +454,7 @@ export async function showWorld(child, opts = {}) {
     if (!canvas.isConnected) return;
     restartHere();
     playTada();
-    await showPrize(images, { stars, coins: AGAIN_COINS });
+    await showPrize(images, { stars, coins: AGAIN_COINS, heart, floors });
   }
   // Every few seconds in an era: a warning when the daily time is nearly up, and home when it is, or
   // when quiet hours begin (once any question has been answered).
@@ -756,19 +785,24 @@ export async function showWorld(child, opts = {}) {
   function openTimeMachine() {
     playTwinkle();
     let close = () => {};
-    const go = (era, toBoss = false) => {
+    const floors = usesFloors(child);
+    const go = (era, toBoss = false, floor = 1) => {
       close();
       // The time limit and quiet hours, as for any game.
       const at = room.entries.era;
       guardPlay(child, () => {
         if (!canvas.isConnected) { again({ room: 'history', entry: at }); return; }
         playRumble();
-        enter(startVisit(child, era.id, { toBoss }), room.id);
+        busyWith = 0;
+        enter(floors ? startRun(child, era.id, floor) : startVisit(child, era.id, { toBoss }), room.id);
       }, { onBack: () => again({ room: 'history', entry: at }) });
     };
     const list = el('ol', { class: 'era-list' }, ...ERAS.map((e, i) => el('li', { class: `era${e.open ? '' : ' is-locked'}` },
-      el('span', { class: 'era-words' }, el('b', {}, e.name), el('small', {}, e.ago)),
-      e.open ? el('span', { class: 'era-go' },
+      el('span', { class: 'era-words' }, el('b', {}, e.name), el('small', {}, floors && deepestOf(child, e.id) ? `Deepest: floor ${deepestOf(child, e.id)}` : e.ago)),
+      e.open && floors ? el('span', { class: 'era-go' },
+        checkpointOf(child, e.id) > 1 ? el('button', { class: 'btn btn-small btn-ghost', 'aria-label': `${e.name}, from floor 1`, onclick: () => go(e) }, 'Floor 1') : null,
+        el('button', { class: 'btn btn-small', 'aria-label': `${e.name}, from floor ${checkpointOf(child, e.id)}`, onclick: () => go(e, false, checkpointOf(child, e.id)) }, checkpointOf(child, e.id) > 1 ? `Floor ${CHECKPOINT}` : DIG_WORDS.go))
+      : e.open ? el('span', { class: 'era-go' },
         gateOpened(child, e.id) ? el('button', { class: 'btn btn-small btn-ghost', 'aria-label': `Straight to the boss of the ${e.name}`, onclick: () => go(e, true) }, 'Boss') : null,
         el('button', { class: 'btn btn-small', 'aria-label': `Go to the ${e.name}`, onclick: () => go(e) }, DIG_WORDS.go))
         // The era after the last boss beaten is next to be opened.

@@ -1,6 +1,7 @@
 // Turns a room design of the Time Dig into a map the engine can draw. Every room is 14 x 12 tiles, so
 // it fits on one screen, with doors two tiles wide in the middle of any side.
 // A boss's room has no doors: it is won or lost, and then the way home appears (beaten).
+// middle: the child climbs down into the middle of the room, not in through a door.
 // Grid key and props are the same as in atrium.js. A design is { look, wall: [...], things: [...] }:
 //   look: { floor, wall } from js/world/dig.js.
 //   wall: [name, x] pieces hanging on the back wall (x 1 to 5 or 8 to 12; the middle is for a door).
@@ -13,7 +14,7 @@ const PLAIN = 12; // rows in every room but the boss's, which is 15
 const TILE = 16;
 const tiles = (px) => Math.ceil(px / TILE);
 
-export function buildRoom({ id, name, design, doors, gate, kind, flip }) {
+export function buildRoom({ id, name, design, doors, gate, kind, flip, middle }) {
   const H = kind === 'boss' ? 15 : PLAIN;
   const grid = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => (
     x === 0 || x === W - 1 || y === 0 || y === H - 1 ? '#' : y < 3 ? 'W' : '.')));
@@ -66,7 +67,7 @@ export function buildRoom({ id, name, design, doors, gate, kind, flip }) {
   return {
     id, name, dig: true, era: true, open: openFloor, floor: design.look.floor, wall: design.look.wall, shadows: true,
     grid: grid.map((row) => row.join('')), props, spots, blocked, entries,
-    start: kind === 'boss' ? { x: 6, y: 12, dir: 'up' } : { x: 3, y: 6, dir: 'down' },
+    start: kind === 'boss' ? { x: 6, y: 12, dir: 'up' } : middle ? { x: 6, y: 6, dir: 'down' } : { x: 3, y: 6, dir: 'down' },
   };
 }
 

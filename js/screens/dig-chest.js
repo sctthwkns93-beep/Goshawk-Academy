@@ -58,8 +58,8 @@ export async function askChest(images, { ask }) {
   return picked === right ? 'right' : 'wrong';
 }
 
-export function showWrong({ ask }) {
-  const words = 'The chest has locked itself. What was inside may turn up on your next visit.';
+export function showWrong({ ask }, coins = 0) {
+  const words = coins ? `You still find ${coins} coins in the chest. What was hidden inside may turn up again deeper down.` : 'The chest has locked itself. What was inside may turn up on your next visit.';
   return box('', (done) => [
     el('h2', {}, 'Not this time'),
     el('p', {}, 'The answer is:'),
@@ -70,16 +70,17 @@ export function showWrong({ ask }) {
 }
 
 // relic: a new one, with how many of the era's are found now. Otherwise coins (and perhaps a star).
-export function showPrize(images, { relic, found, of, stars, coins }) {
+export function showPrize(images, { relic, found, of, stars, coins, heart, floors }) {
   const prizes = el('div', { class: 'dig-prizes' },
     stars ? el('span', {}, icon('star'), `+${stars}`) : null,
-    coins ? el('span', {}, el('i', { class: 'dig-coin', 'aria-hidden': 'true' }), `+${coins}`) : null);
+    coins ? el('span', {}, el('i', { class: 'dig-coin', 'aria-hidden': 'true' }), `+${coins}`) : null,
+    heart ? el('span', {}, el('i', { class: 'dig-heart', 'aria-hidden': 'true' }), '+1 heart') : null);
   return box('dig-prize', (done) => [
     el('h2', {}, relic ? 'You found a relic!' : 'Well remembered!'),
     el('div', { class: 'dig-prize-pic' }, digPicture(images, relic ? relic.picture : 'vic_chest_open', relic ? 110 : 90)),
     relic ? el('p', { class: 'dig-prize-name' }, relic.name) : null,
     prizes,
-    relic ? el('p', {}, found === of ? `That is all ${of} relics! Something is rattling at the gate...` : `${found} of ${of} relics found.`) : null,
+    relic ? el('p', {}, found === of ? floors ? `That is all ${of} relics!` : `That is all ${of} relics! Something is rattling at the gate...` : `${found} of ${of} relics found.`) : null,
     el('div', { class: 'row' }, button('Hooray!', () => done(true))),
   ], true);
 }

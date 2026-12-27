@@ -8,6 +8,8 @@
 // paused(), on(what, data) }.
 // What is broken and who is beaten is kept on the room's own props (gone) and room.foes, so it stays
 // that way for the rest of the visit.
+// room.way: the way down to the next floor, { x, y, open }. It is hidden under a thing or carried by an
+// enemy (way: true on either) until that is broken or beaten; then standing on it goes down.
 
 import { createBoss } from './dig-boss.js';
 
@@ -46,6 +48,8 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
   let coins = [];
   let smoke = [];
   let over = false;
+  let ready = false; // the way down works once the child has been clear of it
+  let leaving = false;
   let flicker = false; // safe because a heart was lost, not from just coming in
 
   const boss = room.boss ? createBoss({ ctx, W, walker, fits, picture, calm, play, puff: (...a) => puff(...a), drop: (...a) => drop(...a), hurt: (...a) => hurt(...a), state: room.boss }) : null;
@@ -100,6 +104,32 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     if (swing.boss && boss.aim(ARM + 12)) boss.hit(power);
   }
 
+  // The way down appears on the nearest open floor that the child can reach.
+  function openWay(x, y) {
+    const from = { x: tileOf(walker.x), y: tileOf(walker.y) };
+    let best = null;
+    for (let ty = 4; ty < H - 2; ty++) {
+      for (let tx = 2; tx < W - 2; tx++) {
+        const d = Math.hypot(middle(tx) - x, middle(ty) - y);
+        if ((!best || d < best.d) && walkable(tx, ty) && ((tx === from.x && ty === from.y) || findPath(from, { x: tx, y: ty }))) best = { x: middle(tx), y: middle(ty), d };
+      }
+    }
+    if (!best) best = { x: middle(6), y: middle(7) };
+    Object.assign(room.way, { x: best.x, y: best.y, open: true });
+    ready = false;
+    puff(best.x, best.y, 14);
+    play.on('way');
+  }
+  function stepDown() {
+    if (!room.way || !room.way.open || leaving || over) return;
+    const d = Math.hypot(walker.x - room.way.x, walker.y - room.way.y);
+    if (d > 13) ready = true;
+    if (!ready || d > 8) return;
+    leaving = true;
+    walker.path = [];
+    play.on('down');
+  }
+
   function hitThing(p) {
     p.src.left -= power;
     p.shake = 0.25;
@@ -115,6 +145,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     // A fact note was hidden inside (js/data/dig-visit.js).
     if (p.src.note) { coins.push({ note: p.src.note, x, y, vx: 0, vy: 0, z: 0, vz: 115, t: -0.35 }); delete p.src.note; }
     play.on('break', p.name);
+    if (p.src.way) { p.src.hole = true; openWay(x, y - 4); }
   }
 
   function hitFoe(foe, d) {
@@ -127,8 +158,9 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     if (foe.hp > 0) { play.on('hit', foe.kind); return; }
     foes.splice(foes.indexOf(foe), 1);
     puff(foe.x, foe.y - 4, 12);
-    drop(foe.x, foe.y, between(FOES[foe.kind].coins));
+    drop(foe.x, foe.y, between(FOES[foe.kind].coins) + (room.bonus || 0));
     play.on('beaten', foe.kind);
+    if (foe.way) openWay(foe.x, foe.y);
   }
 
   // ---------- Enemies ----------
@@ -167,7 +199,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     const dy = next.y - f.y;
     const d = Math.hypot(dx, dy);
     if (Math.abs(dx) > 2) f.left = dx < 0;
-    const step = kind.speed * dt * (kind.hop ? 0.5 + Math.abs(Math.sin(f.clock * 7)) : 1);
+    const step = kind.speed * (f.quick || 1) * dt * (kind.hop ? 0.5 + Math.abs(Math.sin(f.clock * 7)) : 1);
     if (d <= step) { f.x = next.x; f.y = next.y; f.path.shift(); } else { f.x += (dx / d) * step; f.y += (dy / d) * step; }
     // Two enemies do not stand in the same place.
     for (const o of foes) {
@@ -252,6 +284,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     }
     for (const f of [...foes]) moveFoe(f, dt);
     touchFoes();
+    stepDown();
     if (boss) boss.update(dt, safe <= 0 && !over);
     for (const p of things) p.shake = Math.max(0, p.shake - dt);
     moveCoins(dt);
@@ -301,6 +334,18 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     ctx.restore();
   }
 
+  // The open hatch, flat on the floor, with a glow so it is easy to spot.
+  function drawWay() {
+    const { image, w, h } = picture('dig_hatch');
+    const { x, y } = room.way;
+    const glow = ctx.createRadialGradient(x, y, 4, x, y, 26);
+    glow.addColorStop(0, `rgba(143, 245, 230, ${calm ? 0.4 : 0.35 + 0.2 * Math.sin(performance.now() / 350)})`);
+    glow.addColorStop(1, 'rgba(143, 245, 230, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - 26, y - 26, 52, 52);
+    ctx.drawImage(image, x - w / 2, y - 22, w, h);
+  }
+
   function drawCoin(c) {
     if (c.note) {
       const { image, w, h } = picture('vic_scroll');
@@ -319,11 +364,12 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
   function items() {
     const out = foes.map((f) => ({ y: f.y + 8, draw: () => drawFoe(f) }));
     for (const p of placed) {
-      if (!p.gone || !BREAKABLES[p.name]) continue;
+      if (!p.gone || !BREAKABLES[p.name] || p.src.hole) continue;
       const { image, w, h } = picture(BREAKABLES[p.name].broken);
       // Flat on the floor, so anyone can walk over it.
       out.push({ y: p.sortY - TILE, draw: () => ctx.drawImage(image, Math.round(p.px + p.def.w / 2 - w / 2), Math.round(p.py + p.def.h - h), w, h) });
     }
+    if (room.way && room.way.open) out.push({ y: -1, draw: drawWay });
     if (boss) out.push(...boss.items());
     for (const c of coins) out.push({ y: c.y + 8, draw: () => drawCoin(c) });
     if (swing) out.push({ y: walker.y + 8 + (walker.dir === 'up' ? -0.5 : 0.5), draw: drawWeapon });
@@ -345,6 +391,6 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     // The character flickers while it is safe after losing a heart (not on just coming in).
     hidden: () => !calm && flicker && safe > 0 && Math.floor(safe * 12) % 2 === 0,
     over: () => over,
-    debug: () => ({ boss: boss && boss.debug(), foes: foes.map((f) => ({ kind: f.kind, x: f.x, y: f.y, hp: f.hp })), things: things.filter((p) => !p.gone).map((p) => ({ name: p.name, x: p.px + p.def.w / 2, y: p.py + p.def.h / 2, tile: p.tiles[0], note: Boolean(p.src.note) })), coins: coins.length, hearts: visit.hearts, purse: visit.coins }),
+    debug: () => ({ way: room.way && { ...room.way }, boss: boss && boss.debug(), foes: foes.map((f) => ({ kind: f.kind, x: f.x, y: f.y, hp: f.hp, way: Boolean(f.way) })), things: things.filter((p) => !p.gone).map((p) => ({ name: p.name, x: p.px + p.def.w / 2, y: p.py + p.def.h / 2, tile: p.tiles[0], note: Boolean(p.src.note), way: Boolean(p.src.way) })), coins: coins.length, hearts: visit.hearts, purse: visit.coins }),
   };
 }

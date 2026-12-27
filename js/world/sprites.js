@@ -358,6 +358,8 @@ export const PROPS = {
   // The way down to the cave: a brass and wood hatch children walk on to (27 Dec 2026). The raised
   // lid is drawn again on its own, in front of anyone behind it, and blocks the way so nobody is lost behind it.
   portal: { sheet: 'portal', sx: 0, sy: 0, sw: 192, sh: 216, w: 64, h: 72, block: [0, 0] },
+  // The same open hatch, half the size: the way down on every floor of the Time Dig (dig-play.js).
+  dig_hatch: { sheet: 'portal', sx: 0, sy: 0, sw: 192, sh: 216, w: 32, h: 36, block: [0, 0] },
   portal_lid: { sheet: 'portal', sx: 192, sy: 0, sw: 192, sh: 216, w: 64, h: 72, block: [3, 2], blockX: 1, lift: 2, sort: -44 },
   // Shown instead when a parent has switched the cave off.
   portal_closed: { sheet: 'portalClosed', sx: 0, sy: 0, sw: 192, sh: 147, w: 64, h: 49, block: [0, 0] },
