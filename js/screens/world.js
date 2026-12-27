@@ -347,7 +347,7 @@ export async function showWorld(child, opts = {}) {
     findFeather(child);
     playTwinkle();
     restartHere();
-    const pic = el('div', { class: 'dig-prize-pic' }, digPicture(images, 'gold_feather', 100));
+    const pic = el('div', { class: 'dig-prize-pic' }, digPicture(images, 'gold_feather', 102));
     popup(...DIG_WORDS.feather, pic);
   }
   function tryHatch() {

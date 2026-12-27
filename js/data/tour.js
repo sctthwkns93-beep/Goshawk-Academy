@@ -110,9 +110,8 @@ export const STOPS = [
   { id: 'notice', room: 'atrium', caption: 'tour.notice', seconds: 8, sound: 'sparkle', sparkle: 'notice', glow: 'notice',
     focus: { x: 8, y: 5 },
     path: [{ at: 0, x: 13, y: 5 }, { at: 2.5, x: 9, y: 6 }] },
-  // The way down to the Time Dig. Left out when a parent has switched it off. No recording yet: the old
-  // one (tour.portal.mp3) says "coming soon", so it is not used. Add audio/tour/tour.portal_open.mp3.
-  { id: 'portal', room: 'atrium', caption: 'tour.portal_open', seconds: 5.5, sound: 'rumble', sparkle: 'portal', cave: true,
+  // The way down to the Time Dig. Left out when a parent has switched it off.
+  { id: 'portal', room: 'atrium', caption: 'tour.portal_open', seconds: 6, sound: 'rumble', sparkle: 'portal', cave: true,
     focus: { x: 10, y: 22.5 },
     path: [{ at: 0, x: 9, y: 6 }, { at: 2, x: 10.5, y: 21 }] },
   { id: 'maths', room: 'sumerset', title: 'Maths', caption: 'tour.maths', seconds: 5.5, sound: 'chalk',

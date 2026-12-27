@@ -52,6 +52,8 @@ export const SHEETS = {
   locker: 'img/world/locker.png',
   // The entrance doors, floor lamp and wall lantern, from Scott's Gemini picture (tools/bake-doors-lamps.py).
   doorsLamps: 'img/world/doors-lamps.png',
+  // The golden feather, from Scott's Gemini picture (tools/bake-weapon.py, with the word whole).
+  goldFeather: 'img/world/gold-feather.png',
 };
 
 // Floors: a block of tiles on the room sheet, repeated across the room.
@@ -298,8 +300,6 @@ const DRAWN_BEHAVIOUR = {
   music_box: { block: [2, 1] },
   gold_coin: { block: [0, 0], layer: 'floor' },
   cheese_string: { block: [0, 0], layer: 'floor' },
-  // The golden feather that opens the hatch (js/data/dig-feather.js). sort: behind whatever hides it.
-  gold_feather: { block: [0, 0], sort: -1 },
   treasure_glow: { block: [0, 0], layer: 'floor', light: { x: 10, y: 10, r: 16 } },
   museum_star_l: { block: [0, 0] },
   plate_0: { block: [0, 0] },
@@ -367,6 +367,8 @@ export const PROPS = {
   // The house points jar, by how full it is, from Scott's picture (tools/bake-jar.py).
   ...Object.fromEntries(Array.from({ length: 11 }, (_, n) => [`house_jar_${n}`, { sheet: 'jar', sx: n * 120, sy: 0, sw: 120, sh: 200, w: 30, h: 50, block: [2, 1] }])),
   // The hall's foyer rug, from Scott's goshawk rug picture (tools/bake-rug.py).
+  // The golden feather that opens the hatch (js/data/dig-feather.js). sort: behind whatever hides it.
+  gold_feather: { sheet: 'goldFeather', sx: 0, sy: 0, sw: 95, sh: 102, w: 15, h: 16, block: [0, 0], sort: -1 },
   rug_hall: { sheet: 'rug', sx: 0, sy: 0, sw: 240, sh: 144, w: 60, h: 36, block: [0, 0], layer: 'floor' },
   // The hall pond, the same size as the pack's.
   pond: { sheet: 'pond', sx: 0, sy: 0, w: 224, h: 96, block: [14, 6], layer: 'floor' },

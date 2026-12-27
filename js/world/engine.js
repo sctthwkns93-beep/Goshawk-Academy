@@ -1639,7 +1639,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       ctx.scale(i % 2 ? -1 : 1, 1);
       ctx.shadowColor = '#ffe07a';
       ctx.shadowBlur = calm ? 6 : 8 + 5 * Math.sin(now / 400);
-      ctx.drawImage(images.custom, f.sx, f.sy, f.w, f.h, -7, -10, 14, 21);
+      ctx.drawImage(fineSprite(images, f, pixel * 1.3), -10, -10, 19.5, 20.8);
       ctx.restore();
     });
     if (calm) return;
