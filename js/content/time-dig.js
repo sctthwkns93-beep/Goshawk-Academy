@@ -14,8 +14,11 @@ export const DIG_WORDS = {
   go: 'Go',
   locked: 'Locked',
   gate: ['A locked gate', 'Something is huffing and puffing behind the bars. Find all 5 relics to open the gate.'],
-  chest: ['A relic chest', 'It is shut tight. A history question will open it.'],
+  gateReady: ['The gate is rattling!', 'You have found all 5 relics. Something big is waking up behind the bars, but it is not ready for you yet.'],
+  chestEmpty: ['An empty chest', 'You have already opened this one.'],
+  chestLocked: ['A locked chest', 'It will not open again on this visit.'],
   out: ['Out of puff!', 'You are safe and sound, back in the Old History Room.'],
+  timeUp: 'The time machine has brought you home.',
   museum: ['The museum', 'The relics you find will go on show here.'],
   shop: ['The shop', 'Tools and gear will be sold here for the coins you find on your digs.'],
 };

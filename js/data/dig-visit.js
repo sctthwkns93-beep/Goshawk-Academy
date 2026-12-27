@@ -2,9 +2,12 @@
 // app/time-dig-levels.md). It lasts until the child goes to an era again or closes the app.
 import { VICTORIANS } from '../world/maps/victorians.js';
 import { buildRoom } from '../world/maps/dig-rooms.js';
-import { FOES } from '../world/dig-play.js';
+import { FOES, BREAKABLES } from '../world/dig-play.js';
+import { VICTORIAN_RELICS } from '../content/dig-victorians.js';
+import { changeDig, coinsOf, hasRelic, sendDig } from './dig-save.js';
 
-const LEVELS = { victorians: VICTORIANS };
+const LEVELS = { victorians: { ...VICTORIANS, relics: VICTORIAN_RELICS } };
+export const relicsOf = (era) => LEVELS[era].relics;
 const ROOM_COUNT = 7; // the start, 4 dig rooms and 2 with a relic chest; the boss's room is behind the gate
 const LOOP_CHANCE = 0.35; // how often two rooms side by side that are not yet joined get a door as well
 
@@ -14,7 +17,6 @@ const BACK = { n: 's', e: 'w', s: 'n', w: 'e' };
 export const HEARTS = 5;
 
 let visit = null; // { childId, era, rooms: { id: room }, hearts, most, coins }
-const purse = new Map(); // each child's cave coins. Kept only while the app is open until step 4 saves them.
 
 function shuffled(list, roll) {
   const out = [...list];
@@ -60,7 +62,7 @@ export function planMaze(roll = Math.random) {
 }
 
 // A new visit. Returns the id of its first room.
-export function startVisit(childId, era, roll = Math.random) {
+export function startVisit(child, era, roll = Math.random) {
   const level = LEVELS[era];
   const stamp = Date.now().toString(36);
   const id = (i) => `dig-${stamp}-${i}`;
@@ -78,20 +80,34 @@ export function startVisit(childId, era, roll = Math.random) {
     const places = shuffled(r.open, roll);
     r.foes = kinds.map((kind, i) => ({ kind, x: places[i].x * 16 + 8, y: places[i].y * 16 + 8, hp: FOES[kind].hits }));
   }
-  visit = { childId, era, rooms, hearts: HEARTS, most: HEARTS, get coins() { return purseOf(childId); }, set coins(n) { purse.set(childId, Math.max(0, n)); } };
+  // Each chest holds a relic not found yet (never more than two a visit) and asks one of its four
+  // questions. The note that answers it is hidden in something to break, in a dig room. Once every
+  // relic is found, the chests ask about any of them and hold coins instead.
+  const all = Object.values(rooms);
+  const missing = shuffled(level.relics.filter((r) => !hasRelic(child, r.id)), roll);
+  const any = shuffled(level.relics, roll);
+  const digRooms = shuffled(all.filter((r) => r.kind === 'dig'), roll);
+  all.filter((r) => r.kind === 'chest').forEach((r, i) => {
+    const relic = missing[i] || any[i];
+    const ask = relic.asks[Math.floor(roll() * relic.asks.length)];
+    r.chest = { relic, ask, fresh: Boolean(missing[i]), state: 'shut' };
+    const hides = shuffled(digRooms[i].props.filter((p) => BREAKABLES[p.name]), roll)[0];
+    hides.note = { relic, ask };
+  });
+  visit = { childId: child.id, era, rooms, notes: [], hearts: HEARTS, most: HEARTS, get coins() { return coinsOf(child); }, set coins(n) { changeDig(child, { coins: Math.max(0, n) }); } };
   return id(0);
 }
 
 export const visitRoom = (childId, id) => (visit && visit.childId === childId && visit.rooms[id]) || null;
 
-export const purseOf = (childId) => purse.get(childId) || 0;
 // The visit going on (hearts, coins and every room), or null.
 export const visitOf = (childId) => (visit && visit.childId === childId ? visit : null);
 
 // Out of hearts: a tenth of the coins are lost (rounded down) and the visit is over. Returns how many.
-export function endVisit(childId) {
-  const lost = Math.floor(purseOf(childId) / 10);
-  purse.set(childId, purseOf(childId) - lost);
+export function endVisit(child) {
+  const lost = Math.floor(coinsOf(child) / 10);
+  changeDig(child, { coins: coinsOf(child) - lost });
+  sendDig(child);
   visit = null;
   return lost;
 }

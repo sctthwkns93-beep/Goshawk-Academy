@@ -1,0 +1,89 @@
+// The Time Dig's pop-ups: a fact note, a relic chest's history question, and what was inside
+// (project doc app/time-dig-levels.md, step 4). Each returns a promise.
+import { el, openPopup } from '../ui.js';
+import { icon } from '../icons.js';
+import { canSpeak, speak } from '../engine/voice.js';
+import { PROPS } from '../world/sprites.js';
+
+// A piece of the dig's artwork as its own picture. tall: its height on the screen.
+export function digPicture(images, name, tall) {
+  const d = PROPS[name];
+  const c = el('canvas', { class: 'dig-picture', 'aria-hidden': 'true' });
+  c.width = d.sw;
+  c.height = d.sh;
+  c.style.height = `${tall}px`;
+  c.getContext('2d').drawImage(images[d.sheet], d.sx, d.sy, d.sw, d.sh, 0, 0, d.sw, d.sh);
+  return c;
+}
+
+const readAloud = (id, text) => (canSpeak() ? el('button', { class: 'speak-btn', 'aria-label': 'Read aloud', 'data-audio-id': id, onclick: () => speak(text) }, icon('speaker')) : null);
+
+// A pop-up. build(done) returns what goes in it; done(value) closes it. shut: the value when the
+// device's back button closes it.
+function box(className, build, shut) {
+  return new Promise((resolve) => {
+    let over = false;
+    const done = (value) => { if (over) return; over = true; forget(); overlay.remove(); resolve(value); };
+    const forget = openPopup(() => done(shut));
+    const overlay = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true' }, el('div', { class: `dialog dig-dialog ${className}` }, ...build(done)));
+    document.body.append(overlay);
+  });
+}
+const button = (label, onclick, ghost) => el('button', { class: `btn${ghost ? ' btn-ghost' : ''}`, onclick }, label);
+
+export function showNote(images, { relic, ask }) {
+  return box('dig-note', (done) => [
+    el('h2', {}, 'You found a fact note!'),
+    el('div', { class: 'dig-note-paper' }, digPicture(images, relic.picture, 58), el('p', { 'data-audio-id': `${ask.id}.note` }, ask.note)),
+    el('p', { class: 'dig-small' }, 'Remember it: it may open a relic chest.'),
+    el('div', { class: 'row' }, readAloud(`${ask.id}.note`, ask.note), button('Got it', () => done(true))),
+  ], true);
+}
+
+// Returns 'right', 'wrong', or 'later' (closed without answering: the chest can be tried again).
+export async function askChest(images, { ask }) {
+  const [right] = ask.answers;
+  const choices = [...ask.answers];
+  for (let i = choices.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [choices[i], choices[j]] = [choices[j], choices[i]]; }
+  const picked = await box('dig-ask', (done) => [
+    el('div', { class: 'dig-ask-top' }, digPicture(images, 'vic_chest', 54), el('h2', {}, 'A history question')),
+    el('p', { class: 'dig-question', 'data-audio-id': ask.id }, ask.ask),
+    el('div', { class: 'dig-answers' }, ...choices.map((a) => el('button', { class: 'btn dig-answer', onclick: () => done(a) }, a))),
+    el('p', { class: 'dig-small' }, 'You only get one try. Look for a fact note first if you are not sure.'),
+    el('div', { class: 'row' }, readAloud(ask.id, `${ask.ask} ${choices.join(' ')}`), button('Not yet', () => done(null), true)),
+  ], null);
+  if (!picked) return 'later';
+  return picked === right ? 'right' : 'wrong';
+}
+
+export function showWrong({ ask }) {
+  const words = 'The chest has locked itself. What was inside may turn up on your next visit.';
+  return box('', (done) => [
+    el('h2', {}, 'Not this time'),
+    el('p', {}, 'The answer is:'),
+    el('p', { class: 'dig-right-answer' }, ask.answers[0]),
+    el('p', {}, words),
+    el('div', { class: 'row' }, readAloud('dig.wrong', `The answer is: ${ask.answers[0]} ${words}`), button('OK', () => done(true))),
+  ], true);
+}
+
+// relic: a new one, with how many of the era's are found now. Otherwise coins (and perhaps a star).
+export function showPrize(images, { relic, found, of, stars, coins }) {
+  const prizes = el('div', { class: 'dig-prizes' },
+    stars ? el('span', {}, icon('star'), `+${stars}`) : null,
+    coins ? el('span', {}, el('i', { class: 'dig-coin', 'aria-hidden': 'true' }), `+${coins}`) : null);
+  return box('dig-prize', (done) => [
+    el('h2', {}, relic ? 'You found a relic!' : 'Well remembered!'),
+    el('div', { class: 'dig-prize-pic' }, digPicture(images, relic ? relic.picture : 'vic_chest_open', relic ? 110 : 90)),
+    relic ? el('p', { class: 'dig-prize-name' }, relic.name) : null,
+    prizes,
+    relic ? el('p', {}, found === of ? `That is all ${of} relics! Something is rattling at the gate...` : `${found} of ${of} relics found.`) : null,
+    el('div', { class: 'row' }, button('Hooray!', () => done(true))),
+  ], true);
+}
+
+// The era's relics in a row, with a shadow for each one still to find.
+export function relicRow(images, relics, has) {
+  return el('div', { class: 'dig-relics' }, ...relics.map((r) => el('div', { class: `dig-relic${has(r.id) ? '' : ' is-missing'}` },
+    digPicture(images, r.picture, 54), el('small', {}, has(r.id) ? r.name : '?'))));
+}

@@ -1480,3 +1480,45 @@ button.star-chip { cursor: pointer; }
 .dig-map svg { display: block; width: auto; height: auto; max-width: min(150px, 34vw); max-height: 130px; }
 .dig-map-big { display: grid; place-items: center; padding: 12px; margin: 8px 0 12px; border-radius: 14px; background: #3a324c; }
 .dig-map-big svg { width: min(100%, 340px); height: auto; max-height: 46vh; }
+
+/* The combat button, bottom right for the thumb. */
+.dig-swing { position: absolute; right: max(18px, calc(env(safe-area-inset-right) + 6px)); bottom: calc(env(safe-area-inset-bottom) + 20px); width: 92px; height: 92px; padding: 12px; border-radius: 50%; border: 4px solid #1d1b2a; background: radial-gradient(circle at 35% 28%, #ffb09a, #ff7a59 60%, #e05f3f); box-shadow: 0 5px 0 #1d1b2a; touch-action: none; cursor: pointer; }
+.dig-swing[hidden] { display: none; }
+.dig-swing svg { width: 100%; height: 100%; pointer-events: none; }
+.dig-swing:active { transform: translateY(4px); box-shadow: 0 1px 0 #1d1b2a; }
+@media (max-height: 480px) { .dig-swing { width: 80px; height: 80px; bottom: calc(env(safe-area-inset-bottom) + 12px); } }
+
+/* Fact notes, relic chests and prizes (js/screens/dig-chest.js). */
+.dig-dialog { text-align: center; }
+.dig-dialog .row { justify-content: center; align-items: center; }
+.dig-picture { width: auto; image-rendering: pixelated; }
+.dig-small { font-size: 0.88rem; opacity: 0.85; }
+.dig-note-paper { display: flex; align-items: center; gap: 14px; padding: 16px; margin: 10px 0; border-radius: 12px; border: 3px solid #b98d4f; background: #f8e9c3; color: #3a2a16; font-size: 1.1rem; font-weight: 600; text-align: left; }
+.dig-note-paper p { margin: 0; }
+.dig-ask-top { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.dig-ask-top h2 { margin: 0; }
+.dig-question { font-size: 1.2rem; font-weight: 700; }
+.dig-answers { display: grid; gap: 10px; margin: 12px 0; }
+.dig-answer { width: 100%; min-height: 54px; white-space: normal; background: #2f3f9e; color: #fff; }
+.dig-right-answer { font-size: 1.15rem; font-weight: 800; padding: 10px 14px; border-radius: 12px; border: 3px solid #4cb86b; }
+.dig-prize-pic { display: grid; place-items: center; margin: 6px auto; width: 170px; height: 140px; background: radial-gradient(closest-side, #ffe9a8, transparent); }
+.dig-prize-name { font-size: 1.25rem; font-weight: 800; margin: 0; }
+.dig-prizes { display: flex; justify-content: center; gap: 18px; font-size: 1.2rem; font-weight: 800; }
+.dig-prizes span { display: inline-flex; align-items: center; gap: 6px; }
+.dig-prizes svg { width: 26px; height: 26px; color: #f5a623; fill: #ffd23f; }
+.dig-coins i, .dig-coin { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff0b0, #ffc94d 55%, #d9962b); border: 2px solid #1d1b2a; }
+.dig-relics { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 12px 0; }
+.dig-relic { display: grid; justify-items: center; align-content: end; gap: 4px; width: 84px; text-align: center; font-weight: 700; }
+.dig-relic.is-missing canvas { filter: brightness(0); opacity: 0.25; }
+.dig-notes { text-align: left; margin: 0 0 10px; }
+.dig-notes p { margin: 6px 0; padding: 8px 12px; border-radius: 10px; background: #f8e9c3; color: #3a2a16; }
+@media (max-height: 480px) {
+  .dig-dialog { width: min(640px, calc(100vw - 40px)); max-width: none; padding: 12px 20px; }
+  .dig-dialog h2, .dig-dialog p { margin: 4px 0; }
+  .dig-dialog h2 { font-size: 1.15rem; }
+  .dig-ask .dig-ask-top canvas { height: 36px !important; }
+  .dig-answers { grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+  .dig-answer { min-height: 64px; padding: 4px 10px; font-size: 1rem; line-height: 1.2; }
+  .dig-prize-pic { height: 84px; }
+  .dig-prize-pic canvas { height: 76px !important; }
+}

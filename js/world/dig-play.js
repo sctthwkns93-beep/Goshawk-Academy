@@ -1,7 +1,8 @@
 // The action in the Time Dig: breaking things, fighting, coins and hearts (project doc
 // app/time-dig-levels.md, step 3). The engine makes one for a room it is given `play` for, and calls
-// update, items, drawOver and tap. Tap a thing or an enemy once: the character walks over and keeps
-// swinging the feather duster until it is done, or until the child taps somewhere else.
+// update, items and drawOver. Children move by touch as everywhere else, and swing the feather duster
+// with a button (Scott, 27 Dec 2026): swing(). It helps a little with aiming: it turns to an enemy or a
+// thing close by, the one in front first.
 //
 // play (from js/screens/world.js): { visit: { hearts, coins }, paused(), on(what, data) }.
 // What is broken and who is beaten is kept on the room's own props (gone) and room.foes, so it stays
@@ -9,8 +10,10 @@
 
 const TILE = 16;
 const HIT_AT = 0.14; // seconds into a swing when it lands
-const SWING = 0.42; // a whole swing
-const REACH = 21; // how near an enemy must be, in pixels
+const SWING = 0.34; // a whole swing
+const REACH = 27; // how near an enemy must be, in pixels
+const ARM = 15; // and how near the edge of a thing to break
+const WIDE = 1.35; // how far to each side a swing lands, in radians
 const TOUCH = 10; // an enemy this near takes a heart
 const SAFE = 1.6; // seconds of safety after losing a heart, and on coming into a room
 
@@ -34,9 +37,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
   const { visit } = play;
   const foes = room.foes || [];
   for (const f of foes) Object.assign(f, { rest: 0.8 + Math.random(), stun: 0, kx: 0, ky: 0, flash: 0, path: [], think: 0, clock: Math.random() * 6 });
-  let target = null; // { prop } or { foe }
-  let replan = 0;
-  let swing = null; // { t, done, dx, dy }
+  let swing = null; // { t, done, a: which way, prop: the thing aimed at }
   let safe = SAFE;
   let coins = [];
   let smoke = [];
@@ -49,97 +50,76 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
   for (const p of things) { p.shake = 0; if (p.src.left === undefined) p.src.left = BREAKABLES[p.name].hits; }
   const boxOf = (p) => ({ x: p.px, y: p.py, w: p.def.w, h: p.def.h });
 
-  // ---------- Tapping ----------
-  function tap(x, y) {
-    if (over) return false;
-    // An enemy first, with room to spare for small fingers and because it is moving.
-    const foe = foes.map((f) => ({ f, d: Math.hypot(x - f.x, y - (f.y - 6)) })).filter((o) => o.d < 17).sort((a, b) => a.d - b.d)[0];
-    if (foe) { target = { foe: foe.f }; replan = 0; return true; }
-    const hit = things.filter((p) => !p.gone).filter((p) => { const b = boxOf(p); return x >= b.x - 2 && x < b.x + b.w + 2 && y >= b.y - 2 && y < b.y + b.h + 2; })
-      .sort((a, b) => b.sortY - a.sortY)[0];
-    if (hit) { target = { prop: hit }; replan = 0; return true; }
-    target = null;
-    return false;
-  }
+  // ---------- Swinging ----------
+  const FACING = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
+  const turn = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
-  // The nearest floor tile beside a thing, and the way there.
-  function wayTo(p) {
-    const from = { x: tileOf(walker.x), y: tileOf(walker.y) };
-    let best = null;
-    for (const [tx, ty] of p.tiles) {
-      for (const [dx, dy] of [[0, 1], [-1, 0], [1, 0], [0, -1]]) {
-        const to = { x: tx + dx, y: ty + dy };
-        if (!walkable(to.x, to.y)) continue;
-        const path = findPath(from, to);
-        if (path && (!best || path.length < best.length)) best = path;
-      }
+  function startSwing() {
+    if (swing || over || play.paused()) return;
+    const ahead = FACING[walker.dir];
+    // Close things and enemies, with the way to each. Enemies come before things, and whatever is in
+    // front comes before anything at the side or behind.
+    const near = [];
+    for (const f of foes) {
+      const d = Math.hypot(f.x - walker.x, f.y - walker.y);
+      if (d <= REACH) near.push({ a: Math.atan2(f.y - walker.y, f.x - walker.x), d });
     }
-    return best;
-  }
-  const beside = (p) => p.tiles.some(([tx, ty]) => Math.abs(tileOf(walker.x) - tx) + Math.abs(tileOf(walker.y) - ty) === 1);
-  const walk = (path) => { walker.path = path.map((t) => ({ x: middle(t.x), y: middle(t.y) })); };
-
-  function chase(dt) {
-    if (!target || swing) return;
-    replan -= dt;
-    if (target.prop) {
-      const p = target.prop;
-      if (p.gone) { target = null; return; }
-      if (!walker.path.length && beside(p)) { startSwing(p.px + p.def.w / 2, p.py + p.def.h - 8); return; }
-      if (walker.path.length || replan > 0) return;
-      replan = 0.3;
-      const path = wayTo(p);
-      if (path && path.length) walk(path); else if (!path) target = null;
-      return;
+    for (const p of things) {
+      if (p.gone) continue;
+      const b = boxOf(p);
+      const dx = Math.max(b.x - walker.x, 0, walker.x - (b.x + b.w));
+      const dy = Math.max(b.y - walker.y, 0, walker.y - (b.y + b.h));
+      const d = Math.hypot(dx, dy);
+      if (d <= ARM) near.push({ a: Math.atan2(b.y + b.h / 2 - walker.y, b.x + b.w / 2 - walker.x), d: d + 40, prop: p });
     }
-    const f = target.foe;
-    if (!foes.includes(f)) { target = null; return; }
-    if (Math.hypot(f.x - walker.x, f.y - walker.y) <= REACH) { walker.path = []; startSwing(f.x, f.y); return; }
-    if (replan > 0) return;
-    replan = 0.18;
-    const path = findPath({ x: tileOf(walker.x), y: tileOf(walker.y) }, { x: tileOf(f.x), y: tileOf(f.y) });
-    if (path && path.length > 1) walk(path.slice(0, -1));
-    else if (path) walker.path = [{ x: f.x, y: f.y }].filter((q) => fits(q.x, q.y));
-  }
-
-  function startSwing(x, y) {
-    const dx = x - walker.x;
-    const dy = y - walker.y;
+    for (const n of near) if (turn(n.a, ahead) > 1.1) n.d += 30;
+    near.sort((a, b) => a.d - b.d);
+    const aim = near[0] || { a: ahead };
+    const dx = Math.cos(aim.a);
+    const dy = Math.sin(aim.a);
     walker.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
-    swing = { t: 0, done: false, a: Math.atan2(dy, dx), at: target };
+    swing = { t: 0, done: false, a: aim.a, prop: aim.prop || null };
     play.on('swing');
   }
 
+  // Every enemy in the way of the swing is hit, and the thing it was aimed at.
   function land() {
-    const { prop, foe } = swing.at;
-    if (prop && !prop.gone) {
-      prop.src.left -= 1;
-      prop.shake = 0.25;
-      puff(prop.px + prop.def.w / 2, prop.py + prop.def.h / 2, 3);
-      if (prop.src.left > 0) { play.on('knock'); return; }
-      prop.gone = true;
-      prop.src.gone = true;
-      clearTiles(prop.tiles);
-      puff(prop.px + prop.def.w / 2, prop.py + prop.def.h / 2, 7);
-      drop(prop.px + prop.def.w / 2, prop.py + prop.def.h - 4, between(BREAKABLES[prop.name].coins));
-      play.on('break', prop.name);
-      target = null;
-    } else if (foe && foes.includes(foe)) {
-      const d = Math.hypot(foe.x - walker.x, foe.y - walker.y) || 1;
-      if (d > REACH + 8) return; // it got away
-      foe.hp -= 1;
-      foe.flash = 0.18;
-      foe.stun = 0.55;
-      foe.path = [];
-      foe.kx = ((foe.x - walker.x) / d) * 95;
-      foe.ky = ((foe.y - walker.y) / d) * 95;
-      if (foe.hp > 0) { play.on('hit', foe.kind); return; }
-      foes.splice(foes.indexOf(foe), 1);
-      puff(foe.x, foe.y - 4, 12);
-      drop(foe.x, foe.y, between(FOES[foe.kind].coins));
-      play.on('beaten', foe.kind);
-      target = null;
+    for (const f of [...foes]) {
+      const d = Math.hypot(f.x - walker.x, f.y - walker.y) || 1;
+      if (d <= REACH + 4 && turn(Math.atan2(f.y - walker.y, f.x - walker.x), swing.a) <= WIDE) hitFoe(f, d);
     }
+    if (swing.prop && !swing.prop.gone) hitThing(swing.prop);
+  }
+
+  function hitThing(p) {
+    p.src.left -= 1;
+    p.shake = 0.25;
+    puff(p.px + p.def.w / 2, p.py + p.def.h / 2, 3);
+    if (p.src.left > 0) { play.on('knock'); return; }
+    p.gone = true;
+    p.src.gone = true;
+    clearTiles(p.tiles);
+    const x = p.px + p.def.w / 2;
+    const y = p.py + p.def.h - 4;
+    puff(x, y - 6, 7);
+    drop(x, y, between(BREAKABLES[p.name].coins));
+    // A fact note was hidden inside (js/data/dig-visit.js).
+    if (p.src.note) { coins.push({ note: p.src.note, x, y, vx: 0, vy: 0, z: 0, vz: 115, t: -0.35 }); delete p.src.note; }
+    play.on('break', p.name);
+  }
+
+  function hitFoe(foe, d) {
+    foe.hp -= 1;
+    foe.flash = 0.18;
+    foe.stun = 0.55;
+    foe.path = [];
+    foe.kx = ((foe.x - walker.x) / d) * 95;
+    foe.ky = ((foe.y - walker.y) / d) * 95;
+    if (foe.hp > 0) { play.on('hit', foe.kind); return; }
+    foes.splice(foes.indexOf(foe), 1);
+    puff(foe.x, foe.y - 4, 12);
+    drop(foe.x, foe.y, between(FOES[foe.kind].coins));
+    play.on('beaten', foe.kind);
   }
 
   // ---------- Enemies ----------
@@ -213,7 +193,6 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     play.on('hurt');
     if (visit.hearts > 0) return;
     over = true;
-    target = null;
     walker.path = [];
     puff(walker.x, walker.y, 10);
     play.on('out');
@@ -243,7 +222,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
       // Then they fly to the child.
       const d = Math.hypot(walker.x - c.x, walker.y - c.y);
       const step = (60 + (c.t - 0.65) * 420) * dt;
-      if (d <= step + 5) { c.got = true; visit.coins += 1; play.on('coin'); } else { c.x += ((walker.x - c.x) / d) * step; c.y += ((walker.y - c.y) / d) * step; }
+      if (d <= step + 5) { c.got = true; if (c.note) play.on('note', c.note); else { visit.coins += 1; play.on('coin'); } } else { c.x += ((walker.x - c.x) / d) * step; c.y += ((walker.y - c.y) / d) * step; }
     }
     coins = coins.filter((c) => !c.got);
   }
@@ -256,7 +235,6 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
       if (!swing.done && swing.t >= HIT_AT) { swing.done = true; land(); }
       if (swing.t >= SWING) swing = null;
     }
-    if (!over) chase(dt);
     for (const f of [...foes]) moveFoe(f, dt);
     touchFoes();
     for (const p of things) p.shake = Math.max(0, p.shake - dt);
@@ -310,6 +288,11 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
   }
 
   function drawCoin(c) {
+    if (c.note) {
+      const { image, w, h } = picture('vic_scroll');
+      ctx.drawImage(image, Math.round(c.x - w / 2), Math.round(c.y - c.z - h + 4), w, h);
+      return;
+    }
     const x = Math.round(c.x);
     const y = Math.round(c.y - c.z + 4);
     const w = calm ? 5 : [5, 3, 1, 3][Math.floor(c.t * 10) % 4];
@@ -327,10 +310,6 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
       // Flat on the floor, so anyone can walk over it.
       out.push({ y: p.sortY - TILE, draw: () => ctx.drawImage(image, Math.round(p.px + p.def.w / 2 - w / 2), Math.round(p.py + p.def.h - h), w, h) });
     }
-    if (target) {
-      const at = target.foe ? { x: target.foe.x, y: target.foe.y + 6, r: 11 } : { x: target.prop.px + target.prop.def.w / 2, y: target.prop.py + target.prop.def.h - 2, r: target.prop.def.w / 2 + 2 };
-      out.push({ y: -1, draw: () => { ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(at.x, at.y, at.r, at.r * 0.42, 0, 0, Math.PI * 2); ctx.stroke(); } });
-    }
     for (const c of coins) out.push({ y: c.y + 8, draw: () => drawCoin(c) });
     if (swing) out.push({ y: walker.y + 8 + (walker.dir === 'up' ? -0.5 : 0.5), draw: drawDuster });
     return out;
@@ -346,12 +325,10 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
   }
 
   return {
-    update, items, drawOver, tap,
-    cancel() { target = null; },
+    update, items, drawOver, swing: startSwing,
     // The character flickers while it is safe after losing a heart (not on just coming in).
     hidden: () => !calm && flicker && safe > 0 && Math.floor(safe * 12) % 2 === 0,
-    busy: () => Boolean(target || swing),
     over: () => over,
-    debug: () => ({ foes: foes.map((f) => ({ kind: f.kind, x: f.x, y: f.y, hp: f.hp })), things: things.filter((p) => !p.gone).map((p) => ({ name: p.name, x: p.px + p.def.w / 2, y: p.py + p.def.h / 2 })), coins: coins.length, hearts: visit.hearts, purse: visit.coins }),
+    debug: () => ({ foes: foes.map((f) => ({ kind: f.kind, x: f.x, y: f.y, hp: f.hp })), things: things.filter((p) => !p.gone).map((p) => ({ name: p.name, x: p.px + p.def.w / 2, y: p.py + p.def.h / 2, tile: p.tiles[0], note: Boolean(p.src.note) })), coins: coins.length, hearts: visit.hearts, purse: visit.coins }),
   };
 }

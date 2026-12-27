@@ -43,7 +43,7 @@ export const HISTORY = {
     { id: 'to_hall', x: 9, y: 14, w: 3, h: 1, label: 'Back up to the hall', tag: 'Hall', colour: 'hall', go: 'atrium' },
     // step: it opens when a child walks up to the doorway.
     { id: 'time_machine', x: 10, y: 7, w: 1, h: 3, label: 'Use the time machine', step: { x: 168, y: 126, rx: 9, ry: 9 }, timeMachine: true },
-    { id: 'dig_museum', x: 1, y: 3, w: 5, h: 1, label: 'Look at the museum', tag: 'Museum', colour: 'trophy', digSoon: 'museum' },
+    { id: 'dig_museum', x: 1, y: 3, w: 5, h: 1, label: 'Look at the museum', tag: 'Museum', colour: 'trophy', museumDig: true },
     { id: 'dig_shop', x: 15, y: 3, w: 5, h: 1, label: 'Look at the shop', tag: 'Shop', colour: 'arcade', digSoon: 'shop' },
   ],
   start: { x: 10, y: 12, dir: 'up' },

@@ -15,7 +15,11 @@ import { accentOf } from '../data/accent.js';
 import { ROOMS } from '../world/maps/rooms.js';
 import { closePortal } from '../world/maps/atrium.js';
 import { loadDigImages } from '../world/dig.js';
-import { startVisit, visitRoom, visitOf, endVisit, purseOf } from '../data/dig-visit.js';
+import { startVisit, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
+import { AGAIN_COINS, DIG_STARS, changeDig, coinsOf, digOf, hasRelic, keepRelic, payAgain, sendDig, settleRelics } from '../data/dig-save.js';
+import { startDigClock, stopDigClock } from '../data/dig-clock.js';
+import { askChest, relicRow, showNote, showPrize, showWrong } from './dig-chest.js';
+import { guardPlay, showRest, showTimesUp } from './limits.js';
 import { mazeMap } from './maze-map.js';
 import { ERAS, DIG_WORDS } from '../content/time-dig.js';
 import { CASES, trophyProps, museumProps, trophyGlintAt } from '../world/maps/trophy.js';
@@ -242,11 +246,29 @@ export async function showWorld(child, opts = {}) {
     const visit = room.era ? visitOf(child.id) : null;
     digChip.hidden = !visit;
     digMap.hidden = !visit;
+    swingBtn.hidden = !visit;
+    if (visit) startDigClock(canvas, child, visit.era, digTime); else stopDigClock();
+    if (room.dig) sendDig(child); // the coins so far
     if (!visit) return;
     visit.rooms[room.id].seen = true;
     showHearts();
     digMap.innerHTML = mazeMap(visit.rooms, room.id);
   }
+  // The combat button (Scott, 27 Dec 2026): touch moves the character, this swings. It answers as the
+  // finger goes down, and works while another finger is steering. The space bar does the same.
+  const swingBtn = el('button', { class: 'dig-swing', 'aria-label': 'Swing the feather duster', hidden: true,
+    html: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 28l11-11" stroke="#1d1b2a" stroke-width="6" stroke-linecap="round"/><path d="M4 28l11-11" stroke="#b07a48" stroke-width="3" stroke-linecap="round"/><g stroke="#1d1b2a" stroke-width="1.6"><circle cx="17" cy="11" r="5" fill="#6fbcb9"/><circle cx="22" cy="16" r="5" fill="#6fbcb9"/><circle cx="24" cy="8" r="5.500" fill="#c9f0ec"/></g><circle cx="20" cy="13" r="4.500" fill="#8fd3d0"/></svg>' });
+  const swing = () => { if (current && !busy) current.swing(); };
+  swingBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); swing(); });
+  swingBtn.addEventListener('touchend', (e) => e.preventDefault()); // no pretend click or zoom after it
+  swingBtn.addEventListener('click', (e) => { if (e.detail === 0) swing(); }); // from a keyboard
+  function onKey(e) {
+    if (!canvas.isConnected) { window.removeEventListener('keydown', onKey); return; }
+    if (e.code !== 'Space' || e.repeat || !room.era || document.querySelector('.overlay')) return;
+    e.preventDefault();
+    swing();
+  }
+  window.addEventListener('keydown', onKey);
   const HEART = (on) => `<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15 1.5 11.500 1.500 7.200 1.500 3.900 4 1.500 7 1.500c2 0 3.900 1.100 5 2.900 1.100-1.800 3-2.900 5-2.900 3 0 5.500 2.400 5.500 5.700C22.500 11.500 19 15 12 21z" fill="${on ? '#ff5a5a' : '#6d6675'}" stroke="#1d1b2a" stroke-width="2"/></svg>`;
   function showHearts() {
     const visit = visitOf(child.id);
@@ -257,14 +279,16 @@ export async function showWorld(child, opts = {}) {
     const visit = visitOf(child.id);
     if (!visit || busy) return;
     const box = el('div', { class: 'dig-map-big', html: mazeMap(visit.rooms, room.id) });
-    popup('Your map', 'New rooms are added as you find them.', box);
+    popup('Your map', 'New rooms are added as you find them.', box,
+      visit.notes.length ? el('div', { class: 'dig-notes' }, el('b', {}, 'Your fact notes'), ...visit.notes.map((n) => el('p', { 'data-audio-id': `${n.ask.id}.note` }, n.ask.note))) : null);
     box.closest('.dialog').querySelector('.row .btn').textContent = 'Close';
   }
   // What the action tells us (js/world/dig-play.js), with its sounds.
   const digPlay = () => (room.era && visitOf(child.id) ? {
     visit: visitOf(child.id),
     paused: () => busy || Boolean(document.querySelector('.overlay, .wm-overlay, .school-map')),
-    on(what) {
+    on(what, data) {
+      if (what === 'note') { playPage(); visitOf(child.id).notes.push(data); showNote(images, data); return; }
       const sound = { swing: playFlap, knock: playClack, break: playShuffle, hit: playPop, beaten: playPlop, coin: () => playCoins(1), hurt: playGloop }[what];
       if (sound) sound();
       if (what === 'coin' || what === 'hurt') showHearts();
@@ -275,13 +299,59 @@ export async function showWorld(child, opts = {}) {
   // The last heart: a tenth of the coins are lost and the child wakes up in the Old History Room.
   function outOfHearts() {
     if (!canvas.isConnected || !visitOf(child.id)) return;
-    const lost = endVisit(child.id);
-    const left = purseOf(child.id);
+    const lost = endVisit(child);
+    const left = coinsOf(child);
     enter('history', 'era');
     setTimeout(() => {
       if (!canvas.isConnected) return;
       popup(DIG_WORDS.out[0], `${DIG_WORDS.out[1]} ${lost ? `You dropped ${lost} ${lost === 1 ? 'coin' : 'coins'} on the way and have ${left} left.` : 'You kept all your coins.'}`);
     }, 900);
+  }
+
+  // A relic chest: one history question. Right opens it; wrong locks it for the rest of the visit.
+  async function openChest() {
+    const { chest } = room.chest ? room : visitRoom(child.id, room.id);
+    if (chest.state === 'open') { popup(...DIG_WORDS.chestEmpty); return; }
+    if (chest.state === 'locked') { popup(...DIG_WORDS.chestLocked); return; }
+    playPop();
+    const answer = await askChest(images, chest);
+    if (answer === 'later' || !canvas.isConnected) return;
+    if (answer === 'wrong') {
+      chest.state = 'locked';
+      playClack();
+      await showWrong(chest);
+      return;
+    }
+    chest.state = 'open';
+    const prop = room.props.find((p) => p.name === 'vic_chest');
+    if (prop) prop.name = 'vic_chest_open';
+    if (chest.fresh) {
+      const relics = relicsOf(visitOf(child.id).era);
+      keepRelic(child, chest.relic.id).then(() => { if (canvas.isConnected) refreshStars(); });
+      restartHere();
+      playTada();
+      await showPrize(images, { relic: chest.relic, stars: DIG_STARS.relic, found: relics.filter((r) => hasRelic(child, r.id)).length, of: relics.length });
+      return;
+    }
+    changeDig(child, { coins: coinsOf(child) + AGAIN_COINS });
+    sendDig(child);
+    const stars = await payAgain(child);
+    if (!canvas.isConnected) return;
+    restartHere();
+    playTada();
+    await showPrize(images, { stars, coins: AGAIN_COINS });
+  }
+  // Every few seconds in an era: a warning when the daily time is nearly up, and home when it is, or
+  // when quiet hours begin (once any question has been answered).
+  function digTime(status) {
+    if (!status.quiet && !status.timeUp) { if (canvas.isConnected) warnIfLow(child, status); return; }
+    if (!canvas.isConnected || !room.era || busy || document.querySelector('.overlay')) return;
+    stopDigClock(canvas);
+    const back = () => again({ room: 'history', entry: ROOMS.history.entries.era });
+    stopHere();
+    sendDig(child);
+    if (status.quiet) showRest(child, { onBack: back, until: status.until });
+    else showTimesUp(child, { onBack: back, retry: back });
   }
 
   const hud = el('div', { class: 'world-hud' }, title, nextBtn, digChip, starChip);
@@ -373,7 +443,7 @@ export async function showWorld(child, opts = {}) {
   // Gentle sounds near things: the clock ticks, the arcade cabinets blip now and then.
   let ambientBeat = 0;
   const ambient = setInterval(() => {
-    if (!canvas.isConnected) { clearInterval(ambient); return; }
+    if (!canvas.isConnected) { clearInterval(ambient); stopDigClock(canvas); return; }
     if (!current || busy) return;
     ambientBeat += 1;
     // Room ambience: soft water near a pond, and a rare far-off school bell.
@@ -392,7 +462,7 @@ export async function showWorld(child, opts = {}) {
   }, 1000);
 
 
-  show(backTo(el('div', { class: 'world' }, canvas, hud, digMap, mapBtn, menuBtn, fade), askLeave));
+  show(backTo(el('div', { class: 'world' }, canvas, hud, digMap, swingBtn, mapBtn, menuBtn, fade), askLeave));
 
   // The Interact button shows what the nearby thing does.
   function setNear(spot) {
@@ -435,6 +505,9 @@ export async function showWorld(child, opts = {}) {
     if (spot.game) openGame(spot);
     if (spot.timeMachine) openTimeMachine();
     if (spot.timeHome) { playTwinkle(); enter('history', 'era'); }
+    if (spot.chest) openChest();
+    if (spot.digGate) { playClack(); popup(...(relicsOf(visitOf(child.id).era).every((r) => hasRelic(child, r.id)) ? DIG_WORDS.gateReady : DIG_WORDS.gate)); }
+    if (spot.museumDig) { playPop(); popup(...DIG_WORDS.museum, relicRow(images, relicsOf('victorians'), (id) => hasRelic(child, id))); }
     if (spot.digSoon) { playPop(); popup(...DIG_WORDS[spot.digSoon]); }
   }
 
@@ -598,8 +671,13 @@ export async function showWorld(child, opts = {}) {
     let close = () => {};
     const go = (era) => {
       close();
-      playRumble();
-      enter(startVisit(child.id, era.id), room.id);
+      // The time limit and quiet hours, as for any game.
+      const at = room.entries.era;
+      guardPlay(child, () => {
+        if (!canvas.isConnected) { again({ room: 'history', entry: at }); return; }
+        playRumble();
+        enter(startVisit(child, era.id), room.id);
+      }, { onBack: () => again({ room: 'history', entry: at }) });
     };
     const list = el('ol', { class: 'era-list' }, ...ERAS.map((e) => el('li', { class: `era${e.open ? '' : ' is-locked'}` },
       el('span', { class: 'era-words' }, el('b', {}, e.name), el('small', {}, e.ago)),
@@ -1241,7 +1319,8 @@ export async function showWorld(child, opts = {}) {
     const seen = lastSeenBloom(child.id);
     if (seen !== null && room.bloom && room.bloom.some((b) => b.at > seen && b.at <= bloom)) popup('The school is blooming!', 'You have mastered more units, so new plants, flowers and banners have appeared in the hall.');
     setSeenBloom(child.id, bloom);
-    if (window.__worldTest) window.__room = () => ({ id: room.id, ids: (room.spots || []).map((s) => s.id), doors: (room.spots || []).filter((s) => s.go).map((s) => s.id) });
+    if (digOpen && digOf(child).owed) settleRelics(child).then(() => { if (canvas.isConnected) refreshStars(); }); // stars not paid last time
+    if (window.__worldTest) window.__room = () => ({ id: room.id, ids: (room.spots || []).map((s) => s.id), doors: (room.spots || []).filter((s) => s.go).map((s) => s.id), chest: room.chest && { state: room.chest.state, right: room.chest.ask.answers[0], fresh: room.chest.fresh } });
     if (window.__worldTest) window.__enter = (id) => enter(id, room.id);
     if (window.__worldTest) { window.__dormShop = openDormShop; window.__petCare = openPetCare; }
   } catch {

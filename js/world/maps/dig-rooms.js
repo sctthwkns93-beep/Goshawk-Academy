@@ -37,12 +37,12 @@ export function buildRoom({ id, name, design, doors, gate, kind, flip }) {
   for (const [piece, x] of design.wall || []) put(piece, x, 1);
   for (const [piece, x, foot] of design.things) {
     const at = put(piece, x, foot + 1 - tiles(DIG_PROPS[piece].h));
-    if (piece === 'vic_chest') spots.push({ id: 'chest', x: at.x, y: foot, w: at.wide, h: 1, label: 'Open the chest', digSoon: 'chest' });
+    if (piece === 'vic_chest') spots.push({ id: 'chest', x: at.x, y: foot, w: at.wide, h: 1, label: 'Open the chest', chest: true });
   }
   const blocked = [];
   if (gate) {
     props.push({ name: 'dig_gate', x: 6, y: 1 });
-    spots.push({ id: 'gate', x: 6, y: 1, w: 2, h: 2, label: 'Look at the gate', digSoon: 'gate' });
+    spots.push({ id: 'gate', x: 6, y: 1, w: 2, h: 2, label: 'Look at the gate', digGate: true });
   }
   if (kind === 'start') {
     // The way home: the time machine's doorway in the top left corner. Its steps are walked on to.

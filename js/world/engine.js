@@ -1795,7 +1795,6 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     // Tapping a classmate or the cat: a joke or a meow, and the goshawk stays put.
     if (npcs.tap(at.x, at.y, walker)) return;
     if (dig && dig.over()) return;
-    if (dig && dig.tap(at.x, at.y)) return;
     if (onTap && onTap(t) === false) return;
     const door = onDoor ? doorAt(at.x, at.y) : null;
     if (door) {
@@ -1833,7 +1832,6 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       doorTap = null;
       useTap = null;
       touch.follow = true;
-      if (dig) dig.cancel();
     }
   }
 
@@ -1915,6 +1913,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     },
     used: () => lastUsed,
     dig: () => dig && dig.debug(),
+    swing() { if (dig) dig.swing(); }, // the Time Dig's combat button
     tapAt(x, y) { const r = canvas.getBoundingClientRect(); const k = (pixel * r.width) / canvas.width; return { x: r.left + (x - cam.x) * k, y: r.top + (y - cam.y) * k }; },
     seat: () => seat && { id: seat.spot.id, book: Boolean(seat.book), todo: seat.todo },
     setPins,
