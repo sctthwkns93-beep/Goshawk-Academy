@@ -26,8 +26,8 @@ export const DIG_PROPS = {
 };
 
 // Floors and walls, in tiles on the drawn sheet, the same as FLOORS and WALLS in sprites.js.
-export const DIG_FLOORS = { dig_flags: { sheet: 'digDrawn', col: 0, row: 0, w: 4, h: 4 } };
-export const DIG_WALLS = { dig_brick: { sheet: 'digDrawn', col: 4, row: 0 } };
+export const DIG_FLOORS = { dig_boards: { sheet: 'digDrawn', col: 0, row: 0, w: 4, h: 4 } };
+export const DIG_WALLS = { dig_panels: { sheet: 'digDrawn', col: 4, row: 0 } };
 
 let loading = null;
 export function loadDigImages() {
@@ -57,56 +57,64 @@ function drawSheet() {
   c.height = 108;
   const g = c.getContext('2d');
   const box = (colour, x, y, w, h) => { g.fillStyle = colour; g.fillRect(x, y, w, h); };
-  drawFlags(box);
-  drawBrick(box);
+  drawBoards(box);
+  drawPanels(box);
   drawMuseum((colour, x, y, w, h) => box(colour, x, y + 64, w, h));
   drawShop((colour, x, y, w, h) => box(colour, x + 80, y + 64, w, h));
   drawStairs((colour, x, y, w, h) => box(colour, x + 160, y + 64, w, h));
   return c;
 }
 
-// Worn flagstones, 64 x 64, joining up on every side.
-function drawFlags(box) {
-  const roll = dice(7);
-  const tones = [['#958c88', '#a59c97', '#837a78'], ['#8d8583', '#9d9592', '#7b7373'], ['#9d938c', '#ada39b', '#8a807b']];
-  box('#655d62', 0, 0, 64, 64);
-  [[0, [22, 18, 24]], [16, [16, 26, 22]], [32, [26, 20, 18]], [48, [18, 24, 22]]].forEach(([y, widths], r) => {
-    let x = r * 7;
-    for (const w of widths) {
+// Old floorboards, 64 x 64, joining up on every side.
+function drawBoards(box) {
+  const roll = dice(11);
+  const tones = [['#7d5d48', '#8b6a53', '#694c3a'], ['#76573f', '#84644a', '#624635'], ['#846450', '#92715b', '#705341']];
+  for (let r = 0; r < 8; r++) {
+    const y = r * 8;
+    const joins = [Math.floor(roll() * 28), 32 + Math.floor(roll() * 28)];
+    joins.forEach((from, n) => {
+      const to = n ? joins[0] + 64 : joins[1];
       const [mid, light, dark] = tones[Math.floor(roll() * 3)];
-      const specks = Array.from({ length: 4 }, () => [2 + Math.floor(roll() * (w - 5)), 3 + Math.floor(roll() * 9), roll() < 0.5 ? light : dark]);
+      const grain = Array.from({ length: 4 }, () => [3 + Math.floor(roll() * (to - from - 12)), 2 + Math.floor(roll() * 4), 3 + Math.floor(roll() * 5)]);
       for (const wrap of [0, -64]) { // the part past the right edge comes in on the left
-        box(mid, x + wrap, y, w - 1, 15);
-        box(light, x + wrap, y, w - 1, 1);
-        box(light, x + wrap, y, 1, 15);
-        box(dark, x + wrap, y + 14, w - 1, 1);
-        box(dark, x + wrap + w - 2, y, 1, 15);
-        for (const [sx, sy, tone] of specks) box(tone, x + wrap + sx, y + sy, 2, 1);
+        const x = from + wrap;
+        box(mid, x, y, to - from, 7);
+        box(light, x, y, to - from, 1);
+        for (const [gx, gy, gw] of grain) box(dark, x + gx, y + gy, gw, 1);
+        box('#4a3429', x, y, 1, 7); // the join, with a nail each side
+        box('#4a3429', x + 2, y + 3, 1, 1);
+        box('#4a3429', x - 2, y + 3, 1, 1);
       }
-      x += w;
-    }
-  });
+    });
+    box('#4a3429', 0, y + 7, 64, 1);
+  }
   // Tidy anything drawn past the edge of the block (the wall is drawn over it next).
   box('#000000', 64, 0, 64, 64);
 }
 
-// An old brick wall, two tiles tall; the middle column of three repeats, as in the pack.
-function drawBrick(box) {
-  const tones = ['#8a4b41', '#7d433b', '#955348', '#753e38'];
-  const roll = dice(23);
-  box('#4a2d31', 64, 0, 48, 32);
-  const rows = Array.from({ length: 6 }, () => [tones[Math.floor(roll() * 4)], tones[Math.floor(roll() * 4)]]);
+// Dark wooden panelling, two tiles tall; the middle column of three repeats, as in the pack.
+function drawPanels(box) {
   for (let col = 0; col < 3; col++) {
     const x = 64 + col * 16;
-    rows.forEach(([a, b], r) => {
-      const y = 5 + r * 4;
-      if (r % 2) { box(a, x, y, 7, 3); box(b, x + 8, y, 7, 3); } else { box(a, x, y, 3, 3); box(b, x + 4, y, 7, 3); box(a, x + 12, y, 4, 3); }
-    });
-    box('#6e4a30', x, 0, 16, 4); // a beam along the top
-    box('#8a6040', x, 0, 16, 1);
+    box('#5d3b2b', x, 0, 16, 32);
+    box('#8a5f42', x, 0, 16, 4); // a beam along the top
+    box('#a5764f', x, 0, 16, 1);
     box(LINE, x, 4, 16, 1);
-    box('#5a5058', x, 29, 16, 3); // a stone skirting
-    box('#746973', x, 29, 16, 1);
+    for (const px of [0, 8]) { // two boards to a tile
+      box('#6b4632', x + px, 5, 7, 14);
+      box('#7a523b', x + px, 5, 1, 14);
+      box('#3f271f', x + px + 7, 5, 1, 14);
+    }
+    box('#60402f', x + 3, 9, 1, 4);
+    box('#60402f', x + 12, 13, 1, 4);
+    box('#94683f', x, 19, 16, 2); // a rail
+    box('#b5834f', x, 19, 16, 1);
+    box('#3f271f', x, 21, 16, 1);
+    box('#6b4632', x + 2, 23, 12, 5); // a panel below it
+    box('#4a2e24', x + 2, 23, 12, 1);
+    box('#7a523b', x + 2, 27, 12, 1);
+    box('#4a2e24', x, 29, 16, 3);
+    box('#7a523b', x, 29, 16, 1);
   }
 }
 

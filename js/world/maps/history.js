@@ -1,17 +1,19 @@
-// The workshop beneath the school, at the foot of the hatch: the way into the Time Dig
-// (project doc app/time-dig-levels.md). Only the Tester profile can come here until it is finished.
-// The time machine is top middle, the museum on the left, the shop on the right, and the stairs back
-// to the hall are at the bottom. dig: its pictures are loaded on the way in (js/world/dig.js).
+// History: the classroom beneath the school, at the foot of the hatch. It takes the place of a history
+// classroom, so it is called just History, like Maths, English and Science (Scott, 27 Dec 2026). An old
+// wooden schoolroom, and the way into the Time Dig (project doc app/time-dig-levels.md). Only the
+// Tester profile can come here until it is finished. The time machine is top middle, the museum on
+// the left, the shop on the right, and the stairs back to the hall are at the bottom.
+// dig: its pictures are loaded on the way in (js/world/dig.js).
 const W = 21;
 const FLOOR_ROW = '#' + '.'.repeat(W - 2) + '#';
 const WALL_ROW = '#' + 'W'.repeat(W - 2) + '#';
 
-export const WORKSHOP = {
-  id: 'workshop',
-  name: 'The workshop',
+export const HISTORY = {
+  id: 'history',
+  name: 'History',
   dig: true,
-  floor: 'dig_flags',
-  wall: 'dig_brick',
+  floor: 'dig_boards',
+  wall: 'dig_panels',
   shadows: true,
   grid: [
     '#'.repeat(W),
@@ -27,14 +29,16 @@ export const WORKSHOP = {
     { name: 'dig_museum', x: 1, y: 1 },
     { name: 'dig_shop', x: 15, y: 1 },
     { name: 'dig_stairs', x: 9, y: 13 },
-    { name: 'vic_clock', x: 1, y: 7 },
-    { name: 'vic_crate', x: 1, y: 12 },
-    { name: 'vic_crate', x: 2, y: 12, ox: 5 },
-    { name: 'vic_crate', x: 1, y: 11, ox: 9, sort: 17, block: [0, 0] },
-    { name: 'vic_stove', x: 18, y: 7, block: [2, 1] },
-    { name: 'vic_coal', x: 17, y: 12 },
-    { name: 'vic_gas_lamp', x: 5, y: 11 },
-    { name: 'vic_gas_lamp', x: 15, y: 11 },
+    { name: 'lamp_wall', x: 6, y: 1, oy: 4 },
+    { name: 'lamp_wall', x: 14, y: 1, oy: 4 },
+    // Old school desks down each side, facing the machine's wall. Victorian things stay in the
+    // Victorian level (Scott).
+    ...[5, 8, 11].flatMap((y, i) => [
+      { name: `school_desk_${['book', 'empty', 'pencils'][i]}`, x: 2, y: y - 1 },
+      { name: `school_desk_${['empty', 'apple', 'book'][i]}`, x: 17, y: y - 1 },
+    ]),
+    { name: 'globe', x: 6, y: 12 },
+    { name: 'plant', x: 14, y: 12 },
   ],
   spots: [
     { id: 'to_hall', x: 9, y: 14, w: 3, h: 1, label: 'Back up to the hall', tag: 'Hall', colour: 'hall', go: 'atrium' },

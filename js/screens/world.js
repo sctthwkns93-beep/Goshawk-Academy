@@ -375,7 +375,7 @@ export async function showWorld(child, opts = {}) {
     if (spot.art !== undefined) return openArt(HALL_ART[spot.art]);
     if (spot.jar) return openJar();
     if (spot.portal && caveOff) { popup('The portal is closed', 'A heavy wooden lid covers the way down. There is a feather carved into it.'); return; }
-    if (spot.portal && digOpen) { playRumble(); enter('workshop', room.id); return; }
+    if (spot.portal && digOpen) { playRumble(); enter('history', room.id); return; }
     if (spot.portal) { popup('A magic portal', 'Something is stirring far beneath the school. The portal is not ready to open yet. Come back soon!'); return; }
     if (spot.cake) { playPop(); playTada(); if (current) current.burst(spot); return showCard(spot, 'Party cake', 'jar.cake', CAKE[Math.floor(Math.random() * CAKE.length)], true); }
     if (spot.arcade) return openArcade(spot);
