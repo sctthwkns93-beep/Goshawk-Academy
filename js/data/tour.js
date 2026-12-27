@@ -113,8 +113,8 @@ export const STOPS = [
   // A teaser for the cave (app/cave-design.md). Left out when a parent has switched the cave off.
   // When the cave is built, change its caption.
   { id: 'portal', room: 'atrium', caption: 'tour.portal', seconds: 5.5, sound: 'rumble', sparkle: 'portal', cave: true,
-    focus: { x: 10, y: 21.5 },
-    path: [{ at: 0, x: 9, y: 6 }, { at: 2, x: 10.5, y: 20 }] },
+    focus: { x: 10, y: 22.5 },
+    path: [{ at: 0, x: 9, y: 6 }, { at: 2, x: 10.5, y: 21 }] },
   { id: 'maths', room: 'sumerset', title: 'Maths', caption: 'tour.maths', seconds: 5.5, sound: 'chalk',
     path: [{ at: 0, x: 19, y: 8 }, { at: 2.5, x: 11, y: 4 }, { at: 5.5, x: 5, y: 10 }] },
   { id: 'english', room: 'verbshire', title: 'English', caption: 'tour.english', seconds: 5, sound: 'page',

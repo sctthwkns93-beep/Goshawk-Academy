@@ -133,7 +133,7 @@ function showChildForm({ child = null, onDone }) {
     el('label', { class: 'switch-row', for: 'plaza-switch' }, el('span', {}, 'Fishing and arcade games'), plazaGames),
     el('p', { class: 'hint' }, 'The fishing game, the Hall Arcade (Flappy Bear, Corridor Dash, Lost Property and Treehouse Climb) and the race games in the subject rooms (Times tables racer, Letter Rain and Lab Rush). They count towards the daily time limit and quiet hours. Switch off to hide them. The practice games stay, without their leaderboards.'),
     el('label', { class: 'switch-row', for: 'cave-switch' }, el('span', {}, 'The cave (magic portal)'), cave),
-    el('p', { class: 'hint' }, 'The portal in the school hall. The cave is not built yet, so for now this only changes the picture. Switch off to show the portal closed with a stone lid.'),
+    el('p', { class: 'hint' }, 'The portal in the school hall. The cave is not built yet, so for now this only changes the picture. Switch off to show the portal closed with a wooden lid.'),
   ) : null;
 
   const save = el('button', { class: 'btn btn-wide', type: 'submit' }, editing ? 'Save changes' : 'Add child');
