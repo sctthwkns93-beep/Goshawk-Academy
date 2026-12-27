@@ -17,12 +17,12 @@ import { closePortal } from '../world/maps/atrium.js';
 import { loadDigImages } from '../world/dig.js';
 import { BOSS } from '../world/dig-boss.js';
 import { BOSS_EVERY, CHECKPOINT, WRONG_COINS, checkpointOf, deepestOf, nextFloor, pastBoss, startRun, usesFloors, startVisit, visitRoom, visitOf, endVisit, relicsOf, allRelics, bossRoom } from '../data/dig-visit.js';
-import { featherClue, featherFor, featherFound, findFeather, hatchOpen, openHatch } from '../data/dig-feather.js';
+import { featherFlees, featherFor, featherFound, featherSum, findFeather, hatchOpen, openHatch } from '../data/dig-feather.js';
 import { weaponOf } from '../content/dig-weapons.js';
 import { addWayHome } from '../world/maps/dig-rooms.js';
 import { AGAIN_COINS, DIG_STARS, beatBoss, bossBeaten, gateOpened, openGate, changeDig, coinsOf, digOf, hasRelic, keepRelic, payAgain, sendDig, settleRelics } from '../data/dig-save.js';
 import { startDigClock, stopDigClock } from '../data/dig-clock.js';
-import { askChest, askYes, digPicture, relicRow, showBossPrize, showNote, showPrize, showWrong } from './dig-chest.js';
+import { askSum, askChest, askYes, digPicture, relicRow, showBossPrize, showNote, showPrize, showWrong } from './dig-chest.js';
 import { guardPlay, showRest, showTimesUp } from './limits.js';
 import { mazeMap } from './maze-map.js';
 import { ERAS, DIG_WORDS } from '../content/time-dig.js';
@@ -365,7 +365,19 @@ export async function showWorld(child, opts = {}) {
   }
 
   // The golden feather of the day, and the hatch it opens (js/data/dig-feather.js).
-  function pickUpFeather() {
+  // Finding it asks a times table: right gives the key, wrong sends it to a new hiding place (Scott).
+  async function pickUpFeather() {
+    const sum = featherSum(child);
+    playPop();
+    const answer = await askSum(images, DIG_WORDS.sum, sum);
+    if (answer === null || !canvas.isConnected || featherFound(child)) return;
+    if (answer !== sum.a * sum.b) {
+      featherFlees(child);
+      playFlap();
+      restartHere();
+      popup(DIG_WORDS.fled[0], `${sum.a} × ${sum.b} = ${sum.a * sum.b}. ${DIG_WORDS.fled[1]}`);
+      return;
+    }
     findFeather(child);
     playTwinkle();
     restartHere();
@@ -377,10 +389,7 @@ export async function showWorld(child, opts = {}) {
     if (!featherFound(child)) {
       if (shown) { room = forChild(ROOMS.atrium); restartHere(); }
       playClack();
-      const clue = featherClue(child); // after ten minutes the hatch names the room
-      const place = { atrium: 'the hall', trophy: 'the Trophy room' }[clue] || (clue && `the ${MAP_ROOMS.find((r) => r.id === clue).name} room`);
-      if (clue) popup(DIG_WORDS.sealed[0], DIG_WORDS.clue(place));
-      else popup(...DIG_WORDS.sealed, el('p', {}, DIG_WORDS.clueLater));
+      popup(...DIG_WORDS.sealed);
       return;
     }
     openHatch(child);
@@ -923,7 +932,7 @@ export async function showWorld(child, opts = {}) {
     }
     // Today's golden feather, tucked behind something, until it is found.
     if (!forMap && featherHidden()) {
-      const f = featherFor(child.id);
+      const f = featherFor(child);
       if (f.room === r.id) {
         r = { ...r, props: [...r.props, { name: 'gold_feather', x: f.x, y: f.y, ox: f.ox, oy: f.oy }],
           spots: [...(r.spots || []), { id: 'feather', x: f.x, y: f.y, w: 1, h: 1, label: 'Pick up the golden feather', feather: true }] };
@@ -1272,7 +1281,7 @@ export async function showWorld(child, opts = {}) {
     }
     // The golden feather catches the light only once in a while: it is meant to be hard to find.
     if (featherHidden() && Math.random() < 0.1) {
-      const f = featherFor(child.id);
+      const f = featherFor(child);
       if (f.room === room.id) current.glint(f.x * 16 + 10 + f.ox, f.y * 16 + 4 + f.oy);
     }
     // A waiting treasure sparkles most of the time: it should be easy to see from across the room.
@@ -1459,7 +1468,7 @@ export async function showWorld(child, opts = {}) {
     if (seen !== null && room.bloom && room.bloom.some((b) => b.at > seen && b.at <= bloom)) popup('The school is blooming!', 'You have mastered more units, so new plants, flowers and banners have appeared in the hall.');
     setSeenBloom(child.id, bloom);
     if (digOpen && digOf(child).owed) settleRelics(child).then(() => { if (canvas.isConnected) refreshStars(); }); // stars not paid last time
-    if (window.__worldTest) window.__room = () => ({ id: room.id, ids: (room.spots || []).map((s) => s.id), doors: (room.spots || []).filter((s) => s.go).map((s) => s.id), chest: room.chest && { state: room.chest.state, right: room.chest.ask.answers[0], fresh: room.chest.fresh }, feather: featherFor(child.id) });
+    if (window.__worldTest) window.__room = () => ({ id: room.id, ids: (room.spots || []).map((s) => s.id), doors: (room.spots || []).filter((s) => s.go).map((s) => s.id), chest: room.chest && { state: room.chest.state, right: room.chest.ask.answers[0], fresh: room.chest.fresh }, feather: featherFor(child) });
     if (window.__worldTest) window.__enter = (id) => enter(id, room.id);
     if (window.__worldTest) { window.__dormShop = openDormShop; window.__petCare = openPetCare; }
   } catch {

@@ -1525,6 +1525,25 @@ button.star-chip { cursor: pointer; }
   .dig-prize-pic canvas { height: 76px !important; }
 }
 
+/* The golden feather's times table, with the number pad beside it on a screen that is wider than tall. */
+.dig-sum .dig-sum-ask { font-size: 2rem; font-weight: 800; margin: 8px 0; }
+.dig-sum .pad { gap: 8px; }
+.dig-sum .pad-display { min-height: 56px; font-size: 32px; }
+.dig-sum .pad-keys { gap: 8px; }
+.dig-sum .pad-key { min-height: 52px; font-size: 26px; border: 2px solid color-mix(in srgb, var(--text) 25%, transparent); }
+.dig-sum .pad-check { min-height: 54px; }
+.dig-sum .row { margin: 6px 0 10px; }
+@media (orientation: landscape) {
+  .dialog.dig-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: center; width: min(680px, calc(100vw - 40px)); max-width: none; }
+}
+@media (max-height: 480px) {
+  .dig-sum .pad { gap: 5px; }
+  .dig-sum .pad-display { min-height: 42px; font-size: 24px; }
+  .dig-sum .pad-keys { gap: 5px; }
+  .dig-sum .pad-key { min-height: 44px; font-size: 22px; }
+  .dig-sum .pad-check { min-height: 44px; font-size: 18px; padding: 4px; }
+}
+
 /* The boss's health, and the time machine's two buttons once its gate is open. */
 .dig-boss { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 66px); transform: translateX(-50%); display: flex; gap: 3px; padding: 5px; border-radius: 10px; border: 3px solid #1d1b2a; background: #3a324c; pointer-events: none; }
 .dig-boss[hidden] { display: none; }

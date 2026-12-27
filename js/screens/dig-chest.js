@@ -3,6 +3,7 @@
 import { el, openPopup } from '../ui.js';
 import { icon } from '../icons.js';
 import { canSpeak, speak } from '../engine/voice.js';
+import { makeInput } from '../engine/inputs.js';
 import { PROPS } from '../world/sprites.js';
 
 // A piece of the dig's artwork as its own picture. tall: its height on the screen.
@@ -56,6 +57,24 @@ export async function askChest(images, { ask }) {
   ], null);
   if (!picked) return 'later';
   return picked === right ? 'right' : 'wrong';
+}
+
+// The golden feather's times table. Returns the number answered, or null if it was closed.
+export async function askSum(images, [title, text], { a, b }) {
+  let pad = null;
+  const answer = await box('dig-sum', (done) => {
+    pad = makeInput({ type: 'number' }, (value) => done(Number(value)));
+    return [
+      el('div', { class: 'dig-sum-words' },
+        el('div', { class: 'dig-ask-top' }, digPicture(images, 'gold_feather', 51), el('h2', {}, title)),
+        el('p', { class: 'dig-small' }, text),
+        el('p', { class: 'dig-sum-ask' }, `${a} × ${b} = ?`),
+        el('div', { class: 'row' }, button('Not yet', () => done(null), true))),
+      pad.node,
+    ];
+  }, null);
+  pad.destroy();
+  return answer;
 }
 
 export function showWrong({ ask }, coins = 0) {
