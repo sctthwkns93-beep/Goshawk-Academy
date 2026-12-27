@@ -50,20 +50,9 @@ export const SUMERSET = {
     // The class teacher, an owl, standing by the right end of the board.
     { name: 'owl_teacher', x: 16, y: 3 },
     { name: 'cubes', x: 19, y: 4 },
-    // Pupil desks: three pairs in two rows facing the board, each with a chair behind it,
-    // and a few left with books, paper and ink on them.
-    { name: 'desk_paper', x: 6, y: 6 }, { name: 'desk_b', x: 7, y: 6 },
-    { name: 'desk_b', x: 10, y: 6 }, { name: 'desk_apple', x: 11, y: 6 },
-    { name: 'desk_ink', x: 14, y: 6 }, { name: 'desk_b', x: 15, y: 6 },
-    { name: 'desk_b', x: 6, y: 9 }, { name: 'desk_ink', x: 7, y: 9 },
-    { name: 'desk_paper', x: 10, y: 9 }, { name: 'desk_b', x: 11, y: 9 },
-    { name: 'desk_b', x: 14, y: 9 }, { name: 'desk_apple', x: 15, y: 9 },
-    { name: 'chair_back', x: 6, y: 7 }, { name: 'chair_back', x: 7, y: 7 },
-    { name: 'chair_back', x: 10, y: 7 }, { name: 'chair_back', x: 11, y: 7 },
-    { name: 'chair_back', x: 14, y: 7 }, { name: 'chair_back', x: 15, y: 7 },
-    { name: 'chair_back', x: 6, y: 10 }, { name: 'chair_back', x: 7, y: 10 },
-    { name: 'chair_back', x: 10, y: 10 }, { name: 'chair_back', x: 11, y: 10 },
-    { name: 'chair_back', x: 14, y: 10 }, { name: 'chair_back', x: 15, y: 10 },
+    // Pupil desks: two rows of three facing the board, each with its chair and something on it.
+    { name: 'school_desk_book', x: 6, y: 5 }, { name: 'school_desk_apple', x: 10, y: 5 }, { name: 'school_desk_pencils', x: 14, y: 5 },
+    { name: 'school_desk_pencils', x: 6, y: 8 }, { name: 'school_desk_book', x: 10, y: 8 }, { name: 'school_desk_apple', x: 14, y: 8 },
     // Left wall: windows letting the sun in, shelves and a locker between them.
     { name: 'window_side', x: 0, y: 4 },
     { name: 'window_side', x: 0, y: 8 },
@@ -142,9 +131,9 @@ export const VERBSHIRE = {
     { name: 'english_board', x: 10, y: 1 },
     { name: 'work_board', x: 22, y: 1 },
     { name: 'mr_inkwell', x: 21, y: 3 },
-    // Pupil desks: three pairs in two rows facing the board.
-    ...[[5, ['desk_paper', 'desk_b', 'desk_b', 'desk_apple', 'desk_ink', 'desk_b']], [8, ['desk_b', 'desk_ink', 'desk_paper', 'desk_b', 'desk_b', 'desk_apple']]]
-      .flatMap(([y, names]) => [11, 12, 15, 16, 19, 20].flatMap((x, i) => [{ name: names[i], x, y }, { name: 'chair_back', x, y: y + 1 }])),
+    // Pupil desks: two rows of three facing the board.
+    { name: 'school_desk_book', x: 11, y: 4 }, { name: 'school_desk_apple', x: 15, y: 4 }, { name: 'school_desk_pencils', x: 19, y: 4 },
+    { name: 'school_desk_pencils', x: 11, y: 7 }, { name: 'school_desk_book', x: 15, y: 7 }, { name: 'school_desk_apple', x: 19, y: 7 },
     // Reading nook: big window, rainbow rug, beanbags and low bookcases.
     { name: 'window_big', x: 1, y: 4, ox: 8 },
     { name: 'window_side', x: 0, y: 7 },
@@ -235,19 +224,9 @@ export const FOSSIL_FALLS = {
     { name: 'pot_plant_c', x: 17, y: 3 },
     // Dr Axel, the lab's axolotl scientist, by the right end of the board.
     { name: 'dr_axel', x: 16, y: 3 },
-    // Pupil desks: three pairs in two rows facing the board, each with a chair behind it.
-    { name: 'desk_paper', x: 5, y: 6 }, { name: 'desk_b', x: 6, y: 6 },
-    { name: 'desk_b', x: 8, y: 6 }, { name: 'desk_ink', x: 9, y: 6 },
-    { name: 'desk_apple', x: 11, y: 6 }, { name: 'desk_b', x: 12, y: 6 },
-    { name: 'desk_b', x: 5, y: 9 }, { name: 'desk_apple', x: 6, y: 9 },
-    { name: 'desk_ink', x: 8, y: 9 }, { name: 'desk_b', x: 9, y: 9 },
-    { name: 'desk_b', x: 11, y: 9 }, { name: 'desk_paper', x: 12, y: 9 },
-    { name: 'chair_back', x: 5, y: 7 }, { name: 'chair_back', x: 6, y: 7 },
-    { name: 'chair_back', x: 8, y: 7 }, { name: 'chair_back', x: 9, y: 7 },
-    { name: 'chair_back', x: 11, y: 7 }, { name: 'chair_back', x: 12, y: 7 },
-    { name: 'chair_back', x: 5, y: 10 }, { name: 'chair_back', x: 6, y: 10 },
-    { name: 'chair_back', x: 8, y: 10 }, { name: 'chair_back', x: 9, y: 10 },
-    { name: 'chair_back', x: 11, y: 10 }, { name: 'chair_back', x: 12, y: 10 },
+    // Pupil desks: two rows of three facing the board.
+    { name: 'school_desk_book', x: 5, y: 5 }, { name: 'school_desk_pencils', x: 8, y: 5 }, { name: 'school_desk_apple', x: 11, y: 5 },
+    { name: 'school_desk_apple', x: 5, y: 8 }, { name: 'school_desk_pencils', x: 8, y: 8 }, { name: 'school_desk_book', x: 11, y: 8 },
     // Left side: the fish tank, a skeleton, plants.
     // The fish tank and the frog move through their animation frames all the time.
     { name: 'fish_tank_0', x: 1, y: 4, frames: ['fish_tank_0', 'fish_tank_1', 'fish_tank_2', 'fish_tank_3', 'fish_tank_4', 'fish_tank_5', 'fish_tank_6', 'fish_tank_7'], ms: 160 },

@@ -43,6 +43,8 @@ export const SHEETS = {
   sofas: 'img/world/sofas.png',
   // The reception desk, from Scott's Gemini picture (tools/bake-desk.py).
   desk: 'img/world/reception-desk.png',
+  // The classroom desks with their chairs, from Scott's Gemini picture (tools/bake-school-desks.py).
+  schoolDesks: 'img/world/school-desks.png',
   // The school locker, from Scott's Gemini picture (tools/bake-locker.py).
   locker: 'img/world/locker.png',
   // The entrance doors, floor lamp and wall lantern, from Scott's Gemini picture (tools/bake-doors-lamps.py).
@@ -377,6 +379,9 @@ export const PROPS = {
   lamp_wall: { sheet: 'doorsLamps', sx: 126, sy: 104, sw: 12, sh: 26, w: 9, h: 20, block: [0, 0], layer: 'wall', light: { x: 4.5, y: 14, r: 30 } },
   // The school locker (hall and Maths room).
   locker: { sheet: 'locker', sx: 0, sy: 0, sw: 45, sh: 93, w: 16, h: 32, block: [1, 1] },
+  // A classroom desk with its chair tucked in, two tiles wide. It is three tiles tall, so y in a map is
+  // two rows above the chair's legs.
+  ...Object.fromEntries(['empty', 'book', 'apple', 'pencils'].map((d, n) => [`school_desk_${d}`, { sheet: 'schoolDesks', sx: n * 46, sy: 0, sw: 46, sh: 61, w: 26, h: 34, block: [2, 1] }])),
   // Broad-leaved pot plant, in place of the pack's (tools/bake-plants.py), at half its picture size.
   plant: { sheet: 'plants', sx: 0, sy: 0, sw: 34, sh: 43, w: 17, h: 22, block: [1, 1], sway: 0.62 },
   // The tall potted tree. It is three tiles tall, so y in a map is two rows above its pot.
