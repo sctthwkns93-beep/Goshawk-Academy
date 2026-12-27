@@ -35,6 +35,8 @@ export const SHEETS = {
   planters: 'img/world/planters.png',
   // Pot plants from Scott's Gemini pictures (tools/bake-plants.py).
   plants: 'img/world/plants.png',
+  // The hall pond, from Scott's Gemini picture (tools/bake-pond.py).
+  pond: 'img/world/pond.png',
 };
 
 // Floors: a block of tiles on the room sheet, repeated across the room.
@@ -348,6 +350,8 @@ export const PROPS = {
   ...Object.fromEntries(Array.from({ length: 11 }, (_, n) => [`house_jar_${n}`, { sheet: 'jar', sx: n * 120, sy: 0, sw: 120, sh: 200, w: 30, h: 50, block: [2, 1] }])),
   // The hall's foyer rug, from Scott's goshawk rug picture (tools/bake-rug.py).
   rug_hall: { sheet: 'rug', sx: 0, sy: 0, sw: 240, sh: 144, w: 60, h: 36, block: [0, 0], layer: 'floor' },
+  // The hall pond, the same size as the pack's.
+  pond: { sheet: 'pond', sx: 0, sy: 0, w: 224, h: 96, block: [14, 6], layer: 'floor' },
   // Broad-leaved pot plant, in place of the pack's (tools/bake-plants.py), at half its picture size.
   plant: { sheet: 'plants', sx: 0, sy: 0, sw: 34, sh: 43, w: 17, h: 22, block: [1, 1], sway: 0.62 },
   // The tall potted tree. It is three tiles tall, so y in a map is two rows above its pot.

@@ -75,12 +75,8 @@ export const ATRIUM = {
     { name: 'art_frame', x: 35, y: 10, oy: -7 },
     { name: 'tree_pot', x: 40, y: 11 },
     { name: 'plant_small', x: 34, y: 11 },
-    // The garden: pond, lily pads, hedges, flower beds and benches.
+    // The garden: pond (its lily pads are part of its picture), planters and benches.
     { name: 'pond', x: 14, y: 10, oy: -4 }, // nudged up 4 pixels so the stone looks even top and bottom
-    { name: 'lily', x: 17, y: 12 },
-    { name: 'lily_flower', x: 19, y: 11 },
-    { name: 'lily', x: 23, y: 13 },
-    { name: 'lily_flower', x: 25, y: 12 },
     { name: 'planter_red', x: 11, y: 6, oy: 1 },
     { name: 'planter_blue', x: 27, y: 6, oy: 1 },
     { name: 'planter_yellow', x: 11, y: 16, oy: -2 },
