@@ -567,7 +567,15 @@ export async function showWorld(child, opts = {}) {
   // Gentle sounds near things: the clock ticks, the arcade cabinets blip now and then.
   let ambientBeat = 0;
   const ambient = setInterval(() => {
-    if (!canvas.isConnected) { clearInterval(ambient); stopDigClock(canvas); return; }
+    if (!canvas.isConnected) {
+      // Left behind (a lesson, a game or another profile): let go of everything, or each visit's
+      // pictures stay in memory and the whole app slows down.
+      clearInterval(ambient);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('goshawk-saved', onSaved);
+      stopDigClock(canvas);
+      return;
+    }
     if (!current || busy) return;
     ambientBeat += 1;
     // Room ambience: soft water near a pond, and a rare far-off school bell.
