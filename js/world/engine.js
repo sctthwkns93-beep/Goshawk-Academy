@@ -490,6 +490,28 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
   let doorPush = 0; // how long the character has been pushing up at a wall door
   let leaving = false; // going through: fingers are ignored until the next room opens
 
+  // ---------- Stepping on things ----------
+  // A spot with step ({ x, y, rx, ry }, an oval in world pixels) lies flat in the floor and opens when
+  // the character's feet come on to it (the portal). It opens once, then not again until they have
+  // stepped off, or tapped it.
+  const steps = spots.filter((s) => s.step);
+  const onStep = (s) => ((walker.x - s.step.x) / s.step.rx) ** 2 + ((walker.y + 6 - s.step.y) / s.step.ry) ** 2 <= 1;
+  const stepTile = (s) => ({ x: s.x + Math.floor(s.w / 2), y: s.y });
+  let stoodOn; // the one underfoot (not set until the first look, so arriving on one does not open it)
+
+  function checkSteps() {
+    if (tour || leaving || !steps.length) return;
+    const s = steps.find(onStep) || null;
+    const fresh = s && stoodOn !== undefined && s !== stoodOn;
+    stoodOn = s;
+    if (!fresh || useTap === s) return;
+    // Let go of the finger and walk to the middle; it opens on arrival, like a tap.
+    touch = null;
+    slide = null;
+    walkTo(stepTile(s));
+    useTap = s;
+  }
+
   // The door (or its sign) at a place in the room, with a little room to spare for small fingers.
   function doorAt(x, y) {
     return doors.find((d) => {
@@ -763,7 +785,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     drawPuffs();
 
     // Things further down the screen are drawn last, so they sit in front.
-    // The portal lies flat in the floor, so anyone beside it is drawn in front.
+    // The portal lies flat in the floor, so anyone on it is drawn in front (its raised lid is portal_lid).
     const items = standing.map((p) => ({ y: p.name === 'portal' || p.name === 'portal_closed' ? p.py : p.sortY, draw: () => {
       if (p.name === 'portal') return drawPortal(p, now);
       if (p.name.startsWith('house_jar_')) return drawJar(p, now);
@@ -1246,6 +1268,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     const door = doors.find((d) => d.spot === s);
     if (door) { walkTo(doorTile(door)); doorTap = door; return; }
     doorTap = null;
+    if (s.step) { walkTo(stepTile(s)); return; }
     walkTo({ x: s.x + Math.floor(s.w / 2), y: s.y + s.h });
   }
 
@@ -1543,46 +1566,42 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     ctx.globalAlpha = 1;
   }
 
-  // The magic portal: a stone stairway down into green light. The light breathes, and sparks drift
-  // up out of it. With reduced motion asked for, it stays still with a steady glow.
+  // The magic portal: an open hatch with steps going down into teal and gold light. The light
+  // breathes, and sparks drift up out of it. With reduced motion asked for, it is a steady glow.
   function drawPortal(p, now) {
-    const { sx, sy, w, h, sheet } = p.def;
+    const { w, h } = p.def;
     const t = calm ? 0 : now / 1000;
-    const cx = p.px + w / 2;
     const beat = Math.sin(t * 2);
-    // A soft green light on the floor around the stones.
-    ctx.save();
-    ctx.translate(cx, p.py + h / 2);
-    ctx.scale(1, 0.85);
-    const halo = ctx.createRadialGradient(0, 0, 16, 0, 0, 38);
-    halo.addColorStop(0, `rgba(70, 220, 130, ${(0.5 + 0.15 * beat).toFixed(3)})`);
-    halo.addColorStop(1, 'rgba(70, 220, 130, 0)');
-    ctx.fillStyle = halo;
-    ctx.fillRect(-38, -38, 76, 76);
-    ctx.restore();
-    ctx.drawImage(images[sheet], sx, sy, w, h, p.px, p.py, w, h);
-    // The light at the bottom of the stairs, kept inside the ring of stones.
-    const lx = p.px + 23;
-    const ly = p.py + 31;
+    ctx.drawImage(fineSprite(images, p.def, pixel), p.px, p.py, w, h);
+    // The middle of the opening, and the light at the bottom of the steps.
+    const cx = p.px + w / 2;
+    const cy = p.py + h - 26.7;
+    const lx = cx + 3;
+    const ly = cy + 5;
     ctx.save();
     ctx.beginPath();
-    ctx.ellipse(cx, p.py + 20.5, 19, 14.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, 17, 10.4, 0, 0, Math.PI * 2);
     ctx.clip();
     ctx.globalCompositeOperation = 'lighter';
-    const light = ctx.createRadialGradient(lx, ly, 1, lx, ly, 20);
-    light.addColorStop(0, `rgba(80, 230, 120, ${(0.55 + 0.25 * beat).toFixed(3)})`);
-    light.addColorStop(1, 'rgba(40, 200, 110, 0)');
-    ctx.fillStyle = light;
-    ctx.fillRect(lx - 20, ly - 20, 40, 40);
+    const teal = ctx.createRadialGradient(cx, cy - 4, 1, cx, cy - 4, 19);
+    teal.addColorStop(0, `rgba(50, 190, 180, ${(0.12 + 0.12 * beat).toFixed(3)})`);
+    teal.addColorStop(1, 'rgba(30, 150, 150, 0)');
+    ctx.fillStyle = teal;
+    ctx.fillRect(cx - 19, cy - 23, 38, 38);
+    const gold = ctx.createRadialGradient(lx, ly, 1, lx, ly, 13);
+    gold.addColorStop(0, `rgba(255, 205, 90, ${(0.16 + 0.14 * beat).toFixed(3)})`);
+    gold.addColorStop(1, 'rgba(255, 180, 60, 0)');
+    ctx.fillStyle = gold;
+    ctx.fillRect(lx - 13, ly - 13, 26, 26);
     ctx.restore();
     if (calm) return;
     for (let i = 0; i < 8; i++) {
       const k = (t * 0.4 + i / 8) % 1;
       const n = Math.floor(t * 0.4 + i / 8) + i * 5;
-      const x = Math.round(lx + ((n * 11) % 17) - 8 + Math.sin(t * 2 + i) * 2);
+      const x = Math.round(lx + ((n * 11) % 17) - 10 + Math.sin(t * 2 + i) * 2);
       const y = Math.round(ly - k * 33);
       ctx.globalAlpha = Math.min(1, (1 - k) * 1.6);
-      ctx.fillStyle = ['#7dffa8', '#c9ffd9', '#ffffff'][i % 3];
+      ctx.fillStyle = ['#8ff5e6', '#ffe08a', '#ffffff'][i % 3];
       const r = k < 0.5 ? 2 : 1;
       ctx.fillRect(x, y, r, r);
     }
@@ -1689,6 +1708,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     last = now;
     update(dt);
     checkDoors(dt);
+    checkSteps();
     if (useTap && !walker.path.length) {
       const s = useTap;
       useTap = null;
@@ -1723,7 +1743,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     const thing = spotAt(at);
     if (thing) {
       // Standing next to it: open straight away. Otherwise walk over first.
-      if (isNext(thing)) { walker.path = []; use(thing); return; }
+      if (thing.step ? onStep(thing) : isNext(thing)) { walker.path = []; use(thing); return; }
       walkToSpot(thing);
       useTap = thing;
       return;

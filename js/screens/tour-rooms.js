@@ -10,6 +10,7 @@ import { icon } from '../icons.js';
 import { createWorld } from '../world/engine.js';
 import { loadImages, TILE } from '../world/sprites.js';
 import { ROOMS } from '../world/maps/rooms.js';
+import { closePortal } from '../world/maps/atrium.js';
 import {
   soundIsOn, worldSoundsOn, playWhoosh, playTrickle, playChalk, playPage, playBubbles, playTwinkle, playSplash, playPop, playRumble,
 } from '../engine/sounds.js';
@@ -147,7 +148,7 @@ export async function prepareRooms({ audio, skippable = false, cave = true }) {
     tourSpots = (ROOMS[stop.room].spots || []).map((sp) => ({ ...sp, glow: false }));
     let room = ROOMS[stop.room];
     // The cave switched off by a parent: the closed lid, as in the school (js/screens/world.js).
-    if (!cave) room = { ...room, props: room.props.map((q) => (q.name === 'portal' ? { ...q, name: 'portal_closed' } : q)) };
+    if (!cave) room = closePortal(room);
     // The house points jar, shown half full (in the school it shows the family's own points).
     if (room.jarAt) {
       const { x, y, ox = 0 } = room.jarAt;

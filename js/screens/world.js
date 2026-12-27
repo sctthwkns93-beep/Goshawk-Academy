@@ -13,6 +13,7 @@ import { createWorld } from '../world/engine.js';
 import { tintImages } from '../world/accent-tint.js';
 import { accentOf } from '../data/accent.js';
 import { ROOMS } from '../world/maps/rooms.js';
+import { closePortal } from '../world/maps/atrium.js';
 import { CASES, trophyProps, museumProps, trophyGlintAt } from '../world/maps/trophy.js';
 import { museumState, starStep, STAR_STEPS, CUP_SUBJECTS } from '../data/trophies.js';
 import { openAlbumFor } from './album.js';
@@ -118,7 +119,7 @@ export async function showWorld(child, opts = {}) {
   const caveOff = child.cave_on === false;
   const forChild = (r0) => {
     const r = plazaFor(r0);
-    return caveOff ? { ...r, props: (r.props || []).map((q) => (q.name === 'portal' ? { ...q, name: 'portal_closed' } : q)) } : r;
+    return caveOff ? closePortal(r) : r;
   };
   let room = forChild((at && ROOMS[at.room]) || ROOMS.atrium);
   let busy = false;

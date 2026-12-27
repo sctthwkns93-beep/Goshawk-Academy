@@ -24,7 +24,7 @@ export const SHEETS = {
   idle: BASE + 'walker-idle.png',
   // Classmates and the school cat (see npcs.js).
   npcs: BASE + NPC_SHEET,
-  // The portal in the hall floor, from Scott's picture (made small by tools/bake-portal.py).
+  // The portal in the hall floor, from Scott's pictures (made small by tools/bake-portal.py).
   portal: 'img/world/portal.png',
   portalClosed: 'img/world/portal-closed.png',
   // The golden goshawk, from Scott's Gemini picture (cut out at one pixel per block, 94 x 95).
@@ -351,10 +351,12 @@ let sheetH = 64;
 export const PROPS = {
   ...Object.fromEntries(Object.entries(BEHAVIOUR).map(([name, b]) => [name, { ...PROP_AT[name], ...b }])),
   ...Object.fromEntries(Object.entries(DRAWN_BEHAVIOUR).map(([name, b]) => [name, { sheet: 'custom', ...DRAWN_AT[name], ...b }])),
-  // The way down to the cave. A placeholder picture for now (24 Dec 2026).
-  portal: { sheet: 'portal', sx: 0, sy: 0, w: 48, h: 42, block: [3, 2] },
+  // The way down to the cave: a brass and wood hatch children walk on to (27 Dec 2026). The raised
+  // lid is drawn again on its own, in front of anyone behind it, and blocks the way so nobody is lost behind it.
+  portal: { sheet: 'portal', sx: 0, sy: 0, sw: 192, sh: 216, w: 64, h: 72, block: [0, 0] },
+  portal_lid: { sheet: 'portal', sx: 192, sy: 0, sw: 192, sh: 216, w: 64, h: 72, block: [3, 2], blockX: 1, lift: 2, sort: -44 },
   // Shown instead when a parent has switched the cave off.
-  portal_closed: { sheet: 'portalClosed', sx: 0, sy: 0, w: 48, h: 42, block: [3, 2] },
+  portal_closed: { sheet: 'portalClosed', sx: 0, sy: 0, sw: 192, sh: 147, w: 64, h: 49, block: [0, 0] },
   // The golden goshawk statue: shown at three quarters of its picture's size (sw, sh: the picture;
   // see fineSprite). blockX: only the plinth blocks the way, this many tiles in from the left.
   goshawk_statue: { sheet: 'statue', sx: 0, sy: 0, sw: 94, sh: 95, w: 70, h: 71, block: [2, 1], blockX: 2, light: { x: 35, y: 30, r: 56, soft: 0.35 } },

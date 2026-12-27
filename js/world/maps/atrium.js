@@ -104,9 +104,10 @@ export const ATRIUM = {
     // Lounge corners of the hall.
     { name: 'sofa_grey_r', x: 7, y: 15 }, // against the left wall, so the way to the portal is clear
     { name: 'sofa_grey_l', x: 33, y: 15, block: [2, 2] }, // the same on the right
-    // Bottom left alcove: the magic portal, on its own in the middle.
+    // Bottom left alcove: the magic portal, on its own in the middle (shut: see closePortal below).
     // Bottom right alcove (x 29 to 33, y 20 to 22): kept empty for something new later.
-    { name: 'portal', x: 9, y: 20 },
+    { name: 'portal', x: 8, y: 18, ox: 8, oy: -2 },
+    { name: 'portal_lid', x: 8, y: 18, ox: 8, oy: -2 },
     // Entrance foyer.
     { name: 'rug_hall', x: 19, y: 20, oy: 2 },
     { name: 'sofa_grey_r', x: 15, y: 20 },
@@ -183,7 +184,8 @@ export const ATRIUM = {
     { id: 'arcade', x: 12, y: 2, w: 2, h: 3, arcade: 'hall', plaza: true, label: 'Play the arcade', tag: 'Arcade', tagX: -4, colour: 'arcade' }, // tagX matches the machine's ox
     // The benches by the pond: tap one to sit. seat: the way the bench faces. cat: where Tammy naps when she joins in.
     // The portal in the floor. It leads to the cave beneath the school (not built yet, 24 Dec 2026).
-    { id: 'portal', x: 9, y: 21, w: 3, h: 2, portal: true, label: 'Look at the portal' },
+    // step: it opens when a child walks on to it.
+    { id: 'portal', x: 9, y: 21, w: 3, h: 2, portal: true, step: { x: 168, y: 341, rx: 24, ry: 18 }, label: 'Look at the portal' },
     { id: 'bench_left', x: 12, y: 12, w: 1, h: 2, label: 'Sit on the bench', seat: 'right', cat: { x: 12, y: 14 } },
     { id: 'bench_right', x: 29, y: 12, w: 1, h: 2, label: 'Sit on the bench', seat: 'left', cat: { x: 29, y: 14 } },
     // The artwork frames: tap one to see its picture big (js/content/world/hall-art.js).
@@ -214,3 +216,9 @@ export const ATRIUM = {
     bathroom: { x: 25, y: 6, dir: 'down' },
   },
 };
+
+// The hall with the portal shut: no raised lid, and the flat closed hatch in its place.
+export const closePortal = (room) => ({
+  ...room,
+  props: (room.props || []).filter((p) => p.name !== 'portal_lid').map((p) => (p.name === 'portal' ? { ...p, name: 'portal_closed', y: p.y + 1 } : p)),
+});
