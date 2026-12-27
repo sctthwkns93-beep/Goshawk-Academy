@@ -209,7 +209,7 @@ export async function showWorld(child, opts = {}) {
   const menuBtn = el('button', { class: 'world-btn world-map-btn world-menu-btn', 'aria-label': 'Menu', onclick: openMenu },
     el('span', { class: 'world-map-icon', 'aria-hidden': 'true', html: MENU_ICON }), el('span', { class: 'world-menu-word' }, 'Menu'));
   // The school map (js/world/minimap.js), just above the Menu: one tap to see every room and go there.
-  const mapBtn = el('button', { class: 'world-btn world-map-btn world-map-open', 'aria-label': 'School map', onclick: () => (room.era ? showMaze() : showMap()) },
+  const mapBtn = el('button', { class: 'world-btn world-map-btn world-map-open', 'aria-label': 'School map', onclick: showMap },
     el('span', { class: 'world-map-icon', 'aria-hidden': 'true', html: MAP_ICON }), el('span', { class: 'world-menu-word' }, 'Map'));
   // The next lesson (js/data/next-lesson.js): a button that walks the child to it, room by room, and a
   // gold arrow over the way there. Tapping the floor takes over again.
@@ -246,7 +246,17 @@ export async function showWorld(child, opts = {}) {
 
   // The Time Dig: hearts and cave coins, and a small map of the floor that fills in as it is explored.
   const digChip = el('div', { class: 'dig-chip', hidden: true });
-  const digMap = el('div', { class: 'dig-map', hidden: true });
+  // The corner map of a floor. Tapping it opens the big one, with Go home and the fact notes.
+  const digMap = el('button', { class: 'dig-map', hidden: true, 'aria-label': 'Map of this floor. Tap to make it bigger.', onclick: () => showMaze() });
+  // Cave coins sit beside the stars, in the Old History Room and on the floors (Scott, 27 Dec 2026).
+  const purse = el('div', { class: 'dig-chip dig-purse', hidden: true });
+  function showPurse() {
+    const visit = room.era ? visitOf(child.id) : null;
+    purse.hidden = !visit && !room.dig;
+    if (purse.hidden) return;
+    const coins = visit ? visit.coins : coinsOf(child);
+    purse.innerHTML = `<span class="dig-coins" aria-label="${coins} coins"><i aria-hidden="true"></i>${coins}</span>`;
+  }
   const bossBar = el('div', { class: 'dig-boss', hidden: true });
   function showBoss(hp) {
     bossBar.setAttribute('aria-label', `Boss: ${hp} of ${BOSS.hits} hits left`);
@@ -267,7 +277,8 @@ export async function showWorld(child, opts = {}) {
     if (room.dig) sendDig(child); // the coins so far
     const fight = Boolean(visit) && room.kind === 'boss';
     bossBar.hidden = !fight;
-    mapBtn.style.display = fight ? 'none' : '';
+    mapBtn.style.display = room.era ? 'none' : ''; // the floors have their own map, top right
+    showPurse();
     if (!visit) return;
     if (fight) {
       digMap.hidden = true;
@@ -310,7 +321,8 @@ export async function showWorld(child, opts = {}) {
   function showHearts() {
     const visit = visitOf(child.id);
     if (!visit) return;
-    digChip.innerHTML = `<span class="dig-hearts" role="img" aria-label="${visit.hearts} of ${visit.most} hearts">${Array.from({ length: visit.most }, (_, i) => HEART(i < visit.hearts)).join('')}</span><span class="dig-coins" aria-label="${visit.coins} coins"><i aria-hidden="true"></i>${visit.coins}</span>`;
+    digChip.innerHTML = `<span class="dig-hearts" role="img" aria-label="${visit.hearts} of ${visit.most} hearts">${Array.from({ length: visit.most }, (_, i) => HEART(i < visit.hearts)).join('')}</span>`;
+    showPurse();
   }
   function showMaze() {
     const visit = visitOf(child.id);
@@ -472,7 +484,7 @@ export async function showWorld(child, opts = {}) {
     else showTimesUp(child, { onBack: back, retry: back });
   }
 
-  const hud = el('div', { class: 'world-hud' }, title, nextBtn, digChip, starChip);
+  const hud = el('div', { class: 'world-hud' }, title, nextBtn, digChip, el('div', { class: 'world-counts' }, purse, starChip));
 
   // The whole school map. Each room is drawn as it is for this child (dorm decorations and pets,
   // trophies), but never today's hidden things: the cheese string, treasures, coin or lost property.
