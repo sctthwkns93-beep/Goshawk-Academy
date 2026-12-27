@@ -69,7 +69,7 @@ export const TROPHY_ROOM = {
     { name: 'pot_plant_b', x: 11, y: 3 },
     { name: 'pot_plant_b', x: 16, y: 3 },
     // Either side of the door: the golden goshawk statue and the music box.
-    { name: 'goshawk_statue', x: 10, y: 20 },
+    { name: 'trophy_statue', x: 10, y: 20 },
     { name: 'music_box', x: 16, y: 20 },
     // Plants in each corner.
     { name: 'plant', x: 1, y: 4 },

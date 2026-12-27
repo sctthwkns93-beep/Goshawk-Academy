@@ -1346,7 +1346,7 @@ export const DRAWN = [
   },
   // The golden goshawk statue on a stone pedestal (its wings flap when tapped: FX statue).
   {
-    name: 'goshawk_statue', w: 26, h: 32,
+    name: 'trophy_statue', w: 26, h: 32,
     draw(g) {
       // Pedestal.
       box(g, 2, 21, 22, 11, '#b8b0c8'); px(g, '#d6d0e0', 3, 22, 20, 2); px(g, '#8f879f', 3, 29, 20, 2);
