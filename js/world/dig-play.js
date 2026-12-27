@@ -38,6 +38,11 @@ export const FOES = {
 
 const between = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
 
+// The very small chance of a heart from a broken thing (Scott, 27 Dec 2026). Only when one is missing.
+const HEART_CHANCE = 1 / 30;
+// A small pixel heart: rows of [left, width].
+const HEART_ROWS = [[[1, 3], [5, 3]], [[0, 9]], [[0, 9]], [[0, 9]], [[1, 7]], [[2, 5]], [[3, 3]], [[4, 1]]];
+
 export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, placed, room, picture, weaponImage, clearTiles, calm, play }) {
   const { visit } = play;
   const { power } = play.weapon; // how many hits a swing counts for
@@ -142,6 +147,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     const y = p.py + p.def.h - 4;
     puff(x, y - 6, 7);
     drop(x, y, between(BREAKABLES[p.name].coins));
+    if (visit.hearts < visit.most && !coins.some((c) => c.heart) && Math.random() < HEART_CHANCE) coins.push({ heart: true, x, y, vx: 0, vy: 0, z: 0, vz: 115, t: -0.2 });
     // A fact note was hidden inside (js/data/dig-visit.js).
     if (p.src.note) { coins.push({ note: p.src.note, x, y, vx: 0, vy: 0, z: 0, vz: 115, t: -0.35 }); delete p.src.note; }
     play.on('break', p.name);
@@ -269,15 +275,20 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
       // Then they fly to the child.
       const d = Math.hypot(walker.x - c.x, walker.y - c.y);
       const step = (60 + (c.t - 0.65) * 420) * dt;
-      if (d <= step + 5) { c.got = true; if (c.note) play.on('note', c.note); else { visit.coins += 1; play.on('coin'); } } else { c.x += ((walker.x - c.x) / d) * step; c.y += ((walker.y - c.y) / d) * step; }
+      if (d <= step + 5) { c.got = true; if (c.note) play.on('note', c.note); else if (c.heart) takeHeart(); else { visit.coins += 1; play.on('coin'); } } else { c.x += ((walker.x - c.x) / d) * step; c.y += ((walker.y - c.y) / d) * step; }
     }
     coins = coins.filter((c) => !c.got);
+  }
+
+  function takeHeart() {
+    visit.hearts = Math.min(visit.most, visit.hearts + 1);
+    play.on('heart');
   }
 
   // Leaving the room: anything still on its way to the child is theirs.
   function leave() {
     if (over) return;
-    for (const c of coins) { if (c.note) visit.notes.push(c.note); else visit.coins += 1; }
+    for (const c of coins) { if (c.note) visit.notes.push(c.note); else if (c.heart) takeHeart(); else visit.coins += 1; }
     coins = [];
   }
 
@@ -353,7 +364,20 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     ctx.drawImage(image, x - w / 2, y - 24, w, h); // the middle of its opening is where the child stands
   }
 
+  function drawHeart(c) {
+    const x = Math.round(c.x) - 4;
+    const y = Math.round(c.y - c.z) - 8;
+    const fill = (colour, grow) => {
+      ctx.fillStyle = colour;
+      HEART_ROWS.forEach((row, i) => { for (const [left, width] of row) ctx.fillRect(x + left - grow, y + i - grow, width + grow * 2, 1 + grow * 2); });
+    };
+    fill('#1d1b2a', 1);
+    fill('#ff5a5a', 0);
+    ctx.fillStyle = '#ffd0d0';
+    ctx.fillRect(x + 1, y + 1, 2, 2);
+  }
   function drawCoin(c) {
+    if (c.heart) { drawHeart(c); return; }
     if (c.note) {
       const { image, w, h } = picture('vic_scroll');
       ctx.drawImage(image, Math.round(c.x - w / 2), Math.round(c.y - c.z - h + 4), w, h);
