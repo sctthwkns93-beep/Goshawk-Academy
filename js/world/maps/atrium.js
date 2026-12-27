@@ -87,15 +87,13 @@ export const ATRIUM = {
     // The fishing spot (hidden when the parent switches plaza games off): chair, bucket and rod.
     { name: 'fishing_rod', x: 19, y: 8, plaza: true },
     { name: 'fishing_chair', x: 20, y: 8, plaza: true },
-    { name: 'fishing_bucket', x: 21, y: 9, ox: 7, plaza: true },
+    { name: 'fishing_bucket', x: 21, y: 9, ox: 9, plaza: true },
     // Lockers and a water cooler against the right hand wall (the left side has the notice board).
     { name: 'locker', x: 32, y: 5, ox: -7 },
     { name: 'locker', x: 33, y: 5, ox: -7 },
     { name: 'water_cooler', x: 34, y: 5 },
     // Reception desk by the entrance, with the pond behind it.
     { name: 'reception_desk', x: 19, y: 17 },
-    // Fills the gap in the desk (nudged by pixels to line up with it).
-    { name: 'desk_top', x: 19, y: 17, ox: 8, oy: -4 },
     // Lamps (they glow from the evening): two beside the desk, one by each sofa, two flanking the doors.
     { name: 'lamp_floor', x: 18, y: 18 },
     { name: 'lamp_floor', x: 23, y: 18 },

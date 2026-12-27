@@ -37,6 +37,12 @@ export const SHEETS = {
   plants: 'img/world/plants.png',
   // The hall pond, from Scott's Gemini picture (tools/bake-pond.py).
   pond: 'img/world/pond.png',
+  // The fishing rod, chair and bait bucket, from Scott's Gemini picture (tools/bake-fishing-spot.py).
+  spot: 'img/world/fishing-spot.png',
+  // The hall's side-on sofas, from Scott's Gemini picture (tools/bake-sofa.py).
+  sofas: 'img/world/sofas.png',
+  // The reception desk, from Scott's Gemini picture (tools/bake-desk.py).
+  desk: 'img/world/reception-desk.png',
 };
 
 // Floors: a block of tiles on the room sheet, repeated across the room.
@@ -352,6 +358,15 @@ export const PROPS = {
   rug_hall: { sheet: 'rug', sx: 0, sy: 0, sw: 240, sh: 144, w: 60, h: 36, block: [0, 0], layer: 'floor' },
   // The hall pond, the same size as the pack's.
   pond: { sheet: 'pond', sx: 0, sy: 0, w: 224, h: 96, block: [14, 6], layer: 'floor' },
+  // The fishing spot, at half its picture size.
+  fishing_rod: { sheet: 'spot', sx: 0, sy: 0, sw: 38, sh: 64, w: 19, h: 32, block: [0, 0] },
+  fishing_chair: { sheet: 'spot', sx: 38, sy: 6, sw: 44, sh: 58, w: 22, h: 29, block: [0, 0], shadow: 20 },
+  fishing_bucket: { sheet: 'spot', sx: 82, sy: 34, sw: 26, sh: 30, w: 13, h: 15, block: [0, 0], shadow: 12 },
+  // The hall sofas, at half their picture size: one faces right, one left.
+  sofa_grey_r: { sheet: 'sofas', sx: 0, sy: 0, sw: 44, sh: 80, w: 22, h: 40, block: [1, 2] },
+  sofa_grey_l: { sheet: 'sofas', sx: 44, sy: 0, sw: 44, sh: 80, w: 22, h: 40, block: [1, 2] },
+  // The reception desk, with everything on it.
+  reception_desk: { sheet: 'desk', sx: 0, sy: 0, sw: 101, sh: 65, w: 64, h: 41, block: [4, 2] },
   // Broad-leaved pot plant, in place of the pack's (tools/bake-plants.py), at half its picture size.
   plant: { sheet: 'plants', sx: 0, sy: 0, sw: 34, sh: 43, w: 17, h: 22, block: [1, 1], sway: 0.62 },
   // The tall potted tree. It is three tiles tall, so y in a map is two rows above its pot.
@@ -388,12 +403,15 @@ const CUSTOM = {
 
 // A prop whose picture is finer than the room's art (def.sw, def.sh), made smaller smoothly for a screen
 // with this many pixels to one art pixel. Dropping pixels instead would leave it ragged.
-const fine = new Map();
+const fine = new WeakMap(); // by picture, as a child's colour gives a sheet of its own
 export function fineSprite(images, def, pixel) {
   const w = Math.max(1, Math.round(def.w * pixel));
   const h = Math.max(1, Math.round(def.h * pixel));
-  const key = `${def.sheet}:${def.sx}:${w}`;
-  if (fine.has(key)) return fine.get(key);
+  const img = images[def.sheet];
+  if (!fine.has(img)) fine.set(img, new Map());
+  const sizes = fine.get(img);
+  const key = `${def.sx}:${def.sy}:${w}`;
+  if (sizes.has(key)) return sizes.get(key);
   // Bigger first with hard edges, then down to size, so every edge stays crisp.
   const k = Math.ceil((w * 2) / def.sw);
   const big = document.createElement('canvas');
@@ -401,7 +419,7 @@ export function fineSprite(images, def, pixel) {
   big.height = def.sh * k;
   const b = big.getContext('2d');
   b.imageSmoothingEnabled = false;
-  b.drawImage(images[def.sheet], def.sx, def.sy, def.sw, def.sh, 0, 0, big.width, big.height);
+  b.drawImage(img, def.sx, def.sy, def.sw, def.sh, 0, 0, big.width, big.height);
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
@@ -409,7 +427,7 @@ export function fineSprite(images, def, pixel) {
   g.imageSmoothingEnabled = true;
   g.imageSmoothingQuality = 'high';
   g.drawImage(big, 0, 0, w, h);
-  fine.set(key, c);
+  sizes.set(key, c);
   return c;
 }
 

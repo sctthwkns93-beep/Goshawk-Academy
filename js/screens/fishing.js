@@ -5,7 +5,7 @@
 // always thrown back; now and then a school supply comes up. Stars and leaderboard as in the arcade games.
 import { el, show, backTo, confirmBox, openPopup } from '../ui.js';
 import { icon } from '../icons.js';
-import { loadImages, WALKER } from '../world/sprites.js';
+import { loadImages, WALKER, PROPS } from '../world/sprites.js';
 import { characterOf, characterSheets } from '../world/character.js';
 import { playCorrect } from '../engine/sounds.js';
 import { guarded, showGameEnd, showLoading, newId, bestLine } from './maths/games/kit.js';
@@ -26,8 +26,6 @@ import { tackleItem, tackleSprite } from '../content/tackle.js';
 import { FISHING, pickCatch, withArticle, newReel, stepReel, reelLevelOf } from '../content/fishing.js';
 import { FISH, SUPPLIES, fishSprite, supplySprite, spriteUrl } from '../content/fishing-art.js';
 
-const PACK_SHEET = 'img/fishing/pack.png';
-const PACK = { rod_blue: 0, rod_orange: 1, rod_red: 2, bucket: 3, cellW: 32, cellH: 40 };
 
 function loadImage(src) {
   return new Promise((resolve, reject) => {
@@ -72,7 +70,7 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
   const handle = handleShades(accent).base;
   const floatColour = accentShades(accent) ? accentShades(accent).base : '#e4572e';
   const loading = showLoading(onExit);
-  let images, pack, parts;
+  let images, parts;
   let family, rounds; // rounds: null when they could not be read (offline): no leaderboard, the game still runs
   let owned = null; // ids of everything bought, or null when it could not be read (free tackle only)
   let recordsKnown = false; // false when the earlier catches could not be read (offline)
@@ -80,7 +78,7 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
     let saved;
     let look;
     let past;
-    [images, pack, parts, saved, look, past, owned] = await Promise.all([loadImages(), loadImage(PACK_SHEET), loadImage(POND_PARTS), getFishingFinds(child.id),
+    [images, parts, saved, look, past, owned] = await Promise.all([loadImages(), loadImage(POND_PARTS), getFishingFinds(child.id),
       characterSheets(characterOf(child)).catch(() => null), records ? Promise.resolve(records) : readFishRecords(child.id).catch(() => null),
       getOwnedItemIds(child.id).catch(() => null)]);
     recordsKnown = !!past;
@@ -558,8 +556,13 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
   function drawBank() {
     // Lily pads, reeds, both banks and the paving, over the fish.
     ctx.drawImage(scene.bank, 0, 0);
-    // The bucket from the pack, beside the goshawk.
-    ctx.drawImage(pack, PACK.bucket * PACK.cellW, 0, PACK.cellW, PACK.cellH, cx - 34, feetY - PACK.cellH + 8, PACK.cellW, PACK.cellH);
+    // The bait bucket from the hall, beside the character.
+    const b = PROPS.fishing_bucket;
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.beginPath();
+    ctx.ellipse(cx - 18, feetY + 6, 6, 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.drawImage(images[b.sheet], b.sx, b.sy, b.sw, b.sh, cx - 24, feetY + 7 - b.h, b.w, b.h);
   }
 
   function drawGoshawk() {

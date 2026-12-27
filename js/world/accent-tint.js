@@ -8,20 +8,23 @@ import { accentShades } from '../data/accent.js';
 
 // Shades of the chosen colour that a source colour can become.
 //   pale, light, base, dark, deep: the colour from lightest to darkest.
-//   softlight, soft, softdark, softdeep: the same, mixed with the sofa grey, so big soft
+//   softpale, softlight, softmid, soft, softdark, softdeep, softdeepest: the same, mixed with the sofa grey, so big soft
 //   things are not too loud.
 
 // For each prop: source colour to role, and optionally which pixels may change (x, y inside the
 // prop). byLight: every pixel in the area changes, darker ones to darker shades.
 const SOFA = { '#acb1c5': 'softlight', '#a2a8be': 'soft', '#9097b1': 'softdark', '#8a8eab': 'softdark', '#868ba8': 'softdark', '#7f7da0': 'softdeep' };
+// The hall's side-on sofas (these exact colours are set by tools/bake-sofa.py). Piping and feet stay.
+const SOFA_NEW = { '#d8dce8': 'softpale', '#b8bed0': 'softlight', '#aab0c5': 'softmid', '#939ab4': 'soft', '#717794': 'softdark', '#4f536e': 'softdeepest' };
 const BATH_LOCKER = { '#89bcc6': 'light', '#73b8c6': 'light', '#74aabf': 'base', '#73a1c0': 'base', '#5085b4': 'dark' };
 
 export const TINTS = {
   // Hall.
-  fishing_rod: { map: { '#4995e3': 'base', '#4280dd': 'dark', '#e63f38': 'base' } }, // handle and float top
+  // Handle and float top (these exact colours are set by tools/bake-fishing-spot.py).
+  fishing_rod: { map: { '#4995e3': 'base', '#2d6ac4': 'dark', '#ffaa96': 'pale', '#f04a3a': 'base', '#c82838': 'dark' } },
   sofa_grey: { map: SOFA },
-  sofa_grey_l: { map: SOFA },
-  sofa_grey_r: { map: SOFA },
+  sofa_grey_l: { map: SOFA_NEW },
+  sofa_grey_r: { map: SOFA_NEW },
   locker: { map: { '#bdd4f2': 'pale', '#a4b7ce': 'light', '#99a3c6': 'base', '#8e8dba': 'dark', '#6e7494': 'dark', '#5e6276': 'deep' } }, // hall and Maths room
   banner: { map: { '#2a5b8f': 'dark', '#4a7fbf': 'base' } }, // the cloth; the gold diamond stays
   // Bathroom: the taps, and the three blue lockers (the white ones stay white).
@@ -75,6 +78,10 @@ function rolesFor(key) {
   out.soft = mix(s.base, grey, 0.3);
   out.softdark = mix(s.base, '#7c829c', 0.35);
   out.softdeep = mix(s.base, '#5c607a', 0.45);
+  // Two lighter steps and a deep one for the finer sofas.
+  out.softpale = mix(toHex(...out.light), '#ffffff', 0.45);
+  out.softmid = mix(toHex(...out.light), toHex(...out.soft), 0.5);
+  out.softdeepest = mix(s.base, '#2f3142', 0.6);
   return out;
 }
 
@@ -88,11 +95,14 @@ function tintSheet(img, sheetKey, shades) {
   for (const [name, t] of Object.entries(TINTS)) {
     const d = PROPS[name];
     if (!d || (d.sheet || 'props') !== sheetKey) continue;
-    const data = g.getImageData(d.sx, d.sy, d.w, d.h);
+    // sw, sh: the size on the sheet, when the picture is finer than it is drawn.
+    const dw = d.sw || d.w;
+    const dh = d.sh || d.h;
+    const data = g.getImageData(d.sx, d.sy, dw, dh);
     const px = data.data;
-    for (let y = 0; y < d.h; y++) {
-      for (let x = 0; x < d.w; x++) {
-        const i = (y * d.w + x) * 4;
+    for (let y = 0; y < dh; y++) {
+      for (let x = 0; x < dw; x++) {
+        const i = (y * dw + x) * 4;
         if (px[i + 3] === 0) continue;
         let role;
         if (t.byLight) {
@@ -115,7 +125,7 @@ export function tintImages(images, key) {
   const shades = rolesFor(key);
   if (!shades) return images;
   const out = { ...images };
-  for (const sheet of ['props', 'custom']) {
+  for (const sheet of ['props', 'custom', 'spot', 'sofas']) {
     if (!images[sheet]) continue;
     const cacheKey = `${sheet}:${key}`;
     const hit = made.get(cacheKey);

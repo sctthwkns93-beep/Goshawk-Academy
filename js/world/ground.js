@@ -73,10 +73,11 @@ function paintPaths(g, room, isFloor) {
 function paintShadows(g, placed) {
   for (const p of placed) {
     const d = p.def;
-    if (d.layer || !d.block || !d.block[0]) continue;
+    // shadow: how many pixels wide, for things that do not block the way.
+    if (d.layer || !(d.shadow || (d.block && d.block[0]))) continue;
     const cx = p.px + d.w / 2;
     const cy = p.py + d.h - 1;
-    const rx = Math.min(d.w, d.block[0] * TILE) / 2 + 1;
+    const rx = (d.shadow || Math.min(d.w, d.block[0] * TILE)) / 2 + 1;
     g.fillStyle = 'rgba(40, 30, 60, 0.07)';
     g.beginPath(); g.ellipse(cx, cy, rx + 1.5, 3.8, 0, 0, Math.PI * 2); g.fill();
     g.fillStyle = 'rgba(40, 30, 60, 0.11)';

@@ -18,5 +18,10 @@ for j in range(H):
         # The middle of each block, so soft edges never count.
         s = np.s_[int(y0 + (j + .3) * ch):int(y0 + (j + .7) * ch) + 1, int(x0 + (i + .3) * cw):int(x0 + (i + .7) * cw) + 1]
         if solid[s].mean() > .5:
-            out[96 - H + j, i] = [*np.median(a[s].reshape(-1, 3), 0), 255]
+            r, g, b = np.median(a[s].reshape(-1, 3), 0)
+            # A purple tinge from the magenta background, on the outline next to it (never the pink flowers).
+            near = solid[max(0, int(y0 + (j - .5) * ch)):int(y0 + (j + 1.5) * ch), max(0, int(x0 + (i - .5) * cw)):int(x0 + (i + 1.5) * cw)]
+            if not near.all() and min(r, b) - g > 6 and r < 190:
+                r, b = min(r, g + 2), min(b, g + 18)
+            out[96 - H + j, i] = [r, g, b, 255]
 Image.fromarray(out).save(sys.argv[2])
