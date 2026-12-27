@@ -86,7 +86,7 @@ export async function payAgain(child) {
   } catch { return 0; }
 }
 
-// An era's boss beaten: its feather for the time machine's wings, and stars the first time only.
+// An era's boss beaten: this unlocks the next era, and pays stars the first time only.
 // Returns the stars given.
 export const bossBeaten = (child, era) => Boolean((digOf(child).bosses || {})[era]);
 export async function beatBoss(child, era) {

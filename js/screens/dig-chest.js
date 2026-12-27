@@ -95,9 +95,9 @@ export function showBossPrize(images, { stars, name }) {
   return box('dig-prize', (done) => [
     el('h2', {}, `You beat ${name}!`),
     el('div', { class: 'dig-prize-pic' }, digPicture(images, 'gold_feather', 102)),
-    el('p', { class: 'dig-prize-name' }, stars ? 'A golden wing feather' : 'What a win!'),
+    el('p', { class: 'dig-prize-name' }, stars ? 'A golden feather' : 'What a win!'),
     stars ? el('div', { class: 'dig-prizes' }, el('span', {}, icon('star'), `+${stars}`)) : null,
-    el('p', {}, stars ? 'It fits on to the time machine, to help it fly further back in time.' : 'Your coins are in your pocket, and the way home is open.'),
+    el('p', {}, stars ? 'Its magic lets the time machine travel further back in time.' : 'Your coins are in your pocket, and the way home is open.'),
     el('div', { class: 'row' }, button('Hooray!', () => done(true))),
   ], true);
 }

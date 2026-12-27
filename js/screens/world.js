@@ -895,11 +895,6 @@ export async function showWorld(child, opts = {}) {
           spots: [...(r.spots || []), { id: 'feather', x: f.x, y: f.y, w: 1, h: 1, label: 'Pick up the golden feather', feather: true }] };
       }
     }
-    // The time machine wears a golden feather for every boss beaten.
-    if (r.id === 'history') {
-      const feathers = Object.keys(digOf(child).bosses || {}).length;
-      r = { ...r, props: r.props.map((p) => (p.name === 'time_machine' ? { ...p, feathers } : p)) };
-    }
     // A lost treasure, if one is waiting in this room.
     const hiding = !forMap && treasureHere(r.id);
     if (hiding) {
