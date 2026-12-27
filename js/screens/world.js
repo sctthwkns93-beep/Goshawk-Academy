@@ -15,6 +15,7 @@ import { accentOf } from '../data/accent.js';
 import { ROOMS } from '../world/maps/rooms.js';
 import { closePortal } from '../world/maps/atrium.js';
 import { loadDigImages } from '../world/dig.js';
+import { startVisit, visitRoom } from '../data/dig-visit.js';
 import { ERAS, DIG_WORDS } from '../content/time-dig.js';
 import { CASES, trophyProps, museumProps, trophyGlintAt } from '../world/maps/trophy.js';
 import { museumState, starStep, STAR_STEPS, CUP_SUBJECTS } from '../data/trophies.js';
@@ -126,7 +127,9 @@ export async function showWorld(child, opts = {}) {
   // The Time Dig beneath the hatch: only the Tester profile can go down until it is finished (Scott,
   // 27 Dec 2026). Everyone else still reads that the portal is not ready.
   const digOpen = !caveOff && isTester(child.id);
-  const wanted = at && ROOMS[at.room];
+  // A room by its id: the school's own, or one in the era being visited.
+  const roomOf = (id) => ROOMS[id] || visitRoom(child.id, id);
+  const wanted = at && roomOf(at.room);
   const allowed = wanted && (!wanted.dig || digOpen);
   let room = forChild(allowed ? wanted : ROOMS.atrium);
   let busy = false;
@@ -381,6 +384,7 @@ export async function showWorld(child, opts = {}) {
     if (spot.arcade) return openArcade(spot);
     if (spot.game) openGame(spot);
     if (spot.timeMachine) openTimeMachine();
+    if (spot.timeHome) { playTwinkle(); enter('history', 'era'); }
     if (spot.digSoon) { playPop(); popup(...DIG_WORDS[spot.digSoon]); }
   }
 
@@ -538,17 +542,29 @@ export async function showWorld(child, opts = {}) {
     open(child, { onBack: back, area: spot.area || null, title: spot.title || null, subject: spot.subject || room.subject || 'maths' });
   }
 
-  // The time machine: every era, nearest first. None can be visited yet.
+  // The time machine: every era, nearest first. Going to one makes a new maze of rooms.
   function openTimeMachine() {
     playTwinkle();
-    popup(...DIG_WORDS.machine, el('ol', { class: 'era-list' }, ...ERAS.map((e, i) => el('li', { class: `era${i ? ' is-locked' : ''}` },
+    let close = () => {};
+    const go = (era) => {
+      close();
+      playRumble();
+      enter(startVisit(child.id, era.id), room.id);
+    };
+    const list = el('ol', { class: 'era-list' }, ...ERAS.map((e) => el('li', { class: `era${e.open ? '' : ' is-locked'}` },
       el('span', { class: 'era-words' }, el('b', {}, e.name), el('small', {}, e.ago)),
-      el('span', { class: 'era-state' }, i ? DIG_WORDS.locked : DIG_WORDS.notYet)))));
+      e.open ? el('button', { class: 'btn btn-small', 'aria-label': `Go to the ${e.name}`, onclick: () => go(e) }, DIG_WORDS.go)
+        : el('span', { class: 'era-state' }, DIG_WORDS.locked))));
+    close = popup(...DIG_WORDS.machine, list);
+    const done = list.closest('.dialog').querySelector('.row .btn');
+    done.textContent = 'Close';
+    done.classList.add('btn-ghost');
   }
 
   // Swap rooms behind a quick fade. from: the room we came out of.
   function enter(id, from) {
-    const next = ROOMS[id] && forChild(ROOMS[id]);
+    const found = roomOf(id);
+    const next = found && forChild(found);
     if (!next || (next.dig && !digOpen)) return;
     // The dig's pictures are fetched the first time a child goes down.
     if (next.dig && !images.digDrawn) {
@@ -1173,6 +1189,7 @@ export async function showWorld(child, opts = {}) {
     const seen = lastSeenBloom(child.id);
     if (seen !== null && room.bloom && room.bloom.some((b) => b.at > seen && b.at <= bloom)) popup('The school is blooming!', 'You have mastered more units, so new plants, flowers and banners have appeared in the hall.');
     setSeenBloom(child.id, bloom);
+    if (window.__worldTest) window.__room = () => ({ id: room.id, ids: (room.spots || []).map((s) => s.id), doors: (room.spots || []).filter((s) => s.go).map((s) => s.id) });
     if (window.__worldTest) window.__enter = (id) => enter(id, room.id);
     if (window.__worldTest) { window.__dormShop = openDormShop; window.__petCare = openPetCare; }
   } catch {

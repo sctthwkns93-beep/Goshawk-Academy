@@ -1,0 +1,57 @@
+// Turns a room design of the Time Dig into a map the engine can draw. Every room is 14 x 12 tiles, so
+// it fits on one screen, with doors two tiles wide in the middle of any side.
+// Grid key and props are the same as in atrium.js. A design is { look, wall: [...], things: [...] }:
+//   look: { floor, wall } from js/world/dig.js.
+//   wall: [name, x] pieces hanging on the back wall (x 1 to 5 or 8 to 12; the middle is for a door).
+//   things: [name, x, foot] standing pieces: x is the left tile, foot the row their feet are on.
+// Keep columns 6 and 7, and rows 6 and 7, clear in every design: they join the doors.
+import { DIG_PROPS } from '../dig.js';
+
+const W = 14;
+const H = 12;
+const TILE = 16;
+const tiles = (px) => Math.ceil(px / TILE);
+
+export function buildRoom({ id, name, design, doors, gate, kind, flip }) {
+  const grid = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => (
+    x === 0 || x === W - 1 || y === 0 || y === H - 1 ? '#' : y < 3 ? 'W' : '.')));
+  const open = (x, y, w, h) => { for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) grid[y + dy][x + dx] = 'D'; };
+  const spots = [];
+  const entries = {};
+  const door = (side, x, y, w, h, entry) => {
+    spots.push({ id: `to_${side}`, x, y, w, h, label: 'Go through', go: doors[side] });
+    entries[doors[side]] = entry;
+  };
+  if (doors.n) { open(6, 0, 2, 3); door('n', 6, 0, 2, 1, { x: 6, y: 3, dir: 'down' }); }
+  if (doors.s) { open(6, H - 1, 2, 1); door('s', 6, H - 1, 2, 1, { x: 6, y: H - 2, dir: 'up' }); }
+  if (doors.w) { open(0, 6, 1, 2); door('w', 0, 6, 1, 2, { x: 1, y: 6, dir: 'right' }); }
+  if (doors.e) { open(W - 1, 6, 1, 2); door('e', W - 1, 6, 1, 2, { x: W - 2, y: 6, dir: 'left' }); }
+
+  const props = [];
+  const put = (piece, x, y) => {
+    const wide = tiles(DIG_PROPS[piece].w);
+    const at = { name: piece, x: flip ? W - x - wide : x, y };
+    props.push(at);
+    return { ...at, wide };
+  };
+  for (const [piece, x] of design.wall || []) put(piece, x, 1);
+  for (const [piece, x, foot] of design.things) {
+    const at = put(piece, x, foot + 1 - tiles(DIG_PROPS[piece].h));
+    if (piece === 'vic_chest') spots.push({ id: 'chest', x: at.x, y: foot, w: at.wide, h: 1, label: 'Open the chest', digSoon: 'chest' });
+  }
+  const blocked = [];
+  if (gate) {
+    props.push({ name: 'dig_gate', x: 6, y: 1 });
+    spots.push({ id: 'gate', x: 6, y: 1, w: 2, h: 2, label: 'Look at the gate', digSoon: 'gate' });
+  }
+  if (kind === 'start') {
+    // The way home: the time machine's doorway in the top left corner. Its steps are walked on to.
+    props.push({ name: 'time_door', x: 2, y: 1 });
+    blocked.push([2, 3, 3, 1], [2, 4, 1, 1], [4, 4, 1, 1]);
+    spots.push({ id: 'time_home', x: 3, y: 4, w: 1, h: 1, label: 'Go back to the Old History Room', step: { x: 56, y: 76, rx: 9, ry: 9 }, timeHome: true });
+  }
+  return {
+    id, name, dig: true, floor: design.look.floor, wall: design.look.wall, shadows: true,
+    grid: grid.map((row) => row.join('')), props, spots, blocked, entries, start: { x: 3, y: 6, dir: 'down' },
+  };
+}

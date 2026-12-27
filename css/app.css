@@ -1455,4 +1455,9 @@ button.star-chip { cursor: pointer; }
 .era-words small { font-size: 0.85rem; }
 .era-state { font-weight: 700; font-size: 0.85rem; text-align: right; }
 .era.is-locked { background: color-mix(in srgb, var(--card) 88%, #000 12%); border-color: transparent; }
-@media (max-height: 480px) { .era-list { grid-template-columns: 1fr 1fr; gap: 5px; margin: 6px 0; } .era { padding: 3px 10px; } }
+@media (max-height: 480px) {
+  .dialog:has(.era-list) { width: min(640px, calc(100vw - 40px)); max-width: none; padding: 12px 20px; }
+  .dialog:has(.era-list) p { margin: 2px 0; }
+  .era-list { grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+  .era { padding: 4px 12px; }
+}

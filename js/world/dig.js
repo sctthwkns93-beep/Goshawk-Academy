@@ -2,32 +2,44 @@
 // Scott's Gemini pictures (baked by tools/bake-dig.py), and the floors, walls and furniture drawn here
 // in code. They are only loaded when a child goes down the hatch (loadDigImages), so the school itself
 // starts just as quickly as before.
-import { MACHINE_AT, VICTORIAN_AT } from './dig-atlas.js';
+import { MACHINE_AT, HISTORY_AT, VICTORIAN_AT } from './dig-atlas.js';
 
-const FILES = { digMachine: 'img/world/dig/machine.png', digVictorian: 'img/world/dig/victorian.png' };
+const FILES = { digMachine: 'img/world/dig/machine.png', digHistory: 'img/world/dig/history.png', digVictorian: 'img/world/dig/victorian.png' };
 const FINE = 3; // picture pixels to one game pixel
 
 // How wide the foot of each Victorian piece is, in tiles, and how deep (0: can be walked over).
 const BLOCKS = {
-  barrow: [2, 1], blackboard: [2, 1], chest: [2, 1], chest_open: [2, 1], clock: [1, 1], coal: [2, 1], crate: [1, 1],
-  desk: [2, 1], gas_lamp: [1, 1], post_box: [1, 1], stove: [1, 1],
+  barrow: [3, 1], blackboard: [2, 1], chest: [2, 1], chest_open: [2, 1], clock: [1, 1], coal: [2, 1], crate: [1, 1],
+  desk: [2, 1], gas_lamp: [1, 1], post_box: [1, 1], stove: [2, 1],
 };
+const fine = (sheet, [sx, sy, sw, sh], more) => ({ sheet, sx, sy, sw, sh, w: sw / FINE, h: sh / FINE, ...more });
 
 export const DIG_PROPS = {
   // The time machine: a mechanical goshawk in its nest. It is walked into, so the map says which tiles
   // it blocks (room.blocked), and it is drawn before anyone standing on its deck (sort).
-  time_machine: { sheet: 'digMachine', sx: 0, sy: 0, sw: MACHINE_AT[2], sh: MACHINE_AT[3], w: MACHINE_AT[2] / FINE, h: MACHINE_AT[3] / FINE, block: [0, 0], sort: -62 },
-  ...Object.fromEntries(Object.entries(VICTORIAN_AT).map(([name, [sx, sy, sw, sh]]) => [`vic_${name}`,
-    { sheet: 'digVictorian', sx, sy, sw, sh, w: sw / FINE, h: sh / FINE, block: BLOCKS[name] || [0, 0] }])),
+  // swirl: the middle of its doorway, how wide and tall that is, and where the steps begin to hide it.
+  time_machine: fine('digMachine', MACHINE_AT.machine, { block: [0, 0], sort: -62, swirl: [64.2, 74.6, 14.2, 17.8, 93] }),
+  // The way home from an era: the same doorway on its own.
+  time_door: fine('digMachine', MACHINE_AT.doorway, { block: [0, 0], sort: -24, swirl: [20, 21.3, 14.2, 17.8, 39.5] }),
+  hist_desk_book: fine('digHistory', HISTORY_AT.desk_book, { block: [2, 1] }),
+  hist_desk_pot: fine('digHistory', HISTORY_AT.desk_pot, { block: [2, 1] }),
+  hist_bookcase: fine('digHistory', HISTORY_AT.bookcase, { block: [2, 1] }),
+  hist_map: fine('digHistory', HISTORY_AT.map, { block: [0, 0], layer: 'wall' }),
+  ...Object.fromEntries(Object.entries(VICTORIAN_AT).map(([name, at]) => [`vic_${name}`, fine('digVictorian', at, { block: BLOCKS[name] || [0, 0] })])),
   // Drawn below.
-  dig_museum: { sheet: 'digDrawn', sx: 0, sy: 64, w: 80, h: 44, block: [5, 1] },
-  dig_shop: { sheet: 'digDrawn', sx: 80, sy: 64, w: 80, h: 44, block: [5, 1] },
-  dig_stairs: { sheet: 'digDrawn', sx: 160, sy: 64, w: 48, h: 32, block: [0, 0], layer: 'floor' },
+  dig_museum: { sheet: 'digDrawn', sx: 0, sy: 96, w: 80, h: 44, block: [5, 1] },
+  dig_shop: { sheet: 'digDrawn', sx: 80, sy: 96, w: 80, h: 44, block: [5, 1] },
+  dig_stairs: { sheet: 'digDrawn', sx: 160, sy: 96, w: 48, h: 32, block: [0, 0], layer: 'floor' },
+  dig_gate: { sheet: 'digDrawn', sx: 208, sy: 96, w: 32, h: 32, block: [0, 0], layer: 'wall' },
+  dig_window: { sheet: 'digDrawn', sx: 240, sy: 96, w: 16, h: 20, block: [0, 0], layer: 'wall' },
+  dig_house_door: { sheet: 'digDrawn', sx: 256, sy: 96, w: 16, h: 27, block: [0, 0], layer: 'wall' },
 };
 
 // Floors and walls, in tiles on the drawn sheet, the same as FLOORS and WALLS in sprites.js.
-export const DIG_FLOORS = { dig_boards: { sheet: 'digDrawn', col: 0, row: 0, w: 4, h: 4 } };
-export const DIG_WALLS = { dig_panels: { sheet: 'digDrawn', col: 4, row: 0 } };
+const floor = (col) => ({ sheet: 'digDrawn', col, row: 0, w: 4, h: 4 });
+const wall = (col) => ({ sheet: 'digDrawn', col, row: 4 });
+export const DIG_FLOORS = { dig_boards: floor(0), dig_flags: floor(4), dig_cobbles: floor(8), dig_pine: floor(12) };
+export const DIG_WALLS = { dig_panels: wall(0), dig_brick: wall(3), dig_plaster: wall(6), dig_stone: wall(9) };
 
 let loading = null;
 export function loadDigImages() {
@@ -53,22 +65,41 @@ const LINE = '#2b2230';
 
 function drawSheet() {
   const c = document.createElement('canvas');
-  c.width = 208;
-  c.height = 108;
+  c.width = 272;
+  c.height = 140;
   const g = c.getContext('2d');
-  const box = (colour, x, y, w, h) => { g.fillStyle = colour; g.fillRect(x, y, w, h); };
-  drawBoards(box);
-  drawPanels(box);
-  drawMuseum((colour, x, y, w, h) => box(colour, x, y + 64, w, h));
-  drawShop((colour, x, y, w, h) => box(colour, x + 80, y + 64, w, h));
-  drawStairs((colour, x, y, w, h) => box(colour, x + 160, y + 64, w, h));
+  // Each piece is drawn from its own 0, 0, and cannot spill over its neighbours.
+  const piece = (x, y, w, h, draw, ...more) => {
+    g.save();
+    g.beginPath();
+    g.rect(x, y, w, h);
+    g.clip();
+    g.translate(x, y);
+    draw((colour, bx, by, bw, bh) => { g.fillStyle = colour; g.fillRect(bx, by, bw, bh); }, ...more);
+    g.restore();
+  };
+  piece(0, 0, 64, 64, drawBoards, OLD_OAK, '#4a3429', 11);
+  piece(64, 0, 64, 64, drawFlags);
+  piece(128, 0, 64, 64, drawCobbles);
+  piece(192, 0, 64, 64, drawBoards, PALE_PINE, '#7a5a3f', 29);
+  piece(0, 64, 48, 32, drawPanels);
+  piece(48, 64, 48, 32, drawBrick);
+  piece(96, 64, 48, 32, drawPlaster);
+  piece(144, 64, 48, 32, drawStone);
+  piece(0, 96, 80, 44, drawMuseum);
+  piece(80, 96, 80, 44, drawShop);
+  piece(160, 96, 48, 32, drawStairs);
+  piece(208, 96, 32, 32, drawGate);
+  piece(240, 96, 16, 20, drawWindow);
+  piece(256, 96, 16, 27, drawHouseDoor);
   return c;
 }
 
 // Old floorboards, 64 x 64, joining up on every side.
-function drawBoards(box) {
-  const roll = dice(11);
-  const tones = [['#7d5d48', '#8b6a53', '#694c3a'], ['#76573f', '#84644a', '#624635'], ['#846450', '#92715b', '#705341']];
+const OLD_OAK = [['#7d5d48', '#8b6a53', '#694c3a'], ['#76573f', '#84644a', '#624635'], ['#846450', '#92715b', '#705341']];
+const PALE_PINE = [['#b08a62', '#bf9a70', '#997552'], ['#a8825b', '#b8926a', '#916d4b'], ['#b8936b', '#c6a37b', '#a07c58']];
+function drawBoards(box, tones, gap, seed) {
+  const roll = dice(seed);
   for (let r = 0; r < 8; r++) {
     const y = r * 8;
     const joins = [Math.floor(roll() * 28), 32 + Math.floor(roll() * 28)];
@@ -81,21 +112,19 @@ function drawBoards(box) {
         box(mid, x, y, to - from, 7);
         box(light, x, y, to - from, 1);
         for (const [gx, gy, gw] of grain) box(dark, x + gx, y + gy, gw, 1);
-        box('#4a3429', x, y, 1, 7); // the join, with a nail each side
-        box('#4a3429', x + 2, y + 3, 1, 1);
-        box('#4a3429', x - 2, y + 3, 1, 1);
+        box(gap, x, y, 1, 7); // the join, with a nail each side
+        box(gap, x + 2, y + 3, 1, 1);
+        box(gap, x - 2, y + 3, 1, 1);
       }
     });
-    box('#4a3429', 0, y + 7, 64, 1);
+    box(gap, 0, y + 7, 64, 1);
   }
-  // Tidy anything drawn past the edge of the block (the wall is drawn over it next).
-  box('#000000', 64, 0, 64, 64);
 }
 
 // Dark wooden panelling, two tiles tall; the middle column of three repeats, as in the pack.
 function drawPanels(box) {
   for (let col = 0; col < 3; col++) {
-    const x = 64 + col * 16;
+    const x = col * 16;
     box('#5d3b2b', x, 0, 16, 32);
     box('#8a5f42', x, 0, 16, 4); // a beam along the top
     box('#a5764f', x, 0, 16, 1);
@@ -115,6 +144,49 @@ function drawPanels(box) {
     box('#7a523b', x + 2, 27, 12, 1);
     box('#4a2e24', x, 29, 16, 3);
     box('#7a523b', x, 29, 16, 1);
+  }
+}
+
+// Worn flagstones, 64 x 64, joining up on every side.
+function drawFlags(box) {
+  const roll = dice(7);
+  const tones = [['#958c88', '#a59c97', '#837a78'], ['#8d8583', '#9d9592', '#7b7373'], ['#9d938c', '#ada39b', '#8a807b']];
+  box('#655d62', 0, 0, 64, 64);
+  [[0, [22, 18, 24]], [16, [16, 26, 22]], [32, [26, 20, 18]], [48, [18, 24, 22]]].forEach(([y, widths], r) => {
+    let x = r * 7;
+    for (const w of widths) {
+      const [mid, light, dark] = tones[Math.floor(roll() * 3)];
+      const specks = Array.from({ length: 4 }, () => [2 + Math.floor(roll() * (w - 5)), 3 + Math.floor(roll() * 9), roll() < 0.5 ? light : dark]);
+      for (const wrap of [0, -64]) { // the part past the right edge comes in on the left
+        box(mid, x + wrap, y, w - 1, 15);
+        box(light, x + wrap, y, w - 1, 1);
+        box(light, x + wrap, y, 1, 15);
+        box(dark, x + wrap, y + 14, w - 1, 1);
+        box(dark, x + wrap + w - 2, y, 1, 15);
+        for (const [sx, sy, tone] of specks) box(tone, x + wrap + sx, y + sy, 2, 1);
+      }
+      x += w;
+    }
+  });
+}
+
+// An old brick wall, two tiles tall; the middle column of three repeats, as in the pack.
+function drawBrick(box) {
+  const tones = ['#8a4b41', '#7d433b', '#955348', '#753e38'];
+  const roll = dice(23);
+  box('#4a2d31', 0, 0, 48, 32);
+  const rows = Array.from({ length: 6 }, () => [tones[Math.floor(roll() * 4)], tones[Math.floor(roll() * 4)]]);
+  for (let col = 0; col < 3; col++) {
+    const x = col * 16;
+    rows.forEach(([a, b], r) => {
+      const y = 5 + r * 4;
+      if (r % 2) { box(a, x, y, 7, 3); box(b, x + 8, y, 7, 3); } else { box(a, x, y, 3, 3); box(b, x + 4, y, 7, 3); box(a, x + 12, y, 4, 3); }
+    });
+    box('#6e4a30', x, 0, 16, 4); // a beam along the top
+    box('#8a6040', x, 0, 16, 1);
+    box(LINE, x, 4, 16, 1);
+    box('#5a5058', x, 29, 16, 3); // a stone skirting
+    box('#746973', x, 29, 16, 1);
   }
 }
 
@@ -171,4 +243,93 @@ function drawStairs(box) {
     box('#4d3020', 5, y + 5, 38, 1);
   }
   for (const x of [1, 43]) { box('#c9973a', x, 0, 4, 32); box('#f3d06b', x, 0, 1, 32); box('#8a6426', x + 3, 0, 1, 32); }
+}
+
+// Rounded cobbles, 64 x 64, joining up on every side.
+function drawCobbles(box) {
+  const roll = dice(5);
+  const tones = [['#8b8690', '#a19ca6', '#716c77'], ['#807b86', '#96919b', '#68636f'], ['#948e94', '#aaa4a9', '#7a747b'], ['#86808a', '#9c969f', '#6d6872']];
+  box('#57525e', 0, 0, 64, 64);
+  for (let r = 0; r < 8; r++) {
+    for (let n = 0; n < 8; n++) {
+      const [mid, light, dark] = tones[Math.floor(roll() * 4)];
+      const y = r * 8;
+      for (const wrap of [0, -64]) {
+        const x = n * 8 + (r % 2 ? 4 : 0) + wrap;
+        box(mid, x + 1, y, 5, 7);
+        box(mid, x, y + 1, 7, 5);
+        box(light, x + 1, y, 5, 1);
+        box(light, x, y + 1, 1, 3);
+        box(dark, x + 1, y + 6, 5, 1);
+        box(dark, x + 6, y + 3, 1, 3);
+      }
+    }
+  }
+}
+
+// A Victorian schoolroom wall: cream plaster above, green paint below. Two tiles tall, like the rest.
+function drawPlaster(box) {
+  for (let col = 0; col < 3; col++) {
+    const x = col * 16;
+    box('#e6d9b8', x, 0, 16, 32);
+    box('#7a4d2c', x, 0, 16, 4);
+    box('#9a673e', x, 0, 16, 1);
+    box(LINE, x, 4, 16, 1);
+    box('#d9caa4', x + 3, 9, 2, 1);
+    box('#d9caa4', x + 11, 14, 2, 1);
+    box('#2f4a3f', x, 18, 16, 1);
+    box('#4f7a66', x, 19, 16, 10);
+    box('#5f8d77', x, 19, 16, 1);
+    box('#446c5a', x + 15, 20, 1, 9);
+    box('#5a3a26', x, 29, 16, 3);
+    box('#7a4d2c', x, 29, 16, 1);
+  }
+}
+
+// A cellar's rough stone wall, two tiles tall.
+function drawStone(box) {
+  for (let col = 0; col < 3; col++) {
+    const x = col * 16;
+    box('#46414d', x, 0, 16, 32);
+    box('#5f5966', x, 0, 16, 3);
+    box('#746e7b', x, 0, 16, 1);
+    [[4, 0, 9, '#6f6975'], [4, 10, 5, '#7b747f'], [11, 0, 4, '#7b747f'], [11, 5, 10, '#68626e'], [18, 0, 7, '#68626e'], [18, 8, 7, '#756e7a'], [25, 0, 3, '#756e7a'], [25, 4, 11, '#6f6975']]
+      .forEach(([y, sx, w, tone]) => { box(tone, x + sx, y, w, 6); box('#8b8490', x + sx, y, w, 1); box('#57515d', x + sx, y + 5, w, 1); });
+    box('#3a3540', x, 31, 16, 1);
+  }
+}
+
+// The boss's gate: iron bars across a dark archway, with a brass lock.
+function drawGate(box) {
+  box('#5f5966', 0, 0, 32, 32);
+  box('#8b8490', 0, 0, 32, 2);
+  box(LINE, 3, 3, 26, 29);
+  box('#17131d', 4, 4, 24, 28);
+  for (let x = 5; x < 28; x += 4) { box('#6b7280', x, 4, 2, 28); box('#a3abb8', x, 4, 1, 28); }
+  for (const y of [9, 25]) { box('#6b7280', 4, y, 24, 2); box('#a3abb8', 4, y, 24, 1); }
+  box(LINE, 11, 13, 10, 10);
+  box('#c9973a', 12, 14, 8, 8);
+  box('#f3d06b', 12, 14, 8, 1);
+  box(LINE, 15, 16, 2, 4);
+}
+
+// A lit sash window, and a front door with a knocker.
+function drawWindow(box) {
+  box('#e6dcc6', 0, 0, 16, 20);
+  box(LINE, 1, 1, 14, 16);
+  box('#f7c65c', 2, 2, 12, 14);
+  box('#ffe39a', 2, 2, 12, 5);
+  box('#e6dcc6', 7, 2, 2, 14);
+  box('#e6dcc6', 2, 8, 12, 2);
+  box('#b9ab90', 0, 18, 16, 2);
+}
+function drawHouseDoor(box) {
+  box('#e6dcc6', 0, 0, 16, 27);
+  box(LINE, 2, 2, 12, 25);
+  box('#ffe39a', 3, 3, 10, 3);
+  box('#2f5a7a', 3, 7, 10, 20);
+  box('#3f7398', 3, 7, 10, 1);
+  for (const [x, y, h] of [[4, 9, 6], [9, 9, 6], [4, 17, 8], [9, 17, 8]]) { box('#24475f', x, y, 3, h); box('#3f7398', x, y + h - 1, 3, 1); }
+  box('#f3d06b', 7, 12, 2, 2);
+  box('#f3d06b', 11, 17, 1, 2);
 }

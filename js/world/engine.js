@@ -790,7 +790,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     // The portal lies flat in the floor, so anyone on it is drawn in front (its raised lid is portal_lid).
     const items = standing.map((p) => ({ y: p.name === 'portal' || p.name === 'portal_closed' ? p.py : p.sortY, draw: () => {
       if (p.name === 'portal') return drawPortal(p, now);
-      if (p.name === 'time_machine') return drawTimeMachine(p, now);
+      if (p.def.swirl) return drawTimeMachine(p, now);
       if (p.name.startsWith('house_jar_')) return drawJar(p, now);
       if (p.name === 'goshawk_statue') return drawStatue(p, now);
       // A prop with frames (a list of piece names, all the same size) moves through them every
@@ -1614,18 +1614,18 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
   // The time machine: the swirl in its doorway turns, its light breathes and sparks drift out. With
   // reduced motion asked for, it is as it was drawn.
   function drawTimeMachine(p, now) {
-    const { w, h, sw, sh, sheet } = p.def;
+    const { w, h, sw, sx, sy, sheet, swirl } = p.def;
     ctx.drawImage(fineSprite(images, p.def, pixel), p.px, p.py, w, h);
     if (calm) return;
     const t = now / 1000;
     const k = sw / w; // picture pixels to a game pixel
-    const [ox, oy, rx, ry] = [64.2, 74.6, 14.2, 17.8]; // the middle of the doorway, and its size
+    const [ox, oy, rx, ry, steps] = swirl; // the middle of the doorway, its size, and where its steps are
     const cx = p.px + ox;
     const cy = p.py + oy;
     ctx.save();
     // The bottom of the oval is behind the steps.
     ctx.beginPath();
-    ctx.rect(p.px, p.py, w, 93);
+    ctx.rect(p.px, p.py, w, steps);
     ctx.clip();
     ctx.beginPath();
     ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
@@ -1634,7 +1634,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     ctx.scale(1, ry / rx);
     ctx.rotate(-t * 0.7);
     ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(images[sheet], (ox - rx) * k, (oy - ry) * k, rx * 2 * k, Math.min(ry * 2 * k, sh), -rx, -rx, rx * 2, rx * 2);
+    ctx.drawImage(images[sheet], sx + (ox - rx) * k, sy + (oy - ry) * k, rx * 2 * k, ry * 2 * k, -rx, -rx, rx * 2, rx * 2);
     ctx.globalCompositeOperation = 'lighter';
     const glow = ctx.createRadialGradient(0, 0, 1, 0, 0, rx);
     glow.addColorStop(0, `rgba(150, 240, 255, ${(0.22 + 0.16 * Math.sin(t * 2)).toFixed(3)})`);

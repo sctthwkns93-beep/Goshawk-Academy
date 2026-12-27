@@ -1,16 +1,15 @@
-// History: the classroom beneath the school, at the foot of the hatch. It takes the place of a history
-// classroom, so it is called just History, like Maths, English and Science (Scott, 27 Dec 2026). An old
-// wooden schoolroom, and the way into the Time Dig (project doc app/time-dig-levels.md). Only the
-// Tester profile can come here until it is finished. The time machine is top middle, the museum on
-// the left, the shop on the right, and the stairs back to the hall are at the bottom.
-// dig: its pictures are loaded on the way in (js/world/dig.js).
+// The Old History Room beneath the school, at the foot of the hatch (Scott, 27 Dec 2026). It takes the
+// place of a history classroom: an old wooden schoolroom, and the way into the Time Dig (project doc
+// app/time-dig-levels.md). Only the Tester profile can come here until it is finished. The time
+// machine is top middle, the museum on the left, the shop on the right, and the stairs back to the
+// hall are at the bottom. dig: its pictures are loaded on the way in (js/world/dig.js).
 const W = 21;
 const FLOOR_ROW = '#' + '.'.repeat(W - 2) + '#';
 const WALL_ROW = '#' + 'W'.repeat(W - 2) + '#';
 
 export const HISTORY = {
   id: 'history',
-  name: 'History',
+  name: 'The Old History Room',
   dig: true,
   floor: 'dig_boards',
   wall: 'dig_panels',
@@ -29,15 +28,15 @@ export const HISTORY = {
     { name: 'dig_museum', x: 1, y: 1 },
     { name: 'dig_shop', x: 15, y: 1 },
     { name: 'dig_stairs', x: 9, y: 13 },
-    { name: 'lamp_wall', x: 6, y: 1, oy: 4 },
-    { name: 'lamp_wall', x: 14, y: 1, oy: 4 },
+    { name: 'hist_map', x: 6, y: 1, ox: 2, oy: 3 },
+    { name: 'lamp_wall', x: 13, y: 1, oy: 4 },
     // Old school desks down each side, facing the machine's wall. Victorian things stay in the
     // Victorian level (Scott).
-    ...[5, 8, 11].flatMap((y, i) => [
-      { name: `school_desk_${['book', 'empty', 'pencils'][i]}`, x: 2, y: y - 1 },
-      { name: `school_desk_${['empty', 'apple', 'book'][i]}`, x: 17, y: y - 1 },
-    ]),
-    { name: 'globe', x: 6, y: 12 },
+    // (The desk with the pot on it is three tiles tall, so it starts a row higher.)
+    ...[5, 8, 11].flatMap((y, i) => [2, 17].map((x) => ((i + (x === 2 ? 0 : 1)) % 2
+      ? { name: 'hist_desk_pot', x, y: y - 1 } : { name: 'hist_desk_book', x, y }))),
+    { name: 'hist_bookcase', x: 5, y: 12 },
+    { name: 'globe', x: 7, y: 12 },
     { name: 'plant', x: 14, y: 12 },
   ],
   spots: [
@@ -48,4 +47,5 @@ export const HISTORY = {
     { id: 'dig_shop', x: 15, y: 3, w: 5, h: 1, label: 'Look at the shop', tag: 'Shop', colour: 'arcade', digSoon: 'shop' },
   ],
   start: { x: 10, y: 12, dir: 'up' },
+  entries: { era: { x: 10, y: 8, dir: 'down' } }, // back from an era: on the machine's deck
 };

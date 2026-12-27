@@ -1,8 +1,8 @@
 // The Time Dig's words and lists (project docs app/cave-design.md and app/time-dig-levels.md).
 
-// The eras, in the order they are played: each one is further back in time.
+// The eras, in the order they are played: each one is further back in time. open: it can be visited.
 export const ERAS = [
-  { id: 'victorians', name: 'Victorians', ago: 'About 150 years ago' },
+  { id: 'victorians', name: 'Victorians', ago: 'About 150 years ago', open: true },
   { id: 'romans', name: 'Romans', ago: 'About 1,900 years ago' },
   { id: 'egypt', name: 'Ancient Egypt', ago: 'About 3,300 years ago' },
   { id: 'ice_age', name: 'Ice Age', ago: 'About 20,000 years ago' },
@@ -11,8 +11,10 @@ export const ERAS = [
 
 export const DIG_WORDS = {
   machine: ['The time machine', 'Where in time would you like to go?'],
-  notYet: 'Still being built',
+  go: 'Go',
   locked: 'Locked',
+  gate: ['A locked gate', 'Something is huffing and puffing behind the bars. Find all 5 relics to open the gate.'],
+  chest: ['A relic chest', 'It is shut tight. A history question will open it.'],
   museum: ['The museum', 'The relics you find will go on show here.'],
   shop: ['The shop', 'Tools and gear will be sold here for the coins you find on your digs.'],
 };

@@ -1,7 +1,7 @@
 # Turns Scott's Gemini pictures for the Time Dig (magenta backgrounds) into the sheets the game draws
-# from: img/world/dig/machine.png and img/world/dig/victorian.png, plus js/world/dig-atlas.js, which
+# from: machine.png, history.png and victorian.png in img/world/dig, plus js/world/dig-atlas.js, which
 # says where each piece is. Three pixels here to one game pixel.
-# Run: python3 tools/bake-dig.py <folder>   The folder holds machine, relics, boss, break, chest,
+# Run: python3 tools/bake-dig.py <folder>   The folder holds machine, history, relics, boss, break, chest,
 # scenery, enemies and crate-desk (.jpg), named after the prompts in art/time-dig-gemini-prompts.md.
 # Needs numpy, pillow and scipy.
 import sys
@@ -65,7 +65,21 @@ def whole(a):
 
 
 machine = small(*whole(load('machine')), wide=128)
-machine.save('img/world/dig/machine.png')
+
+# The doorway alone, for the way home from each era: its brass ring and its steps.
+a = load('machine')
+y, x = np.mgrid[:a.shape[0], :a.shape[1]]
+door = ((x - 512) / 123) ** 2 + ((y - 527) / 131) ** 2 <= 1
+door |= (abs(x - 512) <= 93) & (y > 634) & (y <= 740)
+door &= solid(a)
+ys, xs = np.where(door)
+box = np.s_[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+doorway = small(a[box], door[box], wide=40)
+
+# The Old History Room's own furniture.
+history = {}
+for name, piece, wide in zip(['desk_book', 'desk_pot', 'map', 'bookcase'], pieces(load('history'), 2, 4, 9), [30, 30, 38, 30]):
+    history[name] = small(*piece, wide=wide)
 
 art = {}
 r = load('relics')
@@ -84,32 +98,41 @@ br = pieces(load('break'), 2, 6, 16)
 art['coal'] = small(*br[0], wide=26)
 art['coal_broken'] = small(*br[3], wide=24)
 cd = pieces(load('crate-desk'), 2, 4, 16)
-for name, piece, wide in [('crate', cd[0], 20), ('desk', cd[1], 26), ('crate_broken', cd[2], 26), ('desk_broken', cd[3], 32)]:
+for name, piece, wide in [('crate', cd[0], 16), ('desk', cd[1], 26), ('crate_broken', cd[2], 26), ('desk_broken', cd[3], 32)]:
     art[name] = small(*piece, wide=wide)
 for name, piece, wide in zip(['chest', 'chest_open', 'scroll'], pieces(load('chest'), 1, 3, 9), [26, 26, 16]):
     art[name] = small(*piece, wide=wide)
-for name, piece, tall in zip(['gas_lamp', 'blackboard', 'post_box', 'stove', 'barrow', 'clock'], pieces(load('scenery'), 2, 6, 9), [48, 36, 32, 38, 30, 44]):
+for name, piece, tall in zip(['gas_lamp', 'blackboard', 'post_box', 'stove', 'barrow', 'clock'], pieces(load('scenery'), 2, 6, 9), [48, 36, 32, 38, 30, 41]):
     art[name] = small(*piece, tall=tall)
 for name, piece in zip(['soot', 'ink', 'mouse'], pieces(load('enemies'), 1, 3, 9)):
     art[name] = small(*piece, wide=20)
 
 # Pack them in rows, tallest first.
-WIDE = 480
-x = y = row = 0
-at = {}
-for name, im in sorted(art.items(), key=lambda t: -t[1].height):
-    if x + im.width > WIDE:
-        x, y, row = 0, y + row + 1, 0
-    at[name] = (x, y, im.width, im.height)
-    x, row = x + im.width + 1, max(row, im.height)
-sheet = Image.new('RGBA', (WIDE, y + row))
-for name, (sx, sy, _, _) in at.items():
-    sheet.paste(art[name], (sx, sy))
-sheet.save('img/world/dig/victorian.png')
+def pack(pictures, wide, path):
+    x = y = row = 0
+    at = {}
+    for name, im in sorted(pictures.items(), key=lambda t: -t[1].height):
+        if x + im.width > wide:
+            x, y, row = 0, y + row + 1, 0
+        at[name] = [x, y, im.width, im.height]
+        x, row = x + im.width + 1, max(row, im.height)
+    sheet = Image.new('RGBA', (wide, y + row))
+    for name, (sx, sy, _, _) in at.items():
+        sheet.paste(pictures[name], (sx, sy))
+    sheet.save(path)
+    return at
+
+
+atlas = {
+    'MACHINE_AT': pack({'machine': machine, 'doorway': doorway}, machine.width + 1 + doorway.width, 'img/world/dig/machine.png'),
+    'HISTORY_AT': pack(history, 230, 'img/world/dig/history.png'),
+    'VICTORIAN_AT': pack(art, 480, 'img/world/dig/victorian.png'),
+}
 with open('js/world/dig-atlas.js', 'w') as f:
     f.write('// Written by tools/bake-dig.py. Do not edit by hand. Where each piece sits: sx, sy, sw, sh.\n')
-    f.write(f'export const MACHINE_AT = [0, 0, {machine.width}, {machine.height}];\nexport const VICTORIAN_AT = {{\n')
-    for name in sorted(at):
-        f.write(f"  {name}: {list(at[name])},\n")
-    f.write('};\n')
-print(machine.size, sheet.size)
+    for const, at in atlas.items():
+        f.write(f'export const {const} = {{\n')
+        for name in sorted(at):
+            f.write(f'  {name}: {at[name]},\n')
+        f.write('};\n')
+print(atlas)
