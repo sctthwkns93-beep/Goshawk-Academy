@@ -36,7 +36,7 @@ import { treasuresWaiting, treasurePlace, collectTreasure } from '../data/treasu
 import { treasureSprite } from '../content/treasures.js';
 import { spriteUrl } from '../content/fishing-art.js';
 import { ALBUM_STARS, HOUSE } from '../balance.js';
-import { getEarnedBadges, isTester } from '../data/rewards.js';
+import { getEarnedBadges } from '../data/rewards.js';
 import { getOwnedItemIds } from '../data/avatar.js';
 import { checkBadges } from '../data/badge-check.js';
 import { badgeMedal } from './badge-popup.js';
@@ -134,9 +134,9 @@ export async function showWorld(child, opts = {}) {
     // Shut as well until today's golden feather has opened it.
     return caveOff || (digOpen && r.id === 'atrium' && !hatchOpen(child)) ? closePortal(r) : r;
   };
-  // The Time Dig beneath the hatch: only the Tester profile can go down until it is finished (Scott,
-  // 27 Dec 2026). Everyone else still reads that the portal is not ready.
-  const digOpen = !caveOff && isTester(child.id);
+  // The Time Dig beneath the hatch: open to every child since 27 Dec 2026 (Scott), unless a parent has
+  // switched it off.
+  const digOpen = !caveOff;
   // A room by its id: the school's own, or one in the era being visited.
   const roomOf = (id) => ROOMS[id] || visitRoom(child.id, id);
   const wanted = at && roomOf(at.room);
@@ -587,7 +587,6 @@ export async function showWorld(child, opts = {}) {
     if (spot.portal && digOpen && !hatchOpen(child)) return tryHatch();
     if (spot.feather) return pickUpFeather();
     if (spot.portal && digOpen) { playRumble(); enter('history', room.id); return; }
-    if (spot.portal) { popup('A magic portal', 'Something is stirring far beneath the school. The portal is not ready to open yet. Come back soon!'); return; }
     if (spot.cake) { playPop(); playTada(); if (current) current.burst(spot); return showCard(spot, 'Party cake', 'jar.cake', CAKE[Math.floor(Math.random() * CAKE.length)], true); }
     if (spot.arcade) return openArcade(spot);
     if (spot.game) openGame(spot);

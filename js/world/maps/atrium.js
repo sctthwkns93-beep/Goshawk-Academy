@@ -183,7 +183,7 @@ export const ATRIUM = {
     // The arcade machine: general fun games go on its menu (learning games are in the subject rooms).
     { id: 'arcade', x: 12, y: 2, w: 2, h: 3, arcade: 'hall', plaza: true, label: 'Play the arcade', tag: 'Arcade', tagX: -4, colour: 'arcade' }, // tagX matches the machine's ox
     // The benches by the pond: tap one to sit. seat: the way the bench faces. cat: where Tammy naps when she joins in.
-    // The portal in the floor. It leads to the cave beneath the school (not built yet, 24 Dec 2026).
+    // The portal in the floor. It leads to the Time Dig beneath the school.
     // step: it opens when a child walks on to it.
     { id: 'portal', x: 9, y: 22, w: 3, h: 2, portal: true, step: { x: 168, y: 357, rx: 24, ry: 18 }, label: 'Look at the portal' },
     { id: 'bench_left', x: 12, y: 12, w: 1, h: 2, label: 'Sit on the bench', seat: 'right', cat: { x: 12, y: 14 } },
