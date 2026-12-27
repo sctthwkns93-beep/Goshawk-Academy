@@ -33,6 +33,8 @@ export const SHEETS = {
   jar: 'img/world/house-jar.png',
   rug: 'img/world/hall-rug.png',
   planters: 'img/world/planters.png',
+  // Pot plants from Scott's Gemini pictures (tools/bake-plants.py).
+  plants: 'img/world/plants.png',
 };
 
 // Floors: a block of tiles on the room sheet, repeated across the room.
@@ -346,6 +348,10 @@ export const PROPS = {
   ...Object.fromEntries(Array.from({ length: 11 }, (_, n) => [`house_jar_${n}`, { sheet: 'jar', sx: n * 120, sy: 0, sw: 120, sh: 200, w: 30, h: 50, block: [2, 1] }])),
   // The hall's foyer rug, from Scott's goshawk rug picture (tools/bake-rug.py).
   rug_hall: { sheet: 'rug', sx: 0, sy: 0, sw: 240, sh: 144, w: 60, h: 36, block: [0, 0], layer: 'floor' },
+  // Broad-leaved pot plant, in place of the pack's (tools/bake-plants.py), at half its picture size.
+  plant: { sheet: 'plants', sx: 0, sy: 0, sw: 34, sh: 43, w: 17, h: 22, block: [1, 1], sway: 0.62 },
+  // The tall potted tree. It is three tiles tall, so y in a map is two rows above its pot.
+  tree_pot: { sheet: 'plants', sx: 34, sy: 0, sw: 22, sh: 59, w: 14, h: 38, block: [1, 1], sway: 0.62 },
   // The four flower planters round the hall pond, from Scott's picture (tools/bake-planters.py).
   ...Object.fromEntries(['red', 'blue', 'yellow', 'pink'].map((c, n) => [`planter_${c}`, { sheet: 'planters', sx: n * 256, sy: 0, sw: 256, sh: 164, w: 64, h: 41, block: [4, 2] }])),
   // Drawn in code (see CUSTOM below), not from the pack.

@@ -61,19 +61,19 @@ export const ATRIUM = {
     // Top left alcove: the hall's one arcade machine, for the fun games (js/content/arcades.js).
     { name: 'art_frame', x: 10, y: 2, oy: -7 },
     { name: 'arcade_hall', x: 12, y: 2, ox: -4, arcade: true, plaza: true },
-    { name: 'tree_pot', x: 14, y: 3 },
+    { name: 'tree_pot', x: 14, y: 2 },
     // Top right alcove: the house points jar, centred between two trees.
-    { name: 'tree_pot', x: 27, y: 3 },
-    { name: 'tree_pot', x: 31, y: 3 },
+    { name: 'tree_pot', x: 27, y: 2 },
+    { name: 'tree_pot', x: 31, y: 2 },
     // Side corridors.
     // Maths (left) and Science (right): a short corridor off each side of the hall. The door is in the
     // corridor's long wall (sign above it), with a window beside it and a tall potted tree at the far end.
     { name: 'door_wood', x: 3, y: 10, ox: -8, oy: 9 },
     { name: 'art_frame', x: 5, y: 10, oy: -7 },
-    { name: 'tree_pot_big', x: 1, y: 12, ox: -8 },
+    { name: 'tree_pot', x: 1, y: 11 },
     { name: 'door_wood', x: 38, y: 10, ox: -8, oy: 9 },
     { name: 'art_frame', x: 35, y: 10, oy: -7 },
-    { name: 'tree_pot_big', x: 40, y: 12, ox: -8 },
+    { name: 'tree_pot', x: 40, y: 11 },
     { name: 'plant_small', x: 34, y: 11 },
     // The garden: pond, lily pads, hedges, flower beds and benches.
     { name: 'pond', x: 14, y: 10, oy: -4 }, // nudged up 4 pixels so the stone looks even top and bottom
@@ -117,8 +117,8 @@ export const ATRIUM = {
     { name: 'rug_hall', x: 19, y: 20, oy: 2 },
     { name: 'sofa_grey_r', x: 15, y: 20 },
     { name: 'sofa_grey_l', x: 25, y: 20 },
-    { name: 'plant', x: 15, y: 23 },
-    { name: 'plant', x: 25, y: 23 },
+    { name: 'plant', x: 15, y: 22, ox: -8 },
+    { name: 'plant', x: 26, y: 22, ox: -8 },
     { name: 'glass_doors', x: 20, y: 24 },
   ],
   // Signs of life (see life.js): glints and a jumping fish on the pond, butterflies over the flower beds.
@@ -142,8 +142,8 @@ export const ATRIUM = {
     { at: 2, props: [{ name: 'banner', x: 23, y: 24 }] },
     { at: 3, props: [{ name: 'flower_tub', x: 8, y: 11 }] },
     { at: 4, props: [{ name: 'flower_tub', x: 33, y: 12 }] },
-    { at: 5, props: [{ name: 'tree_pot', x: 7, y: 8 }] },
-    { at: 6, props: [{ name: 'tree_pot', x: 34, y: 8 }], butterflies: [{ x: 7, y: 11, w: 5, h: 4 }] },
+    { at: 5, props: [{ name: 'tree_pot', x: 7, y: 7 }] },
+    { at: 6, props: [{ name: 'tree_pot', x: 34, y: 7 }], butterflies: [{ x: 7, y: 11, w: 5, h: 4 }] },
     { at: 7, props: [{ name: 'flower_tub', x: 16, y: 18 }] },
     { at: 8, props: [{ name: 'flower_tub', x: 25, y: 18 }] },
     { at: 9, props: [{ name: 'flower_tub', x: 8, y: 14 }] },
@@ -151,8 +151,8 @@ export const ATRIUM = {
     // English (16 Dec 2026): the corridor up to the English room fills with flowers, then the garden.
     { at: 11, props: [{ name: 'flower_tub', x: 18, y: 4 }] },
     { at: 12, props: [{ name: 'flower_tub', x: 23, y: 4 }] },
-    { at: 13, props: [{ name: 'tree_pot', x: 15, y: 7 }] },
-    { at: 14, props: [{ name: 'tree_pot', x: 26, y: 7 }] },
+    { at: 13, props: [{ name: 'tree_pot', x: 15, y: 6 }] },
+    { at: 14, props: [{ name: 'tree_pot', x: 26, y: 6 }] },
     { at: 15, props: [{ name: 'flower_tub', x: 8, y: 8 }] },
     { at: 16, props: [{ name: 'flower_tub', x: 33, y: 8 }], butterflies: [{ x: 18, y: 2, w: 6, h: 3 }] },
   ],

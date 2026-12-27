@@ -73,9 +73,9 @@ export const TROPHY_ROOM = {
     { name: 'music_box', x: 16, y: 20 },
     // Plants in each corner.
     { name: 'plant', x: 1, y: 4 },
-    { name: 'plant', x: 26, y: 4 },
+    { name: 'plant', x: 26, y: 4, ox: -16 },
     { name: 'plant', x: 1, y: 21 },
-    { name: 'plant', x: 26, y: 21 },
+    { name: 'plant', x: 26, y: 21, ox: -16 },
   ],
   // Tall windows in both side walls, with sunlight across the floor and dust floating in it.
   // The light follows the real clock like the hall, and the cases glow in the evening.

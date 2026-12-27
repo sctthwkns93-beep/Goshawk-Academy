@@ -50,14 +50,14 @@ export const BATHROOM = {
     { name: 'changing_bench', x: 2, y: 13, ox: -4, oy: -2 },
     { name: 'shower', x: 1, y: 15 },
     { name: 'shower', x: 3, y: 15, ox: 2 },
-    { name: 'tree_pot', x: 6, y: 17, ox: 2 },
+    { name: 'tree_pot', x: 6, y: 16, ox: 2 },
     { name: 'plant_small', x: 7, y: 13, ox: 2 },
     { name: 'hang_plant_wall', x: 8, y: 7, ox: 3, oy: 4 },
     // The centrepiece: the big mirror, with a mat in front where the character stands to change.
     { name: 'big_mirror', x: 12, y: 6, ox: -8, oy: 4 },
     { name: 'rug_mat', x: 12, y: 10, oy: -2 },
-    { name: 'tree_pot', x: 9, y: 8 },
-    { name: 'tree_pot', x: 16, y: 8, ox: -2 },
+    { name: 'tree_pot', x: 9, y: 7 },
+    { name: 'tree_pot', x: 16, y: 7, ox: -2 },
     // Family pictures either side of the big mirror, the same in every child's dorm.
     { name: 'photo_frame', x: 10, y: 7, ox: 1, hang: 7 },
     { name: 'photo_frame_2', x: 15, y: 7, ox: -1, hang: 7 },
