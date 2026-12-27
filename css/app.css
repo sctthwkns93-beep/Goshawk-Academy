@@ -702,7 +702,7 @@ button.star-chip { cursor: pointer; }
 .world-fade.on { opacity: 1; pointer-events: auto; }
 
 /* Fishing game (plaza mini game on the atrium pond). The whole screen is pond water. */
-.screen.fishing { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; background: #3f86b8; }
+.screen.fishing { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; background: #23344f; }
 .fishing-body { display: flex; flex-direction: column; gap: 10px; min-height: 0; max-width: none; padding: 0; }
 .fishing-body .time-bar { margin: 0 20px; background: rgba(255, 255, 255, 0.35); }
 .fishing-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: pan-x pan-y; user-select: none; -webkit-user-select: none; }

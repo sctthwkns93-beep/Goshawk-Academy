@@ -15,6 +15,7 @@ import { thisWeek, arcadeStars, starsToday } from '../data/arcade.js';
 import { familyOf, showLeaderboard, gameIntro, boardButton } from './arcade-board.js';
 import { accentOf, accentShades, handleShades } from '../data/accent.js';
 import { tintImages } from '../world/accent-tint.js';
+import { pondScene, POND_PARTS } from './fishing-pond.js';
 import { localDay } from '../data/progress.js';
 import { getFishingFinds, readFishRecords, noteCatch, readRounds, mostFish, biggestFish, biggest, FISHING_ACTIVITY } from '../data/fishing.js';
 import { openAlbumFor } from './album.js';
@@ -71,7 +72,7 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
   const handle = handleShades(accent).base;
   const floatColour = accentShades(accent) ? accentShades(accent).base : '#e4572e';
   const loading = showLoading(onExit);
-  let images, pack;
+  let images, pack, parts;
   let family, rounds; // rounds: null when they could not be read (offline): no leaderboard, the game still runs
   let owned = null; // ids of everything bought, or null when it could not be read (free tackle only)
   let recordsKnown = false; // false when the earlier catches could not be read (offline)
@@ -79,7 +80,7 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
     let saved;
     let look;
     let past;
-    [images, pack, saved, look, past, owned] = await Promise.all([loadImages(), loadImage(PACK_SHEET), getFishingFinds(child.id),
+    [images, pack, parts, saved, look, past, owned] = await Promise.all([loadImages(), loadImage(PACK_SHEET), loadImage(POND_PARTS), getFishingFinds(child.id),
       characterSheets(characterOf(child)).catch(() => null), records ? Promise.resolve(records) : readFishRecords(child.id).catch(() => null),
       getOwnedItemIds(child.id).catch(() => null)]);
     recordsKnown = !!past;
@@ -197,6 +198,7 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
   const ctx = canvas.getContext('2d');
   let lw = 0, lh = 0, waterH = 0, feetY = 0, cx = 0, tip = { x: 0, y: 0 };
   let sizeKey = '';
+  let scene = null; // the still parts of the pond at this size (fishing-pond.js)
 
   function layout() {
     const w = stage.clientWidth || 360, h = stage.clientHeight || 480;
@@ -212,6 +214,7 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
     feetY = waterH + 16;
     cx = Math.round(lw / 2);
     tip = { x: cx + 17, y: feetY - 36 };
+    scene = pondScene(parts, { lw, lh, waterH });
   }
 
   // Where the float is, in scene pixels.
@@ -498,8 +501,7 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
   }
 
   function drawWater() {
-    ctx.fillStyle = '#3f86b8';
-    ctx.fillRect(0, 0, lw, waterH);
+    ctx.drawImage(scene.water, 0, 0);
     // Soft light streaks that slide slowly.
     ctx.fillStyle = 'rgba(255,255,255,0.13)';
     for (let y = 5, i = 0; y < waterH - 4; y += 7, i++) {
@@ -511,19 +513,6 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
       const off = Math.round(Math.cos(gameClock / 1100 + i) * 4);
       for (let x = (i * 31) % 40 - 5; x < lw; x += 40) ctx.fillRect(x + off, y, 7, 1);
     }
-    // Lily pads and a flower, like the atrium pond.
-    for (const [nx, ny] of [[0.12, 0.18], [0.84, 0.3], [0.2, 0.82], [0.78, 0.88]]) {
-      const x = Math.round(nx * lw), y = Math.round(ny * waterH);
-      ctx.fillStyle = '#3f9d5a';
-      ctx.fillRect(x - 3, y - 1, 7, 3);
-      ctx.fillRect(x - 2, y - 2, 5, 5);
-      ctx.fillStyle = '#3f86b8';
-      ctx.fillRect(x + 1, y, 3, 1);
-    }
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(Math.round(0.84 * lw), Math.round(0.3 * waterH) - 3, 2, 2);
-    ctx.fillStyle = '#ffd166';
-    ctx.fillRect(Math.round(0.84 * lw), Math.round(0.3 * waterH) - 3, 1, 1);
     // Ripple rings.
     for (const r of rings) {
       const u = r.age / r.max;
@@ -567,21 +556,8 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
   }
 
   function drawBank() {
-    // Rocks along the water's edge, then cream stone paving.
-    ctx.fillStyle = '#e9dcc2';
-    ctx.fillRect(0, waterH, lw, lh - waterH);
-    ctx.fillStyle = '#d8c9a8';
-    for (let y = waterH + 14; y < lh; y += 16) ctx.fillRect(0, y, lw, 1);
-    for (let row = 0, y = waterH + 14; y < lh; y += 16, row++) for (let x = (row % 2) * 8; x < lw; x += 16) ctx.fillRect(x, y, 1, 16);
-    for (let x = -3; x < lw + 6; x += 7) {
-      const j = (x * 7) % 3;
-      ctx.fillStyle = '#6e5339';
-      ctx.fillRect(x, waterH - 2 + j % 2, 7, 6);
-      ctx.fillStyle = '#9a7b57';
-      ctx.fillRect(x + 1, waterH - 2 + j % 2, 5, 4);
-      ctx.fillStyle = '#b89a73';
-      ctx.fillRect(x + 1, waterH - 2 + j % 2, 3, 1);
-    }
+    // Lily pads, reeds, both banks and the paving, over the fish.
+    ctx.drawImage(scene.bank, 0, 0);
     // The bucket from the pack, beside the goshawk.
     ctx.drawImage(pack, PACK.bucket * PACK.cellW, 0, PACK.cellW, PACK.cellH, cx - 34, feetY - PACK.cellH + 8, PACK.cellW, PACK.cellH);
   }
@@ -648,7 +624,7 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
     ctx.fillRect(fx, fy - 3, 1, 2);
     if (state === 'bite' || state === 'reel') {
       // Water over the float: it has gone under.
-      ctx.fillStyle = 'rgba(63,134,184,0.75)';
+      ctx.fillStyle = 'rgba(67,135,200,0.75)';
       ctx.fillRect(fx - 2, fy, 5, 4);
     }
   }

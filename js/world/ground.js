@@ -30,6 +30,26 @@ function pathTiles(path) {
   return out;
 }
 
+// One tile of the stone path at pixel X, Y. x and y pick its pattern. The fishing game's bank uses it too.
+export function flagstones(g, X, Y, x, y) {
+  g.fillStyle = STONE;
+  g.fillRect(X, Y, TILE, TILE);
+  // Irregular flagstones: one joint up and down, and one across each half.
+  const vx = 4 + Math.floor(hash(x, y, 1) * 8);
+  const hl = 3 + Math.floor(hash(x, y, 2) * 9);
+  const hr = 3 + Math.floor(hash(x, y, 3) * 9);
+  g.fillStyle = JOINT;
+  g.fillRect(X + vx, Y, 1, TILE);
+  g.fillRect(X, Y + hl, vx, 1);
+  g.fillRect(X + vx + 1, Y + hr, TILE - vx - 1, 1);
+  // A lighter top edge on each stone.
+  g.fillStyle = STONE_LIGHT;
+  g.fillRect(X, Y, vx, 1);
+  g.fillRect(X + vx + 1, Y, TILE - vx - 1, 1);
+  g.fillRect(X, Y + hl + 1, vx, 1);
+  g.fillRect(X + vx + 1, Y + hr + 1, TILE - vx - 1, 1);
+}
+
 function paintPaths(g, room, isFloor) {
   for (const path of room.paths || []) {
     const set = new Set();
@@ -38,22 +58,7 @@ function paintPaths(g, room, isFloor) {
     for (const [x, y] of tiles) {
       const X = x * TILE;
       const Y = y * TILE;
-      g.fillStyle = STONE;
-      g.fillRect(X, Y, TILE, TILE);
-      // Irregular flagstones: one joint up and down, and one across each half.
-      const vx = 4 + Math.floor(hash(x, y, 1) * 8);
-      const hl = 3 + Math.floor(hash(x, y, 2) * 9);
-      const hr = 3 + Math.floor(hash(x, y, 3) * 9);
-      g.fillStyle = JOINT;
-      g.fillRect(X + vx, Y, 1, TILE);
-      g.fillRect(X, Y + hl, vx, 1);
-      g.fillRect(X + vx + 1, Y + hr, TILE - vx - 1, 1);
-      // A lighter top edge on each stone.
-      g.fillStyle = STONE_LIGHT;
-      g.fillRect(X, Y, vx, 1);
-      g.fillRect(X + vx + 1, Y, TILE - vx - 1, 1);
-      g.fillRect(X, Y + hl + 1, vx, 1);
-      g.fillRect(X + vx + 1, Y + hr + 1, TILE - vx - 1, 1);
+      flagstones(g, X, Y, x, y);
       // A dark edge where the path meets plain floor.
       g.fillStyle = EDGE;
       if (!set.has(x + ',' + (y - 1))) g.fillRect(X, Y, TILE, 1);
