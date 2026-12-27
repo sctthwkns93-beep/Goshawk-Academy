@@ -93,7 +93,7 @@ export function showPrize(images, { relic, found, of, stars, coins, heart }) {
   const prizes = el('div', { class: 'dig-prizes' },
     stars ? el('span', {}, icon('star'), `+${stars}`) : null,
     coins ? el('span', {}, el('i', { class: 'dig-coin', 'aria-hidden': 'true' }), `+${coins}`) : null,
-    heart ? el('span', {}, el('i', { class: 'dig-heart', 'aria-hidden': 'true' }), '+1 heart') : null);
+    heart ? el('span', {}, el('i', { class: 'dig-heart', 'aria-hidden': 'true' }), '+1 life') : null);
   return box('dig-prize', (done) => [
     el('h2', {}, relic ? 'You found a relic!' : 'Well remembered!'),
     el('div', { class: 'dig-prize-pic' }, digPicture(images, relic ? relic.picture : 'vic_chest_open', relic ? 110 : 90)),

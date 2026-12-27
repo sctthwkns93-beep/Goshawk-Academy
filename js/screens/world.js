@@ -284,7 +284,7 @@ export async function showWorld(child, opts = {}) {
       digMap.hidden = true;
       if (!room.boss.started) { // every heart back for the fight (Scott)
         room.boss.started = true;
-        visit.hearts = visit.most;
+        visit.hearts = Math.max(visit.hearts, visit.most); // a spare life is kept
         setTimeout(() => { if (canvas.isConnected && room.kind === 'boss') popup(...DIG_WORDS.boss); }, 500);
       }
       showHearts();
@@ -321,7 +321,7 @@ export async function showWorld(child, opts = {}) {
   function showHearts() {
     const visit = visitOf(child.id);
     if (!visit) return;
-    digChip.innerHTML = `<span class="dig-hearts" role="img" aria-label="${visit.hearts} of ${visit.most} hearts">${Array.from({ length: visit.most }, (_, i) => HEART(i < visit.hearts)).join('')}</span>`;
+    digChip.innerHTML = `<span class="dig-hearts" role="img" aria-label="${visit.hearts} of ${Math.max(visit.most, visit.hearts)} lives">${Array.from({ length: Math.max(visit.most, visit.hearts) }, (_, i) => HEART(i < visit.hearts)).join('')}</span>`;
     showPurse();
   }
   function showMaze() {
@@ -451,7 +451,7 @@ export async function showWorld(child, opts = {}) {
     }
     chest.state = 'open';
     // A right answer gives a heart back.
-    const heart = visitOf(child.id).hearts < visitOf(child.id).most;
+    const heart = visitOf(child.id).hearts < visitOf(child.id).limit;
     if (heart) visitOf(child.id).hearts += 1;
     const prop = room.props.find((p) => p.name === 'vic_chest');
     if (prop) prop.name = 'vic_chest_open';

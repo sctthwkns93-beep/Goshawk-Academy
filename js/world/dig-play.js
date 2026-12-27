@@ -38,7 +38,7 @@ export const FOES = {
 
 const between = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
 
-// The very small chance of a heart from a broken thing (Scott, 27 Dec 2026). Only when one is missing.
+// The very small chance of a heart from a broken thing (Scott, 27 Dec 2026). It can give one more than the usual five.
 const HEART_CHANCE = 1 / 30;
 // A small pixel heart: rows of [left, width].
 const HEART_ROWS = [[[1, 3], [5, 3]], [[0, 9]], [[0, 9]], [[0, 9]], [[1, 7]], [[2, 5]], [[3, 3]], [[4, 1]]];
@@ -147,7 +147,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     const y = p.py + p.def.h - 4;
     puff(x, y - 6, 7);
     drop(x, y, between(BREAKABLES[p.name].coins));
-    if (visit.hearts < visit.most && !coins.some((c) => c.heart) && Math.random() < HEART_CHANCE) coins.push({ heart: true, x, y, vx: 0, vy: 0, z: 0, vz: 115, t: -0.2 });
+    if (visit.hearts < visit.limit && !coins.some((c) => c.heart) && Math.random() < HEART_CHANCE) coins.push({ heart: true, x, y, vx: 0, vy: 0, z: 0, vz: 115, t: -0.2 });
     // A fact note was hidden inside (js/data/dig-visit.js).
     if (p.src.note) { coins.push({ note: p.src.note, x, y, vx: 0, vy: 0, z: 0, vz: 115, t: -0.35 }); delete p.src.note; }
     play.on('break', p.name);
@@ -281,7 +281,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
   }
 
   function takeHeart() {
-    visit.hearts = Math.min(visit.most, visit.hearts + 1);
+    visit.hearts = Math.min(visit.limit, visit.hearts + 1);
     play.on('heart');
   }
 

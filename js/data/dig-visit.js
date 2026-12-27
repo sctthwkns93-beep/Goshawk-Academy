@@ -62,7 +62,7 @@ const foesOn = (floor, roll) => {
 
 // Starts a run on this floor. Returns the id of its first room.
 export function startRun(child, era, floor = 1, roll = Math.random) {
-  visit = { childId: child.id, era, floor, sinceChest: 0, rooms: {}, designs: [], notes: [], hearts: HEARTS, most: HEARTS, get coins() { return coinsOf(child); }, set coins(n) { changeDig(child, { coins: Math.max(0, n) }); } };
+  visit = { childId: child.id, era, floor, sinceChest: 0, rooms: {}, designs: [], notes: [], hearts: HEARTS, most: HEARTS, limit: HEARTS + 1, get coins() { return coinsOf(child); }, set coins(n) { changeDig(child, { coins: Math.max(0, n) }); } };
   return makeFloor(child, roll);
 }
 export function nextFloor(child, roll = Math.random) {
