@@ -8,6 +8,7 @@ const WINDOWS = [['dig_window', 2], ['dig_window', 4], ['dig_window', 9], ['dig_
 
 export const VICTORIANS = {
   name: 'Victorian times',
+  foes: ['soot', 'ink', 'mouse'],
   // In the start room the top left corner is kept for the way home.
   start: [
     { look: STREET, wall: [['dig_house_door', 9], ['dig_window', 11]], things: [['vic_gas_lamp', 10, 4], ['vic_post_box', 12, 3], ['vic_crate', 1, 10], ['vic_crate', 2, 10], ['vic_coal', 11, 10]] },

@@ -15,7 +15,8 @@ import { accentOf } from '../data/accent.js';
 import { ROOMS } from '../world/maps/rooms.js';
 import { closePortal } from '../world/maps/atrium.js';
 import { loadDigImages } from '../world/dig.js';
-import { startVisit, visitRoom } from '../data/dig-visit.js';
+import { startVisit, visitRoom, visitOf, endVisit, purseOf } from '../data/dig-visit.js';
+import { mazeMap } from './maze-map.js';
 import { ERAS, DIG_WORDS } from '../content/time-dig.js';
 import { CASES, trophyProps, museumProps, trophyGlintAt } from '../world/maps/trophy.js';
 import { museumState, starStep, STAR_STEPS, CUP_SUBJECTS } from '../data/trophies.js';
@@ -199,7 +200,7 @@ export async function showWorld(child, opts = {}) {
   const menuBtn = el('button', { class: 'world-btn world-map-btn world-menu-btn', 'aria-label': 'Menu', onclick: openMenu },
     el('span', { class: 'world-map-icon', 'aria-hidden': 'true', html: MENU_ICON }), el('span', { class: 'world-menu-word' }, 'Menu'));
   // The school map (js/world/minimap.js), just above the Menu: one tap to see every room and go there.
-  const mapBtn = el('button', { class: 'world-btn world-map-btn world-map-open', 'aria-label': 'School map', onclick: () => showMap() },
+  const mapBtn = el('button', { class: 'world-btn world-map-btn world-map-open', 'aria-label': 'School map', onclick: () => (room.era ? showMaze() : showMap()) },
     el('span', { class: 'world-map-icon', 'aria-hidden': 'true', html: MAP_ICON }), el('span', { class: 'world-menu-word' }, 'Map'));
   // The next lesson (js/data/next-lesson.js): a button that walks the child to it, room by room, and a
   // gold arrow over the way there. Tapping the floor takes over again.
@@ -234,7 +235,56 @@ export async function showWorld(child, opts = {}) {
     enter(id, id === 'atrium' ? room.id : 'atrium');
   }
 
-  const hud = el('div', { class: 'world-hud' }, title, nextBtn, starChip);
+  // The Time Dig: hearts and cave coins, and a small map of the maze that fills in as it is explored.
+  const digChip = el('div', { class: 'dig-chip', hidden: true });
+  const digMap = el('div', { class: 'dig-map', hidden: true });
+  function showDig() {
+    const visit = room.era ? visitOf(child.id) : null;
+    digChip.hidden = !visit;
+    digMap.hidden = !visit;
+    if (!visit) return;
+    visit.rooms[room.id].seen = true;
+    showHearts();
+    digMap.innerHTML = mazeMap(visit.rooms, room.id);
+  }
+  const HEART = (on) => `<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15 1.5 11.500 1.500 7.200 1.500 3.900 4 1.500 7 1.500c2 0 3.900 1.100 5 2.900 1.100-1.800 3-2.900 5-2.900 3 0 5.500 2.400 5.500 5.700C22.500 11.500 19 15 12 21z" fill="${on ? '#ff5a5a' : '#6d6675'}" stroke="#1d1b2a" stroke-width="2"/></svg>`;
+  function showHearts() {
+    const visit = visitOf(child.id);
+    if (!visit) return;
+    digChip.innerHTML = `<span class="dig-hearts" role="img" aria-label="${visit.hearts} of ${visit.most} hearts">${Array.from({ length: visit.most }, (_, i) => HEART(i < visit.hearts)).join('')}</span><span class="dig-coins" aria-label="${visit.coins} coins"><i aria-hidden="true"></i>${visit.coins}</span>`;
+  }
+  function showMaze() {
+    const visit = visitOf(child.id);
+    if (!visit || busy) return;
+    const box = el('div', { class: 'dig-map-big', html: mazeMap(visit.rooms, room.id) });
+    popup('Your map', 'New rooms are added as you find them.', box);
+    box.closest('.dialog').querySelector('.row .btn').textContent = 'Close';
+  }
+  // What the action tells us (js/world/dig-play.js), with its sounds.
+  const digPlay = () => (room.era && visitOf(child.id) ? {
+    visit: visitOf(child.id),
+    paused: () => busy || Boolean(document.querySelector('.overlay, .wm-overlay, .school-map')),
+    on(what) {
+      const sound = { swing: playFlap, knock: playClack, break: playShuffle, hit: playPop, beaten: playPlop, coin: () => playCoins(1), hurt: playGloop }[what];
+      if (sound) sound();
+      if (what === 'coin' || what === 'hurt') showHearts();
+      if (what === 'hurt') { digChip.classList.remove('is-hurt'); void digChip.offsetWidth; digChip.classList.add('is-hurt'); }
+      if (what === 'out') setTimeout(outOfHearts, 700);
+    },
+  } : null);
+  // The last heart: a tenth of the coins are lost and the child wakes up in the Old History Room.
+  function outOfHearts() {
+    if (!canvas.isConnected || !visitOf(child.id)) return;
+    const lost = endVisit(child.id);
+    const left = purseOf(child.id);
+    enter('history', 'era');
+    setTimeout(() => {
+      if (!canvas.isConnected) return;
+      popup(DIG_WORDS.out[0], `${DIG_WORDS.out[1]} ${lost ? `You dropped ${lost} ${lost === 1 ? 'coin' : 'coins'} on the way and have ${left} left.` : 'You kept all your coins.'}`);
+    }, 900);
+  }
+
+  const hud = el('div', { class: 'world-hud' }, title, nextBtn, digChip, starChip);
 
   // The whole school map. Each room is drawn as it is for this child (dorm decorations and pets,
   // trophies), but never today's hidden things: the cheese string, treasures, coin or lost property.
@@ -342,7 +392,7 @@ export async function showWorld(child, opts = {}) {
   }, 1000);
 
 
-  show(backTo(el('div', { class: 'world' }, canvas, hud, mapBtn, menuBtn, fade), askLeave));
+  show(backTo(el('div', { class: 'world' }, canvas, hud, digMap, mapBtn, menuBtn, fade), askLeave));
 
   // The Interact button shows what the nearby thing does.
   function setNear(spot) {
@@ -601,7 +651,9 @@ export async function showWorld(child, opts = {}) {
   function start(entry) {
     if (current) current.stop();
     setNear(null);
+    showDig();
     current = createWorld(canvas, images, dress(room), {
+      play: digPlay(), // the action in the Time Dig's rooms
       sitting: () => characterSitting(characterOf(child)), // for the benches by the pond
       entry,
       // Quiet hours show as dusk in rooms that follow the clock.

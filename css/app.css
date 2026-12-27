@@ -1458,6 +1458,25 @@ button.star-chip { cursor: pointer; }
 @media (max-height: 480px) {
   .dialog:has(.era-list) { width: min(640px, calc(100vw - 40px)); max-width: none; padding: 12px 20px; }
   .dialog:has(.era-list) p { margin: 2px 0; }
-  .era-list { grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
-  .era { padding: 4px 12px; }
+  .dialog:has(.era-list) h2 { font-size: 1.15rem; margin: 0; }
+  .dialog:has(.era-list) .row { margin-top: 6px; }
+  .dialog:has(.era-list) .row .btn { min-height: 40px; padding: 4px 22px; }
+  .era-list { grid-template-columns: 1fr 1fr; gap: 5px; margin: 6px 0; }
+  .era { padding: 2px 12px; }
+  .era .btn-small { min-height: 36px; padding: 4px 16px; }
 }
+
+/* The Time Dig: hearts, cave coins and the map of the maze (js/screens/world.js). */
+.dig-chip { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 14px; border-radius: 999px; border: 3px solid #1d1b2a; background: #fffaf0; color: #2b2230; box-shadow: 0 3px 0 #1d1b2a; font-weight: 700; font-size: min(20px, 5vw); }
+.dig-chip[hidden], .dig-map[hidden] { display: none; }
+.dig-hearts { display: flex; gap: 2px; }
+.dig-hearts svg { width: min(24px, 5.2vw); height: auto; }
+.dig-coins { display: flex; align-items: center; gap: 6px; }
+.dig-coins i { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff0b0, #ffc94d 55%, #d9962b); border: 2px solid #1d1b2a; }
+.dig-chip.is-hurt { animation: dig-hurt 0.4s; }
+@keyframes dig-hurt { 20%, 60% { transform: translateX(-5px); background: #ffd0d0; } 40%, 80% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .dig-chip.is-hurt { animation: none; } }
+.dig-map { position: absolute; right: max(10px, env(safe-area-inset-right)); top: calc(env(safe-area-inset-top) + 66px); padding: 6px; border-radius: 14px; border: 3px solid #1d1b2a; background: rgba(58, 50, 76, 0.85); pointer-events: none; }
+.dig-map svg { display: block; width: auto; height: auto; max-width: min(150px, 34vw); max-height: 130px; }
+.dig-map-big { display: grid; place-items: center; padding: 12px; margin: 8px 0 12px; border-radius: 14px; background: #3a324c; }
+.dig-map-big svg { width: min(100%, 340px); height: auto; max-height: 46vh; }

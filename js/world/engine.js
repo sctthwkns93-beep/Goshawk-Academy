@@ -5,6 +5,7 @@ import { createNpcs } from './npcs.js';
 import { paintGround } from './ground.js';
 import { dayState, worldHour } from './daylight.js';
 import { blend } from '../statusbar.js';
+import { createDigPlay } from './dig-play.js';
 import { TILE, FLOORS, WALLS, PROPS, WALKER, fineSprite } from './sprites.js';
 import { LETTERS, LETTER_WALL } from './drawn.js';
 
@@ -63,7 +64,7 @@ const isFloor = (c) => c === '.' || c === 'D';
 // closer (above 1) or further away (below 1) than usual.
 // picture: true draws the whole room once as a still picture (2 canvas pixels per art pixel, see-through
 // outside the walls) and stops; the school map uses it. Use it with tour: true.
-export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor, entry, onSplash, onWater, onPet, quiet, sitting, tour = false, zoom = 1, picture = false } = {}) {
+export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor, entry, onSplash, onWater, onPet, quiet, sitting, play = null, tour = false, zoom = 1, picture = false } = {}) {
   const W = room.grid[0].length;
   const H = room.grid.length;
   const ctx = canvas.getContext('2d');
@@ -77,16 +78,17 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     const tw = tilesOf(def.w);
     const th = tilesOf(def.h);
     // A placed prop can override how much it blocks (p.block), for example the top pair of showers.
-    const [bw, bh] = p.block || def.block;
+    const [bw, bh] = p.gone ? [0, 0] : p.block || def.block; // gone: broken in the Time Dig
+    const tiles = [];
     for (let dy = 0; dy < bh; dy++) {
       for (let dx = 0; dx < bw; dx++) {
         const tx = p.x + dx + (def.blockX || 0);
         const ty = p.y + th - 1 - dy - (def.lift || 0);
-        if (solid[ty] && tx < W) solid[ty][tx] = true;
+        if (solid[ty] && tx < W) { solid[ty][tx] = true; tiles.push([tx, ty]); }
       }
     }
     return {
-      ...p, def,
+      ...p, def, tiles, src: p,
       // Pixel position: centred on its tiles, sitting on the bottom tile.
       // ox and oy nudge a prop by pixels from its tile position (optional).
       px: p.x * TILE + Math.floor((tw * TILE - def.w) / 2) + (p.ox || 0),
@@ -181,7 +183,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       }
     }
     // Stone paths and soft shadows (see ground.js).
-    paintGround(g, room, placed, (x, y) => x >= 0 && y >= 0 && x < W && y < H && isFloor(room.grid[y][x]));
+    paintGround(g, room, placed.filter((p) => !p.gone), (x, y) => x >= 0 && y >= 0 && x < W && y < H && isFloor(room.grid[y][x]));
     // Rugs and pictures on walls never overlap the character in front.
     for (const p of placed) {
       if ((p.def.layer === 'floor' || p.def.layer === 'wall') && !p.def.sw) {
@@ -492,6 +494,15 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
   let doorPush = 0; // how long the character has been pushing up at a wall door
   let leaving = false; // going through: fingers are ignored until the next room opens
 
+  // ---------- The Time Dig ----------
+  // Breaking things and enemies (dig-play.js), in the rooms that are given play.
+  const dig = play && !tour ? createDigPlay({
+    ctx, W, H, walker, walkable, fits, findPath, placed, room, calm, play,
+    picture: (name) => { const d = PROPS[name]; return { image: fineSprite(images, d, pixel), w: d.w, h: d.h }; },
+    // Something was broken: its floor can be walked on, and its shadow goes.
+    clearTiles(list) { for (const [x, y] of list) solid[y][x] = false; drawBackground(background.getContext('2d')); },
+  }) : null;
+
   // ---------- Stepping on things ----------
   // A spot with step ({ x, y, rx, ry }, an oval in world pixels) lies flat in the floor and opens when
   // the character's feet come on to it (the portal). It opens once, then not again until they have
@@ -727,6 +738,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
         glint((tw.x + a * tw.w) * TILE, (tw.y + b * tw.h) * TILE);
       }
     }
+    if (dig) dig.update(dt);
     let move = SPEED * dt;
     follow(dt);
     const pushed = slide ? push(move) : false;
@@ -788,7 +800,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
 
     // Things further down the screen are drawn last, so they sit in front.
     // The portal lies flat in the floor, so anyone on it is drawn in front (its raised lid is portal_lid).
-    const items = standing.map((p) => ({ y: p.name === 'portal' || p.name === 'portal_closed' ? p.py : p.sortY, draw: () => {
+    const items = standing.filter((p) => !p.gone).map((p) => ({ y: p.name === 'portal' || p.name === 'portal_closed' ? p.py : p.sortY, draw: () => {
       if (p.name === 'portal') return drawPortal(p, now);
       if (p.def.swirl) return drawTimeMachine(p, now);
       if (p.name.startsWith('house_jar_')) return drawJar(p, now);
@@ -797,8 +809,8 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       // ms milliseconds, faster while an experiment on it is playing.
       const d = p.frames ? PROPS[p.frames[Math.floor(now / (busyFx(p) ? 70 : p.ms || 150)) % p.frames.length]] : p.def;
       if (d.sw) {
-        // A picture finer than the room's art, drawn whole (see fineSprite).
-        ctx.drawImage(fineSprite(images, d, pixel), p.px, p.py, d.w, d.h);
+        // A picture finer than the room's art, drawn whole (see fineSprite). shake: just hit.
+        ctx.drawImage(fineSprite(images, d, pixel), p.px + (p.shake > 0 && !calm ? Math.round(Math.sin(p.shake * 60) * 1.5) : 0), p.py, d.w, d.h);
       } else if (d.sway) {
         // Plants: the leafy top leans a pixel now and then while the pot stays still.
         const cut = Math.round(d.h * d.sway);
@@ -816,10 +828,12 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     } }));
     // In tour mode the walker is invisible: it only marks where the camera looks (and which door
     // name tags show).
-    if (!tour) items.push({ y: seat ? (seat.spot.y + seat.spot.h) * TILE + 0.5 : walker.y + TILE / 2, draw: () => (seat && seat.settled ? drawSitting(now) : drawWalker()) });
+    if (dig) items.push(...dig.items());
+    if (!tour && !(dig && dig.hidden())) items.push({ y: seat ? (seat.spot.y + seat.spot.h) * TILE + 0.5 : walker.y + TILE / 2, draw: () => (seat && seat.settled ? drawSitting(now) : drawWalker()) });
     for (const n of npcs.drawables()) items.push({ y: n.y, draw: () => n.draw(ctx, now) });
     items.sort((a, b) => a.y - b.y);
     for (const it of items) it.draw();
+    if (dig) dig.drawOver();
     drawSigns();
     life.drawAir(ctx, now);
     drawPins();
@@ -1780,6 +1794,8 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     if (life.tapWater(at.x, at.y) && onWater) onWater();
     // Tapping a classmate or the cat: a joke or a meow, and the goshawk stays put.
     if (npcs.tap(at.x, at.y, walker)) return;
+    if (dig && dig.over()) return;
+    if (dig && dig.tap(at.x, at.y)) return;
     if (onTap && onTap(t) === false) return;
     const door = onDoor ? doorAt(at.x, at.y) : null;
     if (door) {
@@ -1817,6 +1833,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       doorTap = null;
       useTap = null;
       touch.follow = true;
+      if (dig) dig.cancel();
     }
   }
 
@@ -1897,6 +1914,8 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       return false;
     },
     used: () => lastUsed,
+    dig: () => dig && dig.debug(),
+    tapAt(x, y) { const r = canvas.getBoundingClientRect(); const k = (pixel * r.width) / canvas.width; return { x: r.left + (x - cam.x) * k, y: r.top + (y - cam.y) * k }; },
     seat: () => seat && { id: seat.spot.id, book: Boolean(seat.book), todo: seat.todo },
     setPins,
     // For tests: where the walker is, in tiles.

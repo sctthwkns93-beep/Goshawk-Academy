@@ -50,8 +50,19 @@ export function buildRoom({ id, name, design, doors, gate, kind, flip }) {
     blocked.push([2, 3, 3, 1], [2, 4, 1, 1], [4, 4, 1, 1]);
     spots.push({ id: 'time_home', x: 3, y: 4, w: 1, h: 1, label: 'Go back to the Old History Room', step: { x: 56, y: 76, rx: 9, ry: 9 }, timeHome: true });
   }
+  // Open floor well away from every door, for enemies.
+  const solid = new Set();
+  const block = (x, y, w, h) => { for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) solid.add(`${x + dx},${y + dy}`); };
+  for (const p of props) { const d = DIG_PROPS[p.name]; const [bw, bh] = d.block; if (bw) block(p.x, p.y + tiles(d.h) - bh, bw, bh); }
+  for (const b of blocked) block(...b);
+  const openFloor = [];
+  for (let y = 4; y < H - 2; y++) {
+    for (let x = 2; x < W - 2; x++) {
+      if (!solid.has(`${x},${y}`) && [[6, 3], [6, H - 2], [1, 6], [W - 2, 6]].every(([ex, ey]) => Math.hypot(ex - x, ey - y) > 3)) openFloor.push({ x, y });
+    }
+  }
   return {
-    id, name, dig: true, floor: design.look.floor, wall: design.look.wall, shadows: true,
+    id, name, dig: true, era: true, open: openFloor, floor: design.look.floor, wall: design.look.wall, shadows: true,
     grid: grid.map((row) => row.join('')), props, spots, blocked, entries, start: { x: 3, y: 6, dir: 'down' },
   };
 }

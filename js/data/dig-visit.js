@@ -2,6 +2,7 @@
 // app/time-dig-levels.md). It lasts until the child goes to an era again or closes the app.
 import { VICTORIANS } from '../world/maps/victorians.js';
 import { buildRoom } from '../world/maps/dig-rooms.js';
+import { FOES } from '../world/dig-play.js';
 
 const LEVELS = { victorians: VICTORIANS };
 const ROOM_COUNT = 7; // the start, 4 dig rooms and 2 with a relic chest; the boss's room is behind the gate
@@ -10,7 +11,10 @@ const LOOP_CHANCE = 0.35; // how often two rooms side by side that are not yet j
 const STEPS = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] };
 const BACK = { n: 's', e: 'w', s: 'n', w: 'e' };
 
-let visit = null; // { childId, era, rooms: { id: room } }
+export const HEARTS = 5;
+
+let visit = null; // { childId, era, rooms: { id: room }, hearts, most, coins }
+const purse = new Map(); // each child's cave coins. Kept only while the app is open until step 4 saves them.
 
 function shuffled(list, roll) {
   const out = [...list];
@@ -66,10 +70,28 @@ export function startVisit(childId, era, roll = Math.random) {
     const doors = Object.fromEntries(Object.entries(cell.doors).map(([side, j]) => [side, id(j)]));
     const design = cell.kind === 'dig' ? designs.pop() : level[cell.kind][Math.floor(roll() * level[cell.kind].length)];
     // The start is never flipped, so the way home is always in the same corner.
-    rooms[id(i)] = buildRoom({ id: id(i), name: level.name, design, doors, gate: cell.gate, kind: cell.kind, flip: cell.kind !== 'start' && roll() < 0.5 });
+    rooms[id(i)] = { at: { x: cell.x, y: cell.y }, kind: cell.kind, gate: cell.gate, doors, seen: false, ...buildRoom({ id: id(i), name: level.name, design, doors, gate: cell.gate, kind: cell.kind, flip: cell.kind !== 'start' && roll() < 0.5 }) };
   });
-  visit = { childId, era, rooms };
+  // Two or three enemies in every dig room.
+  for (const r of Object.values(rooms)) {
+    const kinds = r.kind === 'dig' ? shuffled([...level.foes, ...level.foes], roll).slice(0, 2 + Math.floor(roll() * 2)) : [];
+    const places = shuffled(r.open, roll);
+    r.foes = kinds.map((kind, i) => ({ kind, x: places[i].x * 16 + 8, y: places[i].y * 16 + 8, hp: FOES[kind].hits }));
+  }
+  visit = { childId, era, rooms, hearts: HEARTS, most: HEARTS, get coins() { return purseOf(childId); }, set coins(n) { purse.set(childId, Math.max(0, n)); } };
   return id(0);
 }
 
 export const visitRoom = (childId, id) => (visit && visit.childId === childId && visit.rooms[id]) || null;
+
+export const purseOf = (childId) => purse.get(childId) || 0;
+// The visit going on (hearts, coins and every room), or null.
+export const visitOf = (childId) => (visit && visit.childId === childId ? visit : null);
+
+// Out of hearts: a tenth of the coins are lost (rounded down) and the visit is over. Returns how many.
+export function endVisit(childId) {
+  const lost = Math.floor(purseOf(childId) / 10);
+  purse.set(childId, purseOf(childId) - lost);
+  visit = null;
+  return lost;
+}

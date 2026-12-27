@@ -29,7 +29,7 @@ export const HISTORY = {
     { name: 'dig_shop', x: 15, y: 1 },
     { name: 'dig_stairs', x: 9, y: 13 },
     { name: 'hist_map', x: 6, y: 1, ox: 2, oy: 3 },
-    { name: 'lamp_wall', x: 13, y: 1, oy: 4 },
+    { name: 'hist_map', x: 12, y: 1, ox: -2, oy: 3 }, // the same distance from the machine (Scott)
     // Old school desks down each side, facing the machine's wall. Victorian things stay in the
     // Victorian level (Scott).
     // (The desk with the pot on it is three tiles tall, so it starts a row higher.)
