@@ -1,5 +1,6 @@
 // Turns a room design of the Time Dig into a map the engine can draw. Every room is 14 x 12 tiles, so
 // it fits on one screen, with doors two tiles wide in the middle of any side.
+// A boss's room has no doors: it is won or lost, and then the way home appears (beaten).
 // Grid key and props are the same as in atrium.js. A design is { look, wall: [...], things: [...] }:
 //   look: { floor, wall } from js/world/dig.js.
 //   wall: [name, x] pieces hanging on the back wall (x 1 to 5 or 8 to 12; the middle is for a door).
@@ -8,11 +9,12 @@
 import { DIG_PROPS } from '../dig.js';
 
 const W = 14;
-const H = 12;
+const PLAIN = 12; // rows in every room but the boss's, which is 15
 const TILE = 16;
 const tiles = (px) => Math.ceil(px / TILE);
 
 export function buildRoom({ id, name, design, doors, gate, kind, flip }) {
+  const H = kind === 'boss' ? 15 : PLAIN;
   const grid = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => (
     x === 0 || x === W - 1 || y === 0 || y === H - 1 ? '#' : y < 3 ? 'W' : '.')));
   const open = (x, y, w, h) => { for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) grid[y + dy][x + dx] = 'D'; };
@@ -63,6 +65,14 @@ export function buildRoom({ id, name, design, doors, gate, kind, flip }) {
   }
   return {
     id, name, dig: true, era: true, open: openFloor, floor: design.look.floor, wall: design.look.wall, shadows: true,
-    grid: grid.map((row) => row.join('')), props, spots, blocked, entries, start: { x: 3, y: 6, dir: 'down' },
+    grid: grid.map((row) => row.join('')), props, spots, blocked, entries,
+    start: kind === 'boss' ? { x: 6, y: 12, dir: 'up' } : { x: 3, y: 6, dir: 'down' },
   };
+}
+
+// Once the boss is beaten the way home stands at the top of its room.
+export function addWayHome(room) {
+  room.props.push({ name: 'time_door', x: 5, y: 2, ox: 8 });
+  room.blocked.push([6, 4, 3, 1], [6, 5, 1, 1], [8, 5, 1, 1]);
+  room.spots.push({ id: 'time_home', x: 7, y: 5, w: 1, h: 1, label: 'Go back to the Old History Room', step: { x: 120, y: 92, rx: 9, ry: 9 }, timeHome: true });
 }

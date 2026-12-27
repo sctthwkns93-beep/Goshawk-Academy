@@ -1630,6 +1630,18 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
   function drawTimeMachine(p, now) {
     const { w, h, sw, sx, sy, sheet, swirl } = p.def;
     ctx.drawImage(fineSprite(images, p.def, pixel), p.px, p.py, w, h);
+    // A golden feather on its wings for every boss beaten (p.feathers), left and right in turn.
+    [[17, 66], [111, 66], [24, 84], [104, 84], [14, 84]].slice(0, p.feathers || 0).forEach(([x, y], i) => {
+      const f = PROPS.gold_feather;
+      ctx.save();
+      ctx.translate(p.px + x, p.py + y);
+      ctx.rotate(i % 2 ? -0.5 : 0.1);
+      ctx.scale(i % 2 ? -1 : 1, 1);
+      ctx.shadowColor = '#ffe07a';
+      ctx.shadowBlur = calm ? 6 : 8 + 5 * Math.sin(now / 400);
+      ctx.drawImage(images.custom, f.sx, f.sy, f.w, f.h, -7, -10, 14, 21);
+      ctx.restore();
+    });
     if (calm) return;
     const t = now / 1000;
     const k = sw / w; // picture pixels to a game pixel

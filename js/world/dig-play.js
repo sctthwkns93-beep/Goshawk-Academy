@@ -8,6 +8,8 @@
 // What is broken and who is beaten is kept on the room's own props (gone) and room.foes, so it stays
 // that way for the rest of the visit.
 
+import { createBoss } from './dig-boss.js';
+
 const TILE = 16;
 const HIT_AT = 0.14; // seconds into a swing when it lands
 const SWING = 0.34; // a whole swing
@@ -44,6 +46,8 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
   let over = false;
   let flicker = false; // safe because a heart was lost, not from just coming in
 
+  const boss = room.boss ? createBoss({ ctx, W, walker, fits, picture, calm, play, puff: (...a) => puff(...a), drop: (...a) => drop(...a), hurt: (...a) => hurt(...a), state: room.boss }) : null;
+
   const tileOf = (v) => Math.floor(v / TILE);
   const middle = (t) => t * TILE + TILE / 2;
   const things = placed.filter((p) => BREAKABLES[p.name] && !p.gone);
@@ -72,13 +76,15 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
       const d = Math.hypot(dx, dy);
       if (d <= ARM) near.push({ a: Math.atan2(b.y + b.h / 2 - walker.y, b.x + b.w / 2 - walker.x), d: d + 40, prop: p });
     }
+    const big = boss && boss.aim(ARM + 5);
+    if (big) near.push({ ...big, d: big.d + 5, boss: true });
     for (const n of near) if (turn(n.a, ahead) > 1.1) n.d += 30;
     near.sort((a, b) => a.d - b.d);
     const aim = near[0] || { a: ahead };
     const dx = Math.cos(aim.a);
     const dy = Math.sin(aim.a);
     walker.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
-    swing = { t: 0, done: false, a: aim.a, prop: aim.prop || null };
+    swing = { t: 0, done: false, a: aim.a, prop: aim.prop || null, boss: Boolean(aim.boss) };
     play.on('swing');
   }
 
@@ -89,6 +95,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
       if (d <= REACH + 4 && turn(Math.atan2(f.y - walker.y, f.x - walker.x), swing.a) <= WIDE) hitFoe(f, d);
     }
     if (swing.prop && !swing.prop.gone) hitThing(swing.prop);
+    if (swing.boss && boss.aim(ARM + 12)) boss.hit();
   }
 
   function hitThing(p) {
@@ -187,6 +194,12 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     f.ky = ((f.y - walker.y) / d) * 130;
     f.stun = 1.1;
     f.path = [];
+    hurt();
+  }
+
+  // A heart is lost (never while the child is still safe from the last time).
+  function hurt() {
+    if (safe > 0 || over) return;
     safe = SAFE;
     flicker = true;
     visit.hearts -= 1;
@@ -237,6 +250,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     }
     for (const f of [...foes]) moveFoe(f, dt);
     touchFoes();
+    if (boss) boss.update(dt, safe <= 0 && !over);
     for (const p of things) p.shake = Math.max(0, p.shake - dt);
     moveCoins(dt);
     for (const s of smoke) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= Math.exp(-3 * dt); s.vy *= Math.exp(-3 * dt); }
@@ -310,11 +324,13 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
       // Flat on the floor, so anyone can walk over it.
       out.push({ y: p.sortY - TILE, draw: () => ctx.drawImage(image, Math.round(p.px + p.def.w / 2 - w / 2), Math.round(p.py + p.def.h - h), w, h) });
     }
+    if (boss) out.push(...boss.items());
     for (const c of coins) out.push({ y: c.y + 8, draw: () => drawCoin(c) });
     if (swing) out.push({ y: walker.y + 8 + (walker.dir === 'up' ? -0.5 : 0.5), draw: drawDuster });
     return out;
   }
   function drawOver() {
+    if (boss) boss.drawOver();
     for (const s of smoke) {
       const k = s.t / s.life;
       ctx.globalAlpha = (1 - k) * 0.85;
@@ -329,6 +345,6 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     // The character flickers while it is safe after losing a heart (not on just coming in).
     hidden: () => !calm && flicker && safe > 0 && Math.floor(safe * 12) % 2 === 0,
     over: () => over,
-    debug: () => ({ foes: foes.map((f) => ({ kind: f.kind, x: f.x, y: f.y, hp: f.hp })), things: things.filter((p) => !p.gone).map((p) => ({ name: p.name, x: p.px + p.def.w / 2, y: p.py + p.def.h / 2, tile: p.tiles[0], note: Boolean(p.src.note) })), coins: coins.length, hearts: visit.hearts, purse: visit.coins }),
+    debug: () => ({ boss: boss && boss.debug(), foes: foes.map((f) => ({ kind: f.kind, x: f.x, y: f.y, hp: f.hp })), things: things.filter((p) => !p.gone).map((p) => ({ name: p.name, x: p.px + p.def.w / 2, y: p.py + p.def.h / 2, tile: p.tiles[0], note: Boolean(p.src.note) })), coins: coins.length, hearts: visit.hearts, purse: visit.coins }),
   };
 }

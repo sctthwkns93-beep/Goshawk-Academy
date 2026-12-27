@@ -2,6 +2,7 @@
 // app/time-dig-levels.md). It lasts until the child goes to an era again or closes the app.
 import { VICTORIANS } from '../world/maps/victorians.js';
 import { buildRoom } from '../world/maps/dig-rooms.js';
+import { BOSS } from '../world/dig-boss.js';
 import { FOES, BREAKABLES } from '../world/dig-play.js';
 import { VICTORIAN_RELICS } from '../content/dig-victorians.js';
 import { changeDig, coinsOf, hasRelic, sendDig } from './dig-save.js';
@@ -61,8 +62,8 @@ export function planMaze(roll = Math.random) {
   }
 }
 
-// A new visit. Returns the id of its first room.
-export function startVisit(child, era, roll = Math.random) {
+// A new visit. Returns the id of its first room, or of the boss's room (toBoss, for another try).
+export function startVisit(child, era, { roll = Math.random, toBoss = false } = {}) {
   const level = LEVELS[era];
   const stamp = Date.now().toString(36);
   const id = (i) => `dig-${stamp}-${i}`;
@@ -74,6 +75,7 @@ export function startVisit(child, era, roll = Math.random) {
     // The start is never flipped, so the way home is always in the same corner.
     rooms[id(i)] = { at: { x: cell.x, y: cell.y }, kind: cell.kind, gate: cell.gate, doors, seen: false, ...buildRoom({ id: id(i), name: level.name, design, doors, gate: cell.gate, kind: cell.kind, flip: cell.kind !== 'start' && roll() < 0.5 }) };
   });
+  rooms[id('boss')] = { kind: 'boss', doors: {}, seen: false, boss: { hp: BOSS.hits }, ...buildRoom({ id: id('boss'), name: level.name, design: level.boss[0], doors: {}, kind: 'boss' }) };
   // Two or three enemies in every dig room.
   for (const r of Object.values(rooms)) {
     const kinds = r.kind === 'dig' ? shuffled([...level.foes, ...level.foes], roll).slice(0, 2 + Math.floor(roll() * 2)) : [];
@@ -95,8 +97,15 @@ export function startVisit(child, era, roll = Math.random) {
     hides.note = { relic, ask };
   });
   visit = { childId: child.id, era, rooms, notes: [], hearts: HEARTS, most: HEARTS, get coins() { return coinsOf(child); }, set coins(n) { changeDig(child, { coins: Math.max(0, n) }); } };
-  return id(0);
+  return id(toBoss ? 'boss' : 0);
 }
+
+// The boss's room in this visit, with every heart back for the fight (Scott).
+export function bossRoom(child) {
+  if (!visit || visit.childId !== child.id) return null;
+  return Object.values(visit.rooms).find((r) => r.kind === 'boss').id;
+}
+export const allRelics = (child, era) => relicsOf(era).every((r) => hasRelic(child, r.id));
 
 export const visitRoom = (childId, id) => (visit && visit.childId === childId && visit.rooms[id]) || null;
 

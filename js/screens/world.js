@@ -15,10 +15,13 @@ import { accentOf } from '../data/accent.js';
 import { ROOMS } from '../world/maps/rooms.js';
 import { closePortal } from '../world/maps/atrium.js';
 import { loadDigImages } from '../world/dig.js';
-import { startVisit, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
-import { AGAIN_COINS, DIG_STARS, changeDig, coinsOf, digOf, hasRelic, keepRelic, payAgain, sendDig, settleRelics } from '../data/dig-save.js';
+import { BOSS } from '../world/dig-boss.js';
+import { startVisit, visitRoom, visitOf, endVisit, relicsOf, allRelics, bossRoom } from '../data/dig-visit.js';
+import { featherFor, featherFound, findFeather, hatchOpen, openHatch } from '../data/dig-feather.js';
+import { addWayHome } from '../world/maps/dig-rooms.js';
+import { AGAIN_COINS, DIG_STARS, beatBoss, bossBeaten, gateOpened, openGate, changeDig, coinsOf, digOf, hasRelic, keepRelic, payAgain, sendDig, settleRelics } from '../data/dig-save.js';
 import { startDigClock, stopDigClock } from '../data/dig-clock.js';
-import { askChest, relicRow, showNote, showPrize, showWrong } from './dig-chest.js';
+import { askChest, askYes, digPicture, relicRow, showBossPrize, showNote, showPrize, showWrong } from './dig-chest.js';
 import { guardPlay, showRest, showTimesUp } from './limits.js';
 import { mazeMap } from './maze-map.js';
 import { ERAS, DIG_WORDS } from '../content/time-dig.js';
@@ -127,7 +130,8 @@ export async function showWorld(child, opts = {}) {
   const caveOff = child.cave_on === false;
   const forChild = (r0) => {
     const r = plazaFor(r0);
-    return caveOff ? closePortal(r) : r;
+    // Shut as well until today's golden feather has opened it.
+    return caveOff || (digOpen && r.id === 'atrium' && !hatchOpen(child)) ? closePortal(r) : r;
   };
   // The Time Dig beneath the hatch: only the Tester profile can go down until it is finished (Scott,
   // 27 Dec 2026). Everyone else still reads that the portal is not ready.
@@ -242,6 +246,12 @@ export async function showWorld(child, opts = {}) {
   // The Time Dig: hearts and cave coins, and a small map of the maze that fills in as it is explored.
   const digChip = el('div', { class: 'dig-chip', hidden: true });
   const digMap = el('div', { class: 'dig-map', hidden: true });
+  const bossBar = el('div', { class: 'dig-boss', hidden: true });
+  function showBoss(hp) {
+    bossBar.setAttribute('aria-label', `Boss: ${hp} of ${BOSS.hits} hits left`);
+    bossBar.replaceChildren(...Array.from({ length: BOSS.hits }, (_, i) => el('i', { class: i < hp ? 'on' : '' })));
+    if (!hp) bossBar.hidden = true;
+  }
   function showDig() {
     const visit = room.era ? visitOf(child.id) : null;
     digChip.hidden = !visit;
@@ -249,7 +259,21 @@ export async function showWorld(child, opts = {}) {
     swingBtn.hidden = !visit;
     if (visit) startDigClock(canvas, child, visit.era, digTime); else stopDigClock();
     if (room.dig) sendDig(child); // the coins so far
+    const fight = Boolean(visit) && room.kind === 'boss';
+    bossBar.hidden = !fight;
+    mapBtn.style.display = fight ? 'none' : '';
     if (!visit) return;
+    if (fight) {
+      digMap.hidden = true;
+      if (!room.boss.started) { // every heart back for the fight (Scott)
+        room.boss.started = true;
+        visit.hearts = visit.most;
+        setTimeout(() => { if (canvas.isConnected && room.kind === 'boss') popup(...DIG_WORDS.boss); }, 500);
+      }
+      showHearts();
+      showBoss(room.boss.hp);
+      return;
+    }
     visit.rooms[room.id].seen = true;
     showHearts();
     digMap.innerHTML = mazeMap(visit.rooms, room.id);
@@ -289,23 +313,76 @@ export async function showWorld(child, opts = {}) {
     paused: () => busy || Boolean(document.querySelector('.overlay, .wm-overlay, .school-map')),
     on(what, data) {
       if (what === 'note') { playPage(); visitOf(child.id).notes.push(data); showNote(images, data); return; }
-      const sound = { swing: playFlap, knock: playClack, break: playShuffle, hit: playPop, beaten: playPlop, coin: () => playCoins(1), hurt: playGloop }[what];
+      const sound = { swing: playFlap, knock: playClack, break: playShuffle, hit: playPop, beaten: playPlop, coin: () => playCoins(1), hurt: playGloop,
+        bossWarn: () => playBlips(4), bossCharge: playRumble, bossCrash: playShuffle, bossHit: playPop, bossClang: playClack, bossThrow: playFlap, bossLand: playPlop, bossBeaten: playShuffle }[what];
       if (sound) sound();
       if (what === 'coin' || what === 'hurt') showHearts();
       if (what === 'hurt') { digChip.classList.remove('is-hurt'); void digChip.offsetWidth; digChip.classList.add('is-hurt'); }
+      if (what === 'bossHit') showBoss(data);
+      if (what === 'bossBeaten') setTimeout(bossWon, 2200);
       if (what === 'out') setTimeout(outOfHearts, 700);
     },
   } : null);
   // The last heart: a tenth of the coins are lost and the child wakes up in the Old History Room.
   function outOfHearts() {
     if (!canvas.isConnected || !visitOf(child.id)) return;
+    const retry = room.kind === 'boss';
     const lost = endVisit(child);
     const left = coinsOf(child);
     enter('history', 'era');
     setTimeout(() => {
       if (!canvas.isConnected) return;
-      popup(DIG_WORDS.out[0], `${DIG_WORDS.out[1]} ${lost ? `You dropped ${lost} ${lost === 1 ? 'coin' : 'coins'} on the way and have ${left} left.` : 'You kept all your coins.'}`);
+      popup(DIG_WORDS.out[0], `${DIG_WORDS.out[1]} ${lost ? `You dropped ${lost} ${lost === 1 ? 'coin' : 'coins'} on the way and have ${left} left.` : 'You kept all your coins.'}${retry ? ` ${DIG_WORDS.bossAgain}` : ''}`);
     }, 900);
+  }
+
+  // The golden feather of the day, and the hatch it opens (js/data/dig-feather.js).
+  function pickUpFeather() {
+    findFeather(child);
+    playTwinkle();
+    restartHere();
+    const pic = el('div', { class: 'dig-prize-pic' }, digPicture(images, 'gold_feather', 100));
+    popup(...DIG_WORDS.feather, pic);
+  }
+  function tryHatch() {
+    const shown = room.props.some((p) => p.name === 'portal'); // still drawn open from before midnight
+    if (!featherFound(child)) {
+      if (shown) { room = forChild(ROOMS.atrium); restartHere(); }
+      playClack();
+      popup(...DIG_WORDS.sealed);
+      return;
+    }
+    openHatch(child);
+    room = forChild(ROOMS.atrium);
+    restartHere();
+    playRumble();
+    playTada();
+    if (current) current.burst({ x: 9, y: 21, w: 3 });
+    popup(...DIG_WORDS.hatch);
+  }
+
+  // The boss's gate: it opens once every relic of the era has been found.
+  async function tryGate() {
+    const { era } = visitOf(child.id);
+    playClack();
+    if (!allRelics(child, era)) { popup(...DIG_WORDS.gate); return; }
+    if (!await askYes(DIG_WORDS.gateReady, 'Go in', 'Not yet') || !canvas.isConnected) return;
+    openGate(child, era);
+    playRumble();
+    enter(bossRoom(child), room.id);
+  }
+  const BOSS_NAME = { victorians: 'the Grumpy Steam Engine' };
+  async function bossWon() {
+    const mine = visitOf(child.id);
+    if (!canvas.isConnected || !mine || room.kind !== 'boss') return;
+    const stars = await beatBoss(child, mine.era);
+    if (!canvas.isConnected) return;
+    addWayHome(visitRoom(child.id, room.id));
+    room = forChild(visitRoom(child.id, room.id));
+    restartHere();
+    playTada();
+    if (current) { const at = current.position(); current.burst({ x: at.x - 1, y: at.y - 2, w: 3 }); }
+    await showBossPrize(images, { stars, name: BOSS_NAME[mine.era] });
   }
 
   // A relic chest: one history question. Right opens it; wrong locks it for the rest of the visit.
@@ -462,7 +539,7 @@ export async function showWorld(child, opts = {}) {
   }, 1000);
 
 
-  show(backTo(el('div', { class: 'world' }, canvas, hud, digMap, swingBtn, mapBtn, menuBtn, fade), askLeave));
+  show(backTo(el('div', { class: 'world' }, canvas, hud, digMap, bossBar, swingBtn, mapBtn, menuBtn, fade), askLeave));
 
   // The Interact button shows what the nearby thing does.
   function setNear(spot) {
@@ -498,6 +575,8 @@ export async function showWorld(child, opts = {}) {
     if (spot.art !== undefined) return openArt(HALL_ART[spot.art]);
     if (spot.jar) return openJar();
     if (spot.portal && caveOff) { popup('The portal is closed', 'A heavy wooden lid covers the way down. There is a feather carved into it.'); return; }
+    if (spot.portal && digOpen && !hatchOpen(child)) return tryHatch();
+    if (spot.feather) return pickUpFeather();
     if (spot.portal && digOpen) { playRumble(); enter('history', room.id); return; }
     if (spot.portal) { popup('A magic portal', 'Something is stirring far beneath the school. The portal is not ready to open yet. Come back soon!'); return; }
     if (spot.cake) { playPop(); playTada(); if (current) current.burst(spot); return showCard(spot, 'Party cake', 'jar.cake', CAKE[Math.floor(Math.random() * CAKE.length)], true); }
@@ -506,7 +585,7 @@ export async function showWorld(child, opts = {}) {
     if (spot.timeMachine) openTimeMachine();
     if (spot.timeHome) { playTwinkle(); enter('history', 'era'); }
     if (spot.chest) openChest();
-    if (spot.digGate) { playClack(); popup(...(relicsOf(visitOf(child.id).era).every((r) => hasRelic(child, r.id)) ? DIG_WORDS.gateReady : DIG_WORDS.gate)); }
+    if (spot.digGate) tryGate();
     if (spot.museumDig) { playPop(); popup(...DIG_WORDS.museum, relicRow(images, relicsOf('victorians'), (id) => hasRelic(child, id))); }
     if (spot.digSoon) { playPop(); popup(...DIG_WORDS[spot.digSoon]); }
   }
@@ -669,20 +748,23 @@ export async function showWorld(child, opts = {}) {
   function openTimeMachine() {
     playTwinkle();
     let close = () => {};
-    const go = (era) => {
+    const go = (era, toBoss = false) => {
       close();
       // The time limit and quiet hours, as for any game.
       const at = room.entries.era;
       guardPlay(child, () => {
         if (!canvas.isConnected) { again({ room: 'history', entry: at }); return; }
         playRumble();
-        enter(startVisit(child, era.id), room.id);
+        enter(startVisit(child, era.id, { toBoss }), room.id);
       }, { onBack: () => again({ room: 'history', entry: at }) });
     };
-    const list = el('ol', { class: 'era-list' }, ...ERAS.map((e) => el('li', { class: `era${e.open ? '' : ' is-locked'}` },
+    const list = el('ol', { class: 'era-list' }, ...ERAS.map((e, i) => el('li', { class: `era${e.open ? '' : ' is-locked'}` },
       el('span', { class: 'era-words' }, el('b', {}, e.name), el('small', {}, e.ago)),
-      e.open ? el('button', { class: 'btn btn-small', 'aria-label': `Go to the ${e.name}`, onclick: () => go(e) }, DIG_WORDS.go)
-        : el('span', { class: 'era-state' }, DIG_WORDS.locked))));
+      e.open ? el('span', { class: 'era-go' },
+        gateOpened(child, e.id) ? el('button', { class: 'btn btn-small btn-ghost', 'aria-label': `Straight to the boss of the ${e.name}`, onclick: () => go(e, true) }, 'Boss') : null,
+        el('button', { class: 'btn btn-small', 'aria-label': `Go to the ${e.name}`, onclick: () => go(e) }, DIG_WORDS.go))
+        // The era after the last boss beaten is next to be opened.
+        : el('span', { class: 'era-state' }, i && ERAS[i - 1].open && bossBeaten(child, ERAS[i - 1].id) ? 'Coming soon' : DIG_WORDS.locked))));
     close = popup(...DIG_WORDS.machine, list);
     const done = list.closest('.dialog').querySelector('.row .btn');
     done.textContent = 'Close';
@@ -796,6 +878,19 @@ export async function showWorld(child, opts = {}) {
         r = { ...r, props: [...r.props, { name: 'cheese_string', x: c.place.x, y: c.place.y - 1, ox: -8, oy: 0 }],
           spots: [...(r.spots || []), { id: 'cheese', x: c.place.x, y: c.place.y, w: 1, h: 1, label: 'Pick up the cheese string', cheese: true }] };
       }
+    }
+    // Today's golden feather, tucked behind something, until it is found.
+    if (!forMap && featherHidden()) {
+      const f = featherFor(child.id);
+      if (f.room === r.id) {
+        r = { ...r, props: [...r.props, { name: 'gold_feather', x: f.x, y: f.y, ox: f.ox, oy: f.oy }],
+          spots: [...(r.spots || []), { id: 'feather', x: f.x, y: f.y, w: 1, h: 1, label: 'Pick up the golden feather', feather: true }] };
+      }
+    }
+    // The time machine wears a golden feather for every boss beaten.
+    if (r.id === 'history') {
+      const feathers = Object.keys(digOf(child).bosses || {}).length;
+      r = { ...r, props: r.props.map((p) => (p.name === 'time_machine' ? { ...p, feathers } : p)) };
     }
     // A lost treasure, if one is waiting in this room.
     const hiding = !forMap && treasureHere(r.id);
@@ -1030,6 +1125,8 @@ export async function showWorld(child, opts = {}) {
     }, 700);
   }
 
+  // Today's golden feather: only for those who can go down the hatch, and not in quiet hours.
+  const featherHidden = () => digOpen && !featherFound(child) && !inQuietHours(child);
   // Hidden until it is found (or while the board has not been checked, such as offline).
   function cheeseHidden() {
     if (!daily || daily.offline) return false;
@@ -1135,6 +1232,11 @@ export async function showWorld(child, opts = {}) {
     if (cheeseHidden() && !inQuietHours(child) && Math.random() < 0.3) {
       const c = cheeseFor(localDay());
       if (c.room === room.id) current.glint(c.place.x * 16 + 8, c.place.y * 16 + 2);
+    }
+    // The golden feather catches the light only once in a while: it is meant to be hard to find.
+    if (featherHidden() && Math.random() < 0.1) {
+      const f = featherFor(child.id);
+      if (f.room === room.id) current.glint(f.x * 16 + 10 + f.ox, f.y * 16 + 4 + f.oy);
     }
     // A waiting treasure sparkles most of the time: it should be easy to see from across the room.
     const hiding = treasureHere(room.id);
@@ -1320,7 +1422,7 @@ export async function showWorld(child, opts = {}) {
     if (seen !== null && room.bloom && room.bloom.some((b) => b.at > seen && b.at <= bloom)) popup('The school is blooming!', 'You have mastered more units, so new plants, flowers and banners have appeared in the hall.');
     setSeenBloom(child.id, bloom);
     if (digOpen && digOf(child).owed) settleRelics(child).then(() => { if (canvas.isConnected) refreshStars(); }); // stars not paid last time
-    if (window.__worldTest) window.__room = () => ({ id: room.id, ids: (room.spots || []).map((s) => s.id), doors: (room.spots || []).filter((s) => s.go).map((s) => s.id), chest: room.chest && { state: room.chest.state, right: room.chest.ask.answers[0], fresh: room.chest.fresh } });
+    if (window.__worldTest) window.__room = () => ({ id: room.id, ids: (room.spots || []).map((s) => s.id), doors: (room.spots || []).filter((s) => s.go).map((s) => s.id), chest: room.chest && { state: room.chest.state, right: room.chest.ask.answers[0], fresh: room.chest.fresh }, feather: featherFor(child.id) });
     if (window.__worldTest) window.__enter = (id) => enter(id, room.id);
     if (window.__worldTest) { window.__dormShop = openDormShop; window.__petCare = openPetCare; }
   } catch {

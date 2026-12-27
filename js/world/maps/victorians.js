@@ -18,6 +18,10 @@ export const VICTORIANS = {
     { look: CELLAR, things: [['vic_chest', 9, 5], ['vic_crate', 11, 5], ['vic_crate', 2, 3], ['vic_crate', 3, 3], ['vic_coal', 2, 10], ['vic_coal', 10, 9]] },
     { look: STREET, wall: HOUSES, things: [['vic_chest', 9, 5], ['vic_gas_lamp', 3, 4], ['vic_barrow', 1, 9], ['vic_crate', 11, 10]] },
   ],
+  // The Grumpy Steam Engine's shed: the floor is kept clear for the fight.
+  boss: [
+    { look: STREET, wall: [['dig_window', 2], ['dig_window', 4], ['dig_window', 9], ['dig_window', 11]], things: [] },
+  ],
   designs: [
     // The street.
     { look: STREET, wall: HOUSES, things: [['vic_gas_lamp', 3, 4], ['vic_gas_lamp', 10, 4], ['vic_post_box', 12, 3], ['vic_crate', 2, 9], ['vic_crate', 3, 9], ['vic_crate', 2, 10], ['vic_coal', 10, 9]] },

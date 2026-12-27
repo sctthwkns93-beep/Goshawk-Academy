@@ -6,7 +6,7 @@ import { fixedId } from './ids.js';
 import { localDay } from './progress.js';
 import { addStarsLocally } from './rewards.js';
 
-export const DIG_STARS = { relic: 5, again: 1, againADay: 3 };
+export const DIG_STARS = { relic: 5, again: 1, againADay: 3, boss: 25 };
 export const AGAIN_COINS = 10; // in a chest once every relic of the era has been found
 
 const key = (childId) => `goshawk.dig.${childId}`;
@@ -66,7 +66,8 @@ export async function keepRelic(child, id) {
 }
 export async function settleRelics(child) {
   for (const id of digOf(child).owed || []) {
-    try { await pay(child.id, `dig:relic:${id}`, DIG_STARS.relic); } catch { return; }
+    const boss = id.endsWith('.boss');
+    try { await pay(child.id, boss ? `dig:boss:${id}` : `dig:relic:${id}`, boss ? DIG_STARS.boss : DIG_STARS.relic); } catch { return; }
     changeDig(child, { owed: (digOf(child).owed || []).filter((x) => x !== id) });
   }
 }
@@ -83,4 +84,22 @@ export async function payAgain(child) {
     await pay(child.id, next, DIG_STARS.again);
     return DIG_STARS.again;
   } catch { return 0; }
+}
+
+// An era's boss beaten: its feather for the time machine's wings, and stars the first time only.
+// Returns the stars given.
+export const bossBeaten = (child, era) => Boolean((digOf(child).bosses || {})[era]);
+export async function beatBoss(child, era) {
+  if (bossBeaten(child, era)) return 0;
+  const dig = digOf(child);
+  changeDig(child, { bosses: { ...dig.bosses, [era]: localDay() }, owed: [...(dig.owed || []), `${era}.boss`] });
+  await settleRelics(child);
+  await sendDig(child);
+  return DIG_STARS.boss;
+}
+// The gate has been opened: from now on the time machine can go straight to the boss.
+export const gateOpened = (child, era) => Boolean((digOf(child).gates || {})[era]);
+export function openGate(child, era) {
+  changeDig(child, { gates: { ...digOf(child).gates, [era]: localDay() } });
+  sendDig(child);
 }

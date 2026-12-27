@@ -1414,6 +1414,16 @@ export const DRAWN = [
       px(g, '#ffe08a', 9, 4, 1, 11); px(g, '#ffe08a', 5, 9, 9, 1); px(g, '#ffffff', 8, 8, 3, 3);
     },
   },
+  // The golden feather that opens the hatch to the Old History Room.
+  {
+    name: 'gold_feather', w: 10, h: 15,
+    draw(g) {
+      const COLOURS = { k: '#4a2f12', y: '#ffd34d', l: '#fff3bd', b: '#c98a1f' };
+      ['......kkk.', '.....klyk.', '....klyyk.', '...klyyyk.', '...klybyk.', '..klyybyk.', '..klybyyk.', '..kyybyk..',
+        '.klybyyk..', '.kyybyk...', '.kybyk....', '..kbk.....', '..kb......', '.kb.......', '.kk.......']
+        .forEach((row, y) => [...row].forEach((c, x) => { if (COLOURS[c]) { g.fillStyle = COLOURS[c]; g.fillRect(x, y, 1, 1); } }));
+    },
+  },
   // The secret cheese string hidden somewhere in the school each day (js/data/daily.js). Made from
   // Scott's own drawing (20 Dec 2026), shrunk to 15 x 20 pixels with a hand picked palette and the
   // same dark outline as the other props. L M S D are cheese from light to dark, R r the red

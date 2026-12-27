@@ -9,10 +9,12 @@ import { PROPS } from '../world/sprites.js';
 export function digPicture(images, name, tall) {
   const d = PROPS[name];
   const c = el('canvas', { class: 'dig-picture', 'aria-hidden': 'true' });
-  c.width = d.sw;
-  c.height = d.sh;
+  const w = d.sw || d.w;
+  const h = d.sh || d.h;
+  c.width = w;
+  c.height = h;
   c.style.height = `${tall}px`;
-  c.getContext('2d').drawImage(images[d.sheet], d.sx, d.sy, d.sw, d.sh, 0, 0, d.sw, d.sh);
+  c.getContext('2d').drawImage(images[d.sheet], d.sx, d.sy, w, h, 0, 0, w, h);
   return c;
 }
 
@@ -86,4 +88,21 @@ export function showPrize(images, { relic, found, of, stars, coins }) {
 export function relicRow(images, relics, has) {
   return el('div', { class: 'dig-relics' }, ...relics.map((r) => el('div', { class: `dig-relic${has(r.id) ? '' : ' is-missing'}` },
     digPicture(images, r.picture, 54), el('small', {}, has(r.id) ? r.name : '?'))));
+}
+
+// The boss is beaten. stars: only the first time.
+export function showBossPrize(images, { stars, name }) {
+  return box('dig-prize', (done) => [
+    el('h2', {}, `You beat ${name}!`),
+    el('div', { class: 'dig-prize-pic' }, digPicture(images, 'gold_feather', 110)),
+    el('p', { class: 'dig-prize-name' }, stars ? 'A golden wing feather' : 'What a win!'),
+    stars ? el('div', { class: 'dig-prizes' }, el('span', {}, icon('star'), `+${stars}`)) : null,
+    el('p', {}, stars ? 'It fits on to the time machine, to help it fly further back in time.' : 'Your coins are in your pocket, and the way home is open.'),
+    el('div', { class: 'row' }, button('Hooray!', () => done(true))),
+  ], true);
+}
+
+// A message with a choice. Returns true for yes.
+export function askYes([title, text], yes, no) {
+  return box('', (done) => [el('h2', {}, title), el('p', {}, text), el('div', { class: 'row' }, button(no, () => done(false), true), button(yes, () => done(true)))], false);
 }
