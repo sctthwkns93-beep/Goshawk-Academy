@@ -77,10 +77,10 @@ export function createBoss({ ctx, W, walker, fits, picture, calm, play, puff, dr
   }
 
   // Swung at. Only hurts it while it is stuck.
-  function hit() {
+  function hit(power) {
     if (state.hp <= 0) return;
     if (boss.mode !== 'stuck') { play.on('bossClang'); return; }
-    state.hp -= 1;
+    state.hp = Math.max(0, state.hp - power);
     boss.taken += 1;
     boss.flash = 0.16;
     boss.shake = 0.25;

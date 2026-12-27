@@ -17,7 +17,8 @@ import { closePortal } from '../world/maps/atrium.js';
 import { loadDigImages } from '../world/dig.js';
 import { BOSS } from '../world/dig-boss.js';
 import { startVisit, visitRoom, visitOf, endVisit, relicsOf, allRelics, bossRoom } from '../data/dig-visit.js';
-import { featherFor, featherFound, findFeather, hatchOpen, openHatch } from '../data/dig-feather.js';
+import { featherClue, featherFor, featherFound, findFeather, hatchOpen, openHatch } from '../data/dig-feather.js';
+import { weaponOf } from '../content/dig-weapons.js';
 import { addWayHome } from '../world/maps/dig-rooms.js';
 import { AGAIN_COINS, DIG_STARS, beatBoss, bossBeaten, gateOpened, openGate, changeDig, coinsOf, digOf, hasRelic, keepRelic, payAgain, sendDig, settleRelics } from '../data/dig-save.js';
 import { startDigClock, stopDigClock } from '../data/dig-clock.js';
@@ -257,6 +258,11 @@ export async function showWorld(child, opts = {}) {
     digChip.hidden = !visit;
     digMap.hidden = !visit;
     swingBtn.hidden = !visit;
+    if (visit) { // the button shows the weapon in hand
+      const w = weaponOf(digOf(child));
+      swingBtn.firstChild.src = w.file;
+      swingBtn.setAttribute('aria-label', `Swing the ${w.name.toLowerCase()}`);
+    }
     if (visit) startDigClock(canvas, child, visit.era, digTime); else stopDigClock();
     if (room.dig) sendDig(child); // the coins so far
     const fight = Boolean(visit) && room.kind === 'boss';
@@ -280,8 +286,7 @@ export async function showWorld(child, opts = {}) {
   }
   // The combat button (Scott, 27 Dec 2026): touch moves the character, this swings. It answers as the
   // finger goes down, and works while another finger is steering. The space bar does the same.
-  const swingBtn = el('button', { class: 'dig-swing', 'aria-label': 'Swing the feather duster', hidden: true,
-    html: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 28l11-11" stroke="#1d1b2a" stroke-width="6" stroke-linecap="round"/><path d="M4 28l11-11" stroke="#b07a48" stroke-width="3" stroke-linecap="round"/><g stroke="#1d1b2a" stroke-width="1.6"><circle cx="17" cy="11" r="5" fill="#6fbcb9"/><circle cx="22" cy="16" r="5" fill="#6fbcb9"/><circle cx="24" cy="8" r="5.500" fill="#c9f0ec"/></g><circle cx="20" cy="13" r="4.500" fill="#8fd3d0"/></svg>' });
+  const swingBtn = el('button', { class: 'dig-swing', 'aria-label': 'Swing', hidden: true }, el('img', { alt: '', draggable: 'false' }));
   const swing = () => { if (current && !busy) current.swing(); };
   swingBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); swing(); });
   swingBtn.addEventListener('touchend', (e) => e.preventDefault()); // no pretend click or zoom after it
@@ -310,6 +315,7 @@ export async function showWorld(child, opts = {}) {
   // What the action tells us (js/world/dig-play.js), with its sounds.
   const digPlay = () => (room.era && visitOf(child.id) ? {
     visit: visitOf(child.id),
+    weapon: weaponOf(digOf(child)),
     paused: () => busy || Boolean(document.querySelector('.overlay, .wm-overlay, .school-map')),
     on(what, data) {
       if (what === 'note') { playPage(); visitOf(child.id).notes.push(data); showNote(images, data); return; }
@@ -349,7 +355,10 @@ export async function showWorld(child, opts = {}) {
     if (!featherFound(child)) {
       if (shown) { room = forChild(ROOMS.atrium); restartHere(); }
       playClack();
-      popup(...DIG_WORDS.sealed);
+      const clue = featherClue(child); // after ten minutes the hatch names the room
+      const place = { atrium: 'the hall', trophy: 'the Trophy room' }[clue] || (clue && `the ${MAP_ROOMS.find((r) => r.id === clue).name} room`);
+      if (clue) popup(DIG_WORDS.sealed[0], DIG_WORDS.clue(place));
+      else popup(...DIG_WORDS.sealed, el('p', {}, DIG_WORDS.clueLater));
       return;
     }
     openHatch(child);

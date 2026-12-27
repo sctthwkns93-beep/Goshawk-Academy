@@ -497,7 +497,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
   // ---------- The Time Dig ----------
   // Breaking things and enemies (dig-play.js), in the rooms that are given play.
   const dig = play && !tour ? createDigPlay({
-    ctx, W, H, walker, walkable, fits, findPath, placed, room, calm, play,
+    ctx, W, H, walker, walkable, fits, findPath, placed, room, calm, play, weaponImage: play && images[`weapon_${play.weapon.id}`],
     picture: (name) => { const d = PROPS[name]; return { image: fineSprite(images, d, pixel), w: d.w, h: d.h }; },
     // Something was broken: its floor can be walked on, and its shadow goes.
     clearTiles(list) { for (const [x, y] of list) solid[y][x] = false; drawBackground(background.getContext('2d')); },

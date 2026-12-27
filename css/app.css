@@ -1482,9 +1482,9 @@ button.star-chip { cursor: pointer; }
 .dig-map-big svg { width: min(100%, 340px); height: auto; max-height: 46vh; }
 
 /* The combat button, bottom right for the thumb. */
-.dig-swing { position: absolute; right: max(18px, calc(env(safe-area-inset-right) + 6px)); bottom: calc(env(safe-area-inset-bottom) + 20px); width: 92px; height: 92px; padding: 12px; border-radius: 50%; border: 4px solid #1d1b2a; background: radial-gradient(circle at 35% 28%, #ffb09a, #ff7a59 60%, #e05f3f); box-shadow: 0 5px 0 #1d1b2a; touch-action: none; cursor: pointer; }
+.dig-swing { position: absolute; right: max(18px, calc(env(safe-area-inset-right) + 6px)); bottom: calc(env(safe-area-inset-bottom) + 20px); width: 96px; height: 96px; padding: 12px; border-radius: 50%; border: 4px solid #1d1b2a; background: radial-gradient(circle at 35% 28%, #ffb09a, #ff7a59 60%, #e05f3f); box-shadow: 0 5px 0 #1d1b2a; touch-action: none; cursor: pointer; }
 .dig-swing[hidden] { display: none; }
-.dig-swing svg { width: 100%; height: 100%; pointer-events: none; }
+.dig-swing img { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; pointer-events: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .dig-swing:active { transform: translateY(4px); box-shadow: 0 1px 0 #1d1b2a; }
 @media (max-height: 480px) { .dig-swing { width: 80px; height: 80px; bottom: calc(env(safe-area-inset-bottom) + 12px); } }
 

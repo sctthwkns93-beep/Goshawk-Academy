@@ -18,6 +18,8 @@ export const DIG_WORDS = {
   chestEmpty: ['An empty chest', 'You have already opened this one.'],
   chestLocked: ['A locked chest', 'It will not open again on this visit.'],
   sealed: ['The hatch is sealed', 'There is a hollow in the lid, just the shape of a feather. A golden feather is hidden somewhere in the school today. Find it to open the hatch.'],
+  clueLater: 'Still looking in 10 minutes? Come back here for a clue.',
+  clue: (where) => `The hollow in the lid is glowing. Look for the golden feather in ${where}!`,
   feather: ['You found the golden feather!', 'It is just the right shape to fit the hatch in the hall.'],
   hatch: ['The hatch swings open!', 'The golden feather fits perfectly. The hatch will seal itself again at midnight.'],
   boss: ['The Grumpy Steam Engine!', 'Get out of the way when its lamps flash. When it is stuck in the wall, swing!'],

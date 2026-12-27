@@ -1,10 +1,11 @@
 // The action in the Time Dig: breaking things, fighting, coins and hearts (project doc
 // app/time-dig-levels.md, step 3). The engine makes one for a room it is given `play` for, and calls
-// update, items and drawOver. Children move by touch as everywhere else, and swing the feather duster
+// update, items and drawOver. Children move by touch as everywhere else, and swing their weapon
 // with a button (Scott, 27 Dec 2026): swing(). It helps a little with aiming: it turns to an enemy or a
 // thing close by, the one in front first.
 //
-// play (from js/screens/world.js): { visit: { hearts, coins }, paused(), on(what, data) }.
+// play (from js/screens/world.js): { visit: { hearts, coins }, weapon (js/content/dig-weapons.js),
+// paused(), on(what, data) }.
 // What is broken and who is beaten is kept on the room's own props (gone) and room.foes, so it stays
 // that way for the rest of the visit.
 
@@ -35,8 +36,9 @@ export const FOES = {
 
 const between = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
 
-export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, placed, room, picture, clearTiles, calm, play }) {
+export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, placed, room, picture, weaponImage, clearTiles, calm, play }) {
   const { visit } = play;
+  const { power } = play.weapon; // how many hits a swing counts for
   const foes = room.foes || [];
   for (const f of foes) Object.assign(f, { rest: 0.8 + Math.random(), stun: 0, kx: 0, ky: 0, flash: 0, path: [], think: 0, clock: Math.random() * 6 });
   let swing = null; // { t, done, a: which way, prop: the thing aimed at }
@@ -95,11 +97,11 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
       if (d <= REACH + 4 && turn(Math.atan2(f.y - walker.y, f.x - walker.x), swing.a) <= WIDE) hitFoe(f, d);
     }
     if (swing.prop && !swing.prop.gone) hitThing(swing.prop);
-    if (swing.boss && boss.aim(ARM + 12)) boss.hit();
+    if (swing.boss && boss.aim(ARM + 12)) boss.hit(power);
   }
 
   function hitThing(p) {
-    p.src.left -= 1;
+    p.src.left -= power;
     p.shake = 0.25;
     puff(p.px + p.def.w / 2, p.py + p.def.h / 2, 3);
     if (p.src.left > 0) { play.on('knock'); return; }
@@ -116,7 +118,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
   }
 
   function hitFoe(foe, d) {
-    foe.hp -= 1;
+    foe.hp -= power;
     foe.flash = 0.18;
     foe.stun = 0.55;
     foe.path = [];
@@ -286,18 +288,16 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     }
   }
 
-  // The feather duster, sweeping round in front of the character.
-  function drawDuster() {
+  // The weapon, sweeping round in front of the character. Its picture points up to the right with the
+  // handle in the bottom left corner, so it is turned an extra eighth of a circle.
+  function drawWeapon() {
     const k = Math.min(1, swing.t / (SWING * 0.7));
     const a = swing.a - 1.25 + 2.5 * (1 - (1 - k) ** 2);
+    const { size } = play.weapon;
     ctx.save();
     ctx.translate(Math.round(walker.x), Math.round(walker.y - 1));
-    ctx.rotate(a);
-    ctx.fillStyle = '#2b2230'; ctx.fillRect(4, -1.5, 10, 3);
-    ctx.fillStyle = '#b07a48'; ctx.fillRect(5, -0.5, 8, 1);
-    for (const [x, y, r, c] of [[16, 0, 4.4, '#2b2230'], [20, 0, 4, '#2b2230'], [16, -1.4, 2.8, '#8fd3d0'], [16, 1.4, 2.8, '#6fbcb9'], [20, 0, 2.9, '#c9f0ec']]) {
-      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-    }
+    ctx.rotate(a + Math.PI / 4);
+    ctx.drawImage(weaponImage, 1, -size - 1, size, size);
     ctx.restore();
   }
 
@@ -326,7 +326,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     }
     if (boss) out.push(...boss.items());
     for (const c of coins) out.push({ y: c.y + 8, draw: () => drawCoin(c) });
-    if (swing) out.push({ y: walker.y + 8 + (walker.dir === 'up' ? -0.5 : 0.5), draw: drawDuster });
+    if (swing) out.push({ y: walker.y + 8 + (walker.dir === 'up' ? -0.5 : 0.5), draw: drawWeapon });
     return out;
   }
   function drawOver() {

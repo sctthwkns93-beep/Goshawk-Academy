@@ -2,9 +2,11 @@
 // Scott's Gemini pictures (baked by tools/bake-dig.py), and the floors, walls and furniture drawn here
 // in code. They are only loaded when a child goes down the hatch (loadDigImages), so the school itself
 // starts just as quickly as before.
+import { WEAPONS } from '../content/dig-weapons.js';
 import { MACHINE_AT, HISTORY_AT, VICTORIAN_AT } from './dig-atlas.js';
 
-const FILES = { digMachine: 'img/world/dig/machine.png', digHistory: 'img/world/dig/history.png', digVictorian: 'img/world/dig/victorian.png' };
+const FILES = { digMachine: 'img/world/dig/machine.png', digHistory: 'img/world/dig/history.png', digVictorian: 'img/world/dig/victorian.png',
+  ...Object.fromEntries(WEAPONS.map((w) => [`weapon_${w.id}`, w.file])) };
 const FINE = 3; // picture pixels to one game pixel
 
 // How wide the foot of each Victorian piece is, in tiles, and how deep (0: can be walked over).
