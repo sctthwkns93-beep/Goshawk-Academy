@@ -10,10 +10,13 @@ import { fileURLToPath } from 'node:url';
 process.chdir(join(dirname(fileURLToPath(import.meta.url)), '..'));
 
 // The number shown on the main menu: one higher than the live app's, so it goes up once a release.
+// For a big release, give the number: node tools/version.mjs 1.0.00 (the menu shows it as v1.0).
+// After that it goes up as v1.0.01, v1.0.02 and so on, always at least two digits (Scott).
+const chosen = /^\d+\.\d+\.\d+$/.test(process.argv[2] || '') ? process.argv[2] : null;
 try {
   const live = execSync('git show origin/main:js/release.js', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   const [, start, last] = live.match(/'(\d+\.\d+)\.(\d+)'/);
-  writeFileSync('js/release.js', live.replace(/'\d+\.\d+\.\d+'/, `'${start}.${Number(last) + 1}'`));
+  writeFileSync('js/release.js', live.replace(/'\d+\.\d+\.\d+'/, `'${chosen || `${start}.${String(Number(last) + 1).padStart(2, '0')}`}'`));
 } catch { /* the live app has no number yet: keep the one in the file */ }
 
 function walk(path) {

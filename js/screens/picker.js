@@ -27,7 +27,7 @@ export async function showPicker({ onPlay, onParent }) {
       el('img', { class: 'launch-crest', src: 'img/brand/crest.png', width: '128', height: '144', alt: '', draggable: 'false' }),
       el('h1', { class: 'launch-title' }, 'Goshawk Academy')),
     pick,
-    el('p', { class: 'launch-release' }, `v${RELEASE}`),
+    el('p', { class: 'launch-release' }, `v${RELEASE.replace(/^(\d+\.\d+)\.0+$/, '$1')}`),
     el('button', { class: 'launch-parents', 'aria-label': 'Parent area', onclick: parents }, icon('settings'), el('span', {}, 'Parents')),
   ));
 

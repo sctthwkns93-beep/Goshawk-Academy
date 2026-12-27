@@ -7,7 +7,7 @@ import { PROPS } from './sprites.js';
 import { accentShades } from '../data/accent.js';
 
 // Shades of the chosen colour that a source colour can become.
-//   pale, light, base, dark, deep: the colour from lightest to darkest.
+//   pale, light, base, dim, dark, deep: the colour from lightest to darkest.
 //   softpale, softlight, softmid, soft, softdark, softdeep, softdeepest: the same, mixed with the sofa grey, so big soft
 //   things are not too loud.
 
@@ -25,7 +25,8 @@ export const TINTS = {
   sofa_grey: { map: SOFA },
   sofa_grey_l: { map: SOFA_NEW },
   sofa_grey_r: { map: SOFA_NEW },
-  locker: { map: { '#bdd4f2': 'pale', '#a4b7ce': 'light', '#99a3c6': 'base', '#8e8dba': 'dark', '#6e7494': 'dark', '#5e6276': 'deep' } }, // hall and Maths room
+  // Hall and Maths room (these exact colours are set by tools/bake-locker.py). Brass and vents stay.
+  locker: { map: { '#c5d6f0': 'pale', '#aabad6': 'light', '#919dc0': 'base', '#8691b4': 'dim', '#687092': 'dark', '#4e536e': 'deep' } },
   banner: { map: { '#2a5b8f': 'dark', '#4a7fbf': 'base' } }, // the cloth; the gold diamond stays
   // Bathroom: the taps, and the three blue lockers (the white ones stay white).
   shower: { map: { '#b8a8a0': 'base' } },
@@ -72,7 +73,7 @@ function rolesFor(key) {
   const grey = '#a2a8be';
   const out = {
     pale: mix(s.base, '#ffffff', 0.6), light: mix(s.base, '#ffffff', 0.3), base: mix(s.base, '#000000', 0),
-    dark: mix(s.base, '#000000', 0.25), deep: mix(s.base, '#000000', 0.45),
+    dim: mix(s.base, '#000000', 0.1), dark: mix(s.base, '#000000', 0.25), deep: mix(s.base, '#000000', 0.45),
   };
   out.softlight = mix(toHex(...out.light), '#c4c8d6', 0.3);
   out.soft = mix(s.base, grey, 0.3);
@@ -125,7 +126,7 @@ export function tintImages(images, key) {
   const shades = rolesFor(key);
   if (!shades) return images;
   const out = { ...images };
-  for (const sheet of ['props', 'custom', 'spot', 'sofas']) {
+  for (const sheet of ['props', 'custom', 'spot', 'sofas', 'locker']) {
     if (!images[sheet]) continue;
     const cacheKey = `${sheet}:${key}`;
     const hit = made.get(cacheKey);

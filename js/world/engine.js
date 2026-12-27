@@ -182,7 +182,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     paintGround(g, room, placed, (x, y) => x >= 0 && y >= 0 && x < W && y < H && isFloor(room.grid[y][x]));
     // Rugs and pictures on walls never overlap the character in front.
     for (const p of placed) {
-      if ((p.def.layer === 'floor' && !p.def.sw) || p.def.layer === 'wall') {
+      if ((p.def.layer === 'floor' || p.def.layer === 'wall') && !p.def.sw) {
         g.drawImage(images[p.def.sheet || 'props'], p.def.sx, p.def.sy, p.def.w, p.def.h, p.px, p.py, p.def.w, p.def.h);
       }
     }
@@ -248,7 +248,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
   }
 
   const standing = placed.filter((p) => !p.def.layer);
-  const fineFloor = placed.filter((p) => p.def.layer === 'floor' && p.def.sw);
+  const fineFloor = placed.filter((p) => (p.def.layer === 'floor' || p.def.layer === 'wall') && p.def.sw);
 
   // The walker stands with its feet on the middle of a tile.
   let begin = entry || room.start;
@@ -745,7 +745,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     ctx.setTransform(pixel, 0, 0, pixel, -cam.x * pixel, -cam.y * pixel);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(background, 0, 0);
-    // Floor pictures finer than the room's art are drawn here, so their detail is not lost.
+    // Floor and wall pictures finer than the room's art are drawn here, so their detail is not lost.
     for (const p of fineFloor) ctx.drawImage(fineSprite(images, p.def, pixel), p.px, p.py, p.def.w, p.def.h);
 
     if (marker) {
