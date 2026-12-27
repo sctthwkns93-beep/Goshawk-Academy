@@ -1,0 +1,28 @@
+// Written by tools/bake-dig.py. Do not edit by hand. Where each piece sits: sx, sy, sw, sh.
+export const MACHINE_AT = [0, 0, 384, 429];
+export const VICTORIAN_AT = {
+  barrow: [134, 259, 117, 90],
+  blackboard: [0, 259, 84, 108],
+  chest: [219, 441, 78, 57],
+  chest_open: [252, 259, 78, 75],
+  clock: [290, 0, 51, 132],
+  coal: [0, 441, 78, 60],
+  coal_broken: [0, 502, 72, 39],
+  crate: [298, 368, 60, 63],
+  crate_broken: [140, 441, 78, 57],
+  desk: [219, 368, 78, 72],
+  desk_broken: [359, 368, 96, 63],
+  gas_lamp: [241, 0, 48, 144],
+  ink: [359, 441, 60, 54],
+  mouse: [298, 441, 60, 57],
+  post_box: [85, 259, 48, 96],
+  relic_cracker: [146, 368, 72, 72],
+  relic_penny_farthing: [73, 368, 72, 72],
+  relic_slate: [331, 259, 72, 72],
+  relic_stamp: [404, 259, 63, 72],
+  relic_sweep_brush: [0, 368, 72, 72],
+  scroll: [73, 502, 48, 18],
+  soot: [79, 441, 60, 60],
+  steam_engine: [0, 0, 240, 258],
+  stove: [342, 0, 63, 114],
+};

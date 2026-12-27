@@ -14,6 +14,8 @@ import { tintImages } from '../world/accent-tint.js';
 import { accentOf } from '../data/accent.js';
 import { ROOMS } from '../world/maps/rooms.js';
 import { closePortal } from '../world/maps/atrium.js';
+import { loadDigImages } from '../world/dig.js';
+import { ERAS, DIG_WORDS } from '../content/time-dig.js';
 import { CASES, trophyProps, museumProps, trophyGlintAt } from '../world/maps/trophy.js';
 import { museumState, starStep, STAR_STEPS, CUP_SUBJECTS } from '../data/trophies.js';
 import { openAlbumFor } from './album.js';
@@ -24,7 +26,7 @@ import { treasuresWaiting, treasurePlace, collectTreasure } from '../data/treasu
 import { treasureSprite } from '../content/treasures.js';
 import { spriteUrl } from '../content/fishing-art.js';
 import { ALBUM_STARS, HOUSE } from '../balance.js';
-import { getEarnedBadges } from '../data/rewards.js';
+import { getEarnedBadges, isTester } from '../data/rewards.js';
 import { getOwnedItemIds } from '../data/avatar.js';
 import { checkBadges } from '../data/badge-check.js';
 import { badgeMedal } from './badge-popup.js';
@@ -121,7 +123,12 @@ export async function showWorld(child, opts = {}) {
     const r = plazaFor(r0);
     return caveOff ? closePortal(r) : r;
   };
-  let room = forChild((at && ROOMS[at.room]) || ROOMS.atrium);
+  // The Time Dig beneath the hatch: only the Tester profile can go down until it is finished (Scott,
+  // 27 Dec 2026). Everyone else still reads that the portal is not ready.
+  const digOpen = !caveOff && isTester(child.id);
+  const wanted = at && ROOMS[at.room];
+  const allowed = wanted && (!wanted.dig || digOpen);
+  let room = forChild(allowed ? wanted : ROOMS.atrium);
   let busy = false;
   // Today's notice board tasks and lost property (rooms with daily: true, see js/data/daily.js).
   let daily = null;
@@ -368,10 +375,13 @@ export async function showWorld(child, opts = {}) {
     if (spot.art !== undefined) return openArt(HALL_ART[spot.art]);
     if (spot.jar) return openJar();
     if (spot.portal && caveOff) { popup('The portal is closed', 'A heavy wooden lid covers the way down. There is a feather carved into it.'); return; }
+    if (spot.portal && digOpen) { playRumble(); enter('workshop', room.id); return; }
     if (spot.portal) { popup('A magic portal', 'Something is stirring far beneath the school. The portal is not ready to open yet. Come back soon!'); return; }
     if (spot.cake) { playPop(); playTada(); if (current) current.burst(spot); return showCard(spot, 'Party cake', 'jar.cake', CAKE[Math.floor(Math.random() * CAKE.length)], true); }
     if (spot.arcade) return openArcade(spot);
     if (spot.game) openGame(spot);
+    if (spot.timeMachine) openTimeMachine();
+    if (spot.digSoon) { playPop(); popup(...DIG_WORDS[spot.digSoon]); }
   }
 
   // Look at an object: a small card at the top with the next fun fact for it. It closes with
@@ -528,10 +538,32 @@ export async function showWorld(child, opts = {}) {
     open(child, { onBack: back, area: spot.area || null, title: spot.title || null, subject: spot.subject || room.subject || 'maths' });
   }
 
+  // The time machine: every era, nearest first. None can be visited yet.
+  function openTimeMachine() {
+    playTwinkle();
+    popup(...DIG_WORDS.machine, el('ol', { class: 'era-list' }, ...ERAS.map((e, i) => el('li', { class: `era${i ? ' is-locked' : ''}` },
+      el('span', { class: 'era-words' }, el('b', {}, e.name), el('small', {}, e.ago)),
+      el('span', { class: 'era-state' }, i ? DIG_WORDS.locked : DIG_WORDS.notYet)))));
+  }
+
   // Swap rooms behind a quick fade. from: the room we came out of.
   function enter(id, from) {
     const next = ROOMS[id] && forChild(ROOMS[id]);
-    if (!next) return;
+    if (!next || (next.dig && !digOpen)) return;
+    // The dig's pictures are fetched the first time a child goes down.
+    if (next.dig && !images.digDrawn) {
+      busy = true;
+      loadDigImages().then((dig) => {
+        busy = false;
+        if (!canvas.isConnected) return;
+        images = { ...images, ...dig };
+        enter(id, from);
+      }).catch(() => {
+        busy = false;
+        if (canvas.isConnected) popup('Not just now', 'Could not open the way down. Check the internet connection and try again.');
+      });
+      return;
+    }
     // Look again at the trophies each time the trophy room is entered.
     if (id === 'trophy') trophyLoad = null;
     busy = true;
@@ -1129,8 +1161,9 @@ export async function showWorld(child, opts = {}) {
     if (look) images = { ...images, idle: look.idle, run: look.run };
     // The child's theme colour on the small details (Original leaves them as drawn).
     images = tintImages(images, accentOf(child));
+    if (room.dig) images = { ...images, ...await loadDigImages() };
     if (!canvas.isConnected) return;
-    start((at && at.entry) || room.start);
+    start((at && (allowed || !wanted) && at.entry) || room.start);
     hintTreasure();
     partyStarts();
     jarNews();

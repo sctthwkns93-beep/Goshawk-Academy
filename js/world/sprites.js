@@ -10,6 +10,7 @@ import { FLOOR_AT, WALL_AT, PROP_AT } from './atlas.js';
 import * as ATLAS from './atlas.js';
 import { DRAWN } from './drawn.js';
 import { NPC_SHEET } from './npc-art.js';
+import { DIG_PROPS, DIG_FLOORS, DIG_WALLS } from './dig.js';
 
 export const TILE = 16;
 
@@ -55,10 +56,11 @@ export const SHEETS = {
 
 // Floors: a block of tiles on the room sheet, repeated across the room.
 // col and row count in tiles; w and h are the size of the repeating block.
-export const FLOORS = FLOOR_AT;
+// sheet: the picture they are on, when it is not the room sheet.
+export const FLOORS = { ...FLOOR_AT, ...DIG_FLOORS };
 
 // Walls: two tiles tall (top row, bottom row). The middle column repeats cleanly.
-export const WALLS = WALL_AT;
+export const WALLS = { ...WALL_AT, ...DIG_WALLS };
 
 // How each prop behaves. block: how many tiles wide and tall the prop stops the
 // goshawk walking, counted from its bottom left tile (0 means it does not block,
@@ -402,6 +404,8 @@ export const PROPS = {
   tree_pot: { sheet: 'plants', sx: 34, sy: 0, sw: 22, sh: 59, w: 14, h: 38, block: [1, 1], sway: 0.62 },
   // The four flower planters round the hall pond, from Scott's picture (tools/bake-planters.py).
   ...Object.fromEntries(['red', 'blue', 'yellow', 'pink'].map((c, n) => [`planter_${c}`, { sheet: 'planters', sx: n * 256, sy: 0, sw: 256, sh: 164, w: 64, h: 41, block: [4, 2] }])),
+  // The Time Dig beneath the school (js/world/dig.js).
+  ...DIG_PROPS,
   // Drawn in code (see CUSTOM below), not from the pack.
   cone: { sheet: 'custom', sx: 0, sy: 0, w: 12, h: 14, block: [1, 1] },
 };

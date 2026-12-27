@@ -1447,3 +1447,12 @@ button.star-chip { cursor: pointer; }
 @keyframes lg-fall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(110vh) rotate(700deg); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .lg-title, .lg-statue, .lg-rays { animation: none; } }
 @media (max-height: 480px) { .lg-stage { width: 44vh; } }
+
+/* The time machine's list of eras (openTimeMachine in js/screens/world.js). */
+.era-list { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+.era { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px; border-radius: 14px; text-align: left; background: color-mix(in srgb, #c9973a 22%, var(--card)); border: 2px solid #c9973a; }
+.era-words { display: grid; }
+.era-words small { font-size: 0.85rem; }
+.era-state { font-weight: 700; font-size: 0.85rem; text-align: right; }
+.era.is-locked { background: color-mix(in srgb, var(--card) 88%, #000 12%); border-color: transparent; }
+@media (max-height: 480px) { .era-list { grid-template-columns: 1fr 1fr; gap: 5px; margin: 6px 0; } .era { padding: 3px 10px; } }

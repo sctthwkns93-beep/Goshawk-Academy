@@ -214,6 +214,7 @@ export const ATRIUM = {
     fossil_falls: { x: 38, y: 12, dir: 'down' },
     trophy: { x: 16, y: 6, dir: 'down' },
     bathroom: { x: 25, y: 6, dir: 'down' },
+    workshop: { x: 12, y: 21, dir: 'right' }, // beside the hatch
   },
 };
 

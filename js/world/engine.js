@@ -70,6 +70,8 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
 
   // Which tiles can be walked on.
   const solid = room.grid.map((row) => [...row].map((c) => !isFloor(c)));
+  // Tiles blocked by the map itself, for things too big or oddly shaped for a prop's own block.
+  for (const [x, y, w, h] of room.blocked || []) for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) solid[y + dy][x + dx] = true;
   const placed = room.props.map((p) => {
     const def = PROPS[p.name];
     const tw = tilesOf(def.w);
@@ -143,7 +145,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
           const floor = floorAt(x, y);
           const sx = (floor.col + (x % floor.w)) * TILE;
           const sy = (floor.row + (y % floor.h)) * TILE;
-          g.drawImage(images.room, sx, sy, TILE, TILE, x * TILE, y * TILE, TILE, TILE);
+          g.drawImage(images[floor.sheet || 'room'], sx, sy, TILE, TILE, x * TILE, y * TILE, TILE, TILE);
         } else if (c === 'W') {
           const top = y === 0 || room.grid[y - 1][x] !== 'W';
           // The middle column of the wall block repeats cleanly; the outer two hold end lines.
@@ -154,7 +156,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
           const wl = wa ? WALLS[wa.wall] : wall;
           const sx = (wl.col + 1) * TILE;
           const sy = (wl.row + (top ? 0 : 1)) * TILE;
-          g.drawImage(images.room, sx, sy, TILE, TILE, x * TILE, y * TILE, TILE, TILE);
+          g.drawImage(images[wl.sheet || 'room'], sx, sy, TILE, TILE, x * TILE, y * TILE, TILE, TILE);
         }
       }
     }
@@ -788,6 +790,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     // The portal lies flat in the floor, so anyone on it is drawn in front (its raised lid is portal_lid).
     const items = standing.map((p) => ({ y: p.name === 'portal' || p.name === 'portal_closed' ? p.py : p.sortY, draw: () => {
       if (p.name === 'portal') return drawPortal(p, now);
+      if (p.name === 'time_machine') return drawTimeMachine(p, now);
       if (p.name.startsWith('house_jar_')) return drawJar(p, now);
       if (p.name === 'goshawk_statue') return drawStatue(p, now);
       // A prop with frames (a list of piece names, all the same size) moves through them every
@@ -1604,6 +1607,50 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       ctx.fillStyle = ['#8ff5e6', '#ffe08a', '#ffffff'][i % 3];
       const r = k < 0.5 ? 2 : 1;
       ctx.fillRect(x, y, r, r);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // The time machine: the swirl in its doorway turns, its light breathes and sparks drift out. With
+  // reduced motion asked for, it is as it was drawn.
+  function drawTimeMachine(p, now) {
+    const { w, h, sw, sh, sheet } = p.def;
+    ctx.drawImage(fineSprite(images, p.def, pixel), p.px, p.py, w, h);
+    if (calm) return;
+    const t = now / 1000;
+    const k = sw / w; // picture pixels to a game pixel
+    const [ox, oy, rx, ry] = [64.2, 74.6, 14.2, 17.8]; // the middle of the doorway, and its size
+    const cx = p.px + ox;
+    const cy = p.py + oy;
+    ctx.save();
+    // The bottom of the oval is behind the steps.
+    ctx.beginPath();
+    ctx.rect(p.px, p.py, w, 93);
+    ctx.clip();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.translate(cx, cy);
+    ctx.scale(1, ry / rx);
+    ctx.rotate(-t * 0.7);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(images[sheet], (ox - rx) * k, (oy - ry) * k, rx * 2 * k, Math.min(ry * 2 * k, sh), -rx, -rx, rx * 2, rx * 2);
+    ctx.globalCompositeOperation = 'lighter';
+    const glow = ctx.createRadialGradient(0, 0, 1, 0, 0, rx);
+    glow.addColorStop(0, `rgba(150, 240, 255, ${(0.22 + 0.16 * Math.sin(t * 2)).toFixed(3)})`);
+    glow.addColorStop(1, 'rgba(150, 120, 255, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(-rx, -rx, rx * 2, rx * 2);
+    ctx.restore();
+    ctx.imageSmoothingEnabled = false;
+    for (let i = 0; i < 7; i++) {
+      const s = (t * 0.35 + i / 7) % 1;
+      const a = i * 2.4 + Math.floor(t * 0.35 + i / 7) * 1.7;
+      const x = Math.round(cx + Math.cos(a) * rx * (0.3 + s));
+      const y = Math.round(cy + Math.sin(a) * ry * 0.5 - s * 12);
+      ctx.globalAlpha = Math.sin(Math.PI * s);
+      ctx.fillStyle = ['#c9fbff', '#ffe9a8', '#e3c8ff'][i % 3];
+      ctx.fillRect(x, y, s < 0.5 ? 2 : 1, s < 0.5 ? 2 : 1);
     }
     ctx.globalAlpha = 1;
   }
