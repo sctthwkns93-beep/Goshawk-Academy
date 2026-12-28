@@ -1,7 +1,7 @@
 # Turns Scott's Gemini pictures for the Roman level (magenta backgrounds) into img/world/dig/romans.png,
 # plus js/world/dig-roman-atlas.js, which says where each piece is. Three pixels here to one game pixel.
 # Run: python3 tools/bake-romans.py <folder>   The folder holds relics1, relics2, relics3, break, scenery,
-# chest, enemies and boss (.jpg), from prompts 16 to 23 in art/time-dig-gemini-prompts.md.
+# chest, enemies, boss and boss2 (.jpg), from prompts 16 to 24 in art/time-dig-gemini-prompts.md.
 # Needs numpy, pillow and scipy. Works the same way as tools/bake-dig.py.
 import sys
 import numpy as np
@@ -69,6 +69,7 @@ for name, piece in zip(['shield', 'sandal', 'statue'], pieces('enemies', 1, 3)):
     art[name] = small(*piece, tall=26)
 art['statue'] = outlined(art['statue'])
 art['tortoise'] = small(*pieces('boss', 1, 1)[0], wide=96)
+art['tortoise_open'] = small(*pieces('boss2', 1, 1)[0], wide=96)  # its shield roof gone, for the second half
 
 WIDE = 480
 x = y = row = 0
