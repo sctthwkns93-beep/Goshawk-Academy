@@ -31,7 +31,8 @@ export const LINES = {
   'tour.pond': 'The fishing pond. What will you catch?',
   'tour.arcade': 'The arcade! Every classroom has a games machine too.',
   'tour.notice': 'The notice board. Daily tasks earn bonus stars, and there is a secret to find every day.',
-  'tour.portal_open': 'A magic portal to beneath the school! Find the golden hourglass to open it.',
+  // Its recording stops after the first sentence until the hourglass one is recorded (28 Dec 2026).
+  'tour.portal_hourglass': 'A magic portal to beneath the school! Find the golden hourglass to open it.',
   'tour.maths': 'The Maths room. Times tables, problems and quick-fire sums.',
   'tour.english': 'The English room, for reading, spelling and writing.',
   'tour.science': 'The Science room. Try experiments and find out how things work.',
@@ -111,7 +112,7 @@ export const STOPS = [
     focus: { x: 8, y: 5 },
     path: [{ at: 0, x: 13, y: 5 }, { at: 2.5, x: 9, y: 6 }] },
   // The way down to the Time Machine. Left out when a parent has switched it off.
-  { id: 'portal', room: 'atrium', caption: 'tour.portal_open', seconds: 6, sound: 'rumble', sparkle: 'portal', cave: true,
+  { id: 'portal', room: 'atrium', caption: 'tour.portal_hourglass', seconds: 6, sound: 'rumble', sparkle: 'portal', cave: true,
     focus: { x: 10, y: 22.5 },
     path: [{ at: 0, x: 9, y: 6 }, { at: 2, x: 10.5, y: 21 }] },
   { id: 'maths', room: 'sumerset', title: 'Maths', caption: 'tour.maths', seconds: 5.5, sound: 'chalk',
