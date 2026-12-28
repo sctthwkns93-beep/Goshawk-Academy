@@ -150,8 +150,8 @@ async function playFishingNow(child, { onExit, found = new Set(), records = null
   const canvas = el('canvas', { class: 'fishing-canvas', 'aria-label': 'The pond. Tap to cast your line.' });
   const castBtn = el('button', { class: 'btn fishing-cast', hidden: true }, 'Cast');
 
-  // The collection album at its fish page, with this visit's catches included.
-  const openAlbum = () => openAlbumFor(child, { startPage: 'fish', found, records: recordsKnown ? records : null, images });
+  // The album's Fish and School supplies pages only, with this visit's catches included.
+  const openAlbum = () => openAlbumFor(child, { startPage: 'fish', only: ['fish', 'supplies'], found, records: recordsKnown ? records : null, images });
 
   // The family leaderboard, two boards: most fish in one go, and the biggest fish.
   const boardGoes = () => (rounds || []).flatMap((r) => [{ ...r, level: 'most' }, { ...r, level: 'big' }]);

@@ -1,5 +1,6 @@
 // The collection album: a book with four pages, opened from the album cabinet in the trophy room
 // and from the fishing game (app/album-design.md). Fish, school supplies, pets and lost treasures.
+// The fishing game shows only Fish and School supplies, so the whole collection is in the trophy room.
 // Things not found yet are dark shapes. A finished page turns gold and pays a one-off star bonus.
 import { el, openPopup } from '../ui.js';
 import { FISH, SUPPLIES, fishSprite, supplySprite, spriteUrl } from '../content/fishing-art.js';
@@ -46,10 +47,11 @@ function albumPages(data, images) {
 
 // Opens the album for a child.
 //   startPage: 'fish', 'supplies', 'pets' or 'treasures' (a page finished just now is shown first)
+//   only: the pages to show and pay for, or null for the whole album
 //   records, found: this visit's fishing, which may not be saved yet
 //   images: the school's pictures, for the pets
 //   onClose({ paid }): paid is the list of pages that paid their stars this time
-export function openAlbumFor(child, { startPage = 'fish', records = null, found = null, images = null, onClose = null } = {}) {
+export function openAlbumFor(child, { startPage = 'fish', only = null, records = null, found = null, images = null, onClose = null } = {}) {
   let pages = [];
   let waiting = [];
   let paid = [];
@@ -116,6 +118,7 @@ export function openAlbumFor(child, { startPage = 'fish', records = null, found 
       el('div', { class: 'album-body' }, ...p.groups.map((g) => el('section', { class: `album-group${g.subject ? ` of-${g.subject}` : ''}` },
         g.subject ? el('h3', {}, capital(g.subject)) : null,
         el('div', { class: 'album-grid' }, ...g.items.map(card))))),
+      only ? el('p', { class: 'album-signpost' }, 'See your whole collection in the Trophy room.') : null,
     ].filter(Boolean));
     sheet.scrollTop = 0;
   }
@@ -127,11 +130,13 @@ export function openAlbumFor(child, { startPage = 'fish', records = null, found 
     try {
       const data = await loadAlbum(child, { records, found });
       if (done) return;
-      const result = await payFullPages(child.id, data);
+      // A page not shown here keeps its stars until the trophy room, so they are seen arriving.
+      const shown = albumPages(data, images).filter((p) => !only || only.includes(p.id));
+      const result = await payFullPages(child.id, data, shown.flatMap((p) => p.prizes));
       paid = result.paid;
       waiting = result.waiting;
       if (done) { if (paid.length && onClose) onClose({ paid }); return; } // closed while paying
-      pages = albumPages(data, images);
+      pages = shown;
       tabs = pages.map((p) => el('button', { class: 'album-tab', type: 'button', role: 'tab', onclick: () => turnTo(p.id) },
         el('img', { alt: '', src: spriteUrl(p.tab, 3) }), el('span', {}, p.short || p.title)));
       tabRow.replaceChildren(...tabs);

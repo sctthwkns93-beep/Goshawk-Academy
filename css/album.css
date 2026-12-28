@@ -107,6 +107,9 @@ button.album-card { cursor: pointer; }
   .page-fish { --px: 2.5; }
 }
 
+/* On the fishing game's two pages: where to find the rest. */
+.album-signpost { flex: none; margin: 0; text-align: center; font-size: 16px; font-weight: 600; color: var(--soft); }
+
 /* The star bonus banner, waiting and offline messages, and the golden koi's shimmer. */
 .album-prize { margin: 0; padding: 10px 16px; border-radius: 12px; background: var(--crest-navy); color: #ffe08a; font-weight: 600; font-size: 18px; text-align: center; animation: album-pop 0.3s ease-out; }
 .album-wait { margin: auto; text-align: center; font-size: 18px; max-width: 420px; }

@@ -43,11 +43,11 @@ export function pageCount(data, page) {
   return { have, total: need.length, full: have >= (GOAL[page] || need.length) };
 }
 
-// Pays the star bonus for every finished page not paid yet. The fixed id means a page can never
+// Pays the star bonus for every finished page not paid yet (of the prizes asked for). The fixed id means a page can never
 // be paid twice, even from two devices. Returns { paid: pages paid just now, waiting: finished
 // pages that could not be paid (offline: they are paid the next time the album is opened) }.
-export async function payFullPages(childId, data) {
-  const full = PAGE_IDS.filter((p) => pageCount(data, p).full);
+export async function payFullPages(childId, data, prizes = PAGE_IDS) {
+  const full = prizes.filter((p) => pageCount(data, p).full);
   if (!full.length) return { paid: [], waiting: [] };
   const refOf = (page) => `album:${page}`;
   let had;
