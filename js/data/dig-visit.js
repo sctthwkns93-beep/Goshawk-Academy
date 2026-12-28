@@ -93,7 +93,7 @@ function makeFloor(child, roll) {
   const rooms = cells.map((cell, i) => {
     const kind = i === chestAt ? 'chest' : i === 0 && safe ? 'start' : 'dig';
     const doors = Object.fromEntries(Object.entries(cell.doors).map(([side, j]) => [side, id(j)]));
-    if (kind === 'dig' && !visit.designs.length) visit.designs = shuffled(level.designs, roll); // all 12 before any repeats
+    if (kind === 'dig' && !visit.designs.length) visit.designs = shuffled(level.designs, roll); // all of them before any repeats
     const design = kind === 'dig' ? visit.designs.pop() : pick(level[kind], roll);
     const r = { at: { x: cell.x, y: cell.y }, kind, doors, seen: false, bonus: Math.floor(floor / 4),
       ...buildRoom({ id: id(i), name, design, doors, kind, flip: kind !== 'start' && roll() < 0.5, middle: i === 0 && kind !== 'start' }) };
