@@ -40,7 +40,7 @@ export function buildRoom({ id, name, design, doors, kind, flip, middle }) {
   for (const [piece, x] of design.wall || []) put(piece, x, 1);
   for (const [piece, x, foot] of design.things) {
     const at = put(piece, x, foot + 1 - tiles(DIG_PROPS[piece].h));
-    if (piece === 'vic_chest') spots.push({ id: 'chest', x: at.x, y: foot, w: at.wide, h: 1, label: 'Open the chest', chest: true });
+    if (piece.endsWith('_chest')) spots.push({ id: 'chest', x: at.x, y: foot, w: at.wide, h: 1, label: 'Open the chest', chest: true });
   }
   const blocked = [];
   if (kind === 'start') {
