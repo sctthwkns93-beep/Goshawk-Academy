@@ -100,6 +100,8 @@ export const TROPHY_ROOM = {
     ...CASES.map((c) => ({
       id: c.id, x: c.x, y: c.y, w: 4, h: 2, label: 'Look in the case', colour: c.area.colour, trophyCase: c.id,
       ...(c.id.endsWith('_1') ? { tag: c.area.name } : {}),
+      // A small name plate fixed to the top of every case, like the signs over the hall doors (Scott, 28 Dec 2026).
+      sign: [c.x + 2, c.y - 0.25], signText: c.area.name.replace(' badges', ''),
     })),
     { id: 'fx_statue', x: 10, y: 20, w: 2, h: 2, label: 'Polish the statue', look: 'statue', fx: 'statue' },
     { id: 'fx_musicbox', x: 16, y: 20, w: 2, h: 2, label: 'Wind up the music box', look: 'musicbox', fx: 'musicbox', factDelay: 2400 },

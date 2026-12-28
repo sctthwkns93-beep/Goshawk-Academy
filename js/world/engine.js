@@ -1321,9 +1321,10 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (const s of spots) {
-      if (!s.sign || !s.tag) continue;
+      const text = s.signText || s.tag; // signText: words for the sign only, not the map
+      if (!s.sign || !text) continue;
       const [bg, fg] = TAG_COLOURS[s.colour] || TAG_COLOURS.hall;
-      const w = Math.round(ctx.measureText(s.tag).width) + SIGN_PAD * 2;
+      const w = Math.round(ctx.measureText(text).width) + SIGN_PAD * 2;
       const x = Math.round(s.sign[0] * TILE - w / 2);
       const y = Math.round(s.sign[1] * TILE - SIGN_H / 2);
       ctx.fillStyle = 'rgba(29,27,42,0.28)';
@@ -1341,7 +1342,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       ctx.fillRect(x + 2, y + 5, 1, 1);
       ctx.fillRect(x + w - 3, y + 5, 1, 1);
       ctx.globalAlpha = 1;
-      ctx.fillText(s.tag, x + w / 2, y + SIGN_H / 2 + 0.4);
+      ctx.fillText(text, x + w / 2, y + SIGN_H / 2 + 0.4);
     }
   }
 

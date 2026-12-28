@@ -40,12 +40,12 @@ export const HISTORY = {
     { name: 'plant', x: 14, y: 12 },
   ],
   spots: [
-    // The museum and shop signs are set in from the corners, clear of the buttons and counters at the top of an iPad.
+    // The museum and shop signs hang central above their own section (Scott, 28 Dec 2026).
     { id: 'to_hall', x: 9, y: 14, w: 3, h: 1, label: 'Back up to the hall', tag: 'Hall', colour: 'hall', go: 'atrium' },
     // step: it opens when a child walks up to the doorway.
     { id: 'time_machine', x: 10, y: 7, w: 1, h: 3, label: 'Use the time machine', step: { x: 168, y: 126, rx: 9, ry: 9 }, timeMachine: true },
-    { id: 'dig_museum', x: 1, y: 3, w: 5, h: 1, label: 'Look at the museum', tag: 'Museum', colour: 'trophy', museumDig: true, sign: [5.45, 1.15] },
-    { id: 'dig_shop', x: 15, y: 3, w: 5, h: 1, label: 'Look at the shop', tag: 'Shop', colour: 'arcade', digShop: true, sign: [15.55, 1.15] },
+    { id: 'dig_museum', x: 1, y: 3, w: 5, h: 1, label: 'Look at the museum', tag: 'Museum', colour: 'trophy', museumDig: true, sign: [3.5, 1.15] },
+    { id: 'dig_shop', x: 15, y: 3, w: 5, h: 1, label: 'Look at the shop', tag: 'Shop', colour: 'arcade', digShop: true, sign: [17.5, 1.15] },
   ],
   start: { x: 10, y: 12, dir: 'up' },
   entries: { era: { x: 10, y: 8, dir: 'down' } }, // back from an era: on the machine's deck
