@@ -92,6 +92,38 @@ export const ANIMAL_FACTS = {
     'Every jaguar has its own pattern, a bit like your fingerprint.',
   ],
 };
+// Facts about the things a child walks past. Each pops up once a trip; its five take turns. Checked against
+// reliable sources (list: app/geography-amazon-facts.md).
+export const SCENERY_FACTS = {
+  lily: { title: 'Giant water lily', facts: [
+    'The leaf of a giant water lily can be up to 2 metres across.',
+    'Sharp spines under the leaves stop animals eating them.',
+    'Air trapped between ridges under the leaf helps it to float.',
+    'Its flower is white on the first night and pink on the second.',
+    'Beetles visit the flower, and it closes with them inside for the night.',
+  ] },
+  ants: { title: 'Army ants', facts: [
+    'Army ants do not build a nest to stay in. They keep moving.',
+    'At night, army ants cling together to make a shelter out of their own bodies.',
+    'Army ants can link their bodies together to make a bridge.',
+    'Worker army ants can hardly see. They follow each other by smell.',
+    'Some birds follow army ants and catch the insects that run away.',
+  ] },
+  kapok: { title: 'Kapok tree', facts: [
+    'A kapok tree can grow more than 50 metres tall.',
+    'Its huge roots stick out like walls. They are called buttress roots.',
+    'Kapok flowers open at night, and bats visit them.',
+    'Kapok seed pods are full of fluffy fibre.',
+    'Kapok fluff floats. It was once used to fill life jackets.',
+  ] },
+  river: { title: 'The Amazon River', facts: [
+    'The Amazon carries more water than any other river in the world.',
+    'More than 1,000 rivers and streams flow into the Amazon.',
+    'The Amazon starts high in the Andes mountains.',
+    'The Amazon flows into the Atlantic Ocean.',
+    'In the rainy season, the river floods into the forest around it.',
+  ] },
+};
 export const CLUE_PHOTOS = 3; // different animals to photograph before the clue is earned
 
 export const TRIP_WORDS = {

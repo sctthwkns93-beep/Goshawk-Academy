@@ -1682,3 +1682,6 @@ button.dig-boss-box { width: 100%; padding: 4px 0; border: 0; border-radius: 12p
   .world-hud, .world-counts { gap: 6px; }
   .world-hud .dig-chip, .world-hud .world-stars { padding-left: 8px; padding-right: 8px; }
 }
+
+/* Upright phones: a jungle fact sits above the buttons, clear of the corner map. */
+@media (max-width: 520px) and (orientation: portrait) { .world-fact.is-trip { top: auto; bottom: calc(env(safe-area-inset-bottom) + 124px); } }

@@ -18,7 +18,7 @@ import { closePortal, openGeography } from '../world/maps/atrium.js';
 import { loadDigImages, museumFigures } from '../world/dig.js';
 import { QUIZ_LENGTH, quizQuestions, BONUS_COINS, BOSS_EVERY, CHECKPOINT, WRONG_COINS, bonusQuestion, checkpointOf, deepestOf, nextFloor, openBelow, pastBoss, startRun, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
 import { GEO_WORDS, PLACES } from '../content/geography.js';
-import { ANIMAL_FACTS, ANIMALS, MISSIONS, TRIP_WORDS } from '../content/amazon.js';
+import { ANIMAL_FACTS, ANIMALS, SCENERY_FACTS, MISSIONS, TRIP_WORDS } from '../content/amazon.js';
 import { loadAmazonImages } from '../world/amazon.js';
 import { digMark, endTrip, keepPhoto, mend, nextMarks, plantFlag, startTrip, tripOf, tripRoom } from '../data/trip.js';
 import { tripMap } from './trip-map.js';
@@ -663,13 +663,13 @@ export async function showWorld(child, opts = {}) {
   const factLine = (fact) => el('small', { class: 'photo-fact', 'data-audio-id': fact.id }, fact.text);
   // An animal's five facts take turns, remembered on this device so the next trip carries on.
   const factTurns = {};
-  function nextFact(kind) {
+  function nextFact(kind, list = ANIMAL_FACTS[kind]) {
     const key = `goshawk.trip.${child.id}.facts`;
     try { Object.assign(factTurns, JSON.parse(localStorage.getItem(key)) || {}); } catch (e) { /* kept while open */ }
-    const n = (factTurns[kind] || 0) % ANIMAL_FACTS[kind].length;
+    const n = (factTurns[kind] || 0) % list.length;
     factTurns[kind] = n + 1;
     try { localStorage.setItem(key, JSON.stringify(factTurns)); } catch (e) { /* kept while open */ }
-    return { id: `amz.fact.${kind}.${n + 1}`, text: ANIMAL_FACTS[kind][n] };
+    return { id: `amz.fact.${kind}.${n + 1}`, text: list[n] };
   }
   let photoShown = null;
   // A photo just taken drops in at the side for a moment, with a tip for a better one. Play goes on.
@@ -981,6 +981,7 @@ export async function showWorld(child, opts = {}) {
       if (amb.water && ambientBeat % 2 === 0 && tilesFrom(at, amb.water) <= 3) playTrickle();
       if (amb.bell && ambientBeat % 150 === 90) playBell();
     }
+    if (room.trip) sceneryFact();
     // At a party, a little confetti now and then.
     if (ambientBeat % 14 === 7 && partyHere()) { const p = current.position(); current.burst({ x: p.x - 3 + Math.floor(Math.random() * 6), y: p.y - 4, w: 2 }); }
     const near = current.near();
@@ -991,6 +992,29 @@ export async function showWorld(child, opts = {}) {
 
 
   show(backTo(el('div', { class: 'world' }, canvas, hud, digMap, bossBar, creepBtn, swingBtn, mapBtn, menuBtn, fade), askLeave));
+
+  // Walking up to something worth knowing about shows a fact, once a trip. It waits for anything else on screen.
+  function sceneryFact() {
+    const { trip } = room;
+    if (factCard || document.querySelector('.overlay, .trip-photo-new')) return;
+    const at = current.position();
+    const close = (x, y, tiles) => Math.hypot(x - at.px / 16, y - at.py / 16) <= tiles;
+    const prop = (name, tiles) => trip.land.props.some((p) => p.name === name && close(p.x, p.y, tiles));
+    const found = {
+      lily: () => prop('amz_giant_lily', 9),
+      ants: () => prop('amz_ant_mound', 5),
+      kapok: () => trip.mission === 'kapok' && close(trip.land.goal.x, trip.land.goal.y, 6),
+      river: () => close(trip.land.start.x, trip.land.start.y, 5),
+    };
+    trip.seen = trip.seen || new Set();
+    const topic = Object.keys(found).find((k) => !trip.seen.has(k) && found[k]());
+    if (!topic) return;
+    trip.seen.add(topic);
+    const { title, facts } = SCENERY_FACTS[topic];
+    const fact = nextFact(topic, facts);
+    showCard(null, title, fact.id, fact.text, 12000);
+    factCard.node.classList.add('is-trip');
+  }
 
   // The Interact button shows what the nearby thing does.
   function setNear(spot) {
@@ -1096,7 +1120,7 @@ export async function showWorld(child, opts = {}) {
       el('button', { class: 'world-fact-close', 'aria-label': 'Close', onclick: closeFact }, icon('close')));
     hud.after(node);
     factCard = { spot, node, auto };
-    if (auto) setTimeout(() => { if (factCard && factCard.node === node) closeFact(); }, 7000);
+    if (auto) setTimeout(() => { if (factCard && factCard.node === node) closeFact(); }, auto === true ? 7000 : auto);
   }
 
   // Plaza mini games take over the whole screen. The walker stops first, and when the game
