@@ -15,7 +15,7 @@ export const WEAPONS = [
 // file: null and soon: true: only the Tester can buy it, and the children see "Coming soon".
 export const GEAR = [
   { id: 'lid', name: 'Dustbin lid', price: 500, file: 'img/world/dig/weapons/lid.png', does: 'Blocks the first hit on every dig. Yours to keep.' },
-  { id: 'bun', name: 'Currant bun', price: 50, file: 'img/world/dig/weapons/bun.png', usedUp: true, does: 'Start your next dig with 6 lives.' },
+  { id: 'bun', name: 'Currant bun', price: 150, file: 'img/world/dig/weapons/bun.png', usedUp: true, does: 'Start your next dig with 6 lives.' },
 ];
 export const BUN_LIVES = 1;
 
