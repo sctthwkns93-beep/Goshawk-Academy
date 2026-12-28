@@ -196,6 +196,17 @@ create table public.fishing_finds (
   primary key (child_id, item_id)
 );
 
+-- The best photo of every animal from the Geography trips, for the journal (patch 014).
+create table public.trip_photos (
+  child_id  uuid not null references public.child_profiles (id) on delete cascade,
+  place     text not null,                                  -- e.g. 'amazon'
+  animal    text not null,                                  -- e.g. 'toucan'
+  stars     smallint not null check (stars between 1 and 3),
+  picture   text not null check (picture like 'data:image/jpeg;base64,%' and char_length(picture) < 150000),
+  taken_on  date not null default current_date,
+  primary key (child_id, place, animal)
+);
+
 -- Welcome stars (patch 012): every new profile starts with 50 stars, and so does a fresh start.
 -- The reason 'welcome' keeps them out of "stars earned" (badges, trophies and parent totals).
 create or replace function public.give_welcome_stars(p_child_id uuid)
@@ -241,6 +252,7 @@ begin
   delete from public.owned_items where child_id = p_child_id;
   delete from public.badges_earned where child_id = p_child_id;
   delete from public.fishing_finds where child_id = p_child_id;
+  delete from public.trip_photos where child_id = p_child_id;
   update public.child_profiles set avatar = '{}'::jsonb, dorm = '{}'::jsonb, dig = '{}'::jsonb, updated_at = now() where id = p_child_id;
   perform public.give_welcome_stars(p_child_id);
 end
@@ -379,6 +391,7 @@ alter table public.star_transactions enable row level security;
 alter table public.owned_items       enable row level security;
 alter table public.badges_earned     enable row level security;
 alter table public.fishing_finds     enable row level security;
+alter table public.trip_photos       enable row level security;
 alter table public.family_pins       enable row level security;  -- no policies: app cannot read it
 
 create policy "own family: read"   on public.families for select to authenticated using (owner_id = auth.uid());
@@ -403,6 +416,8 @@ create policy "own children: owned items" on public.owned_items for all to authe
 create policy "own children: badges" on public.badges_earned for all to authenticated
   using (public.is_my_child(child_id)) with check (public.is_my_child(child_id));
 create policy "own children: fishing finds" on public.fishing_finds for all to authenticated
+  using (public.is_my_child(child_id)) with check (public.is_my_child(child_id));
+create policy "own children: trip photos" on public.trip_photos for all to authenticated
   using (public.is_my_child(child_id)) with check (public.is_my_child(child_id));
 
 -- Star ledger: add and read only, never edit or delete.

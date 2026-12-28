@@ -863,6 +863,8 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
         ctx.drawImage(images[d.sheet || 'props'], d.sx, d.sy, d.w, d.h, p.px, p.py, d.w, d.h);
       }
       if (p.arcade) drawArcadeGlow(p, now);
+      // Photos pinned in the journal's boxes: { img, x, y, w, h } from its top left corner.
+      if (p.name === 'geo_journal') for (const pin of room.pins || []) if (pin.img.complete && pin.img.naturalWidth) { ctx.imageSmoothingEnabled = true; ctx.drawImage(pin.img, p.px + pin.x, p.py + pin.y, pin.w, pin.h); ctx.imageSmoothingEnabled = false; }
       if (p.name === 'owl_teacher') drawOwlBlink(p, now);
       if (p.name === 'dr_axel') drawAxelBlink(p, now);
       if (p.name === 'mr_inkwell') drawInkwellBlink(p, now);

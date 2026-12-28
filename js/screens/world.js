@@ -20,7 +20,7 @@ import { QUIZ_LENGTH, quizQuestions, BONUS_COINS, BOSS_EVERY, CHECKPOINT, WRONG_
 import { GEO_WORDS, PLACES } from '../content/geography.js';
 import { ANIMAL_FACTS, ANIMALS, SCENERY_FACTS, MISSIONS, TRIP_WORDS } from '../content/amazon.js';
 import { loadAmazonImages } from '../world/amazon.js';
-import { digMark, endTrip, keepPhoto, mend, nextMarks, plantFlag, startTrip, tripOf, tripRoom } from '../data/trip.js';
+import { TRIP_COINS, digMark, earn, endTrip, keepPhoto, mend, nextMarks, plantFlag, startTrip, tripOf, tripRoom } from '../data/trip.js';
 import { tripMap } from './trip-map.js';
 import { askRope, packBag, showTrailClue, showWhy } from './trip-puzzles.js';
 import { POINTS, ropeQuestion } from '../content/trip-puzzles.js';
@@ -28,7 +28,8 @@ import { compassFlees, compassFor, compassFound, compassQuestion, findCompass, g
 import { featherFlees, featherFor, featherFound, featherSum, findFeather, hatchOpen, openHatch } from '../data/dig-feather.js';
 import { weaponOf } from '../content/dig-weapons.js';
 import { addWayHome } from '../world/maps/dig-rooms.js';
-import { QUIZ_COINS, keepQuiz, quizBest, AGAIN_COINS, DIG_STARS, beatBoss, bossBeaten, changeDig, coinsOf, digOf, hasRelic, keepRelic, payAgain, sendDig, settleRelics } from '../data/dig-save.js';
+import { bestOf, keepForGood, loadPhotos, photoOf, sendPhotos, starsOf } from '../data/trip-photos.js';
+import { dropCoins, finishMission, missionDone, QUIZ_COINS, keepQuiz, quizBest, AGAIN_COINS, DIG_STARS, beatBoss, bossBeaten, changeDig, coinsOf, digOf, hasRelic, keepRelic, payAgain, sendDig, settleRelics } from '../data/dig-save.js';
 import { startDigClock, stopDigClock } from '../data/dig-clock.js';
 import { bossRow, askQuiz, showQuizEnd, askBonus, askDirection, askSum, askChest, showBonus, digPicture, relicRow, showBossPrize, showNote, showPrize, showWrong } from './dig-chest.js';
 import { guardPlay, showRest, showTimesUp } from './limits.js';
@@ -306,6 +307,7 @@ export async function showWorld(child, opts = {}) {
     mapBtn.style.display = room.dig ? 'none' : '';
     showPurse();
     if (room.trip) showTrip();
+    if (room.id === 'geography') readPhotos();
     if (!visit) return;
     if (fight) {
       digMap.hidden = true;
@@ -493,11 +495,52 @@ export async function showWorld(child, opts = {}) {
     if (current) current.burst({ x: 30, y: 21, w: 3 });
     popup(...GEO_WORDS.hatch);
   }
-  // The Old Geography Room's globe, journal and shop. The trips are still to be built.
+  // The Old Geography Room's globe, journal and shop. The shop is still to be stocked.
   function useGeography(what) {
     if (what === 'globe') { openGlobe(); return; }
     playPop();
-    popup(...GEO_WORDS[what], what === 'shop' ? null : el('ol', { class: 'geo-places' }, ...PLACES.map((p) => el('li', {}, p.name))));
+    if (what === 'journal') openJournal(); else popup(...GEO_WORDS[what]);
+  }
+  // The journal: the best photo of every animal, place by place.
+  function openJournal() {
+    const missing = (kind, had) => el('div', { class: 'trip-photo is-missing' }, el('span', { class: 'photo-gap', 'aria-hidden': 'true' }, '?'),
+      el('div', { class: 'photo-words' }, el('b', {}, ANIMALS[kind].name), el('small', {}, had ? 'The picture is not on this device yet' : 'Not photographed yet')));
+    const pages = PLACES.filter((p) => p.open).map((p) => {
+      const kinds = Object.keys(ANIMALS);
+      const got = kinds.filter((k) => starsOf(child, p.id, k)).length;
+      return el('section', { class: 'journal-page' }, el('h3', {}, p.name),
+        el('p', { class: 'dig-small' }, `${got} of ${kinds.length} animals.${missionDone(child, p.id) ? ' Mission complete!' : ''}`),
+        el('div', { class: 'trip-photos' }, ...kinds.map((k) => {
+          const photo = photoOf(child.id, p.id, k);
+          return photo ? el('button', { class: 'photo-button', 'aria-label': `Read about the ${ANIMALS[k].name.toLowerCase()}`, onclick: () => openAnimal(k, photo) }, photoCard(k, photo)) : missing(k, starsOf(child, p.id, k));
+        })));
+    });
+    popup(...GEO_WORDS.journal, ...pages, el('h3', {}, 'More places to come'), el('ol', { class: 'geo-places' }, ...PLACES.filter((p) => !p.open).map((p) => el('li', {}, p.name))));
+  }
+  function openAnimal(kind, photo) {
+    playPage();
+    const facts = ANIMAL_FACTS[kind];
+    popup(ANIMALS[kind].name, null, el('img', { class: 'journal-photo', src: photo.src, alt: `Your photo of a ${ANIMALS[kind].name.toLowerCase()}` }), starRow(photo.stars),
+      el('ul', { class: 'journal-facts' }, ...facts.map((f, n) => el('li', { 'data-audio-id': `amz.fact.${kind}.${n + 1}` }, f))));
+    if (canSpeak()) lastDialog().querySelector('.row').prepend(el('button', { class: 'speak-btn', 'aria-label': 'Read aloud', onclick: () => speak(facts.join(' ')) }, icon('speaker')));
+  }
+  // The best photo of each place is pinned in its box on the wall. The list is filled in as pictures arrive.
+  const pins = [];
+  let photosRead = null;
+  function pinPhotos() {
+    pins.length = 0;
+    PLACES.forEach((p, i) => {
+      const best = p.open && bestOf(child.id, p.id);
+      if (!best) return;
+      const img = new Image();
+      img.src = best.src;
+      pins.push({ img, x: 5 + i * 30, y: 15, w: 24, h: 18 });
+    });
+  }
+  function readPhotos() {
+    pinPhotos();
+    if (!photosRead) photosRead = loadPhotos(child).then((ok) => { if (ok) pinPhotos(); else photosRead = null; });
+    sendPhotos(child);
   }
 
   // ---------- Trips with the globe (js/data/trip.js, project doc app/geography-trips.md) ----------
@@ -579,6 +622,8 @@ export async function showWorld(child, opts = {}) {
     else popup(...(n === 1 ? TRIP_WORDS.first(trip.halves[0], trip.grid.letters) : TRIP_WORDS.second(trip.halves[1])));
   }
   // ---------- Puzzles on the trip (js/screens/trip-puzzles.js) ----------
+  const paidCoins = (coins) => { earn(child, coins); showPurse(); };
+  const earnedLine = (trip) => el('p', {}, el('b', {}, TRIP_WORDS.earned(trip.earned)));
   // A wrong answer costs a supply (Scott). Returns false if that was the last one.
   function wrongAnswer() {
     const { trip } = room;
@@ -607,7 +652,8 @@ export async function showWorld(child, opts = {}) {
           restartHere();
           playShuffle();
           playTada();
-          trekToast('mended', TRIP_WORDS.mended);
+          paidCoins(TRIP_COINS.puzzle);
+          trekToast('mended', `${TRIP_WORDS.mended} ${TRIP_WORDS.coins(TRIP_COINS.puzzle)}`);
           return;
         }
         const left = wrongAnswer();
@@ -654,7 +700,9 @@ export async function showWorld(child, opts = {}) {
       if (found === 'next') { playTwinkle(); await trailWords(); return; }
       playTada();
       showAim();
+      paidCoins(TRIP_COINS.puzzle);
       halfEarned(2);
+      lastDialog().querySelector('.row').before(el('p', {}, el('b', {}, TRIP_WORDS.coins(TRIP_COINS.puzzle))));
     } finally { puzzling = false; }
   }
   const starRow = (n) => el('span', { class: 'photo-stars', role: 'img', 'aria-label': `${n} of 3 stars` }, ...[1, 2, 3].map((i) => el('i', { class: i <= n ? 'on' : '' }, icon('star'))));
@@ -675,14 +723,18 @@ export async function showWorld(child, opts = {}) {
   // A photo just taken drops in at the side for a moment, with a tip for a better one. Play goes on.
   function showPhoto(photo) {
     photo.fact = nextFact(photo.kind);
-    const { clue } = keepPhoto(photo);
+    const { clue, coins } = keepPhoto(photo);
+    paidCoins(coins);
+    const kept = keepForGood(child, room.trip.place, photo);
+    if (kept.paid) kept.paid.then(() => { if (canvas.isConnected) refreshStars(); });
+    const news = [kept.fresh ? TRIP_WORDS.newAnimal(kept.stars) : kept.better ? TRIP_WORDS.better : null, coins ? TRIP_WORDS.coins(coins) : null].filter(Boolean);
     playClack();
     if (photo.stars === 3) playTada(); else playTwinkle();
     document.querySelectorAll('.dorm-toast').forEach((t) => t.remove());
     if (photoShown) photoShown.remove();
     const tip = photo.stars === 3 ? TRIP_WORDS.perfect : TRIP_WORDS.tips[photo.close ? 'moment' : 'close'];
     // The card stays long enough to read the fact. Tap the cross to close it sooner.
-    const card = el('div', { class: 'trip-photo-new', role: 'status' }, photoCard(photo.kind, photo, factLine(photo.fact), el('small', {}, tip),
+    const card = el('div', { class: 'trip-photo-new', role: 'status' }, photoCard(photo.kind, photo, ...news.map((n) => el('small', { class: 'photo-news' }, n)), factLine(photo.fact), el('small', {}, tip),
       el('div', { class: 'trip-photo-buttons' },
         canSpeak() ? el('button', { class: 'speak-btn', 'aria-label': 'Read aloud', onclick: () => speak(photo.fact.text) }, icon('speaker')) : null,
         el('button', { class: 'world-fact-close', 'aria-label': 'Close', onclick: () => card.remove() }, icon('close')))));
@@ -706,7 +758,7 @@ export async function showWorld(child, opts = {}) {
     playPage();
     const at = current.position();
     const map = tripMap(trip, { x: at.px / 16, y: at.py / 16 }, true);
-    popup(MISSIONS[trip.mission].name, trip.done ? TRIP_WORDS.done[0] : null, map.box, ...clueLines(trip), photoShelf(trip));
+    popup(MISSIONS[trip.mission].name, trip.done ? TRIP_WORDS.done[0] : null, map.box, ...clueLines(trip), earnedLine(trip), photoShelf(trip));
     withHome('Close');
   }
   // Adds a Go home button to the pop-up just opened. stay: the words on the button that closes it.
@@ -726,7 +778,7 @@ export async function showWorld(child, opts = {}) {
     if (what === 'bridge') { mendBridge(bridge); return; }
     if (what === 'stone') { readStone(); return; }
     if (what === 'mark') { digHere(mark); return; }
-    if (what === 'canoe') { playPop(); popup(...TRIP_WORDS.canoe, photoShelf(room.trip)); withHome(TRIP_WORDS.stay); return; }
+    if (what === 'canoe') { playPop(); popup(...TRIP_WORDS.canoe, earnedLine(room.trip), photoShelf(room.trip)); withHome(TRIP_WORDS.stay); return; }
     if (!room.trip.done) foundMission(); else popup(...TRIP_WORDS.done);
   }
   function foundMission() {
@@ -738,10 +790,17 @@ export async function showWorld(child, opts = {}) {
       if (planted || !canvas.isConnected || room.trip !== trip || !current) return;
       planted = true;
       plantFlag();
+      paidCoins(TRIP_COINS.mission);
+      const sure = missionDone(child, trip.place) ? 0 : DIG_STARS.first;
+      const paid = finishMission(child, trip.place);
+      paid.then(() => { if (canvas.isConnected) refreshStars(); });
       restartHere();
       playFanfare();
       if (current) current.burst({ x: trip.land.goal.x - 1, y: trip.land.goal.y - 1, w: 4 });
-      setTimeout(() => { if (canvas.isConnected && room.trip === trip && !document.querySelector('.overlay')) { popup(...TRIP_WORDS.done); withHome(TRIP_WORDS.stay); } }, 1800);
+      setTimeout(async () => {
+        const stars = await Promise.race([paid, new Promise((r) => { setTimeout(r, 2500, sure); })]); // a slow connection never holds this up
+        if (canvas.isConnected && room.trip === trip && !document.querySelector('.overlay')) { popup(...TRIP_WORDS.done, el('p', {}, el('b', {}, TRIP_WORDS.prize(stars, TRIP_COINS.mission)))); withHome(TRIP_WORDS.stay); }
+      }, 1800);
     };
     popup(...MISSIONS[trip.mission].found);
     const button = lastDialog().querySelector('.row .btn');
@@ -781,8 +840,9 @@ export async function showWorld(child, opts = {}) {
     if (!canvas.isConnected || !room.trip) return;
     document.querySelectorAll('.overlay').forEach((o) => { const b = o.querySelector('.row .btn:last-child'); if (b) b.click(); });
     const photos = photoShelf(room.trip); // every photo comes home (Scott)
+    const dropped = el('p', {}, TRIP_WORDS.dropped(dropCoins(child)));
     goHomeFromTrip();
-    setTimeout(() => { if (canvas.isConnected) popup(...TRIP_WORDS.out, photos); }, 900);
+    setTimeout(() => { if (canvas.isConnected) popup(...TRIP_WORDS.out, dropped, photos); }, 900);
   }
 
   async function bossWon(won) {
@@ -1437,6 +1497,7 @@ export async function showWorld(child, opts = {}) {
         spots: [...(r.spots || []), { id: 'treasure', x: hiding.x, y: hiding.y, w: 1, h: 1, label: 'See what is sparkling', treasure: true }] };
     }
     // The bosses beaten so far, on show in the Old History Room's museum.
+    if (r.id === 'geography') r = { ...r, pins };
     if (r.id === 'history') r = { ...r, props: [...r.props, ...museumFigures((id) => bossBeaten(child, id), (id) => quizBest(child, id) === QUIZ_LENGTH, { x: 1, y: 1 })] };
     // The house points jar, as full as it is today (r.jarAt: where it stands).
     if (r.jarAt && house) {
@@ -1968,7 +2029,7 @@ export async function showWorld(child, opts = {}) {
     const seen = lastSeenBloom(child.id);
     if (seen !== null && room.bloom && room.bloom.some((b) => b.at > seen && b.at <= bloom)) popup('The school is blooming!', 'You have mastered more units, so new plants, flowers and banners have appeared in the hall.');
     setSeenBloom(child.id, bloom);
-    if (digOpen && digOf(child).owed) settleRelics(child).then(() => { if (canvas.isConnected) refreshStars(); }); // stars not paid last time
+    if ((digOpen || geoOpen) && digOf(child).owed) settleRelics(child).then(() => { if (canvas.isConnected) refreshStars(); }); // stars not paid last time
     if (window.__worldTest) window.__room = () => ({ id: room.id, ids: (room.spots || []).map((s) => s.id), doors: (room.spots || []).filter((s) => s.go).map((s) => s.id), chest: room.chest && { state: room.chest.state, right: room.chest.ask.answers[0], fresh: room.chest.fresh }, feather: featherFor(child) });
     if (window.__worldTest) window.__enter = (id) => enter(id, room.id);
     if (window.__worldTest) { window.__dormShop = openDormShop; window.__petCare = openPetCare; }

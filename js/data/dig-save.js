@@ -8,7 +8,7 @@ import { addStarsLocally, isTester } from './rewards.js';
 import { TESTER } from '../balance.js';
 import { WEAPONS, hasBun, ownsWeapon, weaponOf } from '../content/dig-weapons.js';
 
-export const DIG_STARS = { relic: 5, again: 1, againADay: 3, boss: 25, quiz: 50 };
+export const DIG_STARS = { relic: 5, again: 1, againADay: 3, boss: 25, quiz: 50, photo: 5, first: 25 }; // photo, first: a new animal, and a place's first mission (Geography)
 export const QUIZ_COINS = 50; // with the quiz's stars, for full marks the first time (Scott, 28 Dec 2026)
 export const AGAIN_COINS = 10; // in a chest once every relic of the era has been found
 
@@ -33,6 +33,11 @@ function joinDig(saved, mine) {
   if (saved.quiz || mine.quiz) {
     out.quiz = { ...saved.quiz, ...mine.quiz };
     for (const [era, best] of Object.entries(saved.quiz || {})) out.quiz[era] = Math.max(best, out.quiz[era] || 0);
+  }
+  if (saved.missions || mine.missions) out.missions = { ...mine.missions, ...saved.missions };
+  if (saved.snaps || mine.snaps) {
+    out.snaps = { ...saved.snaps, ...mine.snaps };
+    for (const [animal, stars] of Object.entries(saved.snaps || {})) out.snaps[animal] = Math.max(stars, out.snaps[animal] || 0);
   }
   for (const day of ['feather', 'hatch', 'compass', 'geo_hatch']) { const d = later(saved[day], mine[day]); if (d) out[day] = d; }
   return out;
@@ -112,16 +117,16 @@ export async function keepRelic(child, id) {
 }
 export async function settleRelics(child) {
   for (const id of digOf(child).owed || []) {
-    const kind = ['boss', 'quiz'].find((k) => id.endsWith(`.${k}`)) || 'relic';
+    const kind = ['boss', 'quiz', 'photo', 'first'].find((k) => id.endsWith(`.${k}`)) || 'relic';
     try { await pay(child.id, `dig:${kind}:${id}`, DIG_STARS[kind]); } catch { return; }
     changeDig(child, { owed: (digOf(child).owed || []).filter((x) => x !== id) });
   }
 }
 
 // A chest opened again after every relic is found: a star, up to three a day (the arcade rule).
-// Returns the stars given, 0 when today's are used up or they cannot be paid.
-export async function payAgain(child) {
-  const refs = Array.from({ length: DIG_STARS.againADay }, (_, i) => `dig:again:${localDay()}:${i + 1}`);
+// Returns the stars given, 0 when today's are used up or they cannot be paid. what: 'trip' for Geography's own three.
+export async function payAgain(child, what = 'again') {
+  const refs = Array.from({ length: DIG_STARS.againADay }, (_, i) => `dig:${what}:${localDay()}:${i + 1}`);
   try {
     const { data, error } = await supabase.from('star_transactions').select('ref').eq('child_id', child.id).in('ref', refs);
     if (error) throw error;
@@ -156,4 +161,24 @@ export async function keepQuiz(child, era, right, of) {
   if (full) await settleRelics(child);
   await sendDig(child);
   return full ? DIG_STARS.quiz : 0;
+}
+
+// A Geography mission finished: the place's first pays 25 stars and opens the next place, later ones a star each,
+// up to three a day (Scott, 28 Dec 2026). Returns the stars given.
+export const missionDone = (child, place) => Boolean((digOf(child).missions || {})[place]);
+export async function finishMission(child, place) {
+  if (missionDone(child, place)) return payAgain(child, 'trip');
+  const dig = digOf(child);
+  changeDig(child, { missions: { ...dig.missions, [place]: localDay() }, owed: [...(dig.owed || []), `${place}.first`] });
+  await settleRelics(child);
+  await sendDig(child);
+  return DIG_STARS.first;
+}
+
+// Out of hearts or supplies: a tenth of the coins are lost (rounded down), though never the Tester's. Returns how many.
+export function dropCoins(child) {
+  const lost = isTester(child.id) ? 0 : Math.floor(coinsOf(child) / 10);
+  if (lost) changeDig(child, { coins: coinsOf(child) - lost });
+  sendDig(child);
+  return lost;
 }

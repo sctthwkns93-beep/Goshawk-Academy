@@ -23,7 +23,7 @@ export const GEO_WORDS = {
   found: ['You found the golden compass!', 'It is the key to the other hatch in the hall. Take it there to open the lid.'],
   hatch: ['The hatch swings open!', 'The golden compass fits the keyhole perfectly. The hatch will seal itself again at midnight.'],
   globe: ['The globe', 'Where in the world would you like to explore? Every trip is different.'],
-  journal: ['The journal', 'A photo from each place you explore will go on show here. Cameras are coming soon!'],
+  journal: ['The journal', 'Your best photo of every animal is kept here. Tap one to read about it.'],
   shop: ['The explorer\'s shop', 'The shelves are still being stocked. Come back soon!'],
 };
 

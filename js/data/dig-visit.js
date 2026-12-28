@@ -8,8 +8,7 @@ import { FOES, BREAKABLES } from '../world/dig-play.js';
 import { VICTORIAN_RELICS } from '../content/dig-victorians.js';
 import { ROMAN_RELICS } from '../content/dig-romans.js';
 import { BUN_LIVES, hasBun, hasLid } from '../content/dig-weapons.js';
-import { isTester } from './rewards.js';
-import { bossBeaten, changeDig, coinsOf, digOf, hasRelic, sendDig } from './dig-save.js';
+import { bossBeaten, changeDig, coinsOf, digOf, dropCoins, hasRelic, sendDig } from './dig-save.js';
 
 const LEVELS = {
   victorians: { ...VICTORIANS, relics: VICTORIAN_RELICS },
@@ -182,9 +181,7 @@ export const visitOf = (childId) => (visit && visit.childId === childId ? visit 
 
 // Out of hearts: a tenth of the coins are lost (rounded down) and the visit is over. Returns how many.
 export function endVisit(child) {
-  const lost = isTester(child.id) ? 0 : Math.floor(coinsOf(child) / 10);
-  changeDig(child, { coins: coinsOf(child) - lost });
-  sendDig(child);
+  const lost = dropCoins(child);
   visit = null;
   return lost;
 }

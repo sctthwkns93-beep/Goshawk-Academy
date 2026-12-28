@@ -1585,6 +1585,14 @@ button.star-chip { cursor: pointer; }
 .trip-photo-buttons { display: flex; justify-content: center; gap: 8px; margin-top: 4px; }
 .trip-photo-buttons .speak-btn { width: 44px; height: 44px; }
 .trip-photo-buttons .speak-btn svg { width: 24px; height: 24px; }
+.photo-news { display: block; font-weight: 700; color: #8a4b00; font-size: 0.84rem; line-height: 1.3; }
+.photo-button { display: block; width: 100%; padding: 0; border: none; background: none; font: inherit; cursor: pointer; }
+.trip-photo.is-missing { border-style: dashed; border-color: #8d8494; }
+.photo-gap { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 3px; background: #ece6ee; color: #6d6475; font-size: 2rem; font-weight: 700; }
+.photo-words { display: grid; gap: 2px; margin-top: 6px; font-size: 0.88rem; line-height: 1.25; }
+.journal-photo { display: block; width: min(320px, 100%); margin: 4px auto 8px; border: 2px solid #1d1b2a; border-radius: 8px; }
+.journal-photo + .photo-stars { display: flex; justify-content: center; }
+.journal-facts { margin: 10px 0; padding-left: 1.3em; text-align: left; display: grid; gap: 6px; }
 .trip-photos { display: grid; align-items: start; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 8px 0 14px; }
 .trip-photo-new { position: absolute; left: max(14px, env(safe-area-inset-left)); top: calc(env(safe-area-inset-top) + 74px); width: min(230px, 56vw); z-index: 5; animation: photo-drop 0.3s ease-out; transform: rotate(-3deg); }
 .trip-photo-new .trip-photo { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4); }

@@ -1,6 +1,7 @@
 // Everything the app reads or writes about the family, children and PIN.
 import { supabase } from '../supabase.js';
 import { forgetMissed } from './missed.js';
+import { forgetPhotos } from './trip-photos.js';
 import { noteTesters } from './rewards.js';
 
 function check({ data, error }) {
@@ -82,6 +83,7 @@ export async function resetPinWithPassword(password, newPin) {
 export async function resetChild(childId) {
   check(await supabase.rpc('reset_child', { p_child_id: childId }));
   forgetMissed(childId);
+  forgetPhotos(childId);
   try {
     // Results still waiting on this device to be sent would bring old progress back: drop them.
     const box = JSON.parse(localStorage.getItem('goshawk.outbox') || '[]');

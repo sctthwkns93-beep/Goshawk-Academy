@@ -1,11 +1,15 @@
 // One trip with the globe (project doc app/geography-trips.md): a new jungle every time, kept until the
-// child goes again or closes the app. Nothing is saved yet apart from the time played.
+// child goes again or closes the app. Coins, stars and the best photos are saved as they are earned
+// (js/data/dig-save.js, js/data/trip-photos.js).
 import { makeJungle, marksRound, SQUARE, trailFrom } from '../world/maps/amazon.js';
 import { mendBridge, paintJungle } from '../world/amazon.js';
 import { PACK, trailClue, trailLegs, trailPoints } from '../content/trip-puzzles.js';
+import { changeDig, digOf } from './dig-save.js';
 import { CLUE_PHOTOS, MISSIONS, squareName, usesLetters } from '../content/amazon.js';
 
 export const SUPPLIES = 5;
+// Coins (Scott, 28 Dec 2026): for each star of the best photo of each animal, each puzzle, and the mission.
+export const TRIP_COINS = { star: 5, puzzle: 10, mission: 40 };
 let trip = null;
 const lastKey = (childId) => `goshawk.trip.${childId}.mission`;
 
@@ -28,7 +32,7 @@ export function startTrip(child, packed = [], roll = Math.random) {
     // The clue is the grid square, in two halves: the first from photos, the second from the compass trail.
     halves: grid.letters ? [square[0], square.slice(1)] : [square.slice(0, 2), square.slice(2)], first: false, second: false,
     trail: { at: { ...land.stone }, number: 0, marks: [], clue: null, right: null },
-    creep: false, photos: {} }; // photos: the best of each animal, { stars, src }
+    earned: 0, creep: false, photos: {} }; // photos: the best of each animal, { stars, src }
   const ground = paintJungle(land);
   trip.room = {
     id, name: 'The Amazon rainforest', dig: true, trip, outside: '#1d3d29', wide: true,
@@ -93,15 +97,21 @@ export function digMark(n) {
 export const tripOf = (childId) => (trip && trip.childId === childId ? trip : null);
 export const tripRoom = (childId, id) => (trip && trip.childId === childId && trip.room.id === id ? trip.room : null);
 export function endTrip() { trip = null; }
+// Coins earned go straight in the child's purse.
+export function earn(child, coins) {
+  if (!trip || !coins) return;
+  trip.earned += coins;
+  changeDig(child, { coins: digOf(child).coins + coins });
+}
 
 // A photo: the best of each animal is kept (the newest, if it is as good). Returns whether it is a new kind,
-// and whether it has just earned the first half of the clue.
+// whether it has just earned the first half of the clue, and the coins it is worth.
 export function keepPhoto({ kind, stars, src, fact }) {
   const before = trip.photos[kind];
   if (!before || stars >= before.stars) trip.photos[kind] = { stars, src, fact };
   const clue = !trip.first && !trip.done && Object.keys(trip.photos).length >= CLUE_PHOTOS;
   if (clue) trip.first = true;
-  return { fresh: !before, clue };
+  return { fresh: !before, clue, coins: Math.max(0, stars - (before ? before.stars : 0)) * TRIP_COINS.star };
 }
 
 // The flag goes up beside what was found, and stays for the rest of the trip.
