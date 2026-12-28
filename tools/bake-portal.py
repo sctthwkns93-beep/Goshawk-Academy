@@ -1,6 +1,7 @@
 # Turns Scott's two Gemini hatch pictures (open and closed, magenta background, 1024 x 1024, both drawn
 # in exactly the same place) into the hall's portal (27 Dec 2026).
 # Run: python3 tools/bake-portal.py <open picture> <closed picture> img/world
+# Put - in place of the open picture to change only the shut hatch, as for its hourglass keyhole (28 Dec 2026).
 # portal.png holds the open hatch, then its raised lid again on its own, so that a child behind the
 # lid is hidden by it. portal-closed.png is the shut hatch. Three pixels here to one game pixel.
 import sys
@@ -39,8 +40,9 @@ def cut(path, high, lid=False):
 
 
 opened, closed, folder = sys.argv[1:4]
-sheet = Image.new('RGBA', (WIDE * 2, 216))
-sheet.paste(cut(opened, 216), (0, 0))
-sheet.paste(cut(opened, 216, lid=True), (WIDE, 0))
-sheet.save(f'{folder}/portal.png')
+if opened != '-':
+    sheet = Image.new('RGBA', (WIDE * 2, 216))
+    sheet.paste(cut(opened, 216), (0, 0))
+    sheet.paste(cut(opened, 216, lid=True), (WIDE, 0))
+    sheet.save(f'{folder}/portal.png')
 cut(closed, 147).save(f'{folder}/portal-closed.png')

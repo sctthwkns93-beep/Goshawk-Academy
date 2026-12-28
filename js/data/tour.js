@@ -31,7 +31,7 @@ export const LINES = {
   'tour.pond': 'The fishing pond. What will you catch?',
   'tour.arcade': 'The arcade! Every classroom has a games machine too.',
   'tour.notice': 'The notice board. Daily tasks earn bonus stars, and there is a secret to find every day.',
-  'tour.portal_open': 'A magic portal to beneath the school! Find the golden feather to open it.',
+  'tour.portal_open': 'A magic portal to beneath the school! Find the golden hourglass to open it.',
   'tour.maths': 'The Maths room. Times tables, problems and quick-fire sums.',
   'tour.english': 'The English room, for reading, spelling and writing.',
   'tour.science': 'The Science room. Try experiments and find out how things work.',

@@ -1,4 +1,6 @@
-// The golden feather that opens the hatch to the Old History Room (Scott, 27 Dec 2026). One is hidden
+// The golden hourglass that opens the hatch to the Old History Room (Scott, 28 Dec 2026). It was a golden
+// feather for its first day, so the code and what is saved still say feather: keep those names, as they are
+// in the children's saved data. (Bosses still drop a real golden feather, js/world/dig-play.js.) One is hidden
 // in the school every day, in a different place for each child. The hatch stays open for the rest of
 // that day and seals itself again at midnight. Kept with the rest of the dig (js/data/dig-save.js):
 //   feather: the day it was found. hatch: the day the lid was opened with it.
@@ -10,15 +12,15 @@ import { changeDig, digOf, sendDig } from './dig-save.js';
 import { isTester } from './rewards.js';
 import { cheeseFor, coinFor, lostFor } from './daily.js';
 
-// Each place is behind something, so only the top half of the feather shows: x and y are the floor
-// tile, ox and oy nudge it by pixels. If that furniture moves, choose a new place for the feather.
+// Each place is behind something, so only the top half of the hourglass shows: x and y are the floor
+// tile, ox and oy nudge it by pixels. If that furniture moves, choose a new place for the hourglass.
 // (The dorm has none, as every child furnishes it differently.)
 export const FEATHER_PLACES = {
-  atrium: [[16, 20, -5, 3], [11, 6, 3, 4], [23, 17, 0, 8], [27, 6, 3, 4], [33, 15, 5, 4], [34, 11, 2, 2], [20, 7, -2, 8], [29, 11, -2, 10]],
-  sumerset: [[18, 12, -2, 6], [16, 3, -2, 4], [6, 11, 2, 2], [6, 5, 0, 6], [15, 8, -2, 6], [18, 3, 7, 2], [20, 4, 0, 10], [10, 5, 0, 6]],
-  verbshire: [[13, 12, 7, 2], [11, 10, 2, 2], [7, 5, -2, 2], [5, 7, -2, 6], [3, 8, 7, 3], [3, 11, 2, 0], [22, 7, -2, 8], [19, 4, 0, 6]],
-  fossil_falls: [[7, 13, -2, 4], [5, 11, 2, 2], [12, 14, 0, 2], [22, 6, 6, 11], [17, 5, 0, 8], [16, 11, 0, 4], [23, 9, 0, 0], [6, 8, -2, 6]],
-  trophy: [[2, 4, -2, 2], [5, 5, -2, 8], [22, 9, -2, 10], [25, 22, 3, 0], [11, 19, 0, 8], [10, 13, -2, 8], [2, 17, -2, 10], [25, 4, 7, 2]],
+  atrium: [[16, 20, -5, 4], [11, 6, 3, 1], [23, 17, 0, 5], [27, 6, 3, 1], [33, 15, 5, 4], [34, 11, 2, -1], [20, 7, 5, 8], [29, 11, -2, 7]],
+  sumerset: [[18, 12, -2, 3], [16, 3, -2, 1], [6, 11, 2, -1], [6, 5, 0, 3], [15, 8, -2, 3], [18, 3, 7, -1], [20, 4, 0, 7], [10, 5, 0, 3]],
+  verbshire: [[13, 12, 7, -1], [11, 10, 2, -1], [7, 5, -2, -1], [5, 7, -2, 3], [3, 8, 7, 0], [3, 11, 3, -6], [22, 7, -2, 5], [19, 4, 0, 3]],
+  fossil_falls: [[7, 13, -2, 1], [5, 11, 2, -1], [12, 14, 0, -1], [22, 6, 6, 8], [17, 5, 0, 5], [16, 11, 0, 1], [23, 9, 0, -3], [6, 8, -2, 3]],
+  trophy: [[2, 4, -2, -1], [5, 5, -2, 5], [22, 9, -2, 7], [25, 22, 3, 0], [11, 19, -7, -2], [10, 13, -2, 5], [2, 17, -2, 7], [25, 4, 7, -1]],
 };
 
 // The Tester profile's is always in plain sight beside the hall pond, so testing is quick (Scott). It

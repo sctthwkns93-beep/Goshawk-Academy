@@ -52,8 +52,10 @@ export const SHEETS = {
   locker: 'img/world/locker.png',
   // The entrance doors, floor lamp and wall lantern, from Scott's Gemini picture (tools/bake-doors-lamps.py).
   doorsLamps: 'img/world/doors-lamps.png',
-  // The golden feather, from Scott's Gemini picture (tools/bake-weapon.py, with the word whole).
+  // The bosses' golden feather and the golden hourglass, from Scott's Gemini pictures (tools/bake-weapon.py,
+  // with the word whole).
   goldFeather: 'img/world/gold-feather.png',
+  goldHourglass: 'img/world/gold-hourglass.png',
 };
 
 // Floors: a block of tiles on the room sheet, repeated across the room.
@@ -359,7 +361,7 @@ export const PROPS = {
   // lid is drawn again on its own, in front of anyone behind it, and blocks the way so nobody is lost behind it.
   portal: { sheet: 'portal', sx: 0, sy: 0, sw: 192, sh: 216, w: 64, h: 72, block: [0, 0] },
   portal_lid: { sheet: 'portal', sx: 192, sy: 0, sw: 192, sh: 216, w: 64, h: 72, block: [3, 2], blockX: 1, lift: 2, sort: -44 },
-  // Shut, with its feather shaped keyhole: until the day's golden feather is found, or when a parent has
+  // Shut, with its hourglass shaped keyhole: until the day's golden hourglass is found, or when a parent has
   // switched the Time Machine off.
   portal_closed: { sheet: 'portalClosed', sx: 0, sy: 0, sw: 192, sh: 147, w: 64, h: 49, block: [0, 0] },
   // The golden goshawk statue: shown at three quarters of its picture's size (sw, sh: the picture;
@@ -368,7 +370,9 @@ export const PROPS = {
   // The house points jar, by how full it is, from Scott's picture (tools/bake-jar.py).
   ...Object.fromEntries(Array.from({ length: 11 }, (_, n) => [`house_jar_${n}`, { sheet: 'jar', sx: n * 120, sy: 0, sw: 120, sh: 200, w: 30, h: 50, block: [2, 1] }])),
   // The hall's foyer rug, from Scott's goshawk rug picture (tools/bake-rug.py).
-  // The golden feather that opens the hatch (js/data/dig-feather.js). sort: behind whatever hides it.
+  // The golden hourglass that opens the hatch (js/data/dig-feather.js). sort: behind whatever hides it.
+  gold_hourglass: { sheet: 'goldHourglass', sx: 0, sy: 0, sw: 76, sh: 110, w: 9, h: 13, block: [0, 0], sort: -1 },
+  // The golden feather a beaten boss drops (js/world/dig-play.js).
   gold_feather: { sheet: 'goldFeather', sx: 0, sy: 0, sw: 95, sh: 102, w: 15, h: 16, block: [0, 0], sort: -1 },
   rug_hall: { sheet: 'rug', sx: 0, sy: 0, sw: 240, sh: 144, w: 60, h: 36, block: [0, 0], layer: 'floor' },
   // The hall pond, the same size as the pack's.

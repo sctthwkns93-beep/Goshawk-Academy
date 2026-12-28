@@ -91,14 +91,14 @@ export function showBonus({ ask }, { right, coins, heart }) {
   ], true);
 }
 
-// The golden feather's times table. Returns the number answered, or null if it was closed.
+// The golden hourglass's times table. Returns the number answered, or null if it was closed.
 export async function askSum(images, [title, text], { a, b }) {
   let pad = null;
   const answer = await box('dig-sum', (done) => {
     pad = makeInput({ type: 'number' }, (value) => done(Number(value)));
     return [
       el('div', { class: 'dig-sum-words' },
-        el('div', { class: 'dig-ask-top' }, digPicture(images, 'gold_feather', 51), el('h2', {}, title)),
+        el('div', { class: 'dig-ask-top' }, digPicture(images, 'gold_hourglass', 55), el('h2', {}, title)),
         el('p', { class: 'dig-small' }, text),
         el('p', { class: 'dig-sum-ask' }, `${a} × ${b} = ?`),
         el('div', { class: 'row' }, button('Not yet', () => done(null), true))),

@@ -132,7 +132,7 @@ export async function showWorld(child, opts = {}) {
   const caveOff = child.cave_on === false;
   const forChild = (r0) => {
     const r = plazaFor(r0);
-    // Shut as well until today's golden feather has opened it.
+    // Shut as well until today's golden hourglass has opened it.
     return caveOff || (digOpen && r.id === 'atrium' && !hatchOpen(child)) ? closePortal(r) : r;
   };
   // The Time Machine beneath the hatch: open to every child since 27 Dec 2026 (Scott), unless a parent has
@@ -385,7 +385,8 @@ export async function showWorld(child, opts = {}) {
     }, 900);
   }
 
-  // The golden feather of the day, and the hatch it opens (js/data/dig-feather.js).
+  // The golden hourglass of the day, and the hatch it opens (js/data/dig-feather.js: it was a feather at
+  // first, so the code still says feather).
   // Finding it asks a times table: right gives the key, wrong sends it to a new hiding place (Scott).
   async function pickUpFeather() {
     const sum = featherSum(child);
@@ -394,7 +395,7 @@ export async function showWorld(child, opts = {}) {
     if (answer === null || !canvas.isConnected || featherFound(child)) return;
     if (answer !== sum.a * sum.b) {
       featherFlees(child);
-      playFlap();
+      playShuffle();
       restartHere();
       popup(DIG_WORDS.fled[0], `${sum.a} × ${sum.b} = ${sum.a * sum.b}. ${DIG_WORDS.fled[1]}`);
       return;
@@ -402,7 +403,7 @@ export async function showWorld(child, opts = {}) {
     findFeather(child);
     playTwinkle();
     restartHere();
-    const pic = el('div', { class: 'dig-prize-pic' }, digPicture(images, 'gold_feather', 102));
+    const pic = el('div', { class: 'dig-prize-pic' }, digPicture(images, 'gold_hourglass', 110));
     popup(...DIG_WORDS.feather, pic);
   }
   function tryHatch() {
@@ -662,7 +663,7 @@ export async function showWorld(child, opts = {}) {
     if (spot.photo) return openPhoto(spot.photo);
     if (spot.art !== undefined) return openArt(HALL_ART[spot.art]);
     if (spot.jar) return openJar();
-    if (spot.portal && caveOff) { popup('The portal is closed', 'A heavy wooden lid covers the way down. There is a feather carved into it.'); return; }
+    if (spot.portal && caveOff) { popup('The portal is closed', 'A heavy wooden lid covers the way down. There is an hourglass shaped keyhole in it.'); return; }
     if (spot.portal && digOpen && !hatchOpen(child)) return tryHatch();
     if (spot.feather) return pickUpFeather();
     if (spot.portal && digOpen) { playRumble(); enter('history', room.id); return; }
@@ -1004,12 +1005,12 @@ export async function showWorld(child, opts = {}) {
           spots: [...(r.spots || []), { id: 'cheese', x: c.place.x, y: c.place.y, w: 1, h: 1, label: 'Pick up the cheese string', cheese: true }] };
       }
     }
-    // Today's golden feather, tucked behind something, until it is found.
+    // Today's golden hourglass, tucked behind something, until it is found.
     if (!forMap && featherHidden()) {
       const f = featherFor(child);
       if (f.room === r.id) {
-        r = { ...r, props: [...r.props, { name: 'gold_feather', x: f.x, y: f.y, ox: f.ox, oy: f.oy }],
-          spots: [...(r.spots || []), { id: 'feather', x: f.x, y: f.y, w: 1, h: 1, label: 'Pick up the golden feather', feather: true }] };
+        r = { ...r, props: [...r.props, { name: 'gold_hourglass', x: f.x, y: f.y, ox: f.ox, oy: f.oy }],
+          spots: [...(r.spots || []), { id: 'feather', x: f.x, y: f.y, w: 1, h: 1, label: 'Pick up the golden hourglass', feather: true }] };
       }
     }
     // A lost treasure, if one is waiting in this room.
@@ -1247,7 +1248,7 @@ export async function showWorld(child, opts = {}) {
     }, 700);
   }
 
-  // Today's golden feather: only for those who can go down the hatch, and not in quiet hours.
+  // Today's golden hourglass: only for those who can go down the hatch, and not in quiet hours.
   const featherHidden = () => digOpen && !featherFound(child) && !inQuietHours(child);
   // Hidden until it is found (or while the board has not been checked, such as offline).
   function cheeseHidden() {
@@ -1355,10 +1356,10 @@ export async function showWorld(child, opts = {}) {
       const c = cheeseFor(localDay());
       if (c.room === room.id) current.glint(c.place.x * 16 + 8, c.place.y * 16 + 2);
     }
-    // The golden feather catches the light only once in a while: it is meant to be hard to find.
+    // The golden hourglass catches the light only once in a while: it is meant to be hard to find.
     if (featherHidden() && Math.random() < 0.1) {
       const f = featherFor(child);
-      if (f.room === room.id) current.glint(f.x * 16 + 10 + f.ox, f.y * 16 + 4 + f.oy);
+      if (f.room === room.id) current.glint(f.x * 16 + 8 + f.ox, f.y * 16 + 5 + f.oy);
     }
     // A waiting treasure sparkles most of the time: it should be easy to see from across the room.
     const hiding = treasureHere(room.id);
