@@ -819,11 +819,13 @@ export async function showWorld(child, opts = {}) {
         enter(startRun(child, era.id, floor), room.id);
       }, { onBack: () => again({ room: 'history', entry: at }) });
     };
-    const list = el('ol', { class: 'era-list' }, ...ERAS.map((e, i) => el('li', { class: `era${eraOpen(e, i) ? '' : ' is-locked'}` },
+    const list = el('ol', { class: 'era-list' }, ...ERAS.map((e, i) => el('li', { class: `era${eraOpen(e, i) ? '' : ' is-locked'}${eraOpen(e, i) && isTester(child.id) ? ' has-boss' : ''}` },
       el('span', { class: 'era-words' }, el('b', {}, e.name), el('small', {}, deepestOf(child, e.id) ? `Deepest: floor ${deepestOf(child, e.id)}` : e.ago)),
       eraOpen(e, i) ? el('span', { class: 'era-go' },
         checkpointOf(child, e.id) > 1 ? el('button', { class: 'btn btn-small btn-ghost', 'aria-label': `${e.name}, from floor 1`, onclick: () => go(e) }, 'Floor 1') : null,
-        el('button', { class: 'btn btn-small', 'aria-label': `${e.name}, from floor ${checkpointOf(child, e.id)}`, onclick: () => go(e, checkpointOf(child, e.id)) }, checkpointOf(child, e.id) > 1 ? `Floor ${CHECKPOINT}` : DIG_WORDS.go))
+        el('button', { class: 'btn btn-small', 'aria-label': `${e.name}, from floor ${checkpointOf(child, e.id)}`, onclick: () => go(e, checkpointOf(child, e.id)) }, checkpointOf(child, e.id) > 1 ? `Floor ${CHECKPOINT}` : DIG_WORDS.go),
+        // Straight to the boss, for testing: the Tester only (Scott, 28 Dec 2026).
+        isTester(child.id) ? el('button', { class: 'btn btn-small', 'aria-label': `${e.name}, the boss`, onclick: () => go(e, BOSS_EVERY) }, 'Boss') : null)
         // The era after the last boss beaten is next to be opened.
         : el('span', { class: 'era-state' }, i && ERAS[i - 1].open && bossBeaten(child, ERAS[i - 1].id) ? 'Coming soon' : DIG_WORDS.locked))));
     close = popup(...DIG_WORDS.machine, list);

@@ -1465,6 +1465,7 @@ button.star-chip { cursor: pointer; }
   .era-list { grid-template-columns: 1fr 1fr; gap: 5px; margin: 6px 0; }
   .era { padding: 2px 12px; }
   .era .btn-small { min-height: 36px; padding: 4px 16px; }
+  .era.has-boss .era-words { display: flex; align-items: baseline; gap: 8px; }
 }
 
 /* The Time Dig: hearts, cave coins and the map of the maze (js/screens/world.js). */
@@ -1551,6 +1552,8 @@ button.star-chip { cursor: pointer; }
 .dig-boss i { width: min(22px, 5.5vw); height: 14px; border-radius: 3px; background: #6d6675; }
 .dig-boss i.on { background: linear-gradient(#ff8a6b, #e0452f); }
 .era-go { display: flex; gap: 8px; }
+.era.has-boss { flex-wrap: wrap; row-gap: 4px; }
+.era.has-boss .era-go { margin-left: auto; }
 @media (max-height: 480px) { .dig-boss { top: calc(env(safe-area-inset-top) + 12px); } .dig-boss i { width: 18px; } }
 .era .btn-ghost { background: #fffaf0; color: #2b2230; border: 2px solid #8a6426; }
 
