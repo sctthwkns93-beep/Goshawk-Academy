@@ -8,6 +8,7 @@ import { HALL_ART } from '../content/world/hall-art.js';
 import { characterOf, characterSheets, characterSitting, needsCharacter } from '../world/character.js';
 import { showWardrobe } from './wardrobe.js';
 import { showDormShop } from './dorm-shop.js';
+import { showDigShop } from './dig-shop.js';
 import { showLegendary } from './legendary.js';
 import { createWorld } from '../world/engine.js';
 import { tintImages } from '../world/accent-tint.js';
@@ -17,7 +18,7 @@ import { closePortal } from '../world/maps/atrium.js';
 import { loadDigImages } from '../world/dig.js';
 import { BONUS_COINS, BOSS_EVERY, CHECKPOINT, WRONG_COINS, bonusQuestion, checkpointOf, deepestOf, nextFloor, openBelow, pastBoss, startRun, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
 import { featherFlees, featherFor, featherFound, featherSum, findFeather, hatchOpen, openHatch } from '../data/dig-feather.js';
-import { weaponOf } from '../content/dig-weapons.js';
+import { SHOP_OPEN, weaponOf } from '../content/dig-weapons.js';
 import { addWayHome } from '../world/maps/dig-rooms.js';
 import { AGAIN_COINS, DIG_STARS, beatBoss, bossBeaten, changeDig, coinsOf, digOf, hasRelic, keepRelic, payAgain, sendDig, settleRelics } from '../data/dig-save.js';
 import { startDigClock, stopDigClock } from '../data/dig-clock.js';
@@ -283,6 +284,7 @@ export async function showWorld(child, opts = {}) {
       digMap.hidden = true;
       if (!room.boss.started) { // every heart back for the fight (Scott)
         room.boss.started = true;
+        if (visit.bun) { visit.bun = false; visit.hearts -= 1; } // a bun's life does not count against a boss
         visit.hearts = Math.max(visit.hearts, visit.most); // a spare life is kept
         setTimeout(() => { if (canvas.isConnected && room.kind === 'boss') popup(...BOSS_WORDS[room.boss.era].start); }, 500);
       }
@@ -320,7 +322,7 @@ export async function showWorld(child, opts = {}) {
   function showHearts() {
     const visit = visitOf(child.id);
     if (!visit) return;
-    digChip.innerHTML = `<span class="dig-hearts" role="img" aria-label="${visit.hearts} of ${Math.max(visit.most, visit.hearts)} lives">${Array.from({ length: Math.max(visit.most, visit.hearts) }, (_, i) => HEART(i < visit.hearts)).join('')}</span>`;
+    digChip.innerHTML = `<span class="dig-hearts" role="img" aria-label="${visit.hearts} of ${Math.max(visit.most, visit.hearts)} lives">${Array.from({ length: Math.max(visit.most, visit.hearts) }, (_, i) => HEART(i < visit.hearts)).join('')}</span>${visit.lid && room.kind !== 'boss' ? '<i class="dig-lid" role="img" aria-label="Dustbin lid ready"></i>' : ''}`;
     showPurse();
   }
   function showMaze() {
@@ -344,9 +346,9 @@ export async function showWorld(child, opts = {}) {
       if (what === 'down') { goDown(); return; }
       if (what === 'note') { playPage(); visitOf(child.id).notes.push(data); showNote(images, data); return; }
       const sound = { swing: playFlap, knock: playClack, break: playShuffle, hit: playPop, beaten: playPlop, coin: () => playCoins(1), heart: playTwinkle, hurt: playGloop,
-        bossWarn: () => playBlips(4), bossCharge: playRumble, bossCrash: playShuffle, bossHit: playPop, bossClang: playClack, bossThrow: playFlap, bossLand: playPlop, bossBeaten: playShuffle, feather: playTwinkle }[what];
+        bossWarn: () => playBlips(4), bossCharge: playRumble, bossCrash: playShuffle, bossHit: playPop, bossClang: playClack, bossThrow: playFlap, bossLand: playPlop, bossBeaten: playShuffle, feather: playTwinkle, blocked: () => playClink(2) }[what];
       if (sound) sound();
-      if (what === 'coin' || what === 'heart' || what === 'hurt') showHearts();
+      if (what === 'coin' || what === 'heart' || what === 'hurt' || what === 'blocked') showHearts();
       if (what === 'hurt') { digChip.classList.remove('is-hurt'); void digChip.offsetWidth; digChip.classList.add('is-hurt'); }
       if (what === 'bossHit') showBoss(data);
       if (what === 'bossBeaten') { // kept at once, so nothing can lose it, then shown when the smoke clears
@@ -664,7 +666,7 @@ export async function showWorld(child, opts = {}) {
     if (spot.timeHome) { playTwinkle(); enter('history', 'era'); }
     if (spot.chest) openChest();
     if (spot.museumDig) { playPop(); popup(...DIG_WORDS.museum, ...ERAS.filter((e, i) => eraOpen(e, i)).flatMap((e) => [el('h3', {}, e.name), relicRow(images, relicsOf(e.id), (id) => hasRelic(child, id))])); }
-    if (spot.digSoon) { playPop(); popup(...DIG_WORDS[spot.digSoon]); }
+    if (spot.digShop) { playPop(); if (!SHOP_OPEN && !isTester(child.id)) popup(...DIG_WORDS.shop); else showDigShop(child, { onChange: showPurse }); }
   }
 
   // Look at an object: a small card at the top with the next fun fact for it. It closes with

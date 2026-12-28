@@ -52,7 +52,7 @@ const HEART_CHANCE = 1 / 30;
 // A small pixel heart: rows of [left, width].
 const HEART_ROWS = [[[1, 3], [5, 3]], [[0, 9]], [[0, 9]], [[0, 9]], [[1, 7]], [[2, 5]], [[3, 3]], [[4, 1]]];
 
-export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, placed, room, picture, weaponImage, clearTiles, calm, play }) {
+export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, placed, room, picture, weaponImage, lidImage, clearTiles, calm, play }) {
   const { visit } = play;
   const { power } = play.weapon; // how many hits a swing counts for
   const foes = room.foes || [];
@@ -62,6 +62,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
   let coins = [];
   let smoke = [];
   let feather = null; // the boss's golden feather, on its way to the child
+  let shield = 0; // how much longer the dustbin lid is shown, after it blocks a hit
   let over = false;
   let ready = false; // the way down works once the child has been clear of it
   let leaving = false;
@@ -119,7 +120,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
       if (d <= REACH + 4 && turn(Math.atan2(f.y - walker.y, f.x - walker.x), swing.a) <= WIDE) hitFoe(f, d);
     }
     if (swing.prop && !swing.prop.gone) hitThing(swing.prop);
-    if (swing.boss && boss.aim(ARM + 12)) boss.hit(power);
+    if (swing.boss && boss.aim(ARM + 12)) boss.hit(1); // whatever the weapon (Scott, 28 Dec 2026)
   }
 
   // The way down appears on the nearest open floor that the child can reach.
@@ -255,6 +256,16 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
   function hurt() {
     if (safe > 0 || over) return;
     safe = SAFE;
+    // The dustbin lid takes the first hit of a run, but not a boss's.
+    if (visit.lid && !boss) {
+      visit.lid = false;
+      shield = 0.7;
+      flicker = false;
+      puff(walker.x, walker.y - 4, 6);
+      play.on('blocked');
+      return;
+    }
+    visit.bun = false; // the bun's extra life is the first to go
     flicker = true;
     visit.hearts -= 1;
     play.on('hurt');
@@ -337,6 +348,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
   function update(dt) {
     if (play.paused()) return;
     safe = Math.max(0, safe - dt);
+    shield = Math.max(0, shield - dt);
     if (swing) {
       swing.t += dt;
       if (!swing.done && swing.t >= HIT_AT) { swing.done = true; land(); }
@@ -395,6 +407,17 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     ctx.restore();
   }
 
+  // The dustbin lid held up in front of the child (drawn here until Scott's picture is in).
+  function drawLid() {
+    const x = Math.round(walker.x);
+    const y = Math.round(walker.y);
+    if (lidImage) { const h = (20 * lidImage.height) / lidImage.width; ctx.drawImage(lidImage, x - 10, y - h / 2, 20, h); return; }
+    for (const [r, colour] of [[10, '#2b2230'], [9, '#9aa5b1'], [6, '#7d8894'], [5, '#c3ccd6'], [2, '#2b2230']]) {
+      ctx.fillStyle = colour;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
   // The open hatch, flat on the floor, with a glow so it is easy to spot.
   function drawWay() {
     const { image, w, h } = picture('dig_hatch');
@@ -446,6 +469,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     if (room.way && room.way.open) out.push({ y: -1, draw: drawWay });
     if (boss) out.push(...boss.items());
     for (const c of coins) out.push({ y: c.y + 8, draw: () => drawCoin(c) });
+    if (shield) out.push({ y: walker.y + 8.6, draw: drawLid });
     if (swing) out.push({ y: walker.y + 8 + (walker.dir === 'up' ? -0.5 : 0.5), draw: drawWeapon });
     return out;
   }

@@ -4,7 +4,9 @@
 import { supabase } from '../supabase.js';
 import { fixedId } from './ids.js';
 import { localDay } from './progress.js';
-import { addStarsLocally } from './rewards.js';
+import { addStarsLocally, isTester } from './rewards.js';
+import { TESTER } from '../balance.js';
+import { WEAPONS, hasBun, ownsWeapon, weaponOf } from '../content/dig-weapons.js';
 
 export const DIG_STARS = { relic: 5, again: 1, againADay: 3, boss: 25 };
 export const AGAIN_COINS = 10; // in a chest once every relic of the era has been found
@@ -16,11 +18,12 @@ function writeLocal(childId, value) { try { localStorage.setItem(key(childId), J
 const tidy = (d) => ({ ...(d || {}), coins: Math.max(0, Math.floor(Number(d && d.coins) || 0)), relics: (d && d.relics) || {} });
 
 // Two copies made into one: what was saved, with this device's newer changes on top. Whatever a child has
-// won is never taken away by an older copy: relics, bosses, the deepest floor, and today's feather and
+// won or bought is never taken away by an older copy: relics, bosses, things from the shop, the deepest floor, and today's feather and
 // open hatch (an iPad left open since yesterday, say, while they played on another).
 const later = (a, b) => [a, b].filter(Boolean).sort().pop();
 function joinDig(saved, mine) {
   const out = { ...saved, ...mine, relics: { ...saved.relics, ...mine.relics } };
+  if (saved.owned || mine.owned) out.owned = { ...saved.owned, ...mine.owned };
   if (saved.bosses || mine.bosses) out.bosses = { ...saved.bosses, ...mine.bosses };
   if (saved.deepest || mine.deepest) {
     out.deepest = { ...saved.deepest, ...mine.deepest };
@@ -64,7 +67,28 @@ export function sendDig(child) {
   return sending;
 }
 
-export const coinsOf = (child) => digOf(child).coins;
+// The Tester always has plenty, as with stars (Scott, 28 Dec 2026).
+export const coinsOf = (child) => (isTester(child.id) ? TESTER.stars : digOf(child).coins);
+
+// The shop (js/screens/dig-shop.js). Paying and getting it are one change, so neither can happen alone.
+// Returns false if there are not enough coins or the child already has it. A stronger weapon goes straight into the hand.
+export function buyGear(child, item) {
+  const dig = digOf(child);
+  const coins = coinsOf(child);
+  if (coins < item.price || (item.usedUp ? hasBun(dig) : (dig.owned || {})[item.id])) return false;
+  const changes = { coins: coins - item.price };
+  if (item.usedUp) changes.bun = true;
+  else changes.owned = { ...dig.owned, [item.id]: localDay() };
+  if (item.power > weaponOf(dig).power) changes.weapon = item.id;
+  changeDig(child, changes);
+  sendDig(child);
+  return true;
+}
+export function holdWeapon(child, id) {
+  if (!WEAPONS.some((w) => w.id === id) || !ownsWeapon(digOf(child), id)) return;
+  changeDig(child, { weapon: id });
+  sendDig(child);
+}
 export const hasRelic = (child, id) => Boolean(digOf(child).relics[id]);
 
 const pay = async (childId, ref, amount) => {

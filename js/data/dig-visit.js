@@ -7,6 +7,8 @@ import { BOSSES } from '../world/dig-bosses.js';
 import { FOES, BREAKABLES } from '../world/dig-play.js';
 import { VICTORIAN_RELICS } from '../content/dig-victorians.js';
 import { ROMAN_RELICS } from '../content/dig-romans.js';
+import { BUN_LIVES, hasBun, hasLid } from '../content/dig-weapons.js';
+import { isTester } from './rewards.js';
 import { bossBeaten, changeDig, coinsOf, digOf, hasRelic, sendDig } from './dig-save.js';
 
 const LEVELS = {
@@ -79,7 +81,12 @@ const foesOn = (floor, roll) => {
 
 // Starts a run on this floor. Returns the id of its first room.
 export function startRun(child, era, floor = 1, roll = Math.random) {
-  visit = { childId: child.id, era, floor, sinceChest: 0, rooms: {}, designs: [], notes: [], hearts: HEARTS, most: HEARTS, limit: HEARTS + 1, get coins() { return coinsOf(child); }, set coins(n) { changeDig(child, { coins: Math.max(0, n) }); } };
+  // From the shop: a currant bun is one more life to begin with, and a dustbin lid takes the first hit.
+  // Neither works on a boss, so a bun is not used up by going straight to one.
+  const dig = digOf(child);
+  const bun = hasBun(dig) && floor % BOSS_EVERY !== 0;
+  if (bun) { changeDig(child, { bun: false }); sendDig(child); }
+  visit = { childId: child.id, era, floor, sinceChest: 0, rooms: {}, designs: [], notes: [], hearts: HEARTS + (bun ? BUN_LIVES : 0), bun, lid: hasLid(dig), most: HEARTS, limit: HEARTS + 1, get coins() { return coinsOf(child); }, set coins(n) { changeDig(child, { coins: Math.max(0, n) }); } };
   return makeFloor(child, roll);
 }
 export function nextFloor(child, roll = Math.random) {
@@ -166,7 +173,7 @@ export const visitOf = (childId) => (visit && visit.childId === childId ? visit 
 
 // Out of hearts: a tenth of the coins are lost (rounded down) and the visit is over. Returns how many.
 export function endVisit(child) {
-  const lost = Math.floor(coinsOf(child) / 10);
+  const lost = isTester(child.id) ? 0 : Math.floor(coinsOf(child) / 10);
   changeDig(child, { coins: coinsOf(child) - lost });
   sendDig(child);
   visit = null;
