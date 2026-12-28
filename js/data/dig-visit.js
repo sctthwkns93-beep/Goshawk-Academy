@@ -7,7 +7,7 @@ import { BOSSES } from '../world/dig-bosses.js';
 import { FOES, BREAKABLES } from '../world/dig-play.js';
 import { VICTORIAN_RELICS } from '../content/dig-victorians.js';
 import { ROMAN_RELICS } from '../content/dig-romans.js';
-import { changeDig, coinsOf, digOf, hasRelic, sendDig } from './dig-save.js';
+import { bossBeaten, changeDig, coinsOf, digOf, hasRelic, sendDig } from './dig-save.js';
 
 const LEVELS = {
   victorians: { ...VICTORIANS, relics: VICTORIAN_RELICS },
@@ -39,7 +39,10 @@ export const CHECKPOINT = 5; // reached once, a run may start here until the bos
 export const WRONG_COINS = 3; // still in the chest after a wrong answer
 
 // (gates: a child who had opened the old maze's boss gate starts with the checkpoint.)
-export const checkpointOf = (child, era) => (digOf(child).check || {})[era] || ((digOf(child).gates || {})[era] ? CHECKPOINT : 1);
+// Floor 10 is one too: a child who has met the boss can go straight back to it until it is beaten (Scott,
+// 28 Dec 2026). That is worked out from the deepest floor, so it counts for anyone who met it before.
+export const checkpointOf = (child, era) => (deepestOf(child, era) >= BOSS_EVERY && !bossBeaten(child, era) ? BOSS_EVERY : lowerCheck(child, era));
+const lowerCheck = (child, era) => (digOf(child).check || {})[era] || ((digOf(child).gates || {})[era] ? CHECKPOINT : 1);
 export const deepestOf = (child, era) => (digOf(child).deepest || {})[era] || 0;
 
 const pick = (list, roll) => list[Math.floor(roll() * list.length)];

@@ -368,7 +368,7 @@ export async function showWorld(child, opts = {}) {
     if (!canvas.isConnected || !visitOf(child.id)) return;
     const { floor, era } = visitOf(child.id);
     const from = checkpointOf(child, era);
-    const reached = ` You reached floor ${floor}. Your deepest is floor ${deepestOf(child, era)}.${from > 1 ? ` You can start again from floor ${from}.` : ''}`;
+    const reached = ` You reached floor ${floor}. Your deepest is floor ${deepestOf(child, era)}.${from === BOSS_EVERY ? ' You can go straight back to the boss.' : from > 1 ? ` You can start again from floor ${from}.` : ''}`;
     const lost = endVisit(child);
     const left = coinsOf(child);
     enter('history', 'era');
@@ -823,9 +823,9 @@ export async function showWorld(child, opts = {}) {
       el('span', { class: 'era-words' }, el('b', {}, e.name), el('small', {}, deepestOf(child, e.id) ? `Deepest: floor ${deepestOf(child, e.id)}` : e.ago)),
       eraOpen(e, i) ? el('span', { class: 'era-go' },
         checkpointOf(child, e.id) > 1 ? el('button', { class: 'btn btn-small btn-ghost', 'aria-label': `${e.name}, from floor 1`, onclick: () => go(e) }, 'Floor 1') : null,
-        el('button', { class: 'btn btn-small', 'aria-label': `${e.name}, from floor ${checkpointOf(child, e.id)}`, onclick: () => go(e, checkpointOf(child, e.id)) }, checkpointOf(child, e.id) > 1 ? `Floor ${CHECKPOINT}` : DIG_WORDS.go),
+        el('button', { class: 'btn btn-small', 'aria-label': `${e.name}, from floor ${checkpointOf(child, e.id)}`, onclick: () => go(e, checkpointOf(child, e.id)) }, checkpointOf(child, e.id) === BOSS_EVERY ? 'Boss' : checkpointOf(child, e.id) > 1 ? `Floor ${CHECKPOINT}` : DIG_WORDS.go),
         // Straight to the boss, for testing: the Tester only (Scott, 28 Dec 2026).
-        isTester(child.id) ? el('button', { class: 'btn btn-small', 'aria-label': `${e.name}, the boss`, onclick: () => go(e, BOSS_EVERY) }, 'Boss') : null)
+        isTester(child.id) && checkpointOf(child, e.id) !== BOSS_EVERY ? el('button', { class: 'btn btn-small', 'aria-label': `${e.name}, the boss`, onclick: () => go(e, BOSS_EVERY) }, 'Boss') : null)
         // The era after the last boss beaten is next to be opened.
         : el('span', { class: 'era-state' }, i && ERAS[i - 1].open && bossBeaten(child, ERAS[i - 1].id) ? 'Coming soon' : DIG_WORDS.locked))));
     close = popup(...DIG_WORDS.machine, list);
