@@ -7,6 +7,7 @@ import { dayState, worldHour } from './daylight.js';
 import { blend } from '../statusbar.js';
 import { createDigPlay } from './dig-play.js';
 import { createTrekPlay } from './trek-play.js';
+import { DIG_PROPS } from './dig.js';
 import { TILE, FLOORS, WALLS, PROPS, WALKER, fineSprite } from './sprites.js';
 import { LETTERS, LETTER_WALL } from './drawn.js';
 
@@ -819,6 +820,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     const items = standing.filter((p) => !p.gone && inView(p)).map((p) => ({ y: ['portal', 'portal_closed', 'geography_closed'].includes(p.name) ? p.py : p.sortY, draw: () => {
       if (p.name === 'portal') return drawPortal(p, now);
       if (p.def.swirl) return drawTimeMachine(p, now);
+      if (p.def.orbit) return drawGlobe(p, now);
       if (p.name.startsWith('house_jar_')) return drawJar(p, now);
       if (p.name === 'goshawk_statue') return drawStatue(p, now);
       // A prop with frames (a list of piece names, all the same size) moves through them every
@@ -1691,6 +1693,120 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       ctx.fillRect(x, y, s < 0.5 ? 2 : 1, s < 0.5 ? 2 : 1);
     }
     ctx.globalAlpha = 1;
+  }
+
+  // The Geography globe: the time machine's swirl turns and breathes in its doorway, sparks drift out
+  // and a paper plane flies round it. With reduced motion asked for, it is as it was drawn.
+  function drawGlobe(p, now) {
+    const { w, h, doorway, orbit } = p.def;
+    ctx.drawImage(fineSprite(images, p.def, pixel), p.px, p.py, w, h);
+    if (calm) return;
+    const t = now / 1000;
+    const [ox, oy, rx, ry, steps] = doorway;
+    const cx = p.px + ox;
+    const cy = p.py + oy;
+    // The swirl is cut from the History machine's picture, so it always matches.
+    const from = DIG_PROPS.time_machine;
+    const [fx, fy, frx, fry] = from.swirl;
+    const k = from.sw / from.w;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(p.px, p.py, w, steps);
+    ctx.clip();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.translate(cx, cy);
+    ctx.scale(1, ry / rx);
+    ctx.rotate(-t * 0.7);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(images[from.sheet], from.sx + (fx - frx) * k, from.sy + (fy - fry) * k, frx * 2 * k, fry * 2 * k, -rx, -rx, rx * 2, rx * 2);
+    ctx.globalCompositeOperation = 'lighter';
+    const glow = ctx.createRadialGradient(0, 0, 1, 0, 0, rx);
+    glow.addColorStop(0, `rgba(150, 240, 255, ${(0.22 + 0.16 * Math.sin(t * 2)).toFixed(3)})`);
+    glow.addColorStop(1, 'rgba(150, 120, 255, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(-rx, -rx, rx * 2, rx * 2);
+    ctx.restore();
+    ctx.imageSmoothingEnabled = false;
+    // Light spilling round the brass ring, breathing in time with the middle.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(p.px, p.py, w, steps);
+    ctx.clip();
+    ctx.beginPath(); // outside the doorway only, so the swirl is not washed out
+    ctx.rect(p.px, p.py, w, h);
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.clip('evenodd');
+    ctx.globalCompositeOperation = 'lighter';
+    const halo = ctx.createRadialGradient(cx, cy, rx, cx, cy, rx * 1.9);
+    halo.addColorStop(0, `rgba(150, 220, 255, ${(0.2 + 0.16 * Math.sin(t * 2)).toFixed(3)})`);
+    halo.addColorStop(1, 'rgba(150, 120, 255, 0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(cx - rx * 2, cy - rx * 2, rx * 4, rx * 4);
+    ctx.restore();
+    for (let i = 0; i < 7; i++) {
+      const s = (t * 0.35 + i / 7) % 1;
+      const a = i * 2.4 + Math.floor(t * 0.35 + i / 7) * 1.7;
+      const x = Math.round(cx + Math.cos(a) * rx * (0.3 + s));
+      const y = Math.round(cy + Math.sin(a) * ry * 0.5 - s * 12);
+      ctx.globalAlpha = Math.sin(Math.PI * s);
+      ctx.fillStyle = ['#c9fbff', '#ffe9a8', '#e3c8ff'][i % 3];
+      ctx.fillRect(x, y, s < 0.5 ? 2 : 1, s < 0.5 ? 2 : 1);
+    }
+    ctx.globalAlpha = 1;
+    drawPaperPlane(p, orbit, t);
+  }
+
+  // Round the globe once every nine seconds: across the front, then away behind it.
+  function drawPaperPlane(p, [ox, oy, rx, ry, lean, gx, gy, gr], t) {
+    const at = (a) => {
+      const x = Math.cos(a) * rx;
+      const y = Math.sin(a) * ry;
+      return [p.px + ox + x * Math.cos(lean) - y * Math.sin(lean), p.py + oy + x * Math.sin(lean) + y * Math.cos(lean)];
+    };
+    ctx.save();
+    // On the far half the globe hides it: everything outside the globe is left to draw on.
+    const hide = (a) => {
+      if (Math.sin(a) >= 0) return false;
+      const [x, y] = at(a);
+      return Math.hypot(x - p.px - gx, y - p.py - gy) < gr;
+    };
+    const a = (t / 9) * Math.PI * 2;
+    // A dotted trail behind it.
+    ctx.fillStyle = '#c9fbff';
+    for (let i = 1; i <= 7; i++) {
+      const b = a - 0.09 - i * 0.09;
+      if (hide(b)) continue;
+      const [x, y] = at(b);
+      ctx.globalAlpha = 0.8 * (1 - i / 8);
+      ctx.fillRect(Math.round(x), Math.round(y), i < 4 ? 2 : 1, i < 4 ? 2 : 1);
+    }
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.rect(p.px - 20, p.py - 20, p.def.w + 40, p.def.h + 40);
+    if (Math.sin(a) < 0) ctx.arc(p.px + gx, p.py + gy, gr, 0, Math.PI * 2, true);
+    ctx.clip();
+    const [x, y] = at(a);
+    const [nx, ny] = at(a + 0.01);
+    const size = 1 + 0.2 * Math.sin(a); // nearer, so a little bigger
+    ctx.translate(x, y);
+    ctx.rotate(Math.atan2(ny - y, nx - x));
+    // Flying leftwards, turn it over so the upper wing stays on top.
+    ctx.scale(size, nx < x ? -size : size);
+    const wing = (points, colour) => {
+      ctx.beginPath();
+      points.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+      ctx.closePath();
+      ctx.fillStyle = colour;
+      ctx.fill();
+      ctx.lineWidth = 0.7;
+      ctx.strokeStyle = '#3a2a3a';
+      ctx.stroke();
+    };
+    wing([[7, 0], [-6, -5], [-3, 0]], '#ffffff');
+    wing([[7, 0], [-3, 0], [-5, 3]], '#c3d6ee');
+    ctx.restore();
   }
 
   // The golden goshawk (a 100 day streak): a soft gold glow that breathes, and gold sparkles drifting

@@ -39,7 +39,11 @@ export const DIG_PROPS = {
   hist_knight: fine('digHistoryThings', HISTORY_THINGS_AT.knight, { block: [2, 1] }),
   hist_map: fine('digHistory', HISTORY_AT.map, { block: [0, 0], layer: 'wall' }),
   // The Old Geography Room. The globe is walked into, like the time machine, so the map says what it blocks.
-  geo_globe: fine('digGeography', GEOGRAPHY_AT.globe, { block: [0, 0], sort: -62 }),
+  // doorway: its middle, how wide and tall it is, and where the steps begin to hide it. The History time
+  // machine's swirl turns in it, so both glow in the same colours.
+  // orbit: the paper plane's path (middle, width, height, lean), then the middle and size of the globe it
+  // passes behind.
+  geo_globe: fine('digGeography', GEOGRAPHY_AT.globe, { block: [0, 0], sort: -62, doorway: [66.5, 108, 12.4, 12.8, 119.5], orbit: [66.5, 71, 56, 13, -0.14, 66.5, 83.5, 44.5] }),
   ...Object.fromEntries(['desk_journal', 'desk_map', 'drawers', 'trunks'].map((n) => [`geo_${n}`, fine('digGeography', GEOGRAPHY_AT[n], { block: [2, 1] })])),
   geo_telescope: fine('digGeography', GEOGRAPHY_AT.telescope, { block: [2, 1] }),
   geo_hat_stand: fine('digGeography', GEOGRAPHY_AT.hat_stand, { block: [2, 1] }),
