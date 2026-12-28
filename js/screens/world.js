@@ -18,6 +18,10 @@ import { closePortal, openGeography } from '../world/maps/atrium.js';
 import { loadDigImages, museumFigures } from '../world/dig.js';
 import { QUIZ_LENGTH, quizQuestions, BONUS_COINS, BOSS_EVERY, CHECKPOINT, WRONG_COINS, bonusQuestion, checkpointOf, deepestOf, nextFloor, openBelow, pastBoss, startRun, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
 import { GEO_WORDS, PLACES } from '../content/geography.js';
+import { MISSIONS, TRIP_WORDS } from '../content/amazon.js';
+import { loadAmazonImages } from '../world/amazon.js';
+import { endTrip, plantFlag, startTrip, tripOf, tripRoom } from '../data/trip.js';
+import { tripMap } from './trip-map.js';
 import { compassFlees, compassFor, compassFound, compassQuestion, findCompass, geoHatchOpen, geographyOn, openGeoHatch } from '../data/compass.js';
 import { featherFlees, featherFor, featherFound, featherSum, findFeather, hatchOpen, openHatch } from '../data/dig-feather.js';
 import { weaponOf } from '../content/dig-weapons.js';
@@ -147,9 +151,9 @@ export async function showWorld(child, opts = {}) {
   const digOpen = !caveOff;
   // The Old Geography Room, beneath the other hatch (js/data/compass.js): the Tester's only, for now.
   const geoOpen = geographyOn(child);
-  const mayGo = (r) => !r.dig || (r.id === 'geography' ? geoOpen : digOpen);
-  // A room by its id: the school's own, or one in the era being visited.
-  const roomOf = (id) => ROOMS[id] || visitRoom(child.id, id);
+  const mayGo = (r) => !r.dig || (r.id === 'geography' || r.trip ? geoOpen : digOpen);
+  // A room by its id: the school's own, or one in the era or on the trip being visited.
+  const roomOf = (id) => ROOMS[id] || visitRoom(child.id, id) || tripRoom(child.id, id);
   const wanted = at && roomOf(at.room);
   const allowed = wanted && mayGo(wanted);
   let room = forChild(allowed ? wanted : ROOMS.atrium);
@@ -259,7 +263,7 @@ export async function showWorld(child, opts = {}) {
   // The Time Machine: hearts and coins, and a small map of the floor that fills in as it is explored.
   const digChip = el('div', { class: 'dig-chip', hidden: true });
   // The corner map of a floor. Tapping it opens the big one, with Go home and the fact notes.
-  const digMap = el('button', { class: 'dig-map', hidden: true, 'aria-label': 'Map of this floor. Tap to make it bigger.', onclick: () => showMaze() });
+  const digMap = el('button', { class: 'dig-map', hidden: true, 'aria-label': 'Map of this floor. Tap to make it bigger.', onclick: () => (room.trip ? showTripMap() : showMaze()) });
   // Coins sit beside the stars, in the Old History Room and on the floors (Scott, 27 Dec 2026).
   const purse = el('div', { class: 'dig-chip dig-purse', hidden: true });
   function showPurse() {
@@ -277,21 +281,25 @@ export async function showWorld(child, opts = {}) {
   }
   function showDig() {
     const visit = room.era ? visitOf(child.id) : null;
-    digChip.hidden = !visit;
-    digMap.hidden = !visit;
+    digChip.hidden = !visit && !room.trip;
+    digMap.hidden = !visit && !room.trip;
+    digMap.classList.toggle('is-trip', Boolean(room.trip));
     swingBtn.hidden = !visit;
     if (visit) { // the button shows the weapon in hand
       const w = weaponOf(digOf(child));
       swingBtn.firstChild.src = w.file;
       swingBtn.setAttribute('aria-label', `Swing the ${w.name.toLowerCase()}`);
     }
-    if (visit) startDigClock(canvas, child, visit.era, digTime); else stopDigClock();
+    if (visit) startDigClock(canvas, child, visit.era, digTime);
+    else if (room.trip) startDigClock(canvas, child, room.trip.place, digTime, 'game_trip');
+    else stopDigClock();
     if (room.dig) sendDig(child); // the coins so far
     const fight = Boolean(visit) && room.kind === 'boss';
     bossBar.hidden = !fight;
     // The school map is for the main school only: not beneath it (Scott, 28 Dec 2026). The floors have their own.
     mapBtn.style.display = room.dig ? 'none' : '';
     showPurse();
+    if (room.trip) showTrip();
     if (!visit) return;
     if (fight) {
       digMap.hidden = true;
@@ -470,8 +478,129 @@ export async function showWorld(child, opts = {}) {
   }
   // The Old Geography Room's globe, journal and shop. The trips are still to be built.
   function useGeography(what) {
+    if (what === 'globe') { openGlobe(); return; }
     playPop();
     popup(...GEO_WORDS[what], what === 'shop' ? null : el('ol', { class: 'geo-places' }, ...PLACES.map((p) => el('li', {}, p.name))));
+  }
+
+  // ---------- Trips with the globe (js/data/trip.js, project doc app/geography-trips.md) ----------
+  function openGlobe() {
+    playTwinkle();
+    let close = () => {};
+    const go = () => {
+      close();
+      const back = () => again({ room: 'geography', entry: ROOMS.geography.entries.trip });
+      guardPlay(child, () => {
+        if (!canvas.isConnected) { back(); return; }
+        playRumble();
+        enter(startTrip(child), room.id);
+      }, { onBack: back });
+    };
+    const list = el('ol', { class: 'era-list' }, ...PLACES.map((p) => el('li', { class: `era${p.open ? '' : ' is-locked'}` },
+      el('span', { class: 'era-words' }, el('b', {}, p.name)),
+      p.open ? el('span', { class: 'era-go' }, el('button', { class: 'btn btn-small', 'aria-label': `Go to ${p.name}`, onclick: go }, 'Go')) : el('span', { class: 'era-state' }, 'Coming soon'))));
+    close = popup(...GEO_WORDS.globe, list);
+    const done = list.closest('.dialog').querySelector('.row .btn');
+    done.textContent = 'Close';
+    done.classList.add('btn-ghost');
+  }
+  // The supplies and the corner map, and what to do on arriving.
+  let tripDot = null;
+  function showTrip() {
+    const { trip } = room;
+    showSupplies();
+    tripDot = tripMap(trip, trip.at || { x: room.start.x + 0.5, y: room.start.y + 0.5 });
+    digMap.setAttribute('aria-label', 'Map of the jungle. Tap to make it bigger.');
+    digMap.replaceChildren(tripDot.box);
+    if (trip.told) return;
+    trip.told = true;
+    const m = MISSIONS[trip.mission];
+    setTimeout(() => {
+      if (!canvas.isConnected || !room.trip) return;
+      playTwinkle();
+      const close = popup(m.name, `${m.start} ${TRIP_WORDS.where(trip.square)}`, el('p', {}, TRIP_WORDS.how), el('p', { class: 'dig-small' }, TRIP_WORDS.dangers));
+      if (close) lastDialog().querySelector('.row .btn').textContent = TRIP_WORDS.go;
+    }, 700);
+  }
+  const lastDialog = () => [...document.querySelectorAll('.overlay .dialog')].pop();
+  function showSupplies() {
+    const { supplies, most } = room.trip;
+    digChip.innerHTML = `<span class="trip-supplies" role="img" aria-label="${supplies} of ${most} supplies">${Array.from({ length: most }, (_, i) => `<i class="${i < supplies ? 'on' : ''}"></i>`).join('')}</span>`;
+  }
+  function showTripMap() {
+    const { trip } = room;
+    if (!trip || busy || !current) return;
+    playPage();
+    const at = current.position();
+    const map = tripMap(trip, { x: at.px / 16, y: at.py / 16 }, true);
+    popup(MISSIONS[trip.mission].name, trip.done ? TRIP_WORDS.done[0] : TRIP_WORDS.where(trip.square), map.box);
+    withHome('Close');
+  }
+  // Adds a Go home button to the pop-up just opened. stay: the words on the button that closes it.
+  function withHome(stay) {
+    const row = lastDialog().querySelector('.row');
+    const shut = row.querySelector('.btn');
+    shut.textContent = stay;
+    row.prepend(el('button', { class: 'btn btn-ghost', onclick: () => { shut.click(); goHomeFromTrip(); } }, TRIP_WORDS.home));
+  }
+  function goHomeFromTrip() {
+    if (!room.trip || busy) return;
+    playSplash();
+    enter('geography', 'trip');
+    endTrip();
+  }
+  function useTrek(what) {
+    if (what === 'canoe') { playPop(); popup(...TRIP_WORDS.canoe); withHome(TRIP_WORDS.stay); return; }
+    if (!room.trip.done) foundMission(); else popup(...TRIP_WORDS.done);
+  }
+  function foundMission() {
+    const { trip } = room;
+    if (trip.done || document.querySelector('.overlay')) return;
+    playTada();
+    let planted = false;
+    const flag = () => {
+      if (planted || !canvas.isConnected || room.trip !== trip || !current) return;
+      planted = true;
+      plantFlag();
+      restartHere();
+      playFanfare();
+      if (current) current.burst({ x: trip.land.goal.x - 1, y: trip.land.goal.y - 1, w: 4 });
+      setTimeout(() => { if (canvas.isConnected && room.trip === trip && !document.querySelector('.overlay')) { popup(...TRIP_WORDS.done); withHome(TRIP_WORDS.stay); } }, 1800);
+    };
+    popup(...MISSIONS[trip.mission].found);
+    const button = lastDialog().querySelector('.row .btn');
+    button.textContent = TRIP_WORDS.flag;
+    button.addEventListener('click', flag);
+  }
+  // What the jungle tells us (js/world/trek-play.js), with its sounds.
+  const trekPlay = () => ({
+    trip: room.trip,
+    paused: () => busy || Boolean(document.querySelector('.overlay, .wm-overlay, .school-map')),
+    on(what, data) {
+      const { trip } = room;
+      if (!trip) return;
+      if (what === 'moved') { trip.at = data; if (tripDot) tripDot.move(data); return; }
+      if (what === 'found') { foundMission(); return; }
+      if (what === 'out') { setTimeout(outOfSupplies, 1200); return; }
+      if (what === 'wait') { playBlips(2); trekToast('ants-wait', 'Marching ants! Wait for a gap, then tap again.'); return; }
+      if (what === 'rainStarts') { playSplash(); return; }
+      const sound = { mud: playGloop, ants: playClack, rain: playSplash, rainSoon: playRumble, dry: playTwinkle, supply: playTwinkle, full: playPop }[what];
+      if (sound) sound();
+      trekToast(what, TRIP_WORDS[what]);
+      if (['mud', 'ants', 'rain', 'supply'].includes(what)) showSupplies();
+      if (['mud', 'ants', 'rain'].includes(what)) { digChip.classList.remove('is-hurt'); void digChip.offsetWidth; digChip.classList.add('is-hurt'); }
+    },
+  });
+  // One message at a time.
+  function trekToast(what, text) {
+    document.querySelectorAll('.dorm-toast').forEach((t) => t.remove());
+    toastStar(text, { ms: what === 'rainSoon' ? 5000 : 3200, wraps: true });
+  }
+  function outOfSupplies() {
+    if (!canvas.isConnected || !room.trip) return;
+    document.querySelectorAll('.overlay').forEach((o) => { const b = o.querySelector('.row .btn:last-child'); if (b) b.click(); });
+    goHomeFromTrip();
+    setTimeout(() => { if (canvas.isConnected) popup(...TRIP_WORDS.out); }, 900);
   }
 
   async function bossWon(won) {
@@ -554,9 +683,9 @@ export async function showWorld(child, opts = {}) {
   // when quiet hours begin (once any question has been answered).
   function digTime(status) {
     if (!status.quiet && !status.timeUp) { if (canvas.isConnected) warnIfLow(child, status); return; }
-    if (!canvas.isConnected || !room.era || busy || document.querySelector('.overlay')) return;
+    if (!canvas.isConnected || (!room.era && !room.trip) || busy || document.querySelector('.overlay')) return;
     stopDigClock(canvas);
-    const back = () => again({ room: 'history', entry: ROOMS.history.entries.era });
+    const back = room.trip ? () => again({ room: 'geography', entry: ROOMS.geography.entries.trip }) : () => again({ room: 'history', entry: ROOMS.history.entries.era });
     stopHere();
     sendDig(child);
     if (status.quiet) showRest(child, { onBack: back, until: status.until });
@@ -725,6 +854,7 @@ export async function showWorld(child, opts = {}) {
     }
     if (spot.compass) return pickUpCompass();
     if (spot.geo) return useGeography(spot.geo);
+    if (spot.trek) return useTrek(spot.trek);
     if (spot.feather) return pickUpFeather();
     if (spot.portal && digOpen) { playRumble(); enter('history', room.id); return; }
     if (spot.cake) { playPop(); playTada(); if (current) current.burst(spot); return showCard(spot, 'Party cake', 'jar.cake', CAKE[Math.floor(Math.random() * CAKE.length)], true); }
@@ -976,6 +1106,19 @@ export async function showWorld(child, opts = {}) {
       });
       return;
     }
+    if (next.trip && !images.amazon) { // and the jungle's, the first time there
+      busy = true;
+      loadAmazonImages().then((jungle) => {
+        busy = false;
+        if (!canvas.isConnected) return;
+        images = { ...images, ...jungle };
+        enter(id, from);
+      }).catch(() => {
+        busy = false;
+        if (canvas.isConnected) popup('Not just now', 'Could not open the way to the jungle. Check the internet connection and try again.');
+      });
+      return;
+    }
     // Look again at the trophies each time the trophy room is entered.
     if (id === 'trophy') trophyLoad = null;
     busy = true;
@@ -999,7 +1142,7 @@ export async function showWorld(child, opts = {}) {
     setNear(null);
     showDig();
     current = createWorld(canvas, images, dress(room), {
-      play: digPlay(), // the action in the Time Machine's rooms
+      play: room.trip ? trekPlay() : digPlay(), // the action in the Time Machine's rooms, or on a trip
       sitting: () => characterSitting(characterOf(child)), // for the benches by the pond
       entry,
       // Quiet hours show as dusk in rooms that follow the clock.
@@ -1607,6 +1750,7 @@ export async function showWorld(child, opts = {}) {
     // The child's theme colour on the small details (Original leaves them as drawn).
     images = tintImages(images, accentOf(child));
     if (room.dig) images = { ...images, ...await loadDigImages() };
+    if (room.trip) images = { ...images, ...await loadAmazonImages() };
     if (!canvas.isConnected) return;
     start((at && (allowed || !wanted) && at.entry) || room.start);
     hintTreasure();

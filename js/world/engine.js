@@ -6,6 +6,7 @@ import { paintGround } from './ground.js';
 import { dayState, worldHour } from './daylight.js';
 import { blend } from '../statusbar.js';
 import { createDigPlay } from './dig-play.js';
+import { createTrekPlay } from './trek-play.js';
 import { TILE, FLOORS, WALLS, PROPS, WALKER, fineSprite } from './sprites.js';
 import { LETTERS, LETTER_WALL } from './drawn.js';
 
@@ -14,7 +15,7 @@ const STEP_FRAME_MS = 100; // walking animation speed
 const IDLE_FRAME_MS = 220;
 const BORDER_LIGHT = '#ece9f3';
 const BORDER_DARK = '#4a4458';
-const OUTSIDE = '#26232f';
+const INDOORS_OUTSIDE = '#26232f';
 const BEAM = 'rgba(255, 246, 214, '; // sunlight colour; the see-through amount is added per stop
 
 // Tiles across and down the view should show at least this many.
@@ -69,6 +70,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
   const W = room.grid[0].length;
   const H = room.grid.length;
   const ctx = canvas.getContext('2d');
+  const OUTSIDE = room.outside || INDOORS_OUTSIDE; // the colour round the edge of the room
 
   // Which tiles can be walked on.
   const solid = room.grid.map((row) => [...row].map((c) => !isFloor(c)));
@@ -134,6 +136,8 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     g.imageSmoothingEnabled = false;
     g.fillStyle = OUTSIDE;
     if (!picture) g.fillRect(0, 0, W * TILE, H * TILE);
+    // Outdoors, the whole ground is painted by the map itself (js/world/amazon.js).
+    if (room.ground) { g.drawImage(room.ground, 0, 0); paintGround(g, room, placed.filter((p) => !p.gone), () => true); return; }
     const wall = WALLS[room.wall];
     // A room can lay a different floor in parts of it (room.floorAreas: x, y, w, h, floor),
     // for example paving in the Science room greenhouse.
@@ -500,9 +504,13 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
 
   // ---------- The Time Machine ----------
   // Breaking things and enemies (dig-play.js), in the rooms that are given play.
-  const dig = play && !tour ? createDigPlay({
-    ctx, W, H, walker, walkable, fits, findPath, placed, room, calm, play, weaponImage: play && images[`weapon_${play.weapon.id}`], lidImage: play && images.gear_lid,
+  // Outdoors on a trip (room.trip) it is mud, ants and rain instead (trek-play.js).
+  const dig = play && !tour ? (room.trip ? createTrekPlay : createDigPlay)({
+    ctx, W, H, walker, walkable, fits, findPath, placed, room, calm, play, weaponImage: play && play.weapon && images[`weapon_${play.weapon.id}`], lidImage: play && images.gear_lid,
     picture: (name) => { const d = PROPS[name]; return { image: fineSprite(images, d, pixel), w: d.w, h: d.h }; },
+    view: () => ({ x: cam.x, y: cam.y, w: viewW, h: viewH }),
+    // Stop here: a walk begun with a tap, and whatever was to be opened at the end of it.
+    halt() { walker.path = []; useTap = null; doorTap = null; touch = null; slide = null; },
     // Something was broken: its floor can be walked on, and its shadow goes.
     clearTiles(list) { for (const [x, y] of list) solid[y][x] = false; drawBackground(background.getContext('2d')); },
   }) : null;
@@ -693,7 +701,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
           const n = { x: cur.x + dx, y: cur.y + dy };
           if (!walkable(n.x, n.y)) continue;
           if (dx && dy && (!walkable(cur.x + dx, cur.y) || !walkable(cur.x, cur.y + dy))) continue;
-          const g = cur.g + (dx && dy ? 1.41 : 1);
+          const g = cur.g + (dx && dy ? 1.41 : 1) + (room.rough && room.rough.has(`${n.x},${n.y}`) ? 10 : 0); // rough: go round if there is a way
           const nk = key(n);
           if (g >= (best.get(nk) ?? Infinity)) continue;
           best.set(nk, g);
@@ -742,8 +750,9 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
         glint((tw.x + a * tw.w) * TILE, (tw.y + b * tw.h) * TILE);
       }
     }
+    walker.steered = Boolean(touch && touch.follow);
     if (dig) dig.update(dt);
-    let move = SPEED * dt;
+    let move = SPEED * dt * (dig && dig.speed ? dig.speed() : 1);
     follow(dt);
     const pushed = slide ? push(move) : false;
     walker.moving = walker.path.length > 0 || pushed;
@@ -800,11 +809,14 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     }
 
     life.drawWater(ctx, now);
+    if (dig && dig.drawUnder) dig.drawUnder(now);
     drawPuffs();
 
     // Things further down the screen are drawn last, so they sit in front.
     // The portal lies flat in the floor, so anyone on it is drawn in front (its raised lid is portal_lid).
-    const items = standing.filter((p) => !p.gone).map((p) => ({ y: ['portal', 'portal_closed', 'geography_closed'].includes(p.name) ? p.py : p.sortY, draw: () => {
+    // Outdoors there are hundreds of plants: only those on the screen are drawn.
+    const inView = (p) => !room.wide || (p.px < cam.x + viewW && p.px + p.def.w > cam.x && p.py < cam.y + viewH && p.py + p.def.h > cam.y);
+    const items = standing.filter((p) => !p.gone && inView(p)).map((p) => ({ y: ['portal', 'portal_closed', 'geography_closed'].includes(p.name) ? p.py : p.sortY, draw: () => {
       if (p.name === 'portal') return drawPortal(p, now);
       if (p.def.swirl) return drawTimeMachine(p, now);
       if (p.name.startsWith('house_jar_')) return drawJar(p, now);
@@ -813,8 +825,15 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       // ms milliseconds, faster while an experiment on it is playing.
       const d = p.frames ? PROPS[p.frames[Math.floor(now / (busyFx(p) ? 70 : p.ms || 150)) % p.frames.length]] : p.def;
       if (d.sw) {
+        // fade: a tree turns see-through while the child is behind it.
+        if (d.fade) {
+          const behind = walker.x > p.px - 2 && walker.x < p.px + d.w + 2 && walker.y + 6 > p.py + 6 && walker.y + 8 < p.sortY;
+          p.seeThrough = clamp((p.seeThrough || 0) + (behind ? 0.08 : -0.08), 0, 1);
+          ctx.globalAlpha = 1 - 0.6 * p.seeThrough;
+        }
         // A picture finer than the room's art, drawn whole (see fineSprite). shake: just hit.
         ctx.drawImage(fineSprite(images, d, pixel), p.px + (p.shake > 0 && !calm ? Math.round(Math.sin(p.shake * 60) * 1.5) : 0), p.py, d.w, d.h);
+        ctx.globalAlpha = 1;
       } else if (d.sway) {
         // Plants: the leafy top leans a pixel now and then while the pot stays still.
         const cut = Math.round(d.h * d.sway);

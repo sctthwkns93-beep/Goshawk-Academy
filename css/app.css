@@ -1544,6 +1544,16 @@ button.star-chip { cursor: pointer; }
 }
 
 /* The ten places, in the globe's and the journal's pop-ups. */
+/* A trip with the globe: supplies at the top, and its map (js/screens/trip-map.js). */
+.trip-supplies { display: flex; gap: 4px; }
+.trip-supplies i { width: min(33px, 7.4vw); aspect-ratio: 20 / 14; background: url('../img/world/amazon/supply.png') center / contain no-repeat; filter: grayscale(1) brightness(0.55); opacity: 0.4; }
+.trip-supplies i.on { filter: none; opacity: 1; }
+.trip-map svg { display: block; width: min(168px, 34vw); height: auto; border-radius: 8px; }
+.dig-map.is-trip svg { max-width: none; max-height: none; }
+/* On a phone the coins and stars sit on a second line, so the map goes below them. */
+@media (max-width: 520px) { .dig-map.is-trip { top: calc(env(safe-area-inset-top) + 122px); } }
+.trip-map-big { padding: 8px; margin: 8px 0 12px; border-radius: 14px; background: #3a324c; }
+.trip-map-big svg { display: block; width: 100%; height: auto; max-height: 52vh; }
 .geo-places { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 4px 28px; margin: 10px 0; padding-left: 1.8em; text-align: left; }
 
 /* Fact notes, relic chests and prizes (js/screens/dig-chest.js). */

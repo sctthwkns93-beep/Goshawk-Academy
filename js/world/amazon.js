@@ -1,0 +1,158 @@
+// The Amazon trip's pictures (Scott's Gemini drawings, baked by tools/bake-amazon.py) and its ground,
+// which is painted here in code. Loaded only when a child goes there (loadAmazonImages).
+// Project doc: app/geography-trips.md. The map itself is made in js/world/maps/amazon.js.
+import { AMAZON_AT } from './amazon-atlas.js';
+
+const FINE = 3; // picture pixels to one game pixel
+const piece = (name, more) => { const [sx, sy, sw, sh] = AMAZON_AT[name]; return { sheet: 'amazon', sx, sy, sw, sh, w: sw / FINE, h: sh / FINE, block: [0, 0], ...more }; };
+
+// fade: tall enough to hide the child, so it turns see-through while they are behind it.
+// What each thing blocks is worked out by the map (room.blocked), not here.
+export const AMAZON_PROPS = {
+  amz_tree_a: piece('tree_a', { fade: true, shadow: 44 }),
+  amz_tree_b: piece('tree_b', { fade: true, shadow: 40 }),
+  amz_palm: piece('palm', { fade: true, shadow: 18 }),
+  amz_kapok: piece('kapok', { fade: true, shadow: 96 }),
+  amz_waterfall: piece('waterfall', { fade: true }),
+  amz_bush: piece('bush', { shadow: 28 }),
+  amz_fern: piece('fern', { shadow: 26 }),
+  amz_log: piece('log', { shadow: 36 }),
+  amz_boulder: piece('boulder', { shadow: 30 }),
+  amz_flowers: piece('flowers', { shadow: 22 }),
+  amz_stump: piece('stump', { shadow: 26 }),
+  amz_reeds: piece('reeds'),
+  amz_ant_mound: piece('ant_mound'),
+  amz_tent: piece('tent', { shadow: 54 }),
+  amz_lost_camera: piece('lost_camera', { shadow: 28 }),
+  amz_flag: piece('flag'),
+  amz_supply: piece('supply', { shadow: 18 }),
+  amz_lilies: piece('lilies', { layer: 'floor' }),
+  amz_giant_lily: piece('giant_lily', { layer: 'floor' }),
+  amz_canoe: piece('canoe', { layer: 'floor' }),
+};
+
+let loading = null;
+export function loadAmazonImages() {
+  if (!loading) {
+    loading = new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve({ amazon: img });
+      img.onerror = () => reject(new Error('Could not load the jungle pictures'));
+      img.src = 'img/world/amazon/jungle.png';
+    });
+    loading.catch(() => { loading = null; }); // try again next time
+  }
+  return loading;
+}
+
+// ---------- The ground ----------
+const TILE = 16;
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const C = Object.fromEntries(Object.entries({
+  grass: '#86ab58', grass2: '#7da151', grass3: '#93b765', path: '#b9925f', path2: '#ae8755', path3: '#c6a06d', edge: '#8f7a48',
+  thick: '#2c5636', thick2: '#274d31', rim: '#1d3d29', bank: '#cbb27a', shallow: '#5fb0a6', water: '#3c8f92', water2: '#378689',
+  mud: '#6a4a33', mud2: '#5c3f2c', mudShine: '#8d6a4c', mudRim: '#7d5b3c',
+}).map(([k, v]) => [k, rgb(v)]));
+
+// A repeatable number from 0 to 1 for a place, so each jungle always looks the same when it is redrawn.
+function hash(x, y, k) {
+  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(k, 1442695041)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+function wobble(x, y, size, k) { // smooth bumps, -0.5 to 0.5
+  const gx = x / size; const gy = y / size;
+  const ix = Math.floor(gx); const iy = Math.floor(gy);
+  const fx = gx - ix; const fy = gy - iy;
+  const a = hash(ix, iy, k) * (1 - fx) + hash(ix + 1, iy, k) * fx;
+  const b = hash(ix, iy + 1, k) * (1 - fx) + hash(ix + 1, iy + 1, k) * fx;
+  return a * (1 - fy) + b * fy - 0.5;
+}
+
+// Paints the whole jungle floor once. The land comes from the map maker.
+// kind[y][x]: 't' thick jungle, 'g' open ground, 'p' trail, 'w' water, 'b' bridge.
+export function paintJungle({ W, H, kind, muds, bridges, seed }) {
+  const c = document.createElement('canvas');
+  c.width = W * TILE;
+  c.height = H * TILE;
+  const g = c.getContext('2d');
+  const img = g.createImageData(c.width, c.height);
+  const at = (x, y) => kind[Math.max(0, Math.min(H - 1, y))][Math.max(0, Math.min(W - 1, x))];
+  // 1 where a tile is of a kind, blended between the middles of tiles, so every edge is a soft curve.
+  const masks = { water: (x, y) => 'wb'.includes(at(x, y)), thick: (x, y) => at(x, y) === 't', path: (x, y) => at(x, y) === 'p' };
+  const field = {};
+  for (const [name, is] of Object.entries(masks)) {
+    field[name] = new Float32Array((W + 2) * (H + 2));
+    for (let y = -1; y <= H; y++) for (let x = -1; x <= W; x++) field[name][(y + 1) * (W + 2) + x + 1] = is(x, y) ? 1 : 0;
+  }
+  for (let y = 0; y < c.height; y++) {
+    const ty = (y - 7.5) / TILE; const iy = Math.floor(ty); const fy = ty - iy;
+    for (let x = 0; x < c.width; x++) {
+      const tx = (x - 7.5) / TILE; const ix = Math.floor(tx); const fx = tx - ix;
+      const o = (iy + 1) * (W + 2) + ix + 1;
+      const read = (f) => (f[o] * (1 - fx) + f[o + 1] * fx) * (1 - fy) + (f[o + W + 2] * (1 - fx) + f[o + W + 3] * fx) * fy;
+      const bump = wobble(x, y, 7, seed) * 0.3 + wobble(x, y, 3, seed + 1) * 0.12;
+      const speck = hash(x >> 1, y >> 1, seed + 2);
+      const patch = wobble(x, y, 22, seed + 3);
+      const water = read(field.water) + bump;
+      const thick = read(field.thick) + bump;
+      let mudHere = 0;
+      for (const m of muds) { const dx = (tx - m.x) / m.rx; const dy = (ty - m.y) / m.ry; if (dx < 2 && dx > -2 && dy < 2 && dy > -2) mudHere = Math.max(mudHere, 1 - Math.hypot(dx, dy) * 0.5 + bump * 0.5); }
+      const path = read(field.path) + bump;
+      let col;
+      if (water > 0.5) col = water < 0.6 ? C.bank : water < 0.72 ? C.shallow : patch > 0.08 ? C.water2 : C.water;
+      else if (thick > 0.5) col = thick < 0.6 ? C.rim : patch > 0 ? C.thick2 : C.thick;
+      else if (mudHere > 0.45) col = mudHere < 0.52 ? C.mudRim : speck > 0.93 ? C.mudShine : patch > 0.05 ? C.mud2 : C.mud;
+      else if (path > 0.45) col = path < 0.53 ? C.edge : speck > 0.94 ? C.path3 : speck < 0.07 || patch > 0.16 ? C.path2 : C.path;
+      else col = speck > 0.95 ? C.grass3 : patch > 0.06 ? C.grass2 : C.grass;
+      const i = (y * c.width + x) * 4;
+      img.data[i] = col[0]; img.data[i + 1] = col[1]; img.data[i + 2] = col[2]; img.data[i + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const box = (colour, x, y, w, h) => { g.fillStyle = colour; g.fillRect(x, y, w, h); };
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const k = kind[y][x];
+      if (muds.some((m) => Math.hypot((x - m.x) / m.rx, (y - m.y) / m.ry) < 1.6)) continue;
+      const X = x * TILE; const Y = y * TILE;
+      for (let n = 0; n < (k === 't' ? 5 : 2); n++) {
+        const px = X + Math.floor(hash(x, y, seed + 10 + n) * 13);
+        const py = Y + Math.floor(hash(x, y, seed + 20 + n) * 13);
+        const r = hash(x, y, seed + 30 + n);
+        if (k === 't') { // dark leaves
+          const tone = ['#356642', '#3f754a', '#224630'][Math.floor(r * 3)];
+          box(tone, px, py, 4, 2); box(tone, px + 1, py - 1, 2, 4); box('#1d3d29', px, py + 3, 4, 1);
+        } else if (k === 'g') { // tufts of grass, now and then a small flower
+          box('#5f8a40', px, py, 1, 3); box('#5f8a40', px + 2, py + 1, 1, 2); box('#a5c877', px + 1, py - 1, 1, 3);
+          if (r > 0.93) { box('#fff6d8', px + 4, py, 2, 2); box('#f2b632', px + 4, py + 1, 1, 1); }
+        } else if (k === 'p' && r > 0.45) { // fallen leaves and pebbles
+          if (r > 0.72) { box('#7d9a4a', px, py, 3, 1); box('#94632f', px + 1, py + 1, 2, 1); } else { box('#8f6d43', px, py + 1, 3, 1); box('#d8b987', px, py, 2, 1); }
+        }
+      }
+    }
+  }
+  for (const b of bridges) paintBridge(box, b);
+  return c;
+}
+
+// A rope bridge: planks across the stream, with a rope down each side. b: { x, y, w, h, up }, in tiles;
+// up: the child walks up and down it, not side to side.
+function paintBridge(box, { x, y, w, h, up }) {
+  const X = x * TILE; const Y = y * TILE; const wide = w * TILE; const tall = h * TILE;
+  const long = up ? tall : wide; const deep = up ? wide : tall;
+  // a: along the bridge, d: across it.
+  const put = (colour, a, d, la, ld) => (up ? box(colour, X + d, Y + a, ld, la) : box(colour, X + a, Y + d, la, ld));
+  put('rgba(20, 40, 50, 0.35)', 0, deep - 1, long, 4);
+  for (let a = -4; a < long + 4; a += 5) {
+    put('#3a2618', a, 2, 5, deep - 4);
+    put((a / 5) % 2 ? '#a87545' : '#b98350', a, 3, 4, deep - 6);
+    put('#cf9c66', a, 3, 1, deep - 6);
+  }
+  for (const d of [1, deep - 3]) {
+    put('#3a2618', -5, d - 1, long + 10, 4);
+    put('#d9bf8c', -5, d, long + 10, 2);
+    for (let a = -3; a < long + 4; a += 8) put('#8f6d43', a, d, 2, 2);
+  }
+  for (const a of [-7, long + 3]) for (const d of [-1, deep - 5]) { put('#3a2618', a, d, 5, 6); put('#8a5a34', a + 1, d + 1, 3, 4); }
+}

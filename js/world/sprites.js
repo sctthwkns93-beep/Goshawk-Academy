@@ -11,6 +11,7 @@ import * as ATLAS from './atlas.js';
 import { DRAWN } from './drawn.js';
 import { NPC_SHEET } from './npc-art.js';
 import { DIG_PROPS, DIG_FLOORS, DIG_WALLS } from './dig.js';
+import { AMAZON_PROPS } from './amazon.js';
 
 export const TILE = 16;
 
@@ -421,6 +422,7 @@ export const PROPS = {
   ...Object.fromEntries(['red', 'blue', 'yellow', 'pink'].map((c, n) => [`planter_${c}`, { sheet: 'planters', sx: n * 256, sy: 0, sw: 256, sh: 164, w: 64, h: 41, block: [4, 2] }])),
   // The Time Machine beneath the school (js/world/dig.js).
   ...DIG_PROPS,
+  ...AMAZON_PROPS,
   // Drawn in code (see CUSTOM below), not from the pack.
   cone: { sheet: 'custom', sx: 0, sy: 0, w: 12, h: 14, block: [1, 1] },
 };

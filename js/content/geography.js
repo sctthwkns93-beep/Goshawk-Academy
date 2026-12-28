@@ -1,9 +1,10 @@
 // The Old Geography Room's words and lists (project doc app/geography-design.md).
 
 // The ten places the globe will go to (Scott, 28 Dec 2026), each with its own box in the journal.
+// The Amazon is first (Scott). open: it has been built.
 export const PLACES = [
+  { id: 'amazon', name: 'The Amazon rainforest', open: true },
   { id: 'british_isles', name: 'The British Isles' },
-  { id: 'amazon', name: 'The Amazon rainforest' },
   { id: 'sahara', name: 'The Sahara desert' },
   { id: 'arctic', name: 'The Arctic' },
   { id: 'coral_reef', name: 'The coral reef' },
@@ -21,8 +22,8 @@ export const GEO_WORDS = {
   fled: ['The compass has vanished!', 'It has a new hiding place in the school. Can you find it again?'],
   found: ['You found the golden compass!', 'It is the key to the other hatch in the hall. Take it there to open the lid.'],
   hatch: ['The hatch swings open!', 'The golden compass fits the keyhole perfectly. The hatch will seal itself again at midnight.'],
-  globe: ['The globe', 'It will take you to places all over the world. The first trip is coming soon!'],
-  journal: ['The journal', 'A photo from each place you explore will go on show here. The first trip is coming soon!'],
+  globe: ['The globe', 'Where in the world would you like to explore? Every trip is different.'],
+  journal: ['The journal', 'A photo from each place you explore will go on show here. Cameras are coming soon!'],
   shop: ['The explorer\'s shop', 'The shelves are still being stocked. Come back soon!'],
 };
 

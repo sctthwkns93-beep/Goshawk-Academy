@@ -1,5 +1,5 @@
-// Time spent in an era of the Time Machine, saved like any other game (activity 'game_dig', subject
-// 'plaza'), so it counts towards the daily time limit. A long visit is saved every few minutes, so
+// Time spent in an era of the Time Machine or on a trip with the globe, saved like any other game
+// (activity 'game_dig' or 'game_trip', subject 'plaza'), so it counts towards the daily time limit. A long visit is saved every few minutes, so
 // little is lost if the app is closed.
 import { saveOrKeep } from './outbox.js';
 import { newId } from './ids.js';
@@ -14,10 +14,10 @@ let run = null; // { owner, child, era, from, onStatus, ticker, status }
 
 // owner: the screen it belongs to, so an old screen closing never stops a new one's clock.
 // onStatus(status): told every few seconds how much time is left (see playStatus in usage.js).
-export function startDigClock(owner, child, era, onStatus) {
+export function startDigClock(owner, child, era, onStatus, activity = 'game_dig') {
   if (run && run.owner === owner && run.era === era) return;
   stopDigClock();
-  const mine = { owner, child, era, from: new Date(), onStatus };
+  const mine = { owner, child, era, activity, from: new Date(), onStatus };
   run = mine;
   mine.ticker = setInterval(() => check(mine), CHECK_EVERY);
   check(mine);
@@ -46,11 +46,11 @@ export function stopDigClock(owner = null) {
   save(mine, true);
 }
 
-function save({ child, era, from }, finished) {
+function save({ child, era, activity, from }, finished) {
   const to = new Date();
   if (activeSeconds(from, to) < 5) return; // only popped in
   saveOrKeep({
-    stars: { id: newId(), amount: 0 }, sessionId: newId(), childId: child.id, subject: 'plaza', activity: 'game_dig',
+    stars: { id: newId(), amount: 0 }, sessionId: newId(), childId: child.id, subject: 'plaza', activity,
     topicId: null, mode: 'game', finished, startedAt: from.toISOString(), endedAt: to.toISOString(),
     durationSeconds: Math.round((to - from) / 1000), day: localDay(from), results: [], levels: {}, details: { era, stars: 0 },
   }).catch(() => { /* kept on the device and sent later */ });
