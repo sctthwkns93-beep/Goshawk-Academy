@@ -1563,7 +1563,17 @@ button.star-chip { cursor: pointer; }
 .dig-boss-box { display: grid; justify-items: center; align-content: start; gap: 2px; text-align: center; font-size: 0.85rem; line-height: 1.2; }
 .dig-boss-pic { display: grid; place-items: center; width: 84px; height: 72px; margin-bottom: 2px; box-sizing: border-box; border-radius: 10px; border: 3px solid #8a5a34; background: #3d2a2c; color: #a98f7d; font-size: 1.7rem; }
 .dig-boss-pic canvas { max-width: 74px; object-fit: contain; }
-.is-won .dig-boss-pic { border-color: #d9a534; background: radial-gradient(circle at 50% 35%, #fff3cc, #e8c67e); }
+button.dig-boss-box { width: 100%; padding: 4px 0; border: 0; border-radius: 12px; background: none; color: inherit; font-family: inherit; cursor: pointer; }
+.is-won .dig-boss-pic { position: relative; background: radial-gradient(circle at 50% 35%, #fff3cc, #e8c67e); }
+.is-gold .dig-boss-pic { border-color: #f2b632; box-shadow: 0 0 0 3px #ffe9a6, 0 0 12px 3px rgba(242, 182, 50, 0.7); }
+.dig-boss-pic svg { position: absolute; right: -9px; top: -9px; width: 26px; height: 26px; color: #d98a00; fill: #ffd23f; }
+.dig-quiz-tag { margin-top: 2px; padding: 4px 6px; white-space: nowrap; border-radius: 999px; background: #2f3f9e; color: #fff; font-weight: 700; font-size: 0.78rem; }
+.is-gold .dig-quiz-tag { background: #f2b632; color: #2b2230; }
+/* The era quiz (askQuiz). */
+.dig-quiz .dig-answer:disabled { opacity: 0.55; }
+.dig-quiz .dig-answer.is-right { opacity: 1; background: #1f7a4d; }
+.dig-quiz .dig-answer.is-wrong { opacity: 1; background: #b3402e; }
+.dig-quiz-said { min-height: 1.5em; margin: 4px 0; font-weight: 700; }
 .dialog:has(.dig-bosses) { max-width: 560px; }
 .dig-relics { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 12px 0; }
 .dig-relic { display: grid; justify-items: center; align-content: end; gap: 4px; width: 84px; text-align: center; font-weight: 700; }

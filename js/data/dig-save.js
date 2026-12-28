@@ -8,7 +8,8 @@ import { addStarsLocally, isTester } from './rewards.js';
 import { TESTER } from '../balance.js';
 import { WEAPONS, hasBun, ownsWeapon, weaponOf } from '../content/dig-weapons.js';
 
-export const DIG_STARS = { relic: 5, again: 1, againADay: 3, boss: 25 };
+export const DIG_STARS = { relic: 5, again: 1, againADay: 3, boss: 25, quiz: 50 };
+export const QUIZ_COINS = 50; // with the quiz's stars, for full marks the first time (Scott, 28 Dec 2026)
 export const AGAIN_COINS = 10; // in a chest once every relic of the era has been found
 
 const key = (childId) => `goshawk.dig.${childId}`;
@@ -28,6 +29,10 @@ function joinDig(saved, mine) {
   if (saved.deepest || mine.deepest) {
     out.deepest = { ...saved.deepest, ...mine.deepest };
     for (const [era, floor] of Object.entries(saved.deepest || {})) out.deepest[era] = Math.max(floor, out.deepest[era] || 0);
+  }
+  if (saved.quiz || mine.quiz) {
+    out.quiz = { ...saved.quiz, ...mine.quiz };
+    for (const [era, best] of Object.entries(saved.quiz || {})) out.quiz[era] = Math.max(best, out.quiz[era] || 0);
   }
   for (const day of ['feather', 'hatch']) { const d = later(saved[day], mine[day]); if (d) out[day] = d; }
   return out;
@@ -107,8 +112,8 @@ export async function keepRelic(child, id) {
 }
 export async function settleRelics(child) {
   for (const id of digOf(child).owed || []) {
-    const boss = id.endsWith('.boss');
-    try { await pay(child.id, boss ? `dig:boss:${id}` : `dig:relic:${id}`, boss ? DIG_STARS.boss : DIG_STARS.relic); } catch { return; }
+    const kind = ['boss', 'quiz'].find((k) => id.endsWith(`.${k}`)) || 'relic';
+    try { await pay(child.id, `dig:${kind}:${id}`, DIG_STARS[kind]); } catch { return; }
     changeDig(child, { owed: (digOf(child).owed || []).filter((x) => x !== id) });
   }
 }
@@ -137,4 +142,18 @@ export async function beatBoss(child, era) {
   await settleRelics(child);
   await sendDig(child);
   return DIG_STARS.boss;
+}
+
+// The museum's quizzes: the best score for each era is kept, and full marks pay stars and coins the first time only.
+// Returns the stars given.
+export const quizBest = (child, era) => (digOf(child).quiz || {})[era];
+export async function keepQuiz(child, era, right, of) {
+  const dig = digOf(child);
+  const best = quizBest(child, era);
+  if (best !== undefined && best >= right) return 0;
+  const full = right === of;
+  changeDig(child, { quiz: { ...dig.quiz, [era]: right }, ...(full ? { coins: dig.coins + QUIZ_COINS, owed: [...(dig.owed || []), `${era}.quiz`] } : {}) });
+  if (full) await settleRelics(child);
+  await sendDig(child);
+  return full ? DIG_STARS.quiz : 0;
 }

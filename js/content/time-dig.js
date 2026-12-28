@@ -43,6 +43,6 @@ export const DIG_WORDS = {
   below: ['The way down is open', 'You can step on the hatch to go deeper and beat your record, or go home through the time machine. Next time you will start from floor 1.'],
   goHome: 'Go home',
   timeUp: 'The time machine has brought you home.',
-  museum: ['The museum', 'Beat a boss and its figure goes on show. There are 10 to collect!'],
+  museum: ['The museum', 'Beat a boss and its figure goes on show. Then tap the figure to take its quiz, and turn the box gold!'],
   relics: 'Relics',
 };

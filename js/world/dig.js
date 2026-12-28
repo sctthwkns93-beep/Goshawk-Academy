@@ -36,6 +36,7 @@ export const DIG_PROPS = {
   // Drawn below.
   dig_museum: { sheet: 'digDrawn', sx: 0, sy: 96, w: 80, h: 48, block: [5, 1] },
   museum_lit: { sheet: 'digDrawn', sx: 210, sy: 96, w: 12, h: 13, block: [0, 0] },
+  museum_gold: { sheet: 'digDrawn', sx: 224, sy: 96, w: 14, h: 17, block: [0, 0] },
   dig_shop: { sheet: 'digDrawn', sx: 80, sy: 96, w: 80, h: 44, block: [5, 1] },
   dig_stairs: { sheet: 'digDrawn', sx: 160, sy: 96, w: 48, h: 32, block: [0, 0], layer: 'floor' },
   dig_window: { sheet: 'digDrawn', sx: 240, sy: 96, w: 16, h: 20, block: [0, 0], layer: 'wall' },
@@ -51,12 +52,13 @@ for (const [era, { picture }] of Object.entries(BOSS_WORDS)) {
 }
 
 // The figures on show in the museum: one box for each era, in order, lit once its boss is beaten.
-// beaten(era): true or false. at: the museum's own tile.
-export function museumFigures(beaten, at) {
+// A box whose quiz has had full marks has a gold frame. beaten(era), gold(era): true or false. at: the museum's own tile.
+export function museumFigures(beaten, gold, at) {
   return ERAS.flatMap(({ id }, i) => {
     if (!BOSS_WORDS[id] || !beaten(id)) return [];
     const place = { ...at, ox: 2 + (i % 5) * 15, oy: 7 + Math.floor(i / 5) * 18 };
-    return [{ name: 'museum_lit', ...place, sort: 33 }, { name: `museum_${id}`, ...place, sort: 34 }];
+    return [{ name: 'museum_lit', ...place, sort: 33 }, { name: `museum_${id}`, ...place, sort: 34 },
+      ...(gold(id) ? [{ name: 'museum_gold', ...place, oy: place.oy - 13, sort: 19 }] : [])];
   });
 }
 
@@ -113,6 +115,7 @@ function drawSheet() {
   piece(144, 64, 48, 32, drawStone);
   piece(0, 96, 80, 48, drawMuseum);
   piece(210, 96, 12, 13, drawLit);
+  piece(224, 96, 14, 17, drawGoldFrame);
   piece(80, 96, 80, 44, drawShop);
   piece(160, 96, 48, 32, drawStairs);
   piece(240, 96, 16, 20, drawWindow);
@@ -239,6 +242,17 @@ function drawLit(box) {
   box('#f8e2a6', 2, 0, 8, 11);
   box('#fff3cc', 4, 0, 4, 9);
   box('#a9794c', 0, 11, 12, 2);
+}
+
+// A gold frame round a box (14 x 15), with its name plate, for full marks in the era's quiz.
+function drawGoldFrame(box) {
+  for (const [x, y, w, h] of [[0, 0, 14, 2], [0, 13, 14, 2], [0, 0, 2, 15], [12, 0, 2, 15]]) box('#f2b632', x, y, w, h);
+  box('#ffe9a6', 0, 0, 14, 1);
+  box('#ffe9a6', 0, 0, 1, 15);
+  box('#a86f0c', 1, 14, 13, 1);
+  box('#a86f0c', 13, 1, 1, 14);
+  for (const [x, y] of [[0, 0], [12, 0], [0, 13], [12, 13]]) box('#fffdf2', x, y, 2, 2);
+  box('#fbe08c', 4, 15, 6, 2);
 }
 
 // The shop: tools hanging on a board above a workbench.

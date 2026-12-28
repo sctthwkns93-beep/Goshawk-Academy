@@ -49,6 +49,15 @@ export function bonusQuestion(child, era, roll = Math.random) {
   return { relic, ask: pick(relic.asks, roll) };
 }
 
+// The museum's quiz on an era: ten different questions, spread over as many of its relics as there are.
+export const QUIZ_LENGTH = 10;
+export function quizQuestions(era, roll = Math.random) {
+  const piles = shuffled(LEVELS[era].relics, roll).map((relic) => shuffled(relic.asks, roll).map((ask) => ({ relic, ask })));
+  const deep = Math.max(...piles.map((p) => p.length));
+  const inTurn = Array.from({ length: deep }, (_, n) => piles.map((p) => p[n]).filter(Boolean)).flat();
+  return shuffled(inTurn.slice(0, QUIZ_LENGTH), roll);
+}
+
 // (gates: a child who had opened the old maze's boss gate starts with the checkpoint.)
 // Floor 10 is one too: a child who has met the boss can go straight back to it until it is beaten (Scott,
 // 28 Dec 2026). That is worked out from the deepest floor, so it counts for anyone who met it before.

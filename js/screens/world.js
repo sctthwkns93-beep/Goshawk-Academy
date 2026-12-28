@@ -16,13 +16,13 @@ import { accentOf } from '../data/accent.js';
 import { ROOMS } from '../world/maps/rooms.js';
 import { closePortal } from '../world/maps/atrium.js';
 import { loadDigImages, museumFigures } from '../world/dig.js';
-import { BONUS_COINS, BOSS_EVERY, CHECKPOINT, WRONG_COINS, bonusQuestion, checkpointOf, deepestOf, nextFloor, openBelow, pastBoss, startRun, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
+import { QUIZ_LENGTH, quizQuestions, BONUS_COINS, BOSS_EVERY, CHECKPOINT, WRONG_COINS, bonusQuestion, checkpointOf, deepestOf, nextFloor, openBelow, pastBoss, startRun, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
 import { featherFlees, featherFor, featherFound, featherSum, findFeather, hatchOpen, openHatch } from '../data/dig-feather.js';
 import { weaponOf } from '../content/dig-weapons.js';
 import { addWayHome } from '../world/maps/dig-rooms.js';
-import { AGAIN_COINS, DIG_STARS, beatBoss, bossBeaten, changeDig, coinsOf, digOf, hasRelic, keepRelic, payAgain, sendDig, settleRelics } from '../data/dig-save.js';
+import { QUIZ_COINS, keepQuiz, quizBest, AGAIN_COINS, DIG_STARS, beatBoss, bossBeaten, changeDig, coinsOf, digOf, hasRelic, keepRelic, payAgain, sendDig, settleRelics } from '../data/dig-save.js';
 import { startDigClock, stopDigClock } from '../data/dig-clock.js';
-import { bossRow, askBonus, askSum, askChest, showBonus, digPicture, relicRow, showBossPrize, showNote, showPrize, showWrong } from './dig-chest.js';
+import { bossRow, askQuiz, showQuizEnd, askBonus, askSum, askChest, showBonus, digPicture, relicRow, showBossPrize, showNote, showPrize, showWrong } from './dig-chest.js';
 import { guardPlay, showRest, showTimesUp } from './limits.js';
 import { mazeMap } from './maze-map.js';
 import { ERAS, BOSS_WORDS, DIG_WORDS, pieceOf } from '../content/time-dig.js';
@@ -666,7 +666,7 @@ export async function showWorld(child, opts = {}) {
     if (spot.timeMachine) openTimeMachine();
     if (spot.timeHome) { playTwinkle(); enter('history', 'era'); }
     if (spot.chest) openChest();
-    if (spot.museumDig) { playPop(); popup(...DIG_WORDS.museum, bossRow(images, (id) => bossBeaten(child, id)), ...ERAS.filter((e, i) => eraOpen(e, i)).flatMap((e) => [el('h3', {}, `${DIG_WORDS.relics}: ${e.name}`), relicRow(images, relicsOf(e.id), (id) => hasRelic(child, id))])); }
+    if (spot.museumDig) openDigMuseum();
     if (spot.digShop) { playPop(); showDigShop(child, { onChange: showPurse }); }
   }
 
@@ -822,6 +822,33 @@ export async function showWorld(child, opts = {}) {
     if (spot.surface === 'book') playPage();
     setSurface(spot.surface || 'blackboard', snapshot, spot.subject || room.subject || null);
     open(child, { onBack: back, area: spot.area || null, title: spot.title || null, subject: spot.subject || room.subject || 'maths' });
+  }
+
+  // The museum in the Old History Room: the bosses beaten, each with a quiz on its era, and the relics found.
+  function openDigMuseum() {
+    playPop();
+    const close = popup(...DIG_WORDS.museum,
+      bossRow(images, { beaten: (id) => bossBeaten(child, id), best: (id) => quizBest(child, id), of: QUIZ_LENGTH, onQuiz: (era) => { close(); takeQuiz(era); } }),
+      ...ERAS.filter((e, i) => eraOpen(e, i)).flatMap((e) => [el('h3', {}, `${DIG_WORDS.relics}: ${e.name}`), relicRow(images, relicsOf(e.id), (id) => hasRelic(child, id))]));
+  }
+  // A quiz counts as play: the time limit and quiet hours are checked, and its minutes are saved with the Time Dig's.
+  function takeQuiz(era) {
+    playPop();
+    const back = () => again({ room: 'history', entry: { x: 4, y: 5, dir: 'up' } });
+    guardPlay(child, async () => {
+      if (!canvas.isConnected) { back(); return; }
+      const clock = {};
+      startDigClock(clock, child, era.id, () => {});
+      const right = await askQuiz(images, { era, questions: quizQuestions(era.id), best: quizBest(child, era.id), stars: DIG_STARS.quiz, coins: QUIZ_COINS, onAnswer: (good) => (good ? playTwinkle() : playClack()) });
+      stopDigClock(clock);
+      if (right === null) { if (canvas.isConnected) openDigMuseum(); return; }
+      const stars = await keepQuiz(child, era.id, right, QUIZ_LENGTH);
+      if (!canvas.isConnected) return;
+      if (right === QUIZ_LENGTH) playTada();
+      if (stars) { refreshStars(); showPurse(); restartHere(); } // the box in the room turns gold
+      await showQuizEnd(images, { era, right, of: QUIZ_LENGTH, stars, coins: QUIZ_COINS });
+      if (canvas.isConnected) openDigMuseum();
+    }, { onBack: back });
   }
 
   // An era can be visited once it is in the app and the boss of the one before it has been beaten.
@@ -985,7 +1012,7 @@ export async function showWorld(child, opts = {}) {
         spots: [...(r.spots || []), { id: 'treasure', x: hiding.x, y: hiding.y, w: 1, h: 1, label: 'See what is sparkling', treasure: true }] };
     }
     // The bosses beaten so far, on show in the Old History Room's museum.
-    if (r.id === 'history') r = { ...r, props: [...r.props, ...museumFigures((id) => bossBeaten(child, id), { x: 1, y: 1 })] };
+    if (r.id === 'history') r = { ...r, props: [...r.props, ...museumFigures((id) => bossBeaten(child, id), (id) => quizBest(child, id) === QUIZ_LENGTH, { x: 1, y: 1 })] };
     // The house points jar, as full as it is today (r.jarAt: where it stands).
     if (r.jarAt && house) {
       const { x, y, ox = 0 } = r.jarAt;

@@ -143,15 +143,78 @@ export function relicRow(images, relics, has) {
     digPicture(images, r.picture, 54), el('small', {}, has(r.id) ? r.name : '?'))));
 }
 
-// The museum's ten boxes, one for each era's boss. Not beaten yet: a question mark.
-export function bossRow(images, beaten) {
+// The museum's ten boxes, one for each era's boss. Not beaten yet: a question mark. A beaten boss's
+// figure is a button for its era's quiz: best(era) is the score so far, of is full marks (a gold box).
+export function bossRow(images, { beaten, best, of, onQuiz }) {
   return el('ol', { class: 'dig-bosses' }, ...ERAS.map((e) => {
     const boss = beaten(e.id) && BOSS_WORDS[e.id];
-    return el('li', { class: `dig-boss-box${boss ? ' is-won' : ''}` },
-      el('span', { class: 'dig-boss-pic' }, boss ? digPicture(images, boss.picture, 58) : el('b', { 'aria-hidden': 'true' }, '?')),
+    if (!boss) return el('li', { class: 'dig-boss-box' }, el('span', { class: 'dig-boss-pic' }, el('b', { 'aria-hidden': 'true' }, '?')), el('b', {}, e.name), el('small', {}, 'Not beaten yet'));
+    const score = best(e.id);
+    const gold = score === of;
+    return el('li', {}, el('button', { class: `dig-boss-box is-won${gold ? ' is-gold' : ''}`, type: 'button', onclick: () => onQuiz(e) },
+      el('span', { class: 'dig-boss-pic' }, digPicture(images, boss.picture, 58), gold ? icon('star') : null),
       el('b', {}, e.name),
-      el('small', {}, boss ? boss.name.replace(/^the /, '') : 'Not beaten yet'));
+      el('small', {}, boss.name.replace(/^the /, '')),
+      el('span', { class: 'dig-quiz-tag' }, gold ? 'Gold!' : score === undefined ? 'Try the quiz' : `Best: ${score} of ${of}`)));
   }));
+}
+
+// The quiz on an era: one try at each question, with the right answer shown straight away. Nothing is
+// lost by a wrong answer or by stopping. onAnswer(right): for the sounds.
+// Returns how many were right, or null if it was stopped.
+export async function askQuiz(images, { era, questions, best, stars, coins, onAnswer }) {
+  const of = questions.length;
+  const words = best === of ? 'You have already turned this box gold. Can you get them all right again?'
+    : `Answer ${of} questions. Get them all right to turn its box gold and win ${stars} stars and ${coins} coins. You can try as often as you like.`;
+  const ready = await box('dig-ask', (done) => [
+    el('div', { class: 'dig-ask-top' }, digPicture(images, BOSS_WORDS[era.id].picture, 64), el('h2', {}, `${era.name} quiz`)),
+    el('p', {}, words),
+    el('div', { class: 'row' }, readAloud('dig.quiz.start', words), button('Not now', () => done(false), true), button('Start', () => done(true))),
+  ], false);
+  if (!ready) return null;
+  let right = 0;
+  return box('dig-ask dig-quiz', (done) => {
+    const page = el('div', {});
+    const show = (n) => {
+      const { relic, ask } = questions[n];
+      const [answer] = ask.answers;
+      const choices = [...ask.answers];
+      for (let i = choices.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [choices[i], choices[j]] = [choices[j], choices[i]]; }
+      const said = el('p', { class: 'dig-quiz-said', role: 'status' });
+      const row = el('div', { class: 'row' }, readAloud(ask.id, `${ask.ask} ${choices.join(' ')}`), button('Stop', () => done(null), true));
+      const buttons = choices.map((a) => el('button', { class: 'btn dig-answer', onclick: () => {
+        const good = a === answer;
+        if (good) right += 1;
+        buttons.forEach((b, i) => { b.disabled = true; if (choices[i] === answer) b.classList.add('is-right'); else if (choices[i] === a) b.classList.add('is-wrong'); });
+        said.textContent = good ? 'That is right!' : 'Not this time. The right answer is in green.';
+        const next = button(n + 1 < of ? 'Next' : 'Finish', () => (n + 1 < of ? show(n + 1) : done(right)));
+        row.replaceChildren(...[readAloud(`${ask.id}.note`, ask.note), next].filter(Boolean));
+        next.focus({ preventScroll: true });
+        next.scrollIntoView({ block: 'nearest' }); // on a very small phone the answers can push it off the bottom
+        onAnswer(good);
+      } }, a));
+      page.replaceChildren(
+        el('div', { class: 'dig-ask-top' }, digPicture(images, relic.picture, 54), el('h2', {}, `Question ${n + 1} of ${of}`)),
+        el('p', { class: 'dig-question', 'data-audio-id': ask.id }, ask.ask),
+        el('div', { class: 'dig-answers' }, ...buttons), said, row);
+    };
+    show(0);
+    return [page];
+  }, null);
+}
+
+// How the quiz went. stars: only the first time every answer is right.
+export function showQuizEnd(images, { era, right, of, stars, coins }) {
+  const full = right === of;
+  const words = stars ? `Its box in the museum has turned gold.` : full ? 'Every answer right again. Brilliant!' : 'Get them all right to turn the box gold. Try again whenever you like.';
+  return box(full ? 'dig-prize' : '', (done) => [
+    el('h2', {}, full ? 'Full marks!' : `${right} out of ${of}`),
+    el('div', { class: 'dig-prize-pic' }, digPicture(images, BOSS_WORDS[era.id].picture, 110)),
+    full ? el('p', { class: 'dig-prize-name' }, `${right} out of ${of}`) : null,
+    stars ? el('div', { class: 'dig-prizes' }, el('span', {}, icon('star'), `+${stars}`), el('span', {}, el('i', { class: 'dig-coin', 'aria-hidden': 'true' }), `+${coins}`)) : null,
+    el('p', {}, words),
+    el('div', { class: 'row' }, readAloud('dig.quiz.end', `${right} out of ${of}. ${words}`), button(full ? 'Hooray!' : 'OK', () => done(true))),
+  ].filter(Boolean), true);
 }
 
 // The boss is beaten. stars: only the first time.
