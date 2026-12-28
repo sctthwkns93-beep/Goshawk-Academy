@@ -377,6 +377,9 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       - Math.hypot(at.x / TILE - b.x - b.w / 2, at.y / TILE - b.y - b.h / 2))[0];
     const onTiles = things.filter((s) => at.x >= s.x * TILE && at.x < (s.x + s.w) * TILE && at.y >= s.y * TILE && at.y < (s.y + s.h) * TILE);
     if (onTiles.length) return closest(onTiles);
+    // A thing's fixed sign on the wall opens it too.
+    const signed = things.find((s) => s.sign && Math.abs(at.x - s.sign[0] * TILE) < 24 && Math.abs(at.y - s.sign[1] * TILE) < 8);
+    if (signed) return signed;
     const sx = (at.x - cam.x) * pixel;
     const sy = (at.y - cam.y) * pixel;
     const tag = tagBoxes.find((b) => sx >= b.x && sx < b.x + b.w && sy >= b.y && sy < b.y + b.h);

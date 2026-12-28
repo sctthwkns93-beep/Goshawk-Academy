@@ -1507,8 +1507,17 @@ button.star-chip { cursor: pointer; }
 .dig-shop-pic.is-empty { background: transparent; border: 3px dashed #8f8797; box-sizing: border-box; font-size: 2rem; font-weight: 800; color: #6d6675; }
 .dig-shop-words { flex: 1; min-width: 0; display: grid; gap: 2px; text-align: left; }
 .dig-shop-words small { font-size: 0.9rem; line-height: 1.3; }
-.dig-shop-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; min-height: 44px; }
-.dig-shop-price { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; }
+/* Never wraps, so the button is at the right of every item, however long the price. */
+.dig-shop-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; }
+.dig-shop-foot .btn { flex: none; margin-left: auto; min-width: 72px; padding: 8px 12px; }
+.dig-shop-price { flex: none; display: inline-flex; align-items: center; gap: 5px; font-weight: 800; white-space: nowrap; }
+/* The narrowest phones: a smaller picture, to keep price and button side by side. */
+@media (max-width: 360px) {
+  .dig-shop .dig-shop-item { gap: 8px; padding-left: 8px; padding-right: 8px; }
+  .dig-shop .dig-shop-pic { width: 48px; height: 48px; }
+  .dig-shop .dig-shop-pic img { width: 42px; height: 42px; }
+  .dig-shop .dig-shop-foot .btn { min-width: 56px; padding-left: 8px; padding-right: 8px; }
+}
 .dig-shop-state { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 0.9rem; }
 .dig-shop-state.is-mine { color: #1c6b48; }
 .dig-shop-state svg { width: 18px; height: 18px; }

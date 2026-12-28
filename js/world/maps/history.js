@@ -44,7 +44,7 @@ export const HISTORY = {
     // step: it opens when a child walks up to the doorway.
     { id: 'time_machine', x: 10, y: 7, w: 1, h: 3, label: 'Use the time machine', step: { x: 168, y: 126, rx: 9, ry: 9 }, timeMachine: true },
     { id: 'dig_museum', x: 1, y: 3, w: 5, h: 1, label: 'Look at the museum', tag: 'Museum', colour: 'trophy', museumDig: true },
-    { id: 'dig_shop', x: 15, y: 3, w: 5, h: 1, label: 'Look at the shop', tag: 'Shop', colour: 'arcade', digShop: true },
+    { id: 'dig_shop', x: 15, y: 3, w: 5, h: 1, label: 'Look at the shop', tag: 'Shop', colour: 'arcade', digShop: true, sign: [17.5, 1.15] },
   ],
   start: { x: 10, y: 12, dir: 'up' },
   entries: { era: { x: 10, y: 8, dir: 'down' } }, // back from an era: on the machine's deck
