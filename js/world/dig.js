@@ -6,8 +6,9 @@ import { GEAR, WEAPONS } from '../content/dig-weapons.js';
 import { BOSS_WORDS, ERAS } from '../content/time-dig.js';
 import { ROMAN_FLOORS, ROMAN_WALLS, ROMAN_PROPS, drawRomanSheet } from './dig-romans.js';
 import { MACHINE_AT, HISTORY_AT, VICTORIAN_AT } from './dig-atlas.js';
+import { VICTORIAN_RELICS_AT } from './dig-victorian-relics-atlas.js';
 
-const FILES = { digMachine: 'img/world/dig/machine.png', digHistory: 'img/world/dig/history.png', digVictorian: 'img/world/dig/victorian.png', digTrapdoor: 'img/world/dig/trapdoor.png', digRomans: 'img/world/dig/romans.png',
+const FILES = { digMachine: 'img/world/dig/machine.png', digHistory: 'img/world/dig/history.png', digVictorian: 'img/world/dig/victorian.png', digVictorianRelics: 'img/world/dig/victorian-relics.png', digTrapdoor: 'img/world/dig/trapdoor.png', digRomans: 'img/world/dig/romans.png',
   ...Object.fromEntries(WEAPONS.map((w) => [`weapon_${w.id}`, w.file])),
   ...Object.fromEntries(GEAR.filter((g) => g.file).map((g) => [`gear_${g.id}`, g.file])) };
 const FINE = 3; // picture pixels to one game pixel
@@ -33,6 +34,7 @@ export const DIG_PROPS = {
   hist_bookcase: fine('digHistory', HISTORY_AT.bookcase, { block: [2, 1] }),
   hist_map: fine('digHistory', HISTORY_AT.map, { block: [0, 0], layer: 'wall' }),
   ...Object.fromEntries(Object.entries(VICTORIAN_AT).map(([name, at]) => [`vic_${name}`, fine('digVictorian', at, { block: BLOCKS[name] || [0, 0] })])),
+  ...Object.fromEntries(Object.entries(VICTORIAN_RELICS_AT).map(([name, at]) => [`vic_${name}`, fine('digVictorianRelics', at, { block: [0, 0] })])),
   // Drawn below.
   dig_museum: { sheet: 'digDrawn', sx: 0, sy: 96, w: 80, h: 48, block: [5, 1] },
   museum_lit: { sheet: 'digDrawn', sx: 210, sy: 96, w: 12, h: 13, block: [0, 0] },

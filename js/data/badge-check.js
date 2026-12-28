@@ -76,13 +76,17 @@ export async function childStats(child) {
   };
 }
 
+// The Victorians had only five relics until 28 Dec 2026. Anyone who had found them all by then keeps the Curator badge.
+const FIRST_FIVE = ['slate', 'stamp', 'sweep_brush', 'penny_farthing', 'cracker'].map((id) => `victorians.${id}`);
+const hadFirstFive = (dig) => FIRST_FIVE.every((id) => dig.relics[id] && dig.relics[id] <= '2026-12-28');
+
 // The Time Dig's numbers, from what is saved for the child (js/data/dig-save.js).
 function digStats(child) {
   const dig = digOf(child);
   return {
     digBosses: Object.keys(dig.bosses || {}).length,
     digRelics: Object.keys(dig.relics).length,
-    digFullEra: ERAS.filter((e) => e.open).some((e) => relicsOf(e.id).every((r) => dig.relics[r.id])),
+    digFullEra: hadFirstFive(dig) || ERAS.filter((e) => e.open).some((e) => relicsOf(e.id).every((r) => dig.relics[r.id])),
     digDeepest: Math.max(0, ...Object.values(dig.deepest || {})),
     digGold: Object.values(dig.quiz || {}).filter((best) => best >= QUIZ_LENGTH).length,
   };
