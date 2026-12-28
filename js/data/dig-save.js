@@ -34,7 +34,7 @@ function joinDig(saved, mine) {
     out.quiz = { ...saved.quiz, ...mine.quiz };
     for (const [era, best] of Object.entries(saved.quiz || {})) out.quiz[era] = Math.max(best, out.quiz[era] || 0);
   }
-  for (const day of ['feather', 'hatch']) { const d = later(saved[day], mine[day]); if (d) out[day] = d; }
+  for (const day of ['feather', 'hatch', 'compass', 'geo_hatch']) { const d = later(saved[day], mine[day]); if (d) out[day] = d; }
   return out;
 }
 

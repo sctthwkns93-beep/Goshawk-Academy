@@ -5,12 +5,15 @@
 // off, something already found today, or something that needs the internet when there is none.
 // A treasure already won is never lost: it waits its turn, on another day if need be.
 import { carrying, cheeseSeen, coinFound, dailyState } from './daily.js';
+import { compassFound, geographyOn } from './compass.js';
 import { featherFound } from './dig-feather.js';
 import { treasuresWaiting } from './treasure-hunt.js';
 import { inQuietHours } from './usage.js';
 
-// The golden keys still to find today. When Geography is live, its compass is counted here too.
-export const keysLeft = (child) => (child.cave_on !== false && !featherFound(child) ? 1 : 0);
+// The golden keys still to find today: History's hourglass, and Geography's compass for those who have that room.
+export const hourglassOut = (child) => child.cave_on !== false && !featherFound(child);
+export const compassOut = (child) => geographyOn(child) && !compassFound(child);
+export const keysLeft = (child) => Number(hourglassOut(child)) + Number(compassOut(child));
 // On the notice board, beside whatever is waiting. "keys" (Scott): the hourglass, and Geography's compass once it is live.
 export const LOCKED_WORDS = 'Find today\'s golden keys first';
 

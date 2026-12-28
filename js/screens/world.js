@@ -14,15 +14,17 @@ import { createWorld } from '../world/engine.js';
 import { tintImages } from '../world/accent-tint.js';
 import { accentOf } from '../data/accent.js';
 import { ROOMS } from '../world/maps/rooms.js';
-import { closePortal } from '../world/maps/atrium.js';
+import { closePortal, openGeography } from '../world/maps/atrium.js';
 import { loadDigImages, museumFigures } from '../world/dig.js';
 import { QUIZ_LENGTH, quizQuestions, BONUS_COINS, BOSS_EVERY, CHECKPOINT, WRONG_COINS, bonusQuestion, checkpointOf, deepestOf, nextFloor, openBelow, pastBoss, startRun, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
+import { GEO_WORDS, PLACES } from '../content/geography.js';
+import { compassFlees, compassFor, compassFound, compassQuestion, findCompass, geoHatchOpen, geographyOn, openGeoHatch } from '../data/compass.js';
 import { featherFlees, featherFor, featherFound, featherSum, findFeather, hatchOpen, openHatch } from '../data/dig-feather.js';
 import { weaponOf } from '../content/dig-weapons.js';
 import { addWayHome } from '../world/maps/dig-rooms.js';
 import { QUIZ_COINS, keepQuiz, quizBest, AGAIN_COINS, DIG_STARS, beatBoss, bossBeaten, changeDig, coinsOf, digOf, hasRelic, keepRelic, payAgain, sendDig, settleRelics } from '../data/dig-save.js';
 import { startDigClock, stopDigClock } from '../data/dig-clock.js';
-import { bossRow, askQuiz, showQuizEnd, askBonus, askSum, askChest, showBonus, digPicture, relicRow, showBossPrize, showNote, showPrize, showWrong } from './dig-chest.js';
+import { bossRow, askQuiz, showQuizEnd, askBonus, askDirection, askSum, askChest, showBonus, digPicture, relicRow, showBossPrize, showNote, showPrize, showWrong } from './dig-chest.js';
 import { guardPlay, showRest, showTimesUp } from './limits.js';
 import { mazeMap } from './maze-map.js';
 import { ERAS, BOSS_WORDS, DIG_WORDS, pieceOf } from '../content/time-dig.js';
@@ -32,7 +34,7 @@ import { openAlbumFor } from './album.js';
 import { showJar } from './house-jar.js';
 import { settleJar, payFullJar } from '../data/house-jar.js';
 import { getChildren } from '../data/family.js';
-import { LOCKED_WORDS, huntNow, keysLeft } from '../data/hunts.js';
+import { LOCKED_WORDS, compassOut, hourglassOut, huntNow, keysLeft } from '../data/hunts.js';
 import { treasuresWaiting, treasurePlace, collectTreasure } from '../data/treasure-hunt.js';
 import { treasureSprite } from '../content/treasures.js';
 import { spriteUrl } from '../content/fishing-art.js';
@@ -132,17 +134,24 @@ export async function showWorld(child, opts = {}) {
   // The cave has its own switch (child.cave_on, patch 010): off shows the closed portal.
   const caveOff = child.cave_on === false;
   const forChild = (r0) => {
-    const r = plazaFor(r0);
+    const r1 = plazaFor(r0);
+    const r = shutPortal(r1);
+    return r.id === 'atrium' && geoOpen && geoHatchOpen(child) ? openGeography(r) : r;
+  };
+  const shutPortal = (r) => {
     // Shut as well until today's golden hourglass has opened it.
     return caveOff || (digOpen && r.id === 'atrium' && !hatchOpen(child)) ? closePortal(r) : r;
   };
   // The Time Machine beneath the hatch: open to every child since 27 Dec 2026 (Scott), unless a parent has
   // switched it off.
   const digOpen = !caveOff;
+  // The Old Geography Room, beneath the other hatch (js/data/compass.js): the Tester's only, for now.
+  const geoOpen = geographyOn(child);
+  const mayGo = (r) => !r.dig || (r.id === 'geography' ? geoOpen : digOpen);
   // A room by its id: the school's own, or one in the era being visited.
   const roomOf = (id) => ROOMS[id] || visitRoom(child.id, id);
   const wanted = at && roomOf(at.room);
-  const allowed = wanted && (!wanted.dig || digOpen);
+  const allowed = wanted && mayGo(wanted);
   let room = forChild(allowed ? wanted : ROOMS.atrium);
   let busy = false;
   // Today's notice board tasks and lost property (rooms with daily: true, see js/data/daily.js).
@@ -280,7 +289,8 @@ export async function showWorld(child, opts = {}) {
     if (room.dig) sendDig(child); // the coins so far
     const fight = Boolean(visit) && room.kind === 'boss';
     bossBar.hidden = !fight;
-    mapBtn.style.display = room.era ? 'none' : ''; // the floors have their own map, top right
+    // The school map is for the main school only: not beneath it (Scott, 28 Dec 2026). The floors have their own.
+    mapBtn.style.display = room.dig ? 'none' : '';
     showPurse();
     if (!visit) return;
     if (fight) {
@@ -422,6 +432,46 @@ export async function showWorld(child, opts = {}) {
     playTada();
     if (current) current.burst({ x: 9, y: 21, w: 3 });
     popup(...DIG_WORDS.hatch);
+  }
+
+  // The golden compass and the Geography hatch: the same again, with a question about directions.
+  async function pickUpCompass() {
+    const q = compassQuestion(child);
+    playPop();
+    const answer = await askDirection(images, GEO_WORDS.ask, q);
+    if (answer === null || !canvas.isConnected || compassFound(child)) return;
+    if (answer !== q.answers[0]) {
+      compassFlees(child);
+      playShuffle();
+      restartHere();
+      popup(GEO_WORDS.fled[0], `The answer is ${q.answers[0]}. ${GEO_WORDS.fled[1]}`);
+      return;
+    }
+    findCompass(child);
+    playTwinkle();
+    restartHere();
+    popup(...GEO_WORDS.found, el('div', { class: 'dig-prize-pic' }, digPicture(images, 'gold_compass', 110)), nextFind());
+  }
+  function tryGeoHatch() {
+    if (!compassFound(child)) {
+      room = forChild(ROOMS.atrium); // shut again, if it was still drawn open from before midnight
+      restartHere();
+      playClack();
+      popup(...GEO_WORDS.sealed);
+      return;
+    }
+    openGeoHatch(child);
+    room = forChild(ROOMS.atrium);
+    restartHere();
+    playRumble();
+    playTada();
+    if (current) current.burst({ x: 30, y: 21, w: 3 });
+    popup(...GEO_WORDS.hatch);
+  }
+  // The Old Geography Room's globe, journal and shop. The trips are still to be built.
+  function useGeography(what) {
+    playPop();
+    popup(...GEO_WORDS[what], what === 'shop' ? null : el('ol', { class: 'geo-places' }, ...PLACES.map((p) => el('li', {}, p.name))));
   }
 
   async function bossWon(won) {
@@ -666,7 +716,15 @@ export async function showWorld(child, opts = {}) {
     if (spot.jar) return openJar();
     if (spot.portal && caveOff) { popup('The portal is closed', 'A heavy wooden lid covers the way down. There is an hourglass shaped keyhole in it.'); return; }
     if (spot.portal && digOpen && !hatchOpen(child)) return tryHatch();
-    if (spot.geography) { playClack(); popup('The hatch is sealed', 'There is a compass on the lid, and a compass shaped keyhole. Something is coming soon!'); return; }
+    if (spot.geography) {
+      if (!geoOpen) { playClack(); popup(...GEO_WORDS.soon); return; }
+      if (!geoHatchOpen(child)) return tryGeoHatch();
+      playRumble();
+      enter('geography', room.id);
+      return;
+    }
+    if (spot.compass) return pickUpCompass();
+    if (spot.geo) return useGeography(spot.geo);
     if (spot.feather) return pickUpFeather();
     if (spot.portal && digOpen) { playRumble(); enter('history', room.id); return; }
     if (spot.cake) { playPop(); playTada(); if (current) current.burst(spot); return showCard(spot, 'Party cake', 'jar.cake', CAKE[Math.floor(Math.random() * CAKE.length)], true); }
@@ -903,7 +961,7 @@ export async function showWorld(child, opts = {}) {
   function enter(id, from) {
     const found = roomOf(id);
     const next = found && forChild(found);
-    if (!next || (next.dig && !digOpen)) return;
+    if (!next || !mayGo(next)) return;
     // The dig's pictures are fetched the first time a child goes down.
     if (next.dig && !images.digDrawn) {
       busy = true;
@@ -1008,11 +1066,19 @@ export async function showWorld(child, opts = {}) {
       }
     }
     // Today's golden hourglass, tucked behind something, until it is found.
-    if (!forMap && outNow() === 'key') {
+    if (!forMap && outNow() === 'key' && hourglassOut(child)) {
       const f = featherFor(child);
       if (f.room === r.id) {
         r = { ...r, props: [...r.props, { name: 'gold_hourglass', x: f.x, y: f.y, ox: f.ox, oy: f.oy }],
           spots: [...(r.spots || []), { id: 'feather', x: f.x, y: f.y, w: 1, h: 1, label: 'Pick up the golden hourglass', feather: true }] };
+      }
+    }
+    // And the golden compass, for those who have the Geography room.
+    if (!forMap && outNow() === 'key' && compassOut(child)) {
+      const c = compassFor(child);
+      if (c.room === r.id) {
+        r = { ...r, props: [...r.props, { name: 'gold_compass', x: c.x, y: c.y, ox: c.ox, oy: c.oy }],
+          spots: [...(r.spots || []), { id: 'compass', x: c.x, y: c.y, w: 1, h: 1, label: 'Pick up the golden compass', compass: true }] };
       }
     }
     // A lost treasure, if one is waiting in this room.
@@ -1361,7 +1427,11 @@ export async function showWorld(child, opts = {}) {
       if (c.room === room.id) current.glint(c.place.x * 16 + 8, c.place.y * 16 + 2);
     }
     // The golden hourglass catches the light only once in a while: it is meant to be hard to find.
-    if (out === 'key' && Math.random() < 0.1) {
+    if (out === 'key' && compassOut(child) && Math.random() < 0.1) {
+      const c = compassFor(child);
+      if (c.room === room.id) current.glint(c.x * 16 + 8 + c.ox, c.y * 16 + 5 + c.oy);
+    }
+    if (out === 'key' && hourglassOut(child) && Math.random() < 0.1) {
       const f = featherFor(child);
       if (f.room === room.id) current.glint(f.x * 16 + 8 + f.ox, f.y * 16 + 5 + f.oy);
     }

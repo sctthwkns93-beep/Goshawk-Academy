@@ -2,6 +2,7 @@
 // (exhibits: app/world-exhibits.md). Same grid key as the atrium.
 import { ATRIUM } from './atrium.js';
 import { TROPHY_ROOM } from './trophy.js';
+import { GEOGRAPHY } from './geography.js';
 import { HISTORY } from './history.js';
 import { BATHROOM } from './bathroom.js';
 
@@ -302,4 +303,5 @@ export const ROOMS = {
   trophy: TROPHY_ROOM,
   bathroom: BATHROOM,
   history: HISTORY,
+  geography: GEOGRAPHY,
 };

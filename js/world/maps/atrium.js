@@ -107,7 +107,7 @@ export const ATRIUM = {
     // Bottom left alcove: the magic portal, on its own in the middle (shut: see closePortal below).
     { name: 'portal', x: 8, y: 19, ox: 8, oy: -2 },
     { name: 'portal_lid', x: 8, y: 19, ox: 8, oy: -2 },
-    // Bottom right alcove: the hatch down to Geography, always shut until the room beneath it is built.
+    // Bottom right alcove: the hatch down to Geography (open: see openGeography below).
     { name: 'geography_closed', x: 29, y: 20, ox: 8, oy: -2 },
     // Entrance foyer.
     { name: 'rug_hall', x: 19, y: 20, oy: 2 },
@@ -218,6 +218,7 @@ export const ATRIUM = {
     trophy: { x: 16, y: 6, dir: 'down' },
     bathroom: { x: 25, y: 6, dir: 'down' },
     history: { x: 12, y: 21, dir: 'right' }, // beside the hatch
+    geography: { x: 29, y: 21, dir: 'left' }, // the same on the right
   },
 };
 
@@ -225,4 +226,11 @@ export const ATRIUM = {
 export const closePortal = (room) => ({
   ...room,
   props: (room.props || []).filter((p) => p.name !== 'portal_lid').map((p) => (p.name === 'portal' ? { ...p, name: 'portal_closed', y: p.y + 1 } : p)),
+});
+
+// The hall with the Geography hatch open. Open, it looks just like the History one (Scott).
+export const openGeography = (room) => ({
+  ...room,
+  props: (room.props || []).flatMap((p) => (p.name === 'geography_closed'
+    ? [{ ...p, name: 'portal', y: p.y - 1 }, { ...p, name: 'portal_lid', y: p.y - 1 }] : [p])),
 });

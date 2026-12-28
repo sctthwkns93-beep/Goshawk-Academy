@@ -34,14 +34,20 @@ const fledToday = (child) => { const { fled } = digOf(child); return fled && fle
 export function featherFor(child, day = localDay()) {
   const moves = fledToday(child);
   if (isTester(child.id)) return TESTER_PLACES[moves % 2];
+  return hidingPlace(child, 'feather', moves, day);
+}
+
+// The same for the golden compass (js/data/compass.js). salt: a word that shuffles the places its own way.
+// notIn: a room to keep out of.
+export function hidingPlace(child, salt, moves, day, notIn = null) {
   const all = Object.entries(FEATHER_PLACES).flatMap(([room, list]) => list.map(([x, y, ox, oy]) => ({ room, x, y, ox, oy })));
   const cheese = cheeseFor(day);
   const others = [{ room: cheese.room, ...cheese.place }, { room: 'trophy', ...coinFor(day) }, { room: 'atrium', ...lostFor(day).place }];
   // Days count on through a list shuffled for the child, so all 40 places come up before any repeats.
-  const order = all.map((p, i) => [hash(`${child.id}|feather|${i}`), p]).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
+  const order = all.map((p, i) => [hash(`${child.id}|${salt}|${i}`), p]).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
   const count = Math.round(Date.parse(`${day}T00:00:00Z`) / 86400000);
   const free = order.map((_, i) => order[(count + i * 7) % order.length])
-    .filter((p) => !others.some((o) => o.room === p.room && o.x === p.x && o.y === p.y));
+    .filter((p) => p.room !== notIn && !others.some((o) => o.room === p.room && o.x === p.x && o.y === p.y));
   let at = 0;
   for (let n = 0; n < moves; n++) {
     const { room } = free[at % free.length];

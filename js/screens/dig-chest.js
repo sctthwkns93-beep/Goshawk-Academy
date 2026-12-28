@@ -109,6 +109,19 @@ export async function askSum(images, [title, text], { a, b }) {
   return answer;
 }
 
+// The golden compass's question about directions. Returns the answer picked, or null if it was closed.
+export function askDirection(images, [title, text], { ask, answers }) {
+  const choices = [...answers];
+  for (let i = choices.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [choices[i], choices[j]] = [choices[j], choices[i]]; }
+  return box('dig-ask', (done) => [
+    el('div', { class: 'dig-ask-top' }, digPicture(images, 'gold_compass', 55), el('h2', {}, title)),
+    el('p', { class: 'dig-small' }, text),
+    el('p', { class: 'dig-question' }, ask),
+    el('div', { class: 'dig-answers' }, ...choices.map((a) => el('button', { class: 'btn dig-answer', onclick: () => done(a) }, a))),
+    el('div', { class: 'row' }, readAloud('compass.ask', `${ask} ${choices.join(', ')}`), button('Not yet', () => done(null), true)),
+  ], null);
+}
+
 export function showWrong({ ask }, coins) {
   const words = `You still find ${coins} coins in the chest. What was hidden inside may turn up again deeper down.`;
   return box('', (done) => [

@@ -1543,6 +1543,9 @@ button.star-chip { cursor: pointer; }
   .dig-shop-pic img { width: 54px; height: 54px; }
 }
 
+/* The ten places, in the globe's and the journal's pop-ups. */
+.geo-places { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 4px 28px; margin: 10px 0; padding-left: 1.8em; text-align: left; }
+
 /* Fact notes, relic chests and prizes (js/screens/dig-chest.js). */
 .dig-dialog { text-align: center; }
 .dig-dialog .row { justify-content: center; align-items: center; }
