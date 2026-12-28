@@ -35,7 +35,7 @@ const HOOT = [
   ['world.owl.after.19', 'What did the triangle say to the circle? You are pointless!'],
   ['world.owl.after.20', 'Shuffle a pack of cards really well and that order has almost certainly never been seen before.'],
   ['world.owl.after.21', 'The arcade machine has the Times tables racer on it. Can you top the leaderboard?', 'plaza'],
-  ['world.owl.after.22', 'A cheese string is hidden somewhere in the school every day. I have not eaten it. Honest.'],
+  ['world.owl.after.22', 'A cheese string turns up somewhere in the school every day. I have not eaten it. Honest.'],
   ['world.owl.after.23', 'Have you read the notice board in the hall? It has new jobs on it every day.'],
   ['world.owl.after.24', 'Master a whole area of Maths and a certificate goes up on the board on the back wall.'],
   ['world.owl.after.25', 'If you do not pass a lesson, your next try starts with the questions you missed. Sneaky, but it works.'],

@@ -14,6 +14,7 @@ import { icon, featherPicture, rankPicture } from '../../icons.js';
 import { runActivity } from '../../engine/runner.js';
 import { LESSON, lessonStars, passMarkFor, feathersFor, rankFor } from '../../balance.js';
 import { treasuresWaiting } from '../../data/treasure-hunt.js';
+import { treasureIsOut } from '../../data/hunts.js';
 import { lessonSubject, lessonActivity, lessonLevel, lessonsFor, isPass, lessonPassFor, passId, noteLessonLocally, getLessonProgress, yearSummary } from '../../data/lessons.js';
 import { lessonRunOptions, lessonBlocked, lessonSurface } from './options.js';
 import { switchSurface } from '../../surface.js';
@@ -156,7 +157,10 @@ export async function startLesson(subject, child, topicId, { progress = null, on
       try {
         const waiting = await treasuresWaiting(child.id);
         if (!waiting.some((w) => w.passId === id)) return;
-        card.querySelector('.end-actions').before(el('p', { class: 'end-treasure', role: 'status', 'data-audio-id': 'lesson.treasure' }, 'Something is sparkling somewhere in the school!'));
+        // It may have to wait its turn (js/data/hunts.js).
+        const out = await treasureIsOut(child);
+        card.querySelector('.end-actions').before(el('p', { class: 'end-treasure', role: 'status', 'data-audio-id': out ? 'lesson.treasure' : 'lesson.treasure.waiting' },
+          out ? 'Something is sparkling somewhere in the school!' : 'You have won a lost treasure! It will start sparkling once you have found everything else hidden in the school.'));
       } catch { /* it is still there next time the school opens */ }
     },
     // Play again starts fresh, knowing this result, so a second pass never shows the bonus again.

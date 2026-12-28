@@ -770,6 +770,9 @@ button.star-chip { cursor: pointer; }
 .notice-task.is-done .notice-tick { opacity: 1; background: #4cb86b; border-color: #4cb86b; color: #fff; }
 .notice-text { flex: 1; font-weight: 600; }
 .notice-task.is-done .notice-text { opacity: 0.75; }
+.notice-task.is-locked .notice-tick { border: 0; opacity: 0.7; }
+.notice-tick .icon svg { width: 24px; height: 24px; display: block; }
+.notice-text small { display: block; font-weight: 500; opacity: 0.8; }
 .notice-star { font-weight: 800; color: #b8860b; }
 .notice-bonus { font-weight: 600; margin: 8px 0 0; }
 .notice-streak { margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, #f2711c 12%, var(--card)); border: 2px solid color-mix(in srgb, #f2711c 35%, transparent); }
@@ -780,7 +783,7 @@ button.star-chip { cursor: pointer; }
 .week-shield { display: inline-flex; margin-left: -6px; }
 .notice-streak-line { margin: 6px 0 0; font-size: 0.95rem; }
 /* Short screens (a phone held sideways): tighter rows so the board fits without scrolling. */
-@media (max-height: 560px) {
+@media (max-height: 560px), (max-width: 480px) {
   .notice-list { gap: 5px; margin: 8px 0; }
   .notice-task { padding: 3px 10px; gap: 10px; }
   .notice-tick { width: 22px; height: 22px; border-width: 2px; }

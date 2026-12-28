@@ -32,6 +32,7 @@ import { openAlbumFor } from './album.js';
 import { showJar } from './house-jar.js';
 import { settleJar, payFullJar } from '../data/house-jar.js';
 import { getChildren } from '../data/family.js';
+import { LOCKED_WORDS, huntNow, keysLeft } from '../data/hunts.js';
 import { treasuresWaiting, treasurePlace, collectTreasure } from '../data/treasure-hunt.js';
 import { treasureSprite } from '../content/treasures.js';
 import { spriteUrl } from '../content/fishing-art.js';
@@ -61,7 +62,7 @@ import { icon } from '../icons.js';
 import { inQuietHours, playStatus } from '../data/usage.js';
 import { decorItem, dormOf, placeItem, saveDorm, furnish, petCareStar } from '../data/dorm.js';
 import { renderCharacter } from '../avatar.js';
-import { dailyState, starsWaiting, collectTasks, nextMilestone, STREAK, handInLost, carrying, setCarrying, lostFor, DAILY_STARS, coinFor, coinFound, collectCoin, cheeseFor, cheeseSeen, collectCheese } from '../data/daily.js';
+import { dailyState, starsWaiting, collectTasks, nextMilestone, STREAK, handInLost, carrying, setCarrying, lostFor, DAILY_STARS, coinFor, coinFound, collectCoin, cheeseFor, collectCheese } from '../data/daily.js';
 import { localDay } from '../data/progress.js';
 import { nextLesson, lessonRoomsDone } from '../data/next-lesson.js';
 import { bloomCount, lastSeenBloom, setSeenBloom } from '../data/bloom.js';
@@ -404,7 +405,7 @@ export async function showWorld(child, opts = {}) {
     playTwinkle();
     restartHere();
     const pic = el('div', { class: 'dig-prize-pic' }, digPicture(images, 'gold_hourglass', 110));
-    popup(...DIG_WORDS.feather, pic);
+    popup(...DIG_WORDS.feather, pic, nextFind());
   }
   function tryHatch() {
     const shown = room.props.some((p) => p.name === 'portal'); // still drawn open from before midnight
@@ -997,7 +998,7 @@ export async function showWorld(child, opts = {}) {
     // The dorm: the child's decorations and pets.
     if (r.decor) r = furnish(r, dormOf(child));
     // Today's secret cheese string, if it is hidden in this room and not found yet.
-    if (!forMap && cheeseHidden() && !inQuietHours(child)) {
+    if (!forMap && outNow() === 'cheese') {
       const c = cheeseFor(localDay());
       if (c.room === r.id) {
         // The picture is 22 pixels tall (two tiles), so it is placed one tile up to sit on its tile.
@@ -1006,7 +1007,7 @@ export async function showWorld(child, opts = {}) {
       }
     }
     // Today's golden hourglass, tucked behind something, until it is found.
-    if (!forMap && featherHidden()) {
+    if (!forMap && outNow() === 'key') {
       const f = featherFor(child);
       if (f.room === r.id) {
         r = { ...r, props: [...r.props, { name: 'gold_hourglass', x: f.x, y: f.y, ox: f.ox, oy: f.oy }],
@@ -1033,8 +1034,8 @@ export async function showWorld(child, opts = {}) {
     }
     if (r.id === 'trophy') {
       r = { ...r, props: [...r.props, ...(earned ? trophyProps(earned) : []), ...museumProps(museum)] };
-      // Today's gold coin, if not found yet (hidden in quiet hours, like the other daily things).
-      if (!forMap && coinHidden && !inQuietHours(child)) {
+      // Today's gold coin, when it is its turn.
+      if (!forMap && outNow() === 'coin') {
         const at = coinFor(localDay());
         r = { ...r, props: [...r.props, { name: 'gold_coin', x: at.x, y: at.y, ox: 0, oy: -4 }], spots: [...r.spots, { id: 'coin', x: at.x, y: at.y, w: 1, h: 1, label: 'Pick up the gold coin', coin: true }] };
       }
@@ -1054,7 +1055,7 @@ export async function showWorld(child, opts = {}) {
     const spots = [...others, ...board.map((s) => ({ ...s, glow: !boardRead() || (daily && starsWaiting(daily)) }))];
     const props = [...r.props];
     const { item, place } = state.lost;
-    if (!state.lostReturned && !carrying(child.id)) {
+    if (outNow() === 'lost') {
       props.push({ name: item.prop, x: place.x, y: place.y });
       spots.push({ id: 'lost', x: place.x, y: place.y, w: 1, h: 1, label: `Pick up the ${item.name}`, daily: 'lost' });
     }
@@ -1080,7 +1081,7 @@ export async function showWorld(child, opts = {}) {
       setCarrying(child.id, true);
       playPop();
       restartHere();
-      return popup('You found something!', `Someone has lost their ${item.name}. Take it to the reception desk at the front of the hall.`);
+      return popup('You found something!', `Someone has lost their ${item.name}. Take it to the reception desk at the front of the hall.`, nextFind());
     }
     if (spot.daily === 'desk') {
       if (!daily || daily.offline) return popup('Hand it in later', 'The desk cannot take it right now. Check the internet connection and try again.');
@@ -1129,9 +1130,11 @@ export async function showWorld(child, opts = {}) {
     restartHere();
     const all = daily && daily.tasks.length && daily.tasks.every((t) => t.done);
     let close = () => {};
-    const rows = (daily ? daily.tasks : []).map((t) => el('li', { class: `notice-task${t.done ? ' is-done' : ''}` },
-      el('span', { class: 'notice-tick', 'aria-hidden': 'true' }, t.done ? '✓' : ''),
-      el('span', { class: 'notice-text' }, t.text),
+    // The cheese string waits for today's golden key, so it shows a padlock until then.
+    const locked = (t) => t.kind === 'cheese' && !t.done && keysLeft(child) > 0;
+    const rows = (daily ? daily.tasks : []).map((t) => el('li', { class: `notice-task${t.done ? ' is-done' : ''}${locked(t) ? ' is-locked' : ''}` },
+      el('span', { class: 'notice-tick', 'aria-hidden': 'true' }, t.done ? '✓' : locked(t) ? icon('lock') : ''),
+      el('span', { class: 'notice-text' }, t.text, locked(t) ? el('small', {}, LOCKED_WORDS) : null),
       t.done ? el('span', { class: 'notice-star' }, `+${t.stars}`) :
         !t.go ? el('span', { class: 'notice-star notice-star-todo' }, `+${t.stars}`) :
         el('button', { class: 'btn btn-small', onclick: () => { close(); if (t.go !== room.id) enter(t.go, room.id); } }, 'Go')));
@@ -1213,11 +1216,9 @@ export async function showWorld(child, opts = {}) {
     trophyLoad = Promise.all([
       checkBadges(child).catch(() => []).then(() => getEarnedBadges(child.id)).catch(() => null),
       museumState(child).catch(() => null),
-      coinFound(child.id).then((found) => !found).catch(() => false),
-    ]).then(([map, state, hidden]) => {
+    ]).then(([map, state]) => {
       earned = map;
       museum = state;
-      coinHidden = hidden;
       celebrate();
       if (world === current && room.id === 'trophy') restartHere();
     }).catch(() => { /* offline: the cases stay empty and say so when opened */ });
@@ -1248,25 +1249,26 @@ export async function showWorld(child, opts = {}) {
     }, 700);
   }
 
-  // Today's golden hourglass: only for those who can go down the hatch, and not in quiet hours.
-  const featherHidden = () => digOpen && !featherFound(child) && !inQuietHours(child);
-  // Hidden until it is found (or while the board has not been checked, such as offline).
-  function cheeseHidden() {
-    if (!daily || daily.offline) return false;
-    const t = daily.tasks.find((x) => x.kind === 'cheese');
-    return !!t && !t.done && !cheeseSeen(child.id);
+  // The one thing hidden in the school just now: today's golden key first, then the rest one at a time.
+  const outNow = () => huntNow(child, { daily, coin: coinHidden, treasures });
+  // For the pop-up when something is found: says that the next thing has come out, but never where.
+  function nextFind() {
+    const out = outNow();
+    if (!out || out === 'key') return null;
+    if (out === 'treasure') hinted.add(`${child.id}|${treasures[0].treasure.id}`);
+    return el('p', {}, out === 'treasure' ? 'Something is sparkling somewhere in the school!' : 'Something else is now hidden in the school. Keep your eyes open!');
   }
 
-  // The tile of the treasure waiting in this room, or null (hidden in quiet hours, like the cheese string).
+  // The tile of the treasure sparkling in this room, or null.
   function treasureHere(roomId) {
-    if (!treasures.length || inQuietHours(child)) return null;
+    if (outNow() !== 'treasure') return null;
     const at = treasurePlace(child.id, treasures[0].treasure);
     return at.room === roomId ? at.place : null;
   }
 
   // A short message on arriving in the school, once for each treasure. It never says where to look.
   function hintTreasure() {
-    if (!treasures.length || inQuietHours(child)) return;
+    if (outNow() !== 'treasure') return;
     const key = `${child.id}|${treasures[0].treasure.id}`;
     if (hinted.has(key)) return;
     hinted.add(key);
@@ -1308,7 +1310,7 @@ export async function showWorld(child, opts = {}) {
       if (t) { t.done = true; t.claimed = true; }
       playTwinkle();
       restartHere();
-      popup('You found the secret cheese string!', `Yum! You earned ${stars} star. A new one is hidden somewhere in the school every day.`);
+      popup('You found the secret cheese string!', `Yum! You earned ${stars} star. A new one is hidden somewhere in the school every day.`, nextFind());
     }).catch(() => {
       busy = false;
       popup('Leave it for now', 'The cheese string cannot be picked up right now. Check the internet connection and try again.');
@@ -1326,7 +1328,7 @@ export async function showWorld(child, opts = {}) {
       if (museum && museum.stars != null) { museum.stars += stars; museum.star = starStep(museum.stars); }
       playTwinkle();
       restartHere();
-      popup('You found a gold coin!', `Shiny! You earned ${stars} star. A new coin is hidden here every day.`);
+      popup('You found a gold coin!', `Shiny! You earned ${stars} star. A new coin is hidden here every day.`, nextFind());
     }).catch(() => {
       busy = false;
       popup('Leave it for now', 'The coin cannot be picked up right now. Check the internet connection and try again.');
@@ -1351,13 +1353,14 @@ export async function showWorld(child, opts = {}) {
   const glints = setInterval(() => {
     if (!canvas.isConnected) { clearInterval(glints); return; }
     if (!current || busy || !current.glint) return;
+    const out = outNow();
     // The secret cheese string glints now and then, in whichever room it is hiding.
-    if (cheeseHidden() && !inQuietHours(child) && Math.random() < 0.3) {
+    if (out === 'cheese' && Math.random() < 0.3) {
       const c = cheeseFor(localDay());
       if (c.room === room.id) current.glint(c.place.x * 16 + 8, c.place.y * 16 + 2);
     }
     // The golden hourglass catches the light only once in a while: it is meant to be hard to find.
-    if (featherHidden() && Math.random() < 0.1) {
+    if (out === 'key' && Math.random() < 0.1) {
       const f = featherFor(child);
       if (f.room === room.id) current.glint(f.x * 16 + 8 + f.ox, f.y * 16 + 5 + f.oy);
     }
@@ -1366,7 +1369,7 @@ export async function showWorld(child, opts = {}) {
     if (hiding && Math.random() < 0.7) current.sparkle({ x: hiding.x, y: hiding.y, w: 1, h: 1 });
     if (room.id !== 'trophy') return;
     // The hidden coin glints every few seconds, so a sharp eye can spot it.
-    if (coinHidden && !inQuietHours(child) && Math.random() < 0.3) { const at = coinFor(localDay()); current.glint(at.x * 16 + 10, at.y * 16 + 6); }
+    if (out === 'coin' && Math.random() < 0.3) { const at = coinFor(localDay()); current.glint(at.x * 16 + 10, at.y * 16 + 6); }
     if (!earned) return;
     const shown = CASES.flatMap((c) => c.badges.map((b, i) => (earned.has(b.id) ? trophyGlintAt(c, i) : null))).filter(Boolean);
     if (!shown.length) return;
@@ -1526,8 +1529,8 @@ export async function showWorld(child, opts = {}) {
 
   try {
     let look;
-    [images, daily, bloom, look, treasures, house] = await Promise.all([loadImages(), dailyState(child.id, new Date(), { plaza: child.plaza_games_on !== false }).catch(() => null), bloomCount(child),
-      characterSheets(characterOf(child)).catch(() => null), treasuresWaiting(child.id).catch(() => []), loadHouse()]);
+    [images, daily, bloom, look, treasures, house, coinHidden] = await Promise.all([loadImages(), dailyState(child.id, new Date(), { plaza: child.plaza_games_on !== false }).catch(() => null), bloomCount(child),
+      characterSheets(characterOf(child)).catch(() => null), treasuresWaiting(child.id).catch(() => []), loadHouse(), coinFound(child.id).then((found) => !found).catch(() => false)]);
     // The child's own character walks the school (the stand-in walker if their layers fail to load).
     if (look) images = { ...images, idle: look.idle, run: look.run };
     // The child's theme colour on the small details (Original leaves them as drawn).
