@@ -11,8 +11,9 @@ const DEEP = 26; // and how far up from its feet
 const ROOF = 44; // the roof of shields starts this far up the picture
 const FLIGHT = 1.1; // seconds a spear is in the air
 const STUCK = 0.8; // and stands in the ground afterwards
-// The five soldiers in the open picture: where the head and the legs of each are, [left, width].
-const SOLDIERS = [[[7, 14], [0, 12]], [[21, 17], [22, 15]], [[38, 20], [38, 20]], [[59, 17], [60, 16]], [[76, 14], [84, 12]]];
+// The five soldiers in the open picture: where the head and the legs of each are, [left, width],
+// and how far the feet are above the bottom of the picture.
+const SOLDIERS = [[[7, 14], [0, 12, 4]], [[21, 17], [22, 15, 1]], [[38, 20], [38, 20, 0]], [[59, 17], [60, 16, 1]], [[76, 14], [84, 12, 4]]];
 
 export function createTortoise({ ctx, W, H, walker, fits, picture, calm, play, puff, drop, hurt, state }) {
   const half = TORTOISE.hits / 2;
@@ -168,11 +169,11 @@ export function createTortoise({ ctx, W, H, walker, fits, picture, calm, play, p
   function drawRunner(r) {
     const { image, w, h } = picture('rom_tortoise_open');
     const k = image.width / w;
-    const [[hx, hw], [lx, lw]] = SOLDIERS[r.i];
+    const [[hx, hw], [lx, lw, up]] = SOLDIERS[r.i];
     const bob = calm ? 0 : Math.round(Math.abs(Math.sin(r.t * 16 + r.i)) * 3);
     const y = Math.round(r.y) - bob;
     ctx.globalAlpha = Math.min(1, (2.1 - r.t) * 3);
-    ctx.drawImage(image, lx * k, (h - 7) * k, lw * k, 7 * k, Math.round(r.x - lw / 2), y - 7, lw, 7);
+    ctx.drawImage(image, lx * k, (h - 7 - up) * k, lw * k, 7 * k, Math.round(r.x - lw / 2), y - 7, lw, 7);
     ctx.fillStyle = '#2b2230'; ctx.fillRect(Math.round(r.x) - 6, y - 15, 12, 10);
     ctx.fillStyle = '#b13a2f'; ctx.fillRect(Math.round(r.x) - 5, y - 15, 10, 9);
     ctx.drawImage(image, hx * k, 0, hw * k, 19 * k, Math.round(r.x - hw / 2), y - 32, hw, 19);
