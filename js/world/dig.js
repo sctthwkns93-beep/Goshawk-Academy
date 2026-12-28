@@ -6,9 +6,10 @@ import { GEAR, WEAPONS } from '../content/dig-weapons.js';
 import { BOSS_WORDS, ERAS } from '../content/time-dig.js';
 import { ROMAN_FLOORS, ROMAN_WALLS, ROMAN_PROPS, drawRomanSheet } from './dig-romans.js';
 import { MACHINE_AT, HISTORY_AT, VICTORIAN_AT } from './dig-atlas.js';
+import { HISTORY_THINGS_AT } from './dig-history-things-atlas.js';
 import { VICTORIAN_RELICS_AT } from './dig-victorian-relics-atlas.js';
 
-const FILES = { digMachine: 'img/world/dig/machine.png', digHistory: 'img/world/dig/history.png', digVictorian: 'img/world/dig/victorian.png', digVictorianRelics: 'img/world/dig/victorian-relics.png', digTrapdoor: 'img/world/dig/trapdoor.png', digRomans: 'img/world/dig/romans.png',
+const FILES = { digMachine: 'img/world/dig/machine.png', digHistory: 'img/world/dig/history.png', digHistoryThings: 'img/world/dig/history-things.png', digVictorian: 'img/world/dig/victorian.png', digVictorianRelics: 'img/world/dig/victorian-relics.png', digTrapdoor: 'img/world/dig/trapdoor.png', digRomans: 'img/world/dig/romans.png',
   ...Object.fromEntries(WEAPONS.map((w) => [`weapon_${w.id}`, w.file])),
   ...Object.fromEntries(GEAR.filter((g) => g.file).map((g) => [`gear_${g.id}`, g.file])) };
 const FINE = 3; // picture pixels to one game pixel
@@ -31,7 +32,10 @@ export const DIG_PROPS = {
   time_door: fine('digMachine', MACHINE_AT.doorway, { block: [0, 0], sort: -24, swirl: [20, 21.3, 14.2, 17.8, 39.5] }),
   hist_desk_book: fine('digHistory', HISTORY_AT.desk_book, { block: [2, 1] }),
   hist_desk_pot: fine('digHistory', HISTORY_AT.desk_pot, { block: [2, 1] }),
-  hist_bookcase: fine('digHistory', HISTORY_AT.bookcase, { block: [2, 1] }),
+  hist_mummy: fine('digHistoryThings', HISTORY_THINGS_AT.mummy, { block: [2, 1] }),
+  hist_skull: fine('digHistoryThings', HISTORY_THINGS_AT.skull, { block: [2, 1] }),
+  hist_vase: fine('digHistoryThings', HISTORY_THINGS_AT.vase, { block: [2, 1] }),
+  hist_knight: fine('digHistoryThings', HISTORY_THINGS_AT.knight, { block: [2, 1] }),
   hist_map: fine('digHistory', HISTORY_AT.map, { block: [0, 0], layer: 'wall' }),
   ...Object.fromEntries(Object.entries(VICTORIAN_AT).map(([name, at]) => [`vic_${name}`, fine('digVictorian', at, { block: BLOCKS[name] || [0, 0] })])),
   ...Object.fromEntries(Object.entries(VICTORIAN_RELICS_AT).map(([name, at]) => [`vic_${name}`, fine('digVictorianRelics', at, { block: [0, 0] })])),

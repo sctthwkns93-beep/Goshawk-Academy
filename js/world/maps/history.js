@@ -27,6 +27,11 @@ export const HISTORY = {
     { name: 'hist_map', x: 12, y: 8, ox: -2, oy: 3 }, // the same distance from the machine (Scott)
     // Old school desks down each side. Victorian things stay in the Victorian level (Scott).
     ...desks([{ name: 'hist_desk_book' }, { name: 'hist_desk_pot', tall: true }]),
+    // Either side of the way out: things from history, from Scott's own picture.
+    { name: 'hist_mummy', x: 5, y: 18, ox: -3 },
+    { name: 'hist_skull', x: 7, y: 18, ox: -9 },
+    { name: 'hist_vase', x: 12, y: 18, ox: 3 },
+    { name: 'hist_knight', x: 14, y: 18, ox: 2 },
   ],
   spots: [
     // The museum and shop signs hang central above their own section (Scott, 28 Dec 2026).
