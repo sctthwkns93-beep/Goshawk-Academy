@@ -1,4 +1,4 @@
-// The Victorian level of the Time Dig: its room designs (see dig-rooms.js for how to read them).
+// The Victorian level of the Time Machine: its room designs (see dig-rooms.js for how to read them).
 // 24 dig rooms, all used once before any comes up again, so none repeats on the way down to the boss (about
 // 15 are seen). Any of them may be flipped left to right.
 const STREET = { floor: 'dig_cobbles', wall: 'dig_brick' };

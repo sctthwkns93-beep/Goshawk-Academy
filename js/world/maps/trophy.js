@@ -4,7 +4,7 @@
 // A red carpet runs up the middle from the door at the bottom to the album cabinet on
 // the back wall, past the big star (stars earned) and the three subject cups.
 // Glass cases with a tile of floor between every row: Maths (top left), English (top right),
-// Science (bottom left, the upper two), Time Dig (bottom left, the lower two), Academy badges (bottom right).
+// Science (bottom left, the upper two), Time Machine (bottom left, the lower two), Academy badges (bottom right).
 // Each case holds four trophies, in the order of the badge list.
 // Certificate boards (Maths, English, Science) and the best scores board hang on the back wall.
 // Every display starts empty and fills as the child earns things (filled in by world.js,
@@ -22,7 +22,7 @@ export const AREAS = [
   { section: 'maths', name: 'Maths badges', colour: 'maths', at: [2, 6] },
   { section: 'english', name: 'English badges', colour: 'english', at: [17, 6] },
   { section: 'science', name: 'Science badges', colour: 'science', at: [2, 14], cases: 2 },
-  { section: 'dig', name: 'Time Dig badges', colour: 'dig', at: [2, 18], cases: 2 },
+  { section: 'dig', name: 'Time Machine badges', colour: 'dig', at: [2, 18], cases: 2 },
   { section: 'overall', name: 'Academy badges', colour: 'trophy', at: [17, 14] },
 ];
 

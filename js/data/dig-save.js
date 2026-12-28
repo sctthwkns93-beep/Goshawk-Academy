@@ -1,4 +1,4 @@
-// What a child keeps from the Time Dig: their cave coins and relics (child_profiles.dig, patch 013).
+// What a child keeps from the Time Machine: their coins and relics (child_profiles.dig, patch 013).
 // It is also kept on this device, and the device's copy is used until the database has it, so nothing
 // is lost if the connection drops or the patch has not been run yet.
 import { supabase } from '../supabase.js';

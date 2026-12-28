@@ -1,4 +1,4 @@
-// Time spent in an era of the Time Dig, saved like any other game (activity 'game_dig', subject
+// Time spent in an era of the Time Machine, saved like any other game (activity 'game_dig', subject
 // 'plaza'), so it counts towards the daily time limit. A long visit is saved every few minutes, so
 // little is lost if the app is closed.
 import { saveOrKeep } from './outbox.js';

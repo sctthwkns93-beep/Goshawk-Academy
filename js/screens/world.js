@@ -135,7 +135,7 @@ export async function showWorld(child, opts = {}) {
     // Shut as well until today's golden feather has opened it.
     return caveOff || (digOpen && r.id === 'atrium' && !hatchOpen(child)) ? closePortal(r) : r;
   };
-  // The Time Dig beneath the hatch: open to every child since 27 Dec 2026 (Scott), unless a parent has
+  // The Time Machine beneath the hatch: open to every child since 27 Dec 2026 (Scott), unless a parent has
   // switched it off.
   const digOpen = !caveOff;
   // A room by its id: the school's own, or one in the era being visited.
@@ -222,7 +222,7 @@ export async function showWorld(child, opts = {}) {
     walkGuide();
   } });
   // The spot to head for from this room: the board, the subject's door, or the way back to the hall.
-  // None beneath the school: the Old History Room and the Time Dig are a bonus area of their own (Scott, 28 Dec 2026).
+  // None beneath the school: the Old History Room and the Time Machine are a bonus area of their own (Scott, 28 Dec 2026).
   function guideSpot() {
     if (!next || room.dig || inQuietHours(child)) return null;
     const wanted = room.id === next.room ? (s) => s.open === `${next.subject}_board`
@@ -246,11 +246,11 @@ export async function showWorld(child, opts = {}) {
     enter(id, id === 'atrium' ? room.id : 'atrium');
   }
 
-  // The Time Dig: hearts and cave coins, and a small map of the floor that fills in as it is explored.
+  // The Time Machine: hearts and coins, and a small map of the floor that fills in as it is explored.
   const digChip = el('div', { class: 'dig-chip', hidden: true });
   // The corner map of a floor. Tapping it opens the big one, with Go home and the fact notes.
   const digMap = el('button', { class: 'dig-map', hidden: true, 'aria-label': 'Map of this floor. Tap to make it bigger.', onclick: () => showMaze() });
-  // Cave coins sit beside the stars, in the Old History Room and on the floors (Scott, 27 Dec 2026).
+  // Coins sit beside the stars, in the Old History Room and on the floors (Scott, 27 Dec 2026).
   const purse = el('div', { class: 'dig-chip dig-purse', hidden: true });
   function showPurse() {
     const visit = room.era ? visitOf(child.id) : null;
@@ -303,7 +303,7 @@ export async function showWorld(child, opts = {}) {
     const words = visit.checkpoint ? DIG_WORDS.checkpoint : visit.floor === 1 && deepestOf(child, visit.era) <= 1 ? DIG_WORDS.firstRun : null;
     if (words) setTimeout(() => { if (canvas.isConnected && room.era) { playTwinkle(); popup(...words); } }, 600);
   }
-  // A Time Dig badge just earned is said straight away.
+  // A Time Machine badge just earned is said straight away.
   const awardBadges = () => checkBadges(child).then((fresh) => (fresh.length && canvas.isConnected ? showNewBadges(fresh) : null)).catch(() => {});
   let busyWith = 0; // the floor whose message has been shown
   function drawDigMap(visit) {
@@ -837,7 +837,7 @@ export async function showWorld(child, opts = {}) {
       bossRow(images, { beaten: (id) => bossBeaten(child, id), best: (id) => quizBest(child, id), of: QUIZ_LENGTH, onQuiz: (era) => { close(); takeQuiz(era); } }),
       ...ERAS.filter((e, i) => eraOpen(e, i)).flatMap((e) => [el('h3', {}, `${DIG_WORDS.relics}: ${e.name}`), relicRow(images, relicsOf(e.id), (id) => hasRelic(child, id))]));
   }
-  // A quiz counts as play: the time limit and quiet hours are checked, and its minutes are saved with the Time Dig's.
+  // A quiz counts as play: the time limit and quiet hours are checked, and its minutes are saved with the Time Machine's.
   function takeQuiz(era) {
     playPop();
     const back = () => again({ room: 'history', entry: { x: 4, y: 5, dir: 'up' } });
@@ -938,7 +938,7 @@ export async function showWorld(child, opts = {}) {
     setNear(null);
     showDig();
     current = createWorld(canvas, images, dress(room), {
-      play: digPlay(), // the action in the Time Dig's rooms
+      play: digPlay(), // the action in the Time Machine's rooms
       sitting: () => characterSitting(characterOf(child)), // for the benches by the pond
       entry,
       // Quiet hours show as dusk in rooms that follow the clock.

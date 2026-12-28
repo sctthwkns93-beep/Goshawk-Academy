@@ -1,4 +1,4 @@
-// The Roman level of the Time Dig, drawn in code: floors, walls and the pieces built into them.
+// The Roman level of the Time Machine, drawn in code: floors, walls and the pieces built into them.
 // Everything that stands in a room is one of Scott's Gemini pictures (baked by tools/bake-romans.py).
 import { ROMAN_AT } from './dig-roman-atlas.js';
 

@@ -1,4 +1,4 @@
-// One run in an era of the Time Dig: new floors every time (project doc
+// One run in an era of the Time Machine: new floors every time (project doc
 // app/time-dig-levels.md). It lasts until the child goes to an era again or closes the app.
 import { VICTORIANS } from '../world/maps/victorians.js';
 import { ROMANS } from '../world/maps/romans.js';

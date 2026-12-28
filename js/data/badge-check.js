@@ -80,7 +80,7 @@ export async function childStats(child) {
 const FIRST_FIVE = ['slate', 'stamp', 'sweep_brush', 'penny_farthing', 'cracker'].map((id) => `victorians.${id}`);
 const hadFirstFive = (dig) => FIRST_FIVE.every((id) => dig.relics[id] && dig.relics[id] <= '2026-12-28');
 
-// The Time Dig's numbers, from what is saved for the child (js/data/dig-save.js).
+// The Time Machine's numbers, from what is saved for the child (js/data/dig-save.js).
 function digStats(child) {
   const dig = digOf(child);
   return {

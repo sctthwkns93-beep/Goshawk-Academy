@@ -1,4 +1,4 @@
-// The Tortoise, the Roman boss of the Time Dig (project doc app/time-dig-levels.md, "2. Romans"): a wall
+// The Tortoise, the Roman boss of the Time Machine (project doc app/time-dig-levels.md, "2. Romans"): a wall
 // of marching shields. It marches after the child and swings only clang, until it stops for a rest and
 // the soldiers lift the roof to peep out. Then it can be hit, up to three times, and each hit sends a
 // shield spinning off. Halfway the whole roof bursts off: it is quicker, and throws spears, with a

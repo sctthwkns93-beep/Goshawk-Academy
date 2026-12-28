@@ -1,4 +1,4 @@
-// The Roman level of the Time Dig: its room designs (see dig-rooms.js for how to read them).
+// The Roman level of the Time Machine: its room designs (see dig-rooms.js for how to read them).
 // 24 dig rooms: 8 in the fort, 8 in the villa and 8 in the bath house.
 const FORT = { floor: 'rom_gravel', wall: 'rom_fort' };
 const VILLA = { floor: 'rom_mosaic', wall: 'rom_painted' };

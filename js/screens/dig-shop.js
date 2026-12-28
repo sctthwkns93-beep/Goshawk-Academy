@@ -1,4 +1,4 @@
-// The Time Dig's shop in the Old History Room: weapons and gear for cave coins (project doc
+// The Time Machine's shop in the Old History Room: weapons and gear for coins (project doc
 // app/time-dig-levels.md, "Coin shop"). What is sold is in js/content/dig-weapons.js.
 import { el, openPopup, confirmBox } from '../ui.js';
 import { icon } from '../icons.js';

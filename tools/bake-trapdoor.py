@@ -1,5 +1,5 @@
 # Turns Scott's Gemini trapdoor (magenta background, 1024 x 1024) into the way down on every floor of the
-# Time Dig (27 Dec 2026). Three pixels here to one game pixel.
+# Time Machine (27 Dec 2026). Three pixels here to one game pixel.
 # Run: python3 tools/bake-trapdoor.py <picture> img/world/dig/trapdoor.png
 import sys
 import numpy as np

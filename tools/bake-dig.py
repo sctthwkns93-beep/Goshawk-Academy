@@ -1,4 +1,4 @@
-# Turns Scott's Gemini pictures for the Time Dig (magenta backgrounds) into the sheets the game draws
+# Turns Scott's Gemini pictures for the Time Machine (magenta backgrounds) into the sheets the game draws
 # from: machine.png, history.png and victorian.png in img/world/dig, plus js/world/dig-atlas.js, which
 # says where each piece is. Three pixels here to one game pixel.
 # Run: python3 tools/bake-dig.py <folder>   The folder holds machine, history, relics, boss, break, chest,

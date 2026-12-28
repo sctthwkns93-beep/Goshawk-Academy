@@ -1,4 +1,4 @@
-// The Grumpy Steam Engine, the Victorian boss of the Time Dig (project doc app/time-dig-levels.md,
+// The Grumpy Steam Engine, the Victorian boss of the Time Machine (project doc app/time-dig-levels.md,
 // step 5). It lines itself up with the child, flashes its lamps, then charges down the room into the
 // wall. While it is stuck there it can be hit, up to three times, before it reverses back. In the
 // second half of the fight it also throws coal, and everything is quicker. One picture: all the

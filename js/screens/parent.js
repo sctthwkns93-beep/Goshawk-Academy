@@ -132,7 +132,7 @@ function showChildForm({ child = null, onDone }) {
     el('label', { class: 'switch-row', for: 'read-switch' }, el('span', {}, 'Read questions aloud automatically'), readAloud),
     el('label', { class: 'switch-row', for: 'plaza-switch' }, el('span', {}, 'Fishing and arcade games'), plazaGames),
     el('p', { class: 'hint' }, 'The fishing game, the Hall Arcade (Flappy Bear, Corridor Dash, Lost Property and Treehouse Climb) and the race games in the subject rooms (Times tables racer, Letter Rain and Lab Rush). They count towards the daily time limit and quiet hours. Switch off to hide them. The practice games stay, without their leaderboards.'),
-    el('label', { class: 'switch-row', for: 'cave-switch' }, el('span', {}, 'Time Dig (magic portal)'), cave),
+    el('label', { class: 'switch-row', for: 'cave-switch' }, el('span', {}, 'Time Machine (magic portal)'), cave),
     el('p', { class: 'hint' }, 'The history game beneath the hatch in the school hall, with friendly monsters to chase away and history questions to answer. Switch off to keep the hatch shut with a wooden lid.'),
   ) : null;
 

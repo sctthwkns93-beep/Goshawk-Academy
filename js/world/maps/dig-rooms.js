@@ -1,4 +1,4 @@
-// Turns a room design of the Time Dig into a map the engine can draw. Every room is 14 x 12 tiles, so
+// Turns a room design of the Time Machine into a map the engine can draw. Every room is 14 x 12 tiles, so
 // it fits on one screen, with doors two tiles wide in the middle of any side.
 // A boss's room has no doors: it is won or lost, and then the way home appears (beaten).
 // middle: the child climbs down into the middle of the room, not in through a door.

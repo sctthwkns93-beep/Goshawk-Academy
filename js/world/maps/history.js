@@ -1,5 +1,5 @@
 // The Old History Room beneath the school, at the foot of the hatch (Scott, 27 Dec 2026). It takes the
-// place of a history classroom: an old wooden schoolroom, and the way into the Time Dig (project doc
+// place of a history classroom: an old wooden schoolroom, and the way into the Time Machine (project doc
 // app/time-dig-levels.md). The time
 // machine is top middle, the museum on the left, the shop on the right, and the stairs back to the
 // hall are at the bottom. dig: its pictures are loaded on the way in (js/world/dig.js).

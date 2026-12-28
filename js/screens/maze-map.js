@@ -1,4 +1,4 @@
-// The map of the floor being explored in the Time Dig. It fills in as rooms are found: a room not yet
+// The map of the floor being explored in the Time Machine. It fills in as rooms are found: a room not yet
 // visited shows as a question mark once a door leading to it has been seen.
 const STEP = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] };
 const [W, H, GX, GY] = [30, 22, 40, 32]; // a room, and the distance from one to the next

@@ -1,4 +1,4 @@
-// The action in the Time Dig: breaking things, fighting, coins and hearts (project doc
+// The action in the Time Machine: breaking things, fighting, coins and hearts (project doc
 // app/time-dig-levels.md, step 3). The engine makes one for a room it is given `play` for, and calls
 // update, items and drawOver. Children move by touch as everywhere else, and swing their weapon
 // with a button (Scott, 27 Dec 2026): swing(). It helps a little with aiming: it turns to an enemy or a

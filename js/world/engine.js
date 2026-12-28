@@ -79,7 +79,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     const tw = tilesOf(def.w);
     const th = tilesOf(def.h);
     // A placed prop can override how much it blocks (p.block), for example the top pair of showers.
-    const [bw, bh] = p.gone ? [0, 0] : p.block || def.block; // gone: broken in the Time Dig
+    const [bw, bh] = p.gone ? [0, 0] : p.block || def.block; // gone: broken in the Time Machine
     const tiles = [];
     for (let dy = 0; dy < bh; dy++) {
       for (let dx = 0; dx < bw; dx++) {
@@ -498,7 +498,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
   let doorPush = 0; // how long the character has been pushing up at a wall door
   let leaving = false; // going through: fingers are ignored until the next room opens
 
-  // ---------- The Time Dig ----------
+  // ---------- The Time Machine ----------
   // Breaking things and enemies (dig-play.js), in the rooms that are given play.
   const dig = play && !tour ? createDigPlay({
     ctx, W, H, walker, walkable, fits, findPath, placed, room, calm, play, weaponImage: play && images[`weapon_${play.weapon.id}`], lidImage: play && images.gear_lid,
@@ -1919,7 +1919,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     },
     used: () => lastUsed,
     dig: () => dig && dig.debug(),
-    swing() { if (dig) dig.swing(); }, // the Time Dig's combat button
+    swing() { if (dig) dig.swing(); }, // the Time Machine's combat button
     tapAt(x, y) { const r = canvas.getBoundingClientRect(); const k = (pixel * r.width) / canvas.width; return { x: r.left + (x - cam.x) * k, y: r.top + (y - cam.y) * k }; },
     seat: () => seat && { id: seat.spot.id, book: Boolean(seat.book), todo: seat.todo },
     setPins,

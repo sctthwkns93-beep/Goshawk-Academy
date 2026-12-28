@@ -1,4 +1,4 @@
-// The Time Dig's pop-ups: a fact note, a relic chest's history question, and what was inside
+// The Time Machine's pop-ups: a fact note, a relic chest's history question, and what was inside
 // (project doc app/time-dig-levels.md, step 4). Each returns a promise.
 import { el, openPopup } from '../ui.js';
 import { icon } from '../icons.js';

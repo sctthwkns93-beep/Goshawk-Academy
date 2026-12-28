@@ -360,7 +360,7 @@ export const PROPS = {
   portal: { sheet: 'portal', sx: 0, sy: 0, sw: 192, sh: 216, w: 64, h: 72, block: [0, 0] },
   portal_lid: { sheet: 'portal', sx: 192, sy: 0, sw: 192, sh: 216, w: 64, h: 72, block: [3, 2], blockX: 1, lift: 2, sort: -44 },
   // Shut, with its feather shaped keyhole: until the day's golden feather is found, or when a parent has
-  // switched the Time Dig off.
+  // switched the Time Machine off.
   portal_closed: { sheet: 'portalClosed', sx: 0, sy: 0, sw: 192, sh: 147, w: 64, h: 49, block: [0, 0] },
   // The golden goshawk statue: shown at three quarters of its picture's size (sw, sh: the picture;
   // see fineSprite). blockX: only the plinth blocks the way, this many tiles in from the left.
@@ -409,7 +409,7 @@ export const PROPS = {
   tree_pot: { sheet: 'plants', sx: 34, sy: 0, sw: 22, sh: 59, w: 14, h: 38, block: [1, 1], sway: 0.62 },
   // The four flower planters round the hall pond, from Scott's picture (tools/bake-planters.py).
   ...Object.fromEntries(['red', 'blue', 'yellow', 'pink'].map((c, n) => [`planter_${c}`, { sheet: 'planters', sx: n * 256, sy: 0, sw: 256, sh: 164, w: 64, h: 41, block: [4, 2] }])),
-  // The Time Dig beneath the school (js/world/dig.js).
+  // The Time Machine beneath the school (js/world/dig.js).
   ...DIG_PROPS,
   // Drawn in code (see CUSTOM below), not from the pack.
   cone: { sheet: 'custom', sx: 0, sy: 0, w: 12, h: 14, block: [1, 1] },

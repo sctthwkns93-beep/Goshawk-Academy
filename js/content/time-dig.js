@@ -1,4 +1,4 @@
-// The Time Dig's words and lists (project docs app/cave-design.md and app/time-dig-levels.md).
+// The Time Machine's words and lists (project docs app/cave-design.md and app/time-dig-levels.md).
 
 // The eras, in the order they are played: each one is further back in time. open: it can be visited, once the boss
 // before it is beaten. trial: only the Tester can go there, while Scott tries it out.

@@ -1,4 +1,4 @@
-// What the Time Dig's shop sells for cave coins (stock and prices approved by Scott, 28 Dec 2026).
+// What the Time Machine's shop sells for coins (stock and prices approved by Scott, 28 Dec 2026).
 
 // Weapons. Every child starts with the feather duster. Each is stronger than the last, so things break
 // and enemies are beaten in fewer swings. Bosses take one hit a swing whatever is used (Scott).

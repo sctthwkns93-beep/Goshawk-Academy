@@ -1,5 +1,5 @@
 # Turns one of Scott's Gemini weapon pictures (magenta background, handle bottom left, pointing up to the
-# right) into a Time Dig weapon: one pixel here for each block of the picture. It is used on the
+# right) into a Time Machine weapon: one pixel here for each block of the picture. It is used on the
 # combat button and in the child's hand. Add the weapon to js/content/dig-weapons.js as well.
 # Run: python3 tools/bake-weapon.py <picture> img/world/dig/weapons/<id>.png [block size, usually 8]
 # Add the word whole after the block size to trim it to its own shape instead of a square, as for the

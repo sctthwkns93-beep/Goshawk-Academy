@@ -1,4 +1,4 @@
-// Pieces of the Time Dig beneath the school (project docs app/cave-design.md and app/time-dig-levels.md):
+// Pieces of the Time Machine beneath the school (project docs app/cave-design.md and app/time-dig-levels.md):
 // Scott's Gemini pictures (baked by tools/bake-dig.py), and the floors, walls and furniture drawn here
 // in code. They are only loaded when a child goes down the hatch (loadDigImages), so the school itself
 // starts just as quickly as before.

@@ -1474,7 +1474,7 @@ button.star-chip { cursor: pointer; }
   .era.has-boss .era-words { display: flex; align-items: baseline; gap: 8px; }
 }
 
-/* The Time Dig: hearts, cave coins and the map of the maze (js/screens/world.js). */
+/* The Time Machine: hearts, coins and the map of the maze (js/screens/world.js). */
 .dig-chip { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 14px; border-radius: 999px; border: 3px solid #1d1b2a; background: #fffaf0; color: #2b2230; box-shadow: 0 3px 0 #1d1b2a; font-weight: 700; font-size: min(20px, 5vw); }
 .dig-chip[hidden], .dig-map[hidden] { display: none; }
 .dig-hearts { display: flex; gap: 2px; }
