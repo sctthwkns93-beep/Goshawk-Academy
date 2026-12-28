@@ -9,7 +9,7 @@ export const GEOGRAPHY = {
   id: 'geography',
   name: 'The Old Geography Room',
   dig: true,
-  floor: 'dig_boards', // the same as History (Scott): browner boards hid the desks
+  floor: 'geo_slate', // blue slate (Scott): on any wooden floor the desks were hard to see
   wall: 'geo_paper',
   shadows: true,
   grid,

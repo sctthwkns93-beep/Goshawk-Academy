@@ -10,7 +10,7 @@ import { GEOGRAPHY_AT } from './dig-geography-atlas.js';
 import { HISTORY_THINGS_AT } from './dig-history-things-atlas.js';
 import { VICTORIAN_RELICS_AT } from './dig-victorian-relics-atlas.js';
 
-const FILES = { digMachine: 'img/world/dig/machine.png', digHistory: 'img/world/dig/history.png', digHistoryThings: 'img/world/dig/history-things.png', digGeography: 'img/world/dig/geography.png', digVictorian: 'img/world/dig/victorian.png', digVictorianRelics: 'img/world/dig/victorian-relics.png', digTrapdoor: 'img/world/dig/trapdoor.png', digRomans: 'img/world/dig/romans.png',
+const FILES = { digMachine: 'img/world/dig/machine.png', digHistory: 'img/world/dig/history.png', digHistoryThings: 'img/world/dig/history-things.png', digGeography: 'img/world/dig/geography.png', digShops: 'img/world/dig/shops.png', digVictorian: 'img/world/dig/victorian.png', digVictorianRelics: 'img/world/dig/victorian-relics.png', digTrapdoor: 'img/world/dig/trapdoor.png', digRomans: 'img/world/dig/romans.png',
   ...Object.fromEntries(WEAPONS.map((w) => [`weapon_${w.id}`, w.file])),
   ...Object.fromEntries(GEAR.filter((g) => g.file).map((g) => [`gear_${g.id}`, g.file])) };
 const FINE = 3; // picture pixels to one game pixel
@@ -56,8 +56,9 @@ export const DIG_PROPS = {
   dig_runner_red: { sheet: 'digDrawn', sx: 112, sy: 192, w: 176, h: 28, block: [0, 0], layer: 'floor' },
   dig_runner_blue: { sheet: 'digDrawn', sx: 80, sy: 304, w: 176, h: 28, block: [0, 0], layer: 'floor' },
   geo_journal: { sheet: 'digDrawn', sx: 0, sy: 256, w: 304, h: 48, block: [19, 1] },
-  geo_shop: { sheet: 'digDrawn', sx: 0, sy: 304, w: 80, h: 44, block: [5, 1] },
-  dig_shop: { sheet: 'digDrawn', sx: 80, sy: 96, w: 80, h: 44, block: [5, 1] },
+  // The two shops, from Scott's pictures (tools/bake-old-shops.py). The gap behind the counter is for a shopkeeper, later.
+  dig_shop: fine('digShops', [0, 0, 240, 129], { block: [5, 1] }),
+  geo_shop: fine('digShops', [240, 0, 240, 129], { block: [5, 1] }),
   dig_stairs: { sheet: 'digDrawn', sx: 160, sy: 96, w: 48, h: 32, block: [0, 0], layer: 'floor' },
   dig_window: { sheet: 'digDrawn', sx: 240, sy: 96, w: 16, h: 20, block: [0, 0], layer: 'wall' },
   dig_house_door: { sheet: 'digDrawn', sx: 256, sy: 96, w: 16, h: 27, block: [0, 0], layer: 'wall' },
@@ -92,7 +93,7 @@ export function museumFigures(beaten, gold, at) {
 // Floors and walls, in tiles on the drawn sheet, the same as FLOORS and WALLS in sprites.js.
 const floor = (col) => ({ sheet: 'digDrawn', col, row: 0, w: 4, h: 4 });
 const wall = (col) => ({ sheet: 'digDrawn', col, row: 4 });
-export const DIG_FLOORS = { dig_boards: floor(0), dig_flags: floor(4), dig_cobbles: floor(8), dig_pine: floor(12), ...ROMAN_FLOORS };
+export const DIG_FLOORS = { geo_slate: { sheet: 'digDrawn', col: 0, row: 19, w: 4, h: 4 }, dig_boards: floor(0), dig_flags: floor(4), dig_cobbles: floor(8), dig_pine: floor(12), ...ROMAN_FLOORS };
 export const DIG_WALLS = { geo_paper: { sheet: 'digDrawn', col: 16, row: 19 }, dig_panels: wall(0), dig_brick: wall(3), dig_plaster: wall(6), dig_stone: wall(9), ...ROMAN_WALLS };
 
 let loading = null;
@@ -120,7 +121,7 @@ const LINE = '#2b2230';
 function drawSheet() {
   const c = document.createElement('canvas');
   c.width = 304;
-  c.height = 352;
+  c.height = 368;
   const g = c.getContext('2d');
   // Each piece is drawn from its own 0, 0, and cannot spill over its neighbours.
   const piece = (x, y, w, h, draw, ...more) => {
@@ -133,7 +134,7 @@ function drawSheet() {
     g.restore();
   };
   piece(0, 0, 64, 64, drawBoards, OLD_OAK, '#4a3429', 11);
-  piece(64, 0, 64, 64, drawFlags);
+  piece(64, 0, 64, 64, drawFlags, FLAGS, '#655d62');
   piece(128, 0, 64, 64, drawCobbles);
   piece(192, 0, 64, 64, drawBoards, PALE_PINE, '#7a5a3f', 29);
   piece(0, 64, 48, 32, drawPanels);
@@ -149,9 +150,8 @@ function drawSheet() {
   piece(112, 192, 176, 28, drawRunner, '#8e2f35', '#6f2229');
   piece(80, 304, 176, 28, drawRunner, '#2c5f7d', '#1f465e');
   piece(0, 256, 304, 48, drawJournal);
-  piece(0, 304, 80, 44, drawGeoShop);
+  piece(0, 304, 64, 64, drawFlags, SLATE, '#3f4f5e');
   piece(256, 304, 48, 32, drawPaper);
-  piece(80, 96, 80, 44, drawShop);
   piece(160, 96, 48, 32, drawStairs);
   piece(240, 96, 16, 20, drawWindow);
   piece(256, 96, 16, 27, drawHouseDoor);
@@ -211,10 +211,12 @@ function drawPanels(box) {
 }
 
 // Worn flagstones, 64 x 64, joining up on every side.
-function drawFlags(box) {
+const FLAGS = [['#958c88', '#a59c97', '#837a78'], ['#8d8583', '#9d9592', '#7b7373'], ['#9d938c', '#ada39b', '#8a807b']];
+// Blue slate for the Old Geography Room (Scott, 28 Dec 2026): on boards its wooden furniture was hard to see.
+const SLATE = [['#5f7486', '#6f8496', '#526676'], ['#586c7e', '#687d8f', '#4b5f6f'], ['#677c8d', '#778c9d', '#586c7c']];
+function drawFlags(box, tones, gap) {
   const roll = dice(7);
-  const tones = [['#958c88', '#a59c97', '#837a78'], ['#8d8583', '#9d9592', '#7b7373'], ['#9d938c', '#ada39b', '#8a807b']];
-  box('#655d62', 0, 0, 64, 64);
+  box(gap, 0, 0, 64, 64);
   [[0, [22, 18, 24]], [16, [16, 26, 22]], [32, [26, 20, 18]], [48, [18, 24, 22]]].forEach(([y, widths], r) => {
     let x = r * 7;
     for (const w of widths) {
@@ -302,22 +304,6 @@ function drawPaper(box) {
   }
 }
 
-// Geography's shop: boots, a water bottle, a camera and binoculars on the board. A stand-in until both
-// shops are redesigned.
-function drawGeoShop(box) {
-  drawShop(box);
-  box('#2c4f6b', 3, 1, 74, 24);
-  box('#3d6786', 3, 1, 74, 1);
-  box('#4a2e1c', 8, 9, 5, 9); box('#6b4327', 9, 9, 3, 8); box('#4a2e1c', 8, 16, 9, 4); box('#6b4327', 9, 16, 7, 2);
-  box(LINE, 24, 5, 8, 15); box('#5fa35a', 25, 8, 6, 11); box('#86c27c', 25, 8, 2, 11); box('#e2b653', 26, 6, 4, 2);
-  box(LINE, 38, 6, 12, 12); box('#8f9aa8', 39, 7, 10, 10); box('#24344a', 41, 9, 6, 6); box('#8fd0ee', 42, 10, 2, 2);
-  box(LINE, 55, 4, 7, 12); box(LINE, 63, 4, 7, 12); box('#6b4327', 56, 5, 5, 10); box('#6b4327', 64, 5, 5, 10);
-  box('#e2b653', 56, 12, 5, 3); box('#e2b653', 64, 12, 5, 3); box(LINE, 61, 7, 3, 3);
-  // The till and coins again, in front of the board.
-  box(LINE, 60, 19, 12, 9); box('#c9973a', 61, 20, 10, 7); box('#f3d06b', 61, 20, 10, 1); box('#fffdf2', 63, 22, 6, 2);
-  box(LINE, 8, 21, 8, 7); box('#9c6b3f', 9, 22, 6, 5); box('#f3d06b', 10, 23, 3, 2);
-}
-
 // The light in a box with a figure in it.
 function drawLit(box) {
   box('#e8c67e', 0, 0, 26, 29);
@@ -372,30 +358,6 @@ function drawRunner(box, mid, dark) {
   box('#e2b653', 5, 5, 166, 18);
   box(mid, 6, 6, 164, 16);
   for (let x = 16; x < 166; x += 14) { box('#e2b653', x, 12, 4, 4); box(dark, x + 1, 13, 2, 2); }
-}
-
-// The shop: tools hanging on a board above a workbench.
-function drawShop(box) {
-  box(LINE, 2, 0, 76, 26);
-  box('#a9794c', 3, 1, 74, 24);
-  box('#c39260', 3, 1, 74, 1);
-  for (let x = 7; x < 76; x += 6) for (const y of [5, 11, 17]) box('#8a5f3a', x, y, 1, 1);
-  // Brush, trowel, pickaxe, ice pick, fossil hammer.
-  box('#6b4327', 12, 4, 2, 9); box('#e2b653', 11, 12, 4, 2); box('#f0e2bd', 10, 14, 6, 6);
-  box('#6b4327', 27, 4, 2, 7); box('#8f9aa8', 27, 11, 2, 2); box('#c3ccd6', 25, 13, 6, 4); box('#c3ccd6', 26, 17, 4, 2); box('#c3ccd6', 27, 19, 2, 2);
-  box('#6b4327', 41, 5, 2, 16); box('#8f9aa8', 36, 5, 12, 3); box('#c3ccd6', 36, 5, 12, 1); box('#8f9aa8', 34, 7, 3, 3); box('#8f9aa8', 47, 7, 3, 3);
-  box('#6b4327', 56, 12, 3, 8); box('#c3ccd6', 57, 3, 1, 9); box('#8f9aa8', 56, 9, 3, 3);
-  box('#6b4327', 69, 8, 2, 13); box('#8f9aa8', 66, 4, 8, 4); box('#c3ccd6', 66, 4, 8, 1);
-  // The bench.
-  box(LINE, 0, 25, 80, 19);
-  box('#b07a48', 1, 26, 78, 5);
-  box('#c9925c', 1, 26, 78, 1);
-  box('#7a4d2c', 1, 31, 78, 12);
-  for (const x of [20, 40, 60]) box('#5e3a22', x, 32, 1, 10);
-  for (const x of [9, 29, 49, 69]) { box('#e2b653', x, 35, 3, 2); box('#fbe08c', x, 35, 3, 1); }
-  // A till and a bag of coins on top.
-  box(LINE, 60, 19, 12, 9); box('#c9973a', 61, 20, 10, 7); box('#f3d06b', 61, 20, 10, 1); box('#fffdf2', 63, 22, 6, 2);
-  box(LINE, 8, 21, 8, 7); box('#9c6b3f', 9, 22, 6, 5); box('#f3d06b', 10, 23, 3, 2);
 }
 
 // Wooden stairs back up to the hall.
