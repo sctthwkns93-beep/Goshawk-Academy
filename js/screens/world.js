@@ -344,7 +344,7 @@ export async function showWorld(child, opts = {}) {
       if (what === 'down') { goDown(); return; }
       if (what === 'note') { playPage(); visitOf(child.id).notes.push(data); showNote(images, data); return; }
       const sound = { swing: playFlap, knock: playClack, break: playShuffle, hit: playPop, beaten: playPlop, coin: () => playCoins(1), heart: playTwinkle, hurt: playGloop,
-        bossWarn: () => playBlips(4), bossCharge: playRumble, bossCrash: playShuffle, bossHit: playPop, bossClang: playClack, bossThrow: playFlap, bossLand: playPlop, bossBeaten: playShuffle }[what];
+        bossWarn: () => playBlips(4), bossCharge: playRumble, bossCrash: playShuffle, bossHit: playPop, bossClang: playClack, bossThrow: playFlap, bossLand: playPlop, bossBeaten: playShuffle, feather: playTwinkle }[what];
       if (sound) sound();
       if (what === 'coin' || what === 'heart' || what === 'hurt') showHearts();
       if (what === 'hurt') { digChip.classList.remove('is-hurt'); void digChip.offsetWidth; digChip.classList.add('is-hurt'); }

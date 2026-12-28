@@ -61,12 +61,16 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
   let safe = SAFE;
   let coins = [];
   let smoke = [];
+  let feather = null; // the boss's golden feather, on its way to the child
   let over = false;
   let ready = false; // the way down works once the child has been clear of it
   let leaving = false;
   let flicker = false; // safe because a heart was lost, not from just coming in
 
-  const boss = room.boss ? BOSSES[room.boss.era].make({ ctx, W, H, walker, fits, picture, calm, play, puff: (...a) => puff(...a), drop: (...a) => drop(...a), hurt: (...a) => hurt(...a), state: room.boss }) : null;
+  const boss = room.boss ? BOSSES[room.boss.era].make({ ctx, W, H, walker, fits, picture, calm,
+    // When it is beaten, the feather comes out where the coins did.
+    play: { ...play, on(what, data) { if (what === 'bossBeaten') { const c = coins[coins.length - 1]; if (c) feather = { x: c.x, y: c.y, z: 10, vz: 130, t: 0 }; } play.on(what, data); } },
+    puff: (...a) => puff(...a), drop: (...a) => drop(...a), hurt: (...a) => hurt(...a), state: room.boss }) : null;
 
   const tileOf = (v) => Math.floor(v / TILE);
   const middle = (t) => t * TILE + TILE / 2;
@@ -265,6 +269,34 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
   function drop(x, y, count) {
     for (let i = 0; i < count; i++) coins.push({ x, y, vx: (Math.random() - 0.5) * 60, vy: (Math.random() - 0.5) * 30, z: 0, vz: 70 + Math.random() * 40, t: 0 });
   }
+  // The boss drops its golden feather along with its coins (Scott, 28 Dec 2026). It hangs where
+  // it can be seen, then flies to the child before the prize pop-up opens.
+  function moveFeather(dt) {
+    const f = feather;
+    if (!f) return;
+    f.t += dt;
+    f.z += f.vz * dt;
+    f.vz -= 220 * dt;
+    if (f.z < 8) { f.z = 8; f.vz = 0; }
+    if (f.t < 1.2) return;
+    const d = Math.hypot(walker.x - f.x, walker.y - f.y);
+    const step = (80 + (f.t - 1.2) * 500) * dt;
+    if (d <= step + 5) { feather = null; play.on('feather'); return; }
+    f.x += ((walker.x - f.x) / d) * step;
+    f.y += ((walker.y - f.y) / d) * step;
+  }
+  // Drawn over the smoke, so it is never lost in it.
+  function drawFeather() {
+    const { image, w, h } = picture('gold_feather');
+    const x = feather.x;
+    const y = feather.y - feather.z - (calm ? 0 : Math.sin(feather.t * 6) * 2) - h / 2;
+    const glow = ctx.createRadialGradient(x, y, 2, x, y, 20);
+    glow.addColorStop(0, 'rgba(255, 224, 120, 0.85)');
+    glow.addColorStop(1, 'rgba(255, 224, 120, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(x, y, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.drawImage(image, Math.round(x - w * 0.75), Math.round(y - h * 0.75), w * 1.5, h * 1.5);
+  }
   function puff(x, y, count) {
     for (let i = 0; i < count; i++) {
       const a = (i / count) * Math.PI * 2 + Math.random();
@@ -316,6 +348,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     if (boss) boss.update(dt, safe <= 0 && !over);
     for (const p of things) p.shake = Math.max(0, p.shake - dt);
     moveCoins(dt);
+    moveFeather(dt);
     for (const s of smoke) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= Math.exp(-3 * dt); s.vy *= Math.exp(-3 * dt); }
     smoke = smoke.filter((s) => s.t < s.life);
   }
@@ -425,6 +458,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
       ctx.beginPath(); ctx.arc(Math.round(s.x), Math.round(s.y), s.r * (1 + k * 1.3), 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
+    if (feather) drawFeather();
   }
 
   return {
