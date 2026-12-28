@@ -8,10 +8,11 @@ import { changeDig, digOf } from './dig-save.js';
 import { CLUE_PHOTOS, MISSIONS, squareName, usesLetters } from '../content/amazon.js';
 
 export const SUPPLIES = 5;
-// Coins (Scott, 28 Dec 2026): for each star of the best photo of each animal, each puzzle, and the mission.
-export const TRIP_COINS = { star: 5, puzzle: 10, mission: 40 };
+// Coins (Scott, 28 Dec 2026): for each star of the best photo of each animal, the puzzle, and the mission.
+export const TRIP_COINS = { star: 5, puzzle: 10, mission: 60 };
 let trip = null;
 const lastKey = (childId) => `goshawk.trip.${childId}.mission`;
+const puzzleKey = (childId) => `goshawk.trip.${childId}.puzzle`;
 
 // Starts a trip. packed: the ids of what is in the bag. Returns the id of its map. Never the same mission twice running.
 export function startTrip(child, packed = [], roll = Math.random) {
@@ -20,6 +21,12 @@ export function startTrip(child, packed = [], roll = Math.random) {
   const choice = Object.keys(MISSIONS).filter((m) => m !== last);
   const mission = choice[Math.floor(roll() * choice.length)];
   try { localStorage.setItem(lastKey(child.id), mission); } catch { /* not important */ }
+  // One puzzle a trip (Scott, 28 Dec 2026), and never the same one twice running. Both mend a bridge.
+  // rope: measure the stream and choose the right rope. compass: dig up a rope by following a compass clue.
+  let before = null;
+  try { before = localStorage.getItem(puzzleKey(child.id)); } catch { /* either will do */ }
+  const puzzle = before === 'rope' ? 'compass' : before === 'compass' ? 'rope' : roll() < 0.5 ? 'rope' : 'compass';
+  try { localStorage.setItem(puzzleKey(child.id), puzzle); } catch { /* not important */ }
   const land = makeJungle({ mission, points: trailPoints(child.year_group), legs: trailLegs(child.year_group), roll });
   const id = `trip-${Date.now().toString(36)}`;
   // Four figure references start somewhere different each time, as on a real map.
@@ -29,9 +36,10 @@ export function startTrip(child, packed = [], roll = Math.random) {
   const square = squareName(grid, ...land.goal.square);
   trip = { childId: child.id, place: 'amazon', mission, land, grid, square, supplies, most: supplies, done: false, told: false,
     jacket: has('jacket'), boots: has('boots'), year: child.year_group,
-    // The clue is the grid square, in two halves: the first from photos, the second from the compass trail.
-    halves: grid.letters ? [square[0], square.slice(1)] : [square.slice(0, 2), square.slice(2)], first: false, second: false,
-    trail: { at: { ...land.stone }, number: 0, marks: [], clue: null, right: null },
+    // The clue is the grid square, given once enough photos have been taken. Every photo counts, however many stars.
+    clue: false, shots: 0, puzzle,
+    // The compass puzzle, while its rope is still buried (on), and the rope once it has been dug up.
+    trail: { on: puzzle === 'compass', at: { ...land.stone }, number: 0, marks: [], clue: null, right: null }, rope: false,
     earned: 0, creep: false, photos: {} }; // photos: the best of each animal, { stars, src }
   const ground = paintJungle(land);
   trip.room = {
@@ -55,7 +63,7 @@ function layOut() {
     { id: 'canoe', ...land.canoe, label: 'Go home in the canoe', tag: 'Canoe', colour: 'hall', trek: 'canoe' },
     { id: 'mission', x: x - 1, y, w: 3, h: 1, label: 'Look closely', trek: 'mission' },
     ...down.map((b) => ({ id: `bridge${b.n}`, x: b.x, y: b.y, w: b.w, h: b.h, stand: b.stand, label: 'Mend the bridge', tag: 'Broken bridge', colour: 'dig', trek: 'bridge', bridge: b.n })),
-    ...(trip.second ? [] : [{ id: 'stone', x: trail.at.x, y: trail.at.y, w: 1, h: 1, stand: trail.at, label: 'Read the compass stone', trek: 'stone', ...(trail.number ? {} : { tag: 'Compass stone', colour: 'trophy' }) }]),
+    ...(!trail.on ? [] : [{ id: 'stone', x: trail.at.x, y: trail.at.y, w: 1, h: 1, stand: trail.at, label: 'Read the compass stone', trek: 'stone', ...(trail.number ? {} : { tag: 'Compass stone', colour: 'trophy' }) }]),
     ...trail.marks.map((m, n) => ({ id: `mark${n}`, x: m.x, y: m.y, w: 1, h: 1, stand: { x: m.x, y: m.y }, label: 'Dig here', trek: 'mark', mark: n })),
   ];
 }
@@ -82,14 +90,16 @@ export function nextMarks(again = false, random = Math.random) {
   trail.clue = trailClue(trail.marks[trail.right].dir, year, random);
   layOut();
 }
-// A mark is dug up. Returns 'wrong', 'next' or 'last' (which gives the second half of the clue).
+// A mark is dug up. Returns 'wrong', 'next' or 'last' (which gives the rope for a bridge).
 export function digMark(n) {
   const { land, trail } = trip;
   if (n !== trail.right) return 'wrong';
   trail.at = { x: trail.marks[n].x, y: trail.marks[n].y };
   if (trail.number < land.legs) { nextMarks(); return 'next'; }
   trail.marks = [];
-  trip.second = true;
+  trail.on = false;
+  trip.rope = true;
+  for (const b of land.bridges) b.seen = false; // so that walking up to one mends it
   layOut();
   return 'last';
 }
@@ -105,12 +115,13 @@ export function earn(child, coins) {
 }
 
 // A photo: the best of each animal is kept (the newest, if it is as good). Returns whether it is a new kind,
-// whether it has just earned the first half of the clue, and the coins it is worth.
+// whether it has just earned the clue, and the coins it is worth.
 export function keepPhoto({ kind, stars, src, fact }) {
   const before = trip.photos[kind];
   if (!before || stars >= before.stars) trip.photos[kind] = { stars, src, fact };
-  const clue = !trip.first && !trip.done && Object.keys(trip.photos).length >= CLUE_PHOTOS;
-  if (clue) trip.first = true;
+  trip.shots += 1;
+  const clue = !trip.clue && !trip.done && trip.shots >= CLUE_PHOTOS;
+  if (clue) trip.clue = true;
   return { fresh: !before, clue, coins: Math.max(0, stars - (before ? before.stars : 0)) * TRIP_COINS.star };
 }
 

@@ -1,6 +1,7 @@
 // The Amazon's animals and the child's camera (project doc app/geography-trips.md, step 4). Used by
 // trek-play.js. Walking or running close to an animal makes it wary and then it is off; creeping (the
-// button beside the camera) or standing still keeps it calm. It comes back later, somewhere else.
+// button beside the camera) or standing still keeps it calm. One that was frightened comes back later,
+// somewhere else. Each poses for ONE photo, then leaves for good (Scott, 28 Dec 2026), so it pays to wait.
 // A photo is worth 1 to 3 stars: one for the animal, one for being close, one for catching its big moment.
 // land.animals: [{ kind, places: [{ x, y, tree?: [x, y] }], at }] in tiles, from the map maker.
 import { ANIMALS } from '../content/amazon.js';
@@ -60,7 +61,7 @@ export function createAnimals({ ctx, walker, calm, play, picture, view, land, fl
         continue;
       }
       if (a.state === 'gone') {
-        if (a.t < a.back) continue;
+        if (a.shot || a.t < a.back) continue;
         // Back again, out of sight if there is somewhere.
         const places = a.places.map((_, i) => i).filter((i) => i !== a.at || a.places.length === 1);
         const was = a.at;
@@ -121,6 +122,7 @@ export function createAnimals({ ctx, walker, calm, play, picture, view, land, fl
     g.drawImage(ctx.canvas, (left - v.x) * k, (top - v.y) * k, wide * k, tall * k, 0, 0, 320, 240);
     photo.src = c.toDataURL('image/jpeg', 0.82);
     flash();
+    Object.assign(a, { shot: true, state: 'going', t: 0, moment: 0, run: Math.atan2(where(a).gy - walker.y, where(a).gx - walker.x) });
     play.on('photo', photo);
   }
 
@@ -137,7 +139,7 @@ export function createAnimals({ ctx, walker, calm, play, picture, view, land, fl
     if (going) {
       const k = a.t / 0.9;
       alpha = 1 - k * k;
-      if (info(a).flies) { x += Math.cos(a.run) * k * 60; y -= k * 80; } else if (info(a).water) y += k * 10; else { x += Math.cos(a.run) * k * 85; y += Math.sin(a.run) * k * 45 - Math.abs(Math.sin(k * 12)) * 4; }
+      if (info(a).flies) { x += Math.cos(a.run) * k * 60; y -= k * 80; } else if (info(a).water) y += k * 10; else if (!info(a).shy) y -= k * 14; else { x += Math.cos(a.run) * k * 85; y += Math.sin(a.run) * k * 45 - Math.abs(Math.sin(k * 12)) * 4; }
     } else if (!calm) {
       if (a.moment > 0 && info(a).hops) y -= jump(a);
       else if (a.clock < TELL) x += Math.sin(a.t * 45) * 0.8; // a fidget: here it comes

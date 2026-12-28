@@ -83,7 +83,7 @@ export async function askRope(q) {
     const choices = mixed(q.answers);
     return [
       el('h2', {}, 'The bridge is broken!'),
-      el('p', { class: 'dig-small' }, 'Measure the stream on the map, then use the scale. A wrong rope costs a supply.'),
+      el('p', { class: 'dig-small' }, 'Measure the stream, then use the scale.'),
       el('div', { class: 'trip-stream', html: streamMap(q) }),
       el('p', { class: 'dig-question', 'data-audio-id': q.id }, q.ask),
       el('div', { class: 'dig-answers trip-choices' }, ...choices.map((a) => el('button', { class: 'btn dig-answer', onclick: () => done(a) }, a))),
@@ -103,18 +103,18 @@ export function showWhy({ title, why, next }) {
   ], true);
 }
 
-// The clue at a mark of the trail. names: how many points are written on its compass (0 for north only).
-export function showTrailClue({ clue, number, of, names, first }) {
+// The clue on the compass stone. names: whether every point is written on its compass, or north only.
+export function showTrailClue({ clue, names }) {
   const letters = [['N', 50, 17], ['E', 86, 55], ['S', 50, 93], ['W', 14, 55]].slice(0, names ? 4 : 1);
   const rose = `<svg viewBox="0 0 100 100" role="img" aria-label="Compass"><circle cx="50" cy="50" r="47" fill="#fffaf0" stroke="#8a5a1e" stroke-width="5"/>
     <path d="M50 20l7 23 23 7-23 7-7 23-7-23-23-7 23-7z" fill="#c9973a" stroke="#2b2230" stroke-width="1.500"/><path d="M50 20l7 30H43z" fill="#e0523f" stroke="#2b2230" stroke-width="1.500"/>
     ${letters.map(([t, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="14" font-weight="800" fill="#2b2230">${t}</text>`).join('')}</svg>`;
   return box('', (done) => [
-    el('h2', {}, first ? 'An old compass stone' : 'You found the mark!'),
-    el('p', { class: 'dig-small' }, first ? `An explorer left a trail of ${of} marks. The second half of your clue is buried at the last one.` : `Mark ${number - 1} of ${of} found. On to the next!`),
+    el('h2', {}, 'An old compass stone'),
+    el('p', { class: 'dig-small' }, 'An explorer buried a rope near here. You can mend a bridge with it.'),
     el('div', { class: 'trip-rose', html: rose }),
     el('p', { class: 'dig-question', 'data-audio-id': clue.id }, clue.ask),
-    el('p', { class: 'dig-small' }, 'Tap the right mark to dig there. A wrong one costs a supply.'),
+    el('p', { class: 'dig-small' }, 'Tap the right cross to dig there. A wrong one costs a supply.'),
     el('div', { class: 'row' }, readAloud(clue.id, clue.ask), button('OK', () => done(true))),
   ], true);
 }

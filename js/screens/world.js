@@ -584,11 +584,11 @@ export async function showWorld(child, opts = {}) {
     setTimeout(() => {
       if (!canvas.isConnected || !room.trip) return;
       playTwinkle();
-      // How the camera and the dangers work is only said the first time on this device.
+      // How the camera works is only said the first time on this device.
       const key = `goshawk.trip.${child.id}.told`;
       let tips = true;
       try { tips = !localStorage.getItem(key); localStorage.setItem(key, '1'); } catch { /* said again next time */ }
-      popup(m.name, m.start, ...clueLines(trip), ...(tips ? [TRIP_WORDS.camera, TRIP_WORDS.dangers].map((t) => el('p', { class: 'dig-small' }, t)) : []));
+      popup(m.name, m.start, ...clueLines(trip), tips ? el('p', { class: 'dig-small' }, TRIP_WORDS.camera) : null);
       const box = lastDialog();
       const row = box.querySelector('.row');
       row.querySelector('.btn').textContent = TRIP_WORDS.go;
@@ -602,24 +602,20 @@ export async function showWorld(child, opts = {}) {
   const tripLabel = el('b', { class: 'dig-floor' });
   function showAim() {
     const { trip } = room;
-    const blank = trip.grid.letters ? '?' : '??';
-    const [a, b] = trip.halves;
-    tripLabel.replaceChildren(trip.done ? 'Found!' : trip.first && trip.second ? TRIP_WORDS.look(trip.square) : TRIP_WORDS.part(trip.first ? a : blank, trip.second ? b : blank));
-    if (!trip.done && !trip.first) tripLabel.append(el('small', {}, TRIP_WORDS.photos(Object.keys(trip.photos).length)));
+    tripLabel.replaceChildren(trip.done ? 'Found!' : trip.clue ? TRIP_WORDS.look(trip.square) : TRIP_WORDS.photos(trip.shots));
   }
-  // How the clue is coming along, for the start and the big map.
+  // The three steps, ticked off as they are done, for the start and the big map.
   const clueLines = (trip) => {
     if (trip.done) return [];
-    if (trip.first && trip.second) return [el('p', {}, el('b', {}, TRIP_WORDS.where(trip.square)))];
-    const line = (n, got, todo) => el('li', { class: got ? 'is-done' : '' }, got ? TRIP_WORDS.halfFound(n, trip.halves[n - 1]) : todo);
-    return [el('p', {}, el('b', {}, TRIP_WORDS.earn)), el('ul', { class: 'trip-todo' }, line(1, trip.first, TRIP_WORDS.earnFirst), line(2, trip.second, TRIP_WORDS.earnSecond),
-      trip.land.bridges.some((b) => b.mended) ? null : el('li', {}, TRIP_WORDS.bridges))];
+    const [photos, bridge, find] = TRIP_WORDS.steps(MISSIONS[trip.mission].name);
+    const line = (done, words) => el('li', { class: done ? 'is-done' : '' }, words);
+    return [el('ol', { class: 'trip-todo' }, line(trip.clue, photos), line(trip.land.bridges.some((b) => b.mended), bridge), line(false, trip.clue ? `${find} ${TRIP_WORDS.clue(trip.square, trip.grid.letters)[1]}` : find))];
   };
-  // Half of the clue has just been earned. Says so, and the whole of it once both are in.
-  function halfEarned(n) {
-    const { trip } = room;
-    if (trip.first && trip.second) popup(...TRIP_WORDS.clue(trip.square));
-    else popup(...(n === 1 ? TRIP_WORDS.first(trip.halves[0], trip.grid.letters) : TRIP_WORDS.second(trip.halves[1])));
+  // The third photo has been taken: here is the clue, and the corner map shows it.
+  function giveClue() {
+    playFanfare();
+    showTrip();
+    popup(...TRIP_WORDS.clue(room.trip.square, room.trip.grid.letters));
   }
   // ---------- Puzzles on the trip (js/screens/trip-puzzles.js) ----------
   const paidCoins = (coins) => { earn(child, coins); showPurse(); };
@@ -635,9 +631,23 @@ export async function showWorld(child, opts = {}) {
   }
   const stillOn = (trip) => canvas.isConnected && room.trip === trip && trip.supplies > 0;
   let puzzling = false; // one at a time
+  function fixBridge(n) {
+    const first = !room.trip.land.bridges.some((b) => b.mended);
+    mend(n);
+    restartHere();
+    playShuffle();
+    playTada();
+    if (first) paidCoins(TRIP_COINS.puzzle); // one puzzle a trip
+    trekToast('mended', `${TRIP_WORDS.mended}${first ? ` ${TRIP_WORDS.coins(TRIP_COINS.puzzle)}` : ''}`);
+  }
   async function mendBridge(n) {
     const { trip } = room;
     if (puzzling || !trip || trip.land.bridges[n].mended) return;
+    if (trip.puzzle === 'compass') { // no question here: the rope has to be dug up first
+      if (!trip.rope) { playClack(); popup(...TRIP_WORDS.needRope); return; }
+      fixBridge(n);
+      return;
+    }
     puzzling = true;
     try {
       while (stillOn(trip)) {
@@ -648,12 +658,7 @@ export async function showWorld(child, opts = {}) {
         if (answer === null || !stillOn(trip)) return;
         trip.land.bridges[n].ask = null;
         if (answer) {
-          mend(n);
-          restartHere();
-          playShuffle();
-          playTada();
-          paidCoins(TRIP_COINS.puzzle);
-          trekToast('mended', `${TRIP_WORDS.mended} ${TRIP_WORDS.coins(TRIP_COINS.puzzle)}`);
+          fixBridge(n);
           return;
         }
         const left = wrongAnswer();
@@ -663,12 +668,12 @@ export async function showWorld(child, opts = {}) {
     } finally { puzzling = false; }
   }
   const trailWords = () => {
-    const { trail, land, year } = room.trip;
-    return showTrailClue({ clue: trail.clue, number: trail.number, of: land.legs, names: Number(year) <= 4, first: trail.number === 1 });
+    const { trail, year } = room.trip;
+    return showTrailClue({ clue: trail.clue, names: Number(year) <= 4 });
   };
   async function readStone() {
     const { trip } = room;
-    if (puzzling || !trip || trip.second) return;
+    if (puzzling || !trip || !trip.trail.on) return;
     puzzling = true;
     playPage();
     if (!trip.trail.number) { nextMarks(); restartHere(); }
@@ -699,10 +704,7 @@ export async function showWorld(child, opts = {}) {
       restartHere();
       if (found === 'next') { playTwinkle(); await trailWords(); return; }
       playTada();
-      showAim();
-      paidCoins(TRIP_COINS.puzzle);
-      halfEarned(2);
-      lastDialog().querySelector('.row').before(el('p', {}, el('b', {}, TRIP_WORDS.coins(TRIP_COINS.puzzle))));
+      popup(...TRIP_WORDS.rope);
     } finally { puzzling = false; }
   }
   const starRow = (n) => el('span', { class: 'photo-stars', role: 'img', 'aria-label': `${n} of 3 stars` }, ...[1, 2, 3].map((i) => el('i', { class: i <= n ? 'on' : '' }, icon('star'))));
@@ -743,8 +745,16 @@ export async function showWorld(child, opts = {}) {
     setTimeout(() => card.remove(), 12000);
     showAim();
     if (clue) {
+      // Once the photo's card has been read: when it is closed, or after a few seconds.
       const { trip } = room;
-      setTimeout(() => { if (canvas.isConnected && room.trip === trip && !trip.done && !document.querySelector('.overlay')) { playFanfare(); halfEarned(1); } }, 1900);
+      const from = Date.now();
+      const wait = setInterval(() => {
+        if (!canvas.isConnected || room.trip !== trip || trip.done) { clearInterval(wait); return; }
+        if ((card.isConnected && Date.now() - from < 7000) || document.querySelector('.overlay')) return;
+        clearInterval(wait);
+        card.remove();
+        giveClue();
+      }, 300);
     }
   }
   const lastDialog = () => [...document.querySelectorAll('.overlay .dialog')].pop();
@@ -824,17 +834,17 @@ export async function showWorld(child, opts = {}) {
       if (what === 'out') { setTimeout(outOfSupplies, 1200); return; }
       if (what === 'wait') { playBlips(2); trekToast('ants-wait', 'Marching ants! Wait for a gap, then tap again.'); return; }
       if (what === 'rainStarts') { playSplash(); return; }
-      const sound = { mud: playGloop, ants: playClack, rain: playSplash, rainSoon: playRumble, dry: playTwinkle, supply: playTwinkle, full: playPop, mudHelped: playGloop, rainHelped: playSplash }[what];
+      const sound = { mud: playGloop, ants: playClack, rain: playSplash, supply: playTwinkle, full: playPop, mudHelped: playGloop, rainHelped: playSplash }[what];
       if (sound) sound();
       trekToast(what, TRIP_WORDS[what]);
-      if (['mud', 'ants', 'rain', 'supply'].includes(what)) showSupplies();
-      if (['mud', 'ants', 'rain'].includes(what)) { digChip.classList.remove('is-hurt'); void digChip.offsetWidth; digChip.classList.add('is-hurt'); }
+      if (['ants', 'supply'].includes(what)) showSupplies();
+      if (what === 'ants') { digChip.classList.remove('is-hurt'); void digChip.offsetWidth; digChip.classList.add('is-hurt'); }
     },
   });
   // One message at a time.
   function trekToast(what, text) {
     document.querySelectorAll('.dorm-toast').forEach((t) => t.remove());
-    toastStar(text, { ms: what === 'rainSoon' ? 5000 : 3200, wraps: true });
+    toastStar(text, { ms: 3200, wraps: true });
   }
   function outOfSupplies() {
     if (!canvas.isConnected || !room.trip) return;
@@ -1057,6 +1067,8 @@ export async function showWorld(child, opts = {}) {
   function sceneryFact() {
     const { trip } = room;
     if (factCard || document.querySelector('.overlay, .trip-photo-new')) return;
+    trip.began = trip.began || Date.now();
+    if (Date.now() - trip.began < 9000) return; // let a child get going first
     const at = current.position();
     const close = (x, y, tiles) => Math.hypot(x - at.px / 16, y - at.py / 16) <= tiles;
     const prop = (name, tiles) => trip.land.props.some((p) => p.name === name && close(p.x, p.y, tiles));

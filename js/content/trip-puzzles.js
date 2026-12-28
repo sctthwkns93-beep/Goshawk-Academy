@@ -6,8 +6,8 @@ const pickOf = (random) => (list) => list[Math.floor(random() * list.length)];
 // good: it helps. does: what it does on the trip (js/world/trek-play.js, js/data/trip.js).
 export const PACK_SIZE = 3;
 export const PACK = [
-  { id: 'jacket', name: 'Rain jacket', good: true, why: 'Good choice! It rains a lot in a rainforest. Downpours will not cost you a supply.' },
-  { id: 'boots', name: 'Walking boots', good: true, why: 'Good choice! The ground is wet and muddy. Deep mud will not cost you a supply.' },
+  { id: 'jacket', name: 'Rain jacket', good: true, why: 'Good choice! It rains a lot in a rainforest. Rain will not slow you down.' },
+  { id: 'boots', name: 'Walking boots', good: true, why: 'Good choice! The ground is wet and muddy. Mud will not slow you down.' },
   { id: 'bottle', name: 'Water bottle', good: true, why: 'Good choice! Hot places make you thirsty. You start with an extra supply.' },
   { id: 'hat', name: 'Hat with a net', good: true, why: 'Good choice! The net keeps biting insects off. You start with an extra supply.' },
   { id: 'scarf', name: 'Scarf and mittens', good: false, why: 'Too warm! The Amazon is hot all year round. This will not help.' },
@@ -22,27 +22,27 @@ export const PACK_WORDS = {
 
 // ---------- The compass trail ----------
 export const POINTS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
-// Year 2 has the four main points; everyone else all eight. How many marks to find, one after another.
+// Year 2 has the four main points; everyone else all eight. One mark to find (Scott: keep trips short).
 export const trailPoints = (year) => (Number(year) === 2 ? 4 : 8);
-export const trailLegs = (year) => (Number(year) <= 3 ? 2 : 3);
+export const trailLegs = () => 1;
 
-// Which way to the next mark: to is a place in POINTS. Years 5 and 6 have to work it out from a turn.
+// Which way to the buried rope: to is a place in POINTS. Years 5 and 6 have to work it out from a turn.
 // Returns { id, ask, why }.
 export function trailClue(to, year, random = Math.random) {
   const pick = pickOf(random);
   const y = Number(year);
-  if (y <= 4) return { id: 'trip.trail.point', ask: `The next mark is ${POINTS[to]} of here.`, why: `You needed to go ${POINTS[to]}.` };
+  if (y <= 4) return { id: 'trip.trail.point', ask: `The rope is buried ${POINTS[to]} of here.`, why: `You needed to go ${POINTS[to]}.` };
   const right = random() < 0.5;
   const way = right ? 'clockwise' : 'anticlockwise';
   if (y === 5) { // quarter turns, so it starts from a point that is some of them away
     const turns = pick([1, 2, 3]);
     const from = (to + (right ? 8 - turns * 2 : turns * 2)) % 8;
     const turn = ['a quarter turn', 'a half turn', 'a three-quarter turn'][turns - 1];
-    return { id: 'trip.trail.turn', ask: `Face ${POINTS[from]}. Make ${turn} ${way}. The next mark is that way.`, why: `From ${POINTS[from]}, ${turn} ${way} takes you to ${POINTS[to]}.` };
+    return { id: 'trip.trail.turn', ask: `Face ${POINTS[from]}. Make ${turn} ${way}. The rope is buried that way.`, why: `From ${POINTS[from]}, ${turn} ${way} takes you to ${POINTS[to]}.` };
   }
-  const steps = pick([1, 2, 3, 4, 5, 6, 7]);
+  const steps = pick([1, 2, 3, 4]);
   const from = (to + (right ? 8 - steps : steps)) % 8;
-  return { id: 'trip.trail.degrees', ask: `Face ${POINTS[from]}. Turn ${steps * 45} degrees ${way}. The next mark is that way.`, why: `From ${POINTS[from]}, a turn of ${steps * 45} degrees ${way} takes you to ${POINTS[to]}.` };
+  return { id: 'trip.trail.degrees', ask: `Face ${POINTS[from]}. Turn ${steps * 45} degrees ${way}. The rope is buried that way.`, why: `From ${POINTS[from]}, a turn of ${steps * 45} degrees ${way} takes you to ${POINTS[to]}.` };
 }
 
 // ---------- The rope bridge ----------

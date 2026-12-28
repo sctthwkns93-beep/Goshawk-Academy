@@ -1,5 +1,5 @@
-// Walking through the Amazon (js/world/maps/amazon.js): deep mud, marching ants, sudden downpours and spare
-// supplies. The engine runs it in place of dig-play.js, and it answers to the same names.
+// Walking through the Amazon (js/world/maps/amazon.js): marching ants, which cost a supply, spare supplies, and
+// mud and rain, which only slow a child down (Scott, 28 Dec 2026: keep it simple). The engine runs it in place of dig-play.js, and it answers to the same names.
 // play: { trip, paused(), on(what, data) }. Project doc: app/geography-trips.md.
 import { createAnimals } from './trek-animals.js';
 
@@ -7,19 +7,19 @@ const TILE = 16;
 const middle = (t) => t * TILE + TILE / 2;
 const SAFE = 2.5; // seconds after losing a supply
 const MUD_SPEED = 0.45;
+const RAIN_SPEED = 0.7;
 const CREEP_SPEED = 0.45;
-const WALK = 4.5; // tiles a second, as the engine's
 // The ants march in a column: this fast, this long, with this much of a gap before the next one (pixels).
 const ANT_SPEED = 26;
 const ANT_LINE = 84;
 const ANT_GAP = 112;
 // Rain: the first after about this many seconds, then again after each dry spell.
 const FIRST_RAIN = [35, 55];
-const DRY_SPELL = [60, 95];
-const RAIN_FOR = 7;
+const DRY_SPELL = [70, 110];
+const RAIN_FOR = 9;
 const between = ([a, b]) => a + Math.random() * (b - a);
 
-export function createTrekPlay({ ctx, W, H, walker, walkable, calm, play, picture, view, halt }) {
+export function createTrekPlay({ ctx, W, H, walker, calm, play, picture, view, halt }) {
   const { trip } = play;
   const { land } = trip;
   if (!trip.rain) trip.rain = { state: 'dry', t: between(FIRST_RAIN) };
@@ -37,18 +37,14 @@ export function createTrekPlay({ ctx, W, H, walker, walkable, calm, play, pictur
   let flashing = 0; // the camera's flash
   const animals = createAnimals({ ctx, walker, calm, play, picture, view, land, flash() { flashing = 1; } });
 
-  const tx = () => Math.floor(walker.x / TILE);
+  // Said once a trip: what the mud or rain does, or how the right thing in the bag helps.
+  const said = trip.said || (trip.said = {});
+  const say = (what, helped) => { if (said[what]) return; said[what] = true; play.on(helped ? `${what}Helped` : what); };
   // Well into the brown part, not just brushing its edge.
   const inMud = () => land.muds.some((m) => Math.hypot((walker.x - middle(m.x)) / (m.rx * TILE), (walker.y + 5 - middle(m.y)) / (m.ry * TILE)) < 0.95);
   let wasInMud = inMud();
-  const isDry = () => land.shelter.some(([x, y]) => Math.abs(middle(x) - walker.x) < 14 && Math.abs(middle(y) - walker.y) < 14) || underTree();
-  // Right under a tree, wherever that is: anywhere close to a trunk counts.
-  function underTree() { return land.shelter.some(([, , fx, fy]) => Math.abs(middle(fx) - walker.x) < 38 && walker.y - middle(fy) < 24 && walker.y - middle(fy) > -52); }
-
   function lose(why) {
     if (safe > 0 || trip.supplies <= 0) return;
-    // What was packed helps.
-    if ((why === 'mud' && trip.boots) || (why === 'rain' && trip.jacket)) { play.on(`${why}Helped`); return; }
     trip.supplies -= 1;
     safe = SAFE;
     hurt = true;
@@ -84,41 +80,10 @@ export function createTrekPlay({ ctx, W, H, walker, walkable, calm, play, pictur
   }
 
   // ---------- Rain ----------
-  // Long enough to get to the nearest shelter, and a little more.
-  function warning() {
-    const goals = new Set(land.shelter.map(([x, y]) => `${x},${y}`));
-    const from = [tx(), Math.floor(walker.y / TILE)];
-    const far = new Map([[from.join(), 0]]);
-    const queue = [from];
-    for (let i = 0; i < queue.length; i++) {
-      const [x, y] = queue[i];
-      const d = far.get(`${x},${y}`);
-      if (goals.has(`${x},${y}`)) return Math.max(8, (d / WALK) * 1.5 + 5);
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const k = `${x + dx},${y + dy}`;
-        if (!far.has(k) && walkable(x + dx, y + dy) && !land.mud.has(k)) { far.set(k, d + 1); queue.push([x + dx, y + dy]); }
-      }
-    }
-    return 12;
-  }
   function updateRain(dt) {
     rain.t -= dt;
-    if (rain.state === 'dry' && rain.t <= 0) {
-      rain.state = 'soon';
-      rain.t = warning();
-      rain.of = rain.t;
-      play.on('rainSoon');
-    } else if (rain.state === 'soon' && rain.t <= 0) {
-      Object.assign(rain, { state: 'rain', t: RAIN_FOR, wet: false, in: 0 });
-      play.on('rainStarts');
-    } else if (rain.state === 'rain') {
-      rain.in += dt;
-      if (rain.in > 1 && !rain.wet && !isDry()) { rain.wet = true; safe = 0; lose('rain'); }
-      if (rain.t <= 0) {
-        if (!rain.wet) play.on('dry');
-        Object.assign(rain, { state: 'dry', t: between(DRY_SPELL) });
-      }
-    }
+    if (rain.t > 0) return;
+    if (rain.state === 'dry') { Object.assign(rain, { state: 'rain', t: RAIN_FOR }); play.on('rainStarts'); say('rain', trip.jacket); } else Object.assign(rain, { state: 'dry', t: between(DRY_SPELL) });
   }
 
   function update(dt) {
@@ -128,7 +93,7 @@ export function createTrekPlay({ ctx, W, H, walker, walkable, calm, play, pictur
     if (!safe) hurt = false;
     checkAnts();
     const muddy = inMud();
-    if (muddy && !wasInMud) lose('mud');
+    if (muddy && !wasInMud) say('mud', trip.boots);
     wasInMud = muddy;
     if (muddy && walker.moving && !calm) {
       ripple -= dt;
@@ -150,8 +115,9 @@ export function createTrekPlay({ ctx, W, H, walker, walkable, calm, play, pictur
     if (near && !atGoal && !trip.done) { halt(); play.on('found'); }
     atGoal = near;
     // Coming up to a broken bridge or the compass stone opens it, the first time.
-    land.bridges.forEach((b, n) => { if (!b.mended && !b.seen && Math.hypot(middle(b.stand.x) - walker.x, middle(b.stand.y) - walker.y) < 20) { b.seen = true; halt(); play.on('bridge', n); } });
-    if (!trip.trail.number && !trip.trail.seen && Math.hypot(middle(land.stone.x) - walker.x, middle(land.stone.y) - walker.y) < 18) { trip.trail.seen = true; halt(); play.on('stone'); }
+    // Only one bridge speaks up, and neither once a way across is open.
+    if (!land.bridges.some((b) => b.mended)) land.bridges.forEach((b, n) => { if (!b.seen && Math.hypot(middle(b.stand.x) - walker.x, middle(b.stand.y) - walker.y) < 20) { for (const o of land.bridges) o.seen = true; halt(); play.on('bridge', n); } });
+    if (trip.trail.on && !trip.trail.number && !trip.trail.seen && Math.hypot(middle(land.stone.x) - walker.x, middle(land.stone.y) - walker.y) < 18) { trip.trail.seen = true; halt(); play.on('stone'); }
     told -= dt;
     if (told <= 0) { told = 0.25; play.on('moved', { x: walker.x / TILE, y: walker.y / TILE }); }
   }
@@ -159,7 +125,7 @@ export function createTrekPlay({ ctx, W, H, walker, walkable, calm, play, pictur
   // ---------- Drawing ----------
   const seen = (x, y, edge = 0) => { const v = view(); return x > v.x - edge && x < v.x + v.w + edge && y > v.y - edge && y < v.y + v.h + edge; };
 
-  // On the ground, under everything that stands: glints on the water, the ants, and where to shelter.
+  // On the ground, under everything that stands: glints on the water and the ants.
   function drawUnder(now) {
     const t = calm ? 0 : now / 1000;
     const v = view();
@@ -193,15 +159,6 @@ export function createTrekPlay({ ctx, W, H, walker, walkable, calm, play, pictur
         if (Math.round(a / 7) % 3 === 0) { ctx.fillStyle = '#7fc24f'; ctx.fillRect(x - 1, y - 4, 3, 2); } // a piece of leaf
       }
     }
-    if (rain.state === 'soon' || (rain.state === 'rain' && rain.in < 1)) {
-      const beat = calm ? 0.5 : 0.5 + 0.5 * Math.sin(now / 200);
-      ctx.strokeStyle = `rgba(255, 240, 150, ${(0.55 + 0.4 * beat).toFixed(2)})`;
-      ctx.lineWidth = 1.5;
-      for (const [x, y] of trees) {
-        if (!seen(x, y, 40)) continue;
-        ctx.beginPath(); ctx.ellipse(x, y + 5, 24 + beat * 2, 10 + beat, 0, 0, Math.PI * 2); ctx.stroke();
-      }
-    }
     for (const s of splashes) {
       ctx.strokeStyle = `rgba(141, 106, 76, ${(1 - s.t / 0.4).toFixed(2)})`;
       ctx.lineWidth = 1;
@@ -228,12 +185,10 @@ export function createTrekPlay({ ctx, W, H, walker, walkable, calm, play, pictur
     ctx.strokeStyle = `rgba(255, 241, 207, ${(0.6 * (1 - k)).toFixed(2)})`; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.ellipse(x, y + 1, 10 + k * 5, 7 + k * 4, 0, 0, Math.PI * 2); ctx.stroke();
   }
-  const trees = [...new Set(land.shelter.map(([, , fx, fy]) => `${fx},${fy}`))].map((k) => k.split(',').map((n) => middle(Number(n))));
-
   function items() {
     // The compass stone and its marks lie flat, but in front of the plants beside them so none is hidden.
     const flat = ({ x, y }) => (Math.hypot(middle(x) - walker.x, middle(y) - walker.y) < 22 ? middle(y) - 8 : middle(y) + 30);
-    const trail = trip.second ? [] : [{ y: flat(trip.trail.at), draw: () => drawStone(middle(trip.trail.at.x), middle(trip.trail.at.y)) },
+    const trail = !trip.trail.on ? [] : [{ y: flat(trip.trail.at), draw: () => drawStone(middle(trip.trail.at.x), middle(trip.trail.at.y)) },
       ...trip.trail.marks.map((m) => ({ y: flat(m), draw: () => drawMark(middle(m.x), middle(m.y), performance.now()) }))];
     return [...trail, ...animals.items(), ...land.supplies.filter((s) => !s.gone && seen(middle(s.x), middle(s.y), 30)).map((s) => ({ y: middle(s.y) + 8, draw: () => {
       const { image, w, h } = picture('amz_supply');
@@ -256,11 +211,10 @@ export function createTrekPlay({ ctx, W, H, walker, walkable, calm, play, pictur
   }
   function drawRain(now) {
     const v = view();
-    const dark = rain.state === 'soon' ? 0.22 * (1 - rain.t / rain.of) + 0.06 : rain.state === 'rain' ? 0.3 * Math.min(1, rain.t) : 0;
-    if (!dark) return;
+    const dark = rain.state === 'rain' ? 0.24 * Math.min(1, rain.t, RAIN_FOR - rain.t) : 0;
+    if (dark <= 0) return;
     ctx.fillStyle = `rgba(20, 34, 58, ${dark.toFixed(3)})`;
     ctx.fillRect(v.x, v.y, v.w, v.h);
-    if (rain.state !== 'rain') return;
     ctx.fillStyle = 'rgba(200, 228, 255, 0.6)';
     const drops = Math.round((v.w * v.h) / 700);
     for (let i = 0; i < drops; i++) {
@@ -274,12 +228,13 @@ export function createTrekPlay({ ctx, W, H, walker, walkable, calm, play, pictur
 
   return {
     update, items, drawUnder, drawOver,
-    speed: () => (inMud() ? MUD_SPEED : 1) * (trip.creep ? CREEP_SPEED : 1),
+    // The slowest of them counts, never all of them together.
+    speed: () => Math.min(inMud() && !trip.boots ? MUD_SPEED : 1, rain.state === 'rain' && !trip.jacket ? RAIN_SPEED : 1, trip.creep ? CREEP_SPEED : 1),
     swing() { if (!play.paused()) animals.press(); }, // the camera button
     leave() {},
     hidden: () => !calm && hurt && Math.floor(safe * 12) % 2 === 0,
     over: () => trip.supplies <= 0,
-    debug: () => ({ animals: animals.debug(), supplies: trip.supplies, rain: { ...rain }, dry: isDry(), mud: inMud(), clock,
-      rainNow: (state, t) => Object.assign(rain, { state, t, of: t, wet: false, in: 0 }), ants: lines.map((l) => ({ ...l, now: antAt(l, l.long / 2) })) }),
+    debug: () => ({ animals: animals.debug(), supplies: trip.supplies, rain: { ...rain }, mud: inMud(), clock,
+      rainNow: (state, t) => Object.assign(rain, { state, t }), ants: lines.map((l) => ({ ...l, now: antAt(l, l.long / 2) })) }),
   };
 }

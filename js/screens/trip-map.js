@@ -1,5 +1,6 @@
 // The map of a trip, with its grid: small in the corner of the screen, and big when it is tapped. The
-// river, the stream, the bridges and the trails are on it, but never where the mission is hidden.
+// river, the stream, the bridges and the trails are on it, but never where the mission is
+// hidden. Once Years 2 and 3 have their clue, its square is gold.
 import { el } from '../ui.js';
 import { SQUARE } from '../world/maps/amazon.js';
 
@@ -33,8 +34,10 @@ export function tripMap(trip, at, big = false) {
   const marks = !big ? '' : `<circle cx="${left + canoe.x + canoe.w / 2}" cy="${top + canoe.y + canoe.h / 2}" r="1.9" fill="#fffaf0" stroke="#1d1b2a" stroke-width="0.6"/>`
     + (trip.done ? `<path d="M${left + trip.land.goal.x} ${top + trip.land.goal.y}v-5l5 1.6-5 1.8" fill="#2f5fc4" stroke="#1d1b2a" stroke-width="0.6"/>` : '')
     + `<g transform="translate(${left + W + 6} ${top + 9})"><path d="M0-5l2.400 7L0 .6-2.400 2z" fill="#ffc94d" stroke="#1d1b2a" stroke-width="0.4"/>${word(0, 7.500, 'N')}</g>`;
-  // The puzzles still to do: the compass stone, and each broken bridge.
-  const todo = (trip.second ? '' : `<circle cx="${left + stone.x + 0.5}" cy="${top + stone.y + 0.5}" r="2.200" fill="#ffc94d" stroke="#1d1b2a" stroke-width="0.7"/><path d="M${left + stone.x + 0.5} ${top + stone.y - 1}l0.900 2.100h-1.800z" fill="#d8412f"/>`)
+  const [sx, sy] = trip.land.goal.square;
+  const gold = trip.clue && letters && !trip.done ? `<rect x="${left + sx * SQUARE}" y="${top + H - (sy + 1) * SQUARE}" width="${SQUARE}" height="${SQUARE}" fill="#ffd23f" fill-opacity="0.6" stroke="#fffaf0" stroke-width="0.9"/>` : '';
+  // The puzzle still to do: the compass stone, if this trip has it, and each broken bridge.
+  const todo = gold + (!trip.trail.on ? '' : `<circle cx="${left + stone.x + 0.5}" cy="${top + stone.y + 0.5}" r="2.200" fill="#ffc94d" stroke="#1d1b2a" stroke-width="0.7"/><path d="M${left + stone.x + 0.5} ${top + stone.y - 1}l0.900 2.100h-1.800z" fill="#d8412f"/>`)
     + bridges.filter((b) => !b.mended).map((b) => `<path d="M${left + b.x - 0.6} ${top + b.y - 0.6}l3.200 3.200m0-3.200l-3.200 3.200" stroke="#1d1b2a" stroke-width="1.800"/><path d="M${left + b.x - 0.6} ${top + b.y - 0.6}l3.200 3.200m0-3.200l-3.200 3.200" stroke="#ff7a59" stroke-width="0.900"/>`).join('');
   const box = el('div', { class: big ? 'trip-map-big' : 'trip-map', html: `<svg viewBox="0 0 ${left + W + (big ? 12 : 0)} ${top + H + foot}" role="img" aria-label="Map of the jungle">
     <image href="${landPicture(trip)}" x="${left}" y="${top}" width="${W}" height="${H}" preserveAspectRatio="none" style="image-rendering: pixelated"/>
