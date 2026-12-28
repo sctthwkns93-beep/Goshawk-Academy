@@ -377,7 +377,7 @@ export const PROPS = {
   // The golden hourglass that opens the hatch (js/data/dig-feather.js). sort: behind whatever hides it.
   gold_hourglass: { sheet: 'goldHourglass', sx: 0, sy: 0, sw: 76, sh: 110, w: 9, h: 13, block: [0, 0], sort: -1 },
   // The golden compass that opens the Geography hatch (js/data/compass.js).
-  gold_compass: { sheet: 'goldCompass', sx: 0, sy: 0, sw: 90, sh: 117, w: 10, h: 13, block: [0, 0], sort: -1 },
+  gold_compass: { sheet: 'goldCompass', sx: 0, sy: 0, sw: 92, sh: 111, w: 11, h: 13, block: [0, 0], sort: -1 },
   // The golden feather a beaten boss drops (js/world/dig-play.js).
   gold_feather: { sheet: 'goldFeather', sx: 0, sy: 0, sw: 95, sh: 102, w: 15, h: 16, block: [0, 0], sort: -1 },
   rug_hall: { sheet: 'rug', sx: 0, sy: 0, sw: 240, sh: 144, w: 60, h: 36, block: [0, 0], layer: 'floor' },

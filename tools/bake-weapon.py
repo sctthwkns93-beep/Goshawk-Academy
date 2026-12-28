@@ -3,7 +3,7 @@
 # combat button and in the child's hand. Add the weapon to js/content/dig-weapons.js as well.
 # Run: python3 tools/bake-weapon.py <picture> img/world/dig/weapons/<id>.png [block size, usually 8]
 # Add the word whole after the block size to trim it to its own shape instead of a square, as for the
-# bosses' golden feather (img/world/gold-feather.png) and the golden hourglass (img/world/gold-hourglass.png).
+# bosses' golden feather (img/world/gold-feather.png), the golden hourglass and the golden compass (img/world/gold-compass.png).
 import sys
 import numpy as np
 from PIL import Image
