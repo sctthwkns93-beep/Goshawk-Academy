@@ -3,8 +3,8 @@
 // A walkway of floor runs along the whole back wall (behind the plants and the cabinet).
 // A red carpet runs up the middle from the door at the bottom to the album cabinet on
 // the back wall, past the big star (stars earned) and the three subject cups.
-// Four badge areas, each a block of four glass cases with a tile of floor between every row:
-// Maths (top left), English (top right), Science (bottom left), Academy badges (bottom right).
+// Glass cases with a tile of floor between every row: Maths (top left), English (top right),
+// Science (bottom left, the upper two), Time Dig (bottom left, the lower two), Academy badges (bottom right).
 // Each case holds four trophies, in the order of the badge list.
 // Certificate boards (Maths, English, Science) and the best scores board hang on the back wall.
 // Every display starts empty and fills as the child earns things (filled in by world.js,
@@ -21,14 +21,15 @@ const BLOCK = [[0, 0], [5, 0], [0, 4], [5, 4]];
 export const AREAS = [
   { section: 'maths', name: 'Maths badges', colour: 'maths', at: [2, 6] },
   { section: 'english', name: 'English badges', colour: 'english', at: [17, 6] },
-  { section: 'science', name: 'Science badges', colour: 'science', at: [2, 14] },
+  { section: 'science', name: 'Science badges', colour: 'science', at: [2, 14], cases: 2 },
+  { section: 'dig', name: 'Time Dig badges', colour: 'dig', at: [2, 18], cases: 2 },
   { section: 'overall', name: 'Academy badges', colour: 'trophy', at: [17, 14] },
 ];
 
 // Each case and the badges it holds. Cases with no badges yet still stand there, empty.
 export const CASES = AREAS.flatMap((a) => {
   const list = BADGES.filter((b) => b.section === a.section);
-  return BLOCK.map(([dx, dy], i) => ({
+  return BLOCK.slice(0, a.cases || BLOCK.length).map(([dx, dy], i) => ({
     id: `case_${a.section}_${i + 1}`, area: a, x: a.at[0] + dx, y: a.at[1] + dy,
     badges: list.slice(i * PER_CASE, (i + 1) * PER_CASE),
   }));

@@ -151,6 +151,7 @@ button, input { font: inherit; }
 .badge-maths .badge-medal { background: var(--maths); color: var(--maths-text); }
 .badge-english .badge-medal { background: var(--english); color: var(--english-text); }
 .badge-science .badge-medal { background: var(--science); color: var(--science-text); }
+.badge-dig .badge-medal { background: #c9975b; color: #2e1a05; }
 .badge-locked .badge-medal { background: #e6e9ec; color: #9aa3ab; border-color: #d3d8dd; }
 .badge-lock {
   position: absolute; right: -4px; bottom: -4px; width: 34px; height: 34px; border-radius: 50%;

@@ -39,6 +39,7 @@ import { ALBUM_STARS, HOUSE } from '../balance.js';
 import { getEarnedBadges, isTester } from '../data/rewards.js';
 import { getOwnedItemIds } from '../data/avatar.js';
 import { checkBadges } from '../data/badge-check.js';
+import { showNewBadges } from './badge-popup.js';
 import { badgeMedal } from './badge-popup.js';
 import { openMap, roomPicture } from '../world/minimap.js';
 import { openWorldMenu, starCount } from '../world/menu.js';
@@ -298,9 +299,12 @@ export async function showWorld(child, opts = {}) {
     drawDigMap(visit);
     if (busyWith === visit.floor) return;
     busyWith = visit.floor; // said once, on coming down to this floor
+    if (visit.floor === 15) setTimeout(awardBadges, 600); // Deep digger
     const words = visit.checkpoint ? DIG_WORDS.checkpoint : visit.floor === 1 && deepestOf(child, visit.era) <= 1 ? DIG_WORDS.firstRun : null;
     if (words) setTimeout(() => { if (canvas.isConnected && room.era) { playTwinkle(); popup(...words); } }, 600);
   }
+  // A Time Dig badge just earned is said straight away.
+  const awardBadges = () => checkBadges(child).then((fresh) => (fresh.length && canvas.isConnected ? showNewBadges(fresh) : null)).catch(() => {});
   let busyWith = 0; // the floor whose message has been shown
   function drawDigMap(visit) {
     digMap.innerHTML = `<b class="dig-floor">${DIG_WORDS.floor(visit.floor)}</b>${mazeMap(visit.rooms, room.id)}`;
@@ -431,6 +435,7 @@ export async function showWorld(child, opts = {}) {
     if (current) { const at = current.position(); current.burst({ x: at.x - 1, y: at.y - 2, w: 3 }); }
     await showBossPrize(images, { stars, name: BOSS_WORDS[mine.era].name });
     if (canvas.isConnected) await bossBonus(mine.era);
+    if (canvas.isConnected) await awardBadges();
     if (canvas.isConnected) popup(...DIG_WORDS.below);
   }
 
@@ -482,6 +487,7 @@ export async function showWorld(child, opts = {}) {
       restartHere();
       playTada();
       await showPrize(images, { relic: chest.relic, stars: DIG_STARS.relic, found: relics.filter((r) => hasRelic(child, r.id)).length, of: relics.length, heart });
+      if (canvas.isConnected) await awardBadges();
       return;
     }
     changeDig(child, { coins: coinsOf(child) + AGAIN_COINS });
@@ -847,6 +853,7 @@ export async function showWorld(child, opts = {}) {
       if (right === QUIZ_LENGTH) playTada();
       if (stars) { refreshStars(); showPurse(); restartHere(); } // the box in the room turns gold
       await showQuizEnd(images, { era, right, of: QUIZ_LENGTH, stars, coins: QUIZ_COINS });
+      if (canvas.isConnected) await awardBadges();
       if (canvas.isConnected) openDigMuseum();
     }, { onBack: back });
   }

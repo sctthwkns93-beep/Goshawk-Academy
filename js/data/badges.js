@@ -1,7 +1,7 @@
 // Milestone badges shown in the trophy room cases and awarded automatically.
 //
 // id       unique and never changed once in use (saved in the database), section.name style
-// section  overall, english, maths or science (sets the badge colour)
+// section  overall, english, maths, science or dig (Time Dig; sets the badge colour)
 // name     shown to the child
 // how      how to earn it, shown on locked badges
 // icon     star, trophy, flame, medal, target, crown, bolt, compass, rocket, check or book
@@ -54,4 +54,13 @@ export const BADGES = [
   { id: 'science.quickfire_15', section: 'science', name: 'Quick thinker', how: 'Get 15 or more right in one science quick-fire round', icon: 'bolt', when: (s) => s.bestScienceQuickfire >= 15 },
   { id: 'science.sort_perfect', section: 'science', name: 'Sorting star', how: 'Sort all 10 right in a Sort it round', icon: 'target', when: (s) => s.perfectSort },
   { id: 'science.games_all', section: 'science', name: 'Experiment explorer', how: 'Finish all three science mini games', icon: 'rocket', when: (s) => ['science_game_swoop', 'science_game_pairs', 'science_game_nest'].every((k) => s.gamesFinished.has(k)) },
+  // Time Dig (28 Dec 2026). The ones needing 5 or 10 wins wait for more eras to be built.
+  { id: 'dig.boss_1', section: 'dig', name: 'Time traveller', how: 'Beat your first Time Dig boss', icon: 'compass', when: (s) => s.digBosses >= 1 },
+  { id: 'dig.boss_5', section: 'dig', name: 'Boss buster', how: 'Beat 5 Time Dig bosses', icon: 'trophy', when: (s) => s.digBosses >= 5 },
+  { id: 'dig.boss_10', section: 'dig', name: 'Master of time', how: 'Beat all 10 Time Dig bosses', icon: 'crown', when: (s) => s.digBosses >= 10 },
+  { id: 'dig.relics_10', section: 'dig', name: 'Relic hunter', how: 'Find 10 relics in the Time Dig', icon: 'target', when: (s) => s.digRelics >= 10 },
+  { id: 'dig.era_relics', section: 'dig', name: 'Curator', how: 'Find every relic from one time in history', icon: 'book', when: (s) => s.digFullEra },
+  { id: 'dig.floor_15', section: 'dig', name: 'Deep digger', how: 'Reach floor 15 in the Time Dig', icon: 'rocket', when: (s) => s.digDeepest >= 15 },
+  { id: 'dig.gold_1', section: 'dig', name: 'Quiz whizz', how: 'Turn a museum box gold with full marks', icon: 'star', when: (s) => s.digGold >= 1 },
+  { id: 'dig.gold_10', section: 'dig', name: 'Golden museum', how: 'Turn all 10 museum boxes gold', icon: 'medal', when: (s) => s.digGold >= 10 },
 ];

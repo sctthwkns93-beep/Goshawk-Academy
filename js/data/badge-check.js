@@ -8,6 +8,9 @@ import { wordStatus } from './spelling.js';
 import { price, itemId } from './wardrobe.js';
 import { characterOf } from '../world/character.js';
 import { accentOf } from './accent.js';
+import { digOf } from './dig-save.js';
+import { QUIZ_LENGTH, relicsOf } from './dig-visit.js';
+import { ERAS } from '../content/time-dig.js';
 
 function check({ data, error }) {
   if (error) throw error;
@@ -43,6 +46,7 @@ export async function childStats(child) {
   const best = (activity) => Math.max(0, ...done.filter((s) => s.activity === activity).map((s) => s.correct));
 
   return {
+    ...digStats(child),
     finished: done.length,
     subjects: new Set(done.map((s) => s.subject)),
     bestWeek: Math.max(0, ...perWeek.values()),
@@ -69,6 +73,18 @@ export async function childStats(child) {
     scienceLessonsPassed: sciencePasses.length,
     bestScienceQuickfire: best('science_quickfire'),
     perfectSort: done.some((s) => s.activity === 'science_sort' && s.correct >= 10),
+  };
+}
+
+// The Time Dig's numbers, from what is saved for the child (js/data/dig-save.js).
+function digStats(child) {
+  const dig = digOf(child);
+  return {
+    digBosses: Object.keys(dig.bosses || {}).length,
+    digRelics: Object.keys(dig.relics).length,
+    digFullEra: ERAS.filter((e) => e.open).some((e) => relicsOf(e.id).every((r) => dig.relics[r.id])),
+    digDeepest: Math.max(0, ...Object.values(dig.deepest || {})),
+    digGold: Object.values(dig.quiz || {}).filter((best) => best >= QUIZ_LENGTH).length,
   };
 }
 

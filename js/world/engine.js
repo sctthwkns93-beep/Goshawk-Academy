@@ -52,6 +52,7 @@ export const TAG_COLOURS = {
   science: ['#ffc94d', '#4a3200'],
   hall: ['#ffffff', '#1d1b2a'],
   trophy: ['#f2c14e', '#3a2a00'],
+  dig: ['#c9975b', '#2e1a05'],
   bathroom: ['#5ab4e0', '#06263a'],
   arcade: ['#c38bff', '#2a0b4a'],
 };
