@@ -36,9 +36,14 @@ export const DIG_PROPS = {
   ...Object.fromEntries(Object.entries(VICTORIAN_AT).map(([name, at]) => [`vic_${name}`, fine('digVictorian', at, { block: BLOCKS[name] || [0, 0] })])),
   ...Object.fromEntries(Object.entries(VICTORIAN_RELICS_AT).map(([name, at]) => [`vic_${name}`, fine('digVictorianRelics', at, { block: [0, 0] })])),
   // Drawn below.
-  dig_museum: { sheet: 'digDrawn', sx: 0, sy: 96, w: 80, h: 48, block: [5, 1] },
-  museum_lit: { sheet: 'digDrawn', sx: 210, sy: 96, w: 12, h: 13, block: [0, 0] },
-  museum_gold: { sheet: 'digDrawn', sx: 224, sy: 96, w: 14, h: 17, block: [0, 0] },
+  dig_museum: { sheet: 'digDrawn', sx: 0, sy: 144, w: 304, h: 48, block: [19, 1] },
+  museum_lit: { sheet: 'digDrawn', sx: 48, sy: 192, w: 26, h: 29, block: [0, 0] },
+  museum_gold: { sheet: 'digDrawn', sx: 80, sy: 192, w: 28, h: 34, block: [0, 0] },
+  // The way up to the upper floor, its banisters (1 and 15 tiles long), and a long rug.
+  dig_stairs_up: { sheet: 'digDrawn', sx: 0, sy: 192, w: 48, h: 64, block: [0, 0], layer: 'floor' },
+  dig_rail_1: { sheet: 'digDrawn', sx: 48, sy: 240, w: 16, h: 14, block: [0, 0], sort: 3 },
+  dig_rail_15: { sheet: 'digDrawn', sx: 64, sy: 240, w: 240, h: 14, block: [0, 0], sort: 3 },
+  dig_runner_red: { sheet: 'digDrawn', sx: 112, sy: 192, w: 176, h: 28, block: [0, 0], layer: 'floor' },
   dig_shop: { sheet: 'digDrawn', sx: 80, sy: 96, w: 80, h: 44, block: [5, 1] },
   dig_stairs: { sheet: 'digDrawn', sx: 160, sy: 96, w: 48, h: 32, block: [0, 0], layer: 'floor' },
   dig_window: { sheet: 'digDrawn', sx: 240, sy: 96, w: 16, h: 20, block: [0, 0], layer: 'wall' },
@@ -46,21 +51,28 @@ export const DIG_PROPS = {
   ...ROMAN_PROPS,
 };
 
-// A small figure of each boss, to stand in its box in the museum (12 x 13 inside).
+// A figure of each boss, to stand in its box in the museum (26 x 27 inside).
+const BOX_TOP = 11; // where the inside of the boxes starts
 for (const [era, { picture }] of Object.entries(BOSS_WORDS)) {
   const p = DIG_PROPS[picture];
-  const k = Math.min(12 / p.sw, 13 / p.sh);
+  const k = Math.min(25 / p.sw, 25 / p.sh);
   DIG_PROPS[`museum_${era}`] = { ...p, w: Math.round(p.sw * k), h: Math.round(p.sh * k), block: [0, 0] };
 }
 
 // The figures on show in the museum: one box for each era, in order, lit once its boss is beaten.
 // A box whose quiz has had full marks has a gold frame. beaten(era), gold(era): true or false. at: the museum's own tile.
 export function museumFigures(beaten, gold, at) {
+  // left, top: where a picture goes on the museum. The engine centres it on its tiles, so that is undone.
+  const place = (name, left, top, sort) => {
+    const { w, h } = DIG_PROPS[name];
+    return { name, ...at, ox: left - Math.floor((Math.ceil(w / 16) * 16 - w) / 2), oy: top - (Math.ceil(h / 16) * 16 - h), sort: sort + (3 - Math.ceil(h / 16)) * 16 };
+  };
   return ERAS.flatMap(({ id }, i) => {
     if (!BOSS_WORDS[id] || !beaten(id)) return [];
-    const place = { ...at, ox: 2 + (i % 5) * 15, oy: 7 + Math.floor(i / 5) * 18 };
-    return [{ name: 'museum_lit', ...place, sort: 33 }, { name: `museum_${id}`, ...place, sort: 34 },
-      ...(gold(id) ? [{ name: 'museum_gold', ...place, oy: place.oy - 13, sort: 19 }] : [])];
+    const x = 4 + i * 30;
+    const { w, h } = DIG_PROPS[`museum_${id}`];
+    return [place('museum_lit', x, BOX_TOP, 1), place(`museum_${id}`, x + Math.round((26 - w) / 2), BOX_TOP + 27 - h, 2),
+      ...(gold(id) ? [place('museum_gold', x - 1, BOX_TOP - 1, 3)] : [])];
   });
 }
 
@@ -94,8 +106,8 @@ const LINE = '#2b2230';
 
 function drawSheet() {
   const c = document.createElement('canvas');
-  c.width = 272;
-  c.height = 144;
+  c.width = 304;
+  c.height = 256;
   const g = c.getContext('2d');
   // Each piece is drawn from its own 0, 0, and cannot spill over its neighbours.
   const piece = (x, y, w, h, draw, ...more) => {
@@ -115,9 +127,13 @@ function drawSheet() {
   piece(48, 64, 48, 32, drawBrick);
   piece(96, 64, 48, 32, drawPlaster);
   piece(144, 64, 48, 32, drawStone);
-  piece(0, 96, 80, 48, drawMuseum);
-  piece(210, 96, 12, 13, drawLit);
-  piece(224, 96, 14, 17, drawGoldFrame);
+  piece(0, 144, 304, 48, drawMuseum);
+  piece(48, 192, 26, 29, drawLit);
+  piece(80, 192, 28, 34, drawGoldFrame);
+  piece(0, 192, 48, 64, drawStairsUp);
+  piece(48, 240, 16, 14, drawRail, 16);
+  piece(64, 240, 240, 14, drawRail, 240);
+  piece(112, 192, 176, 28, drawRunner, '#8e2f35', '#6f2229');
   piece(80, 96, 80, 44, drawShop);
   piece(160, 96, 48, 32, drawStairs);
   piece(240, 96, 16, 20, drawWindow);
@@ -220,41 +236,78 @@ function drawBrick(box) {
   }
 }
 
-// The museum: ten boxes, one for each era's boss, five on each of two shelves.
+// The museum: ten boxes in one row, one for each era's boss, newest to oldest like a timeline.
 function drawMuseum(box) {
-  box(LINE, 0, 0, 80, 48);
-  box('#8a5a34', 1, 1, 78, 46);
-  box('#b07a48', 1, 1, 78, 2);
-  box('#6b4327', 1, 45, 78, 2);
-  for (const y of [9, 27]) {
-    for (let i = 0; i < 5; i++) {
-      const x = 3 + i * 15;
-      box(LINE, x, y, 14, 15);
-      box('#3d2a2c', x + 1, y + 1, 12, 13);
-      box('#533a37', x + 1, y + 12, 12, 2);
-      box('#e2b653', x + 4, y + 15, 6, 2); // a brass name plate
-      box('#fbe08c', x + 4, y + 15, 6, 1);
-    }
+  box(LINE, 0, 0, 304, 48);
+  box('#8a5a34', 1, 1, 302, 46);
+  box('#b07a48', 1, 1, 302, 2);
+  box('#6b4327', 1, 8, 302, 1);
+  box('#6b4327', 1, 45, 302, 2);
+  for (let i = 0; i < 10; i++) {
+    const x = 3 + i * 30;
+    box(LINE, x, BOX_TOP - 1, 28, 31);
+    box('#3d2a2c', x + 1, BOX_TOP, 26, 29);
+    box('#533a37', x + 1, BOX_TOP + 26, 26, 3);
+    box('#e2b653', x + 7, 42, 14, 2); // a brass name plate
+    box('#fbe08c', x + 7, 42, 14, 1);
   }
+  for (const x of [0, 301]) for (const y of [0, 45]) box('#c9973a', x, y, 3, 3);
 }
 
 // The light in a box with a figure in it.
 function drawLit(box) {
-  box('#e8c67e', 0, 0, 12, 13);
-  box('#f8e2a6', 2, 0, 8, 11);
-  box('#fff3cc', 4, 0, 4, 9);
-  box('#a9794c', 0, 11, 12, 2);
+  box('#e8c67e', 0, 0, 26, 29);
+  box('#f8e2a6', 4, 0, 18, 26);
+  box('#fff3cc', 8, 0, 10, 21);
+  box('#a9794c', 0, 26, 26, 3);
 }
 
-// A gold frame round a box (14 x 15), with its name plate, for full marks in the era's quiz.
+// A gold frame round a box (28 x 31), with its name plate, for full marks in the era's quiz.
 function drawGoldFrame(box) {
-  for (const [x, y, w, h] of [[0, 0, 14, 2], [0, 13, 14, 2], [0, 0, 2, 15], [12, 0, 2, 15]]) box('#f2b632', x, y, w, h);
-  box('#ffe9a6', 0, 0, 14, 1);
-  box('#ffe9a6', 0, 0, 1, 15);
-  box('#a86f0c', 1, 14, 13, 1);
-  box('#a86f0c', 13, 1, 1, 14);
-  for (const [x, y] of [[0, 0], [12, 0], [0, 13], [12, 13]]) box('#fffdf2', x, y, 2, 2);
-  box('#fbe08c', 4, 15, 6, 2);
+  for (const [x, y, w, h] of [[0, 0, 28, 3], [0, 28, 28, 3], [0, 0, 3, 31], [25, 0, 3, 31]]) box('#f2b632', x, y, w, h);
+  box('#ffe9a6', 0, 0, 28, 1);
+  box('#ffe9a6', 0, 0, 1, 31);
+  box('#a86f0c', 1, 30, 27, 1);
+  box('#a86f0c', 27, 1, 1, 30);
+  for (const [x, y] of [[0, 0], [25, 0], [0, 28], [25, 28]]) box('#fffdf2', x, y, 3, 3);
+  box('#fbe08c', 7, 32, 14, 2);
+}
+
+// Wooden stairs up to the higher floor, lighter towards the bottom.
+function drawStairsUp(box) {
+  box(LINE, 0, 0, 48, 64);
+  ['#6b4530', '#744b34', '#7d5233', '#865938', '#8f603d', '#996843', '#a37049', '#ad784e', '#b88255', '#c38c5d'].forEach((tone, i) => {
+    const y = 1 + Math.floor(i * 6.3);
+    box(tone, 5, y, 38, 6);
+    box('#dcab7b', 5, y, 38, 1);
+    box('#4d3020', 5, y + 5, 38, 1);
+  });
+  for (const x of [1, 43]) { box('#c9973a', x, 0, 4, 64); box('#f3d06b', x, 0, 1, 64); box('#8a6426', x + 3, 0, 1, 64); }
+}
+
+// A banister along the edge of the higher floor, with brass topped posts.
+function drawRail(box, w) {
+  box(LINE, 0, 0, w, 5);
+  box('#8a5a34', 0, 1, w, 3);
+  box('#b98050', 0, 1, w, 1);
+  box(LINE, 0, 11, w, 3);
+  box('#6b4327', 0, 12, w, 1);
+  for (let x = 2; x < w - 2; x += 6) { box(LINE, x, 5, 3, 6); box('#a06a3e', x + 1, 5, 1, 6); }
+  for (const x of w > 32 ? [0, w - 5] : [w / 2 - 3]) {
+    box(LINE, x, 0, 5, 14);
+    box('#e2b653', x + 1, 1, 3, 3);
+    box('#fbe08c', x + 1, 1, 2, 1);
+    box('#8a5a34', x + 1, 4, 3, 9);
+  }
+}
+
+// A long rug with a gold edge, 176 x 28.
+function drawRunner(box, mid, dark) {
+  box('#c9973a', 0, 0, 176, 28);
+  box(dark, 2, 2, 172, 24);
+  box('#e2b653', 5, 5, 166, 18);
+  box(mid, 6, 6, 164, 16);
+  for (let x = 16; x < 166; x += 14) { box('#e2b653', x, 12, 4, 4); box(dark, x + 1, 13, 2, 2); }
 }
 
 // The shop: tools hanging on a board above a workbench.

@@ -843,7 +843,7 @@ export async function showWorld(child, opts = {}) {
   // A quiz counts as play: the time limit and quiet hours are checked, and its minutes are saved with the Time Machine's.
   function takeQuiz(era) {
     playPop();
-    const back = () => again({ room: 'history', entry: { x: 4, y: 5, dir: 'up' } });
+    const back = () => again({ room: 'history', entry: ROOMS.history.entries.museum });
     guardPlay(child, async () => {
       if (!canvas.isConnected) { back(); return; }
       const clock = {};
