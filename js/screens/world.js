@@ -15,7 +15,6 @@ import { accentOf } from '../data/accent.js';
 import { ROOMS } from '../world/maps/rooms.js';
 import { closePortal } from '../world/maps/atrium.js';
 import { loadDigImages } from '../world/dig.js';
-import { BOSS } from '../world/dig-boss.js';
 import { BOSS_EVERY, CHECKPOINT, WRONG_COINS, checkpointOf, deepestOf, nextFloor, openBelow, pastBoss, startRun, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
 import { featherFlees, featherFor, featherFound, featherSum, findFeather, hatchOpen, openHatch } from '../data/dig-feather.js';
 import { weaponOf } from '../content/dig-weapons.js';
@@ -25,7 +24,7 @@ import { startDigClock, stopDigClock } from '../data/dig-clock.js';
 import { askSum, askChest, digPicture, relicRow, showBossPrize, showNote, showPrize, showWrong } from './dig-chest.js';
 import { guardPlay, showRest, showTimesUp } from './limits.js';
 import { mazeMap } from './maze-map.js';
-import { ERAS, DIG_WORDS, pieceOf } from '../content/time-dig.js';
+import { ERAS, BOSS_WORDS, DIG_WORDS, pieceOf } from '../content/time-dig.js';
 import { CASES, trophyProps, museumProps, trophyGlintAt } from '../world/maps/trophy.js';
 import { museumState, starStep, STAR_STEPS, CUP_SUBJECTS } from '../data/trophies.js';
 import { openAlbumFor } from './album.js';
@@ -36,7 +35,7 @@ import { treasuresWaiting, treasurePlace, collectTreasure } from '../data/treasu
 import { treasureSprite } from '../content/treasures.js';
 import { spriteUrl } from '../content/fishing-art.js';
 import { ALBUM_STARS, HOUSE } from '../balance.js';
-import { getEarnedBadges } from '../data/rewards.js';
+import { getEarnedBadges, isTester } from '../data/rewards.js';
 import { getOwnedItemIds } from '../data/avatar.js';
 import { checkBadges } from '../data/badge-check.js';
 import { badgeMedal } from './badge-popup.js';
@@ -259,8 +258,8 @@ export async function showWorld(child, opts = {}) {
   }
   const bossBar = el('div', { class: 'dig-boss', hidden: true });
   function showBoss(hp) {
-    bossBar.setAttribute('aria-label', `Boss: ${hp} of ${BOSS.hits} hits left`);
-    bossBar.replaceChildren(...Array.from({ length: BOSS.hits }, (_, i) => el('i', { class: i < hp ? 'on' : '' })));
+    bossBar.setAttribute('aria-label', `Boss: ${hp} of ${room.boss.hits} hits left`);
+    bossBar.replaceChildren(...Array.from({ length: room.boss.hits }, (_, i) => el('i', { class: i < hp ? 'on' : '' })));
     if (!hp) bossBar.hidden = true;
   }
   function showDig() {
@@ -285,7 +284,7 @@ export async function showWorld(child, opts = {}) {
       if (!room.boss.started) { // every heart back for the fight (Scott)
         room.boss.started = true;
         visit.hearts = Math.max(visit.hearts, visit.most); // a spare life is kept
-        setTimeout(() => { if (canvas.isConnected && room.kind === 'boss') popup(...DIG_WORDS.boss); }, 500);
+        setTimeout(() => { if (canvas.isConnected && room.kind === 'boss') popup(...BOSS_WORDS[room.boss.era].start); }, 500);
       }
       showHearts();
       showBoss(room.boss.hp);
@@ -416,7 +415,6 @@ export async function showWorld(child, opts = {}) {
     popup(...DIG_WORDS.hatch);
   }
 
-  const BOSS_NAME = { victorians: 'the Grumpy Steam Engine' };
   async function bossWon(won) {
     const mine = visitOf(child.id);
     if (!canvas.isConnected || !mine || room.kind !== 'boss') return;
@@ -428,7 +426,7 @@ export async function showWorld(child, opts = {}) {
     restartHere();
     playTada();
     if (current) { const at = current.position(); current.burst({ x: at.x - 1, y: at.y - 2, w: 3 }); }
-    await showBossPrize(images, { stars, name: BOSS_NAME[mine.era] });
+    await showBossPrize(images, { stars, name: BOSS_WORDS[mine.era].name });
     if (canvas.isConnected) popup(...DIG_WORDS.below);
   }
 
@@ -804,7 +802,8 @@ export async function showWorld(child, opts = {}) {
   }
 
   // An era can be visited once it is in the app and the boss of the one before it has been beaten.
-  const eraOpen = (e, i) => Boolean(e.open) && (!i || bossBeaten(child, ERAS[i - 1].id));
+  // The Tester can always go, even to one still being tried out (Scott, 28 Dec 2026).
+  const eraOpen = (e, i) => (isTester(child.id) ? Boolean(e.open || e.trial) : Boolean(e.open) && (!i || bossBeaten(child, ERAS[i - 1].id)));
   // The time machine: every era, nearest first. Going to one starts a run, from floor 1 or the checkpoint.
   function openTimeMachine() {
     playTwinkle();

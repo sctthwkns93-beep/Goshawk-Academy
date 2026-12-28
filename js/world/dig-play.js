@@ -11,7 +11,7 @@
 // room.way: the way down to the next floor, { x, y, open }. It is hidden under a thing or carried by an
 // enemy (way: true on either) until that is broken or beaten; then standing on it goes down.
 
-import { createBoss } from './dig-boss.js';
+import { BOSSES } from './dig-bosses.js';
 import { pieceOf } from '../content/time-dig.js';
 
 const TILE = 16;
@@ -66,7 +66,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
   let leaving = false;
   let flicker = false; // safe because a heart was lost, not from just coming in
 
-  const boss = room.boss ? createBoss({ ctx, W, walker, fits, picture, calm, play, puff: (...a) => puff(...a), drop: (...a) => drop(...a), hurt: (...a) => hurt(...a), state: room.boss }) : null;
+  const boss = room.boss ? BOSSES[room.boss.era].make({ ctx, W, H, walker, fits, picture, calm, play, puff: (...a) => puff(...a), drop: (...a) => drop(...a), hurt: (...a) => hurt(...a), state: room.boss }) : null;
 
   const tileOf = (v) => Math.floor(v / TILE);
   const middle = (t) => t * TILE + TILE / 2;

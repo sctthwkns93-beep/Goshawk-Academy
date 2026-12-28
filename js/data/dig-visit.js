@@ -3,7 +3,7 @@
 import { VICTORIANS } from '../world/maps/victorians.js';
 import { ROMANS } from '../world/maps/romans.js';
 import { buildRoom } from '../world/maps/dig-rooms.js';
-import { BOSS } from '../world/dig-boss.js';
+import { BOSSES } from '../world/dig-bosses.js';
 import { FOES, BREAKABLES } from '../world/dig-play.js';
 import { VICTORIAN_RELICS } from '../content/dig-victorians.js';
 import { ROMAN_RELICS } from '../content/dig-romans.js';
@@ -85,7 +85,7 @@ function makeFloor(child, roll) {
   visit.rooms = {};
   noteFloor(child, era, floor);
   if (floor % BOSS_EVERY === 0) {
-    visit.rooms[id('boss')] = { kind: 'boss', doors: {}, seen: false, boss: { hp: BOSS.hits }, ...buildRoom({ id: id('boss'), name, design: level.boss[0], doors: {}, kind: 'boss' }) };
+    visit.rooms[id('boss')] = { kind: 'boss', doors: {}, seen: false, boss: { era, hp: BOSSES[era].hits, hits: BOSSES[era].hits }, ...buildRoom({ id: id('boss'), name, design: level.boss[0], doors: {}, kind: 'boss' }) };
     return id('boss');
   }
   // A relic chest on about every other floor, never on the first and never more than two floors apart.
