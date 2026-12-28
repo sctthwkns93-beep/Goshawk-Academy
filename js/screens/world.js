@@ -666,6 +666,7 @@ export async function showWorld(child, opts = {}) {
     if (spot.jar) return openJar();
     if (spot.portal && caveOff) { popup('The portal is closed', 'A heavy wooden lid covers the way down. There is an hourglass shaped keyhole in it.'); return; }
     if (spot.portal && digOpen && !hatchOpen(child)) return tryHatch();
+    if (spot.geography) { playClack(); popup('The hatch is sealed', 'There is a compass on the lid, and a compass shaped keyhole. Something is coming soon!'); return; }
     if (spot.feather) return pickUpFeather();
     if (spot.portal && digOpen) { playRumble(); enter('history', room.id); return; }
     if (spot.cake) { playPop(); playTada(); if (current) current.burst(spot); return showCard(spot, 'Party cake', 'jar.cake', CAKE[Math.floor(Math.random() * CAKE.length)], true); }

@@ -105,9 +105,10 @@ export const ATRIUM = {
     { name: 'sofa_grey_r', x: 7, y: 15 }, // against the left wall, so the way to the portal is clear
     { name: 'sofa_grey_l', x: 33, y: 15, block: [2, 2] }, // the same on the right
     // Bottom left alcove: the magic portal, on its own in the middle (shut: see closePortal below).
-    // Bottom right alcove (x 29 to 33, y 20 to 23): kept empty for something new later.
     { name: 'portal', x: 8, y: 19, ox: 8, oy: -2 },
     { name: 'portal_lid', x: 8, y: 19, ox: 8, oy: -2 },
+    // Bottom right alcove: the hatch down to Geography, always shut until the room beneath it is built.
+    { name: 'geography_closed', x: 29, y: 20, ox: 8, oy: -2 },
     // Entrance foyer.
     { name: 'rug_hall', x: 19, y: 20, oy: 2 },
     { name: 'sofa_grey_r', x: 15, y: 20 },
@@ -186,6 +187,8 @@ export const ATRIUM = {
     // The portal in the floor. It leads to the Time Machine beneath the school.
     // step: it opens when a child walks on to it.
     { id: 'portal', x: 9, y: 22, w: 3, h: 2, portal: true, step: { x: 168, y: 357, rx: 24, ry: 18 }, label: 'Look at the portal' },
+    // The Geography hatch, the same on the right.
+    { id: 'geography', x: 30, y: 22, w: 3, h: 2, geography: true, step: { x: 504, y: 357, rx: 24, ry: 18 }, label: 'Look at the hatch' },
     { id: 'bench_left', x: 12, y: 12, w: 1, h: 2, label: 'Sit on the bench', seat: 'right', cat: { x: 12, y: 14 } },
     { id: 'bench_right', x: 29, y: 12, w: 1, h: 2, label: 'Sit on the bench', seat: 'left', cat: { x: 29, y: 14 } },
     // The artwork frames: tap one to see its picture big (js/content/world/hall-art.js).

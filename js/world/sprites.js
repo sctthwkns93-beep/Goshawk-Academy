@@ -28,6 +28,7 @@ export const SHEETS = {
   // The portal in the hall floor, from Scott's pictures (made small by tools/bake-portal.py).
   portal: 'img/world/portal.png',
   portalClosed: 'img/world/portal-closed.png',
+  geographyClosed: 'img/world/geography-closed.png',
   // The golden goshawk, from Scott's Gemini picture (cut out at one pixel per block, 94 x 95).
   statue: 'img/world/goshawk-statue.png',
   // The house points jar at every fill level (tools/bake-jar.py).
@@ -364,6 +365,8 @@ export const PROPS = {
   // Shut, with its hourglass shaped keyhole: until the day's golden hourglass is found, or when a parent has
   // switched the Time Machine off.
   portal_closed: { sheet: 'portalClosed', sx: 0, sy: 0, sw: 192, sh: 147, w: 64, h: 49, block: [0, 0] },
+  // The Geography hatch, shut, with its compass shaped keyhole. Open, it will look the same as the portal.
+  geography_closed: { sheet: 'geographyClosed', sx: 0, sy: 0, sw: 192, sh: 147, w: 64, h: 49, block: [0, 0] },
   // The golden goshawk statue: shown at three quarters of its picture's size (sw, sh: the picture;
   // see fineSprite). blockX: only the plinth blocks the way, this many tiles in from the left.
   goshawk_statue: { sheet: 'statue', sx: 0, sy: 0, sw: 94, sh: 95, w: 70, h: 71, block: [2, 1], blockX: 2, light: { x: 35, y: 30, r: 56, soft: 0.35 } },

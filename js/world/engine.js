@@ -804,7 +804,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
 
     // Things further down the screen are drawn last, so they sit in front.
     // The portal lies flat in the floor, so anyone on it is drawn in front (its raised lid is portal_lid).
-    const items = standing.filter((p) => !p.gone).map((p) => ({ y: p.name === 'portal' || p.name === 'portal_closed' ? p.py : p.sortY, draw: () => {
+    const items = standing.filter((p) => !p.gone).map((p) => ({ y: ['portal', 'portal_closed', 'geography_closed'].includes(p.name) ? p.py : p.sortY, draw: () => {
       if (p.name === 'portal') return drawPortal(p, now);
       if (p.def.swirl) return drawTimeMachine(p, now);
       if (p.name.startsWith('house_jar_')) return drawJar(p, now);
