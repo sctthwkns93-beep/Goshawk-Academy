@@ -4,7 +4,7 @@ import { el, openPopup } from '../ui.js';
 import { icon } from '../icons.js';
 import { canSpeak, speak } from '../engine/voice.js';
 import { makeInput } from '../engine/inputs.js';
-import { pieceOf } from '../content/time-dig.js';
+import { BOSS_WORDS, ERAS, pieceOf } from '../content/time-dig.js';
 import { PROPS } from '../world/sprites.js';
 
 // A piece of the dig's artwork as its own picture. tall: its height on the screen.
@@ -143,6 +143,17 @@ export function relicRow(images, relics, has) {
     digPicture(images, r.picture, 54), el('small', {}, has(r.id) ? r.name : '?'))));
 }
 
+// The museum's ten boxes, one for each era's boss. Not beaten yet: a question mark.
+export function bossRow(images, beaten) {
+  return el('ol', { class: 'dig-bosses' }, ...ERAS.map((e) => {
+    const boss = beaten(e.id) && BOSS_WORDS[e.id];
+    return el('li', { class: `dig-boss-box${boss ? ' is-won' : ''}` },
+      el('span', { class: 'dig-boss-pic' }, boss ? digPicture(images, boss.picture, 58) : el('b', { 'aria-hidden': 'true' }, '?')),
+      el('b', {}, e.name),
+      el('small', {}, boss ? boss.name.replace(/^the /, '') : 'Not beaten yet'));
+  }));
+}
+
 // The boss is beaten. stars: only the first time.
 export function showBossPrize(images, { stars, name }) {
   return box('dig-prize', (done) => [
@@ -150,7 +161,7 @@ export function showBossPrize(images, { stars, name }) {
     el('div', { class: 'dig-prize-pic' }, digPicture(images, 'gold_feather', 102)),
     el('p', { class: 'dig-prize-name' }, stars ? 'A golden feather' : 'What a win!'),
     stars ? el('div', { class: 'dig-prizes' }, el('span', {}, icon('star'), `+${stars}`)) : null,
-    el('p', {}, stars ? 'Its magic lets the time machine travel further back in time.' : 'Your coins are in your pocket, and the way home is open.'),
+    el('p', {}, stars ? 'Its magic lets the time machine travel further back in time. Look for a new figure in the museum too!' : 'Your coins are in your pocket, and the way home is open.'),
     el('div', { class: 'row' }, button('Hooray!', () => done(true))),
   ], true);
 }

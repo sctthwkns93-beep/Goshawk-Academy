@@ -3,6 +3,7 @@
 // in code. They are only loaded when a child goes down the hatch (loadDigImages), so the school itself
 // starts just as quickly as before.
 import { GEAR, WEAPONS } from '../content/dig-weapons.js';
+import { BOSS_WORDS, ERAS } from '../content/time-dig.js';
 import { ROMAN_FLOORS, ROMAN_WALLS, ROMAN_PROPS, drawRomanSheet } from './dig-romans.js';
 import { MACHINE_AT, HISTORY_AT, VICTORIAN_AT } from './dig-atlas.js';
 
@@ -33,13 +34,31 @@ export const DIG_PROPS = {
   hist_map: fine('digHistory', HISTORY_AT.map, { block: [0, 0], layer: 'wall' }),
   ...Object.fromEntries(Object.entries(VICTORIAN_AT).map(([name, at]) => [`vic_${name}`, fine('digVictorian', at, { block: BLOCKS[name] || [0, 0] })])),
   // Drawn below.
-  dig_museum: { sheet: 'digDrawn', sx: 0, sy: 96, w: 80, h: 44, block: [5, 1] },
+  dig_museum: { sheet: 'digDrawn', sx: 0, sy: 96, w: 80, h: 48, block: [5, 1] },
+  museum_lit: { sheet: 'digDrawn', sx: 210, sy: 96, w: 12, h: 13, block: [0, 0] },
   dig_shop: { sheet: 'digDrawn', sx: 80, sy: 96, w: 80, h: 44, block: [5, 1] },
   dig_stairs: { sheet: 'digDrawn', sx: 160, sy: 96, w: 48, h: 32, block: [0, 0], layer: 'floor' },
   dig_window: { sheet: 'digDrawn', sx: 240, sy: 96, w: 16, h: 20, block: [0, 0], layer: 'wall' },
   dig_house_door: { sheet: 'digDrawn', sx: 256, sy: 96, w: 16, h: 27, block: [0, 0], layer: 'wall' },
   ...ROMAN_PROPS,
 };
+
+// A small figure of each boss, to stand in its box in the museum (12 x 13 inside).
+for (const [era, { picture }] of Object.entries(BOSS_WORDS)) {
+  const p = DIG_PROPS[picture];
+  const k = Math.min(12 / p.sw, 13 / p.sh);
+  DIG_PROPS[`museum_${era}`] = { ...p, w: Math.round(p.sw * k), h: Math.round(p.sh * k), block: [0, 0] };
+}
+
+// The figures on show in the museum: one box for each era, in order, lit once its boss is beaten.
+// beaten(era): true or false. at: the museum's own tile.
+export function museumFigures(beaten, at) {
+  return ERAS.flatMap(({ id }, i) => {
+    if (!BOSS_WORDS[id] || !beaten(id)) return [];
+    const place = { ...at, ox: 2 + (i % 5) * 15, oy: 7 + Math.floor(i / 5) * 18 };
+    return [{ name: 'museum_lit', ...place, sort: 33 }, { name: `museum_${id}`, ...place, sort: 34 }];
+  });
+}
 
 // Floors and walls, in tiles on the drawn sheet, the same as FLOORS and WALLS in sprites.js.
 const floor = (col) => ({ sheet: 'digDrawn', col, row: 0, w: 4, h: 4 });
@@ -72,7 +91,7 @@ const LINE = '#2b2230';
 function drawSheet() {
   const c = document.createElement('canvas');
   c.width = 272;
-  c.height = 140;
+  c.height = 144;
   const g = c.getContext('2d');
   // Each piece is drawn from its own 0, 0, and cannot spill over its neighbours.
   const piece = (x, y, w, h, draw, ...more) => {
@@ -92,7 +111,8 @@ function drawSheet() {
   piece(48, 64, 48, 32, drawBrick);
   piece(96, 64, 48, 32, drawPlaster);
   piece(144, 64, 48, 32, drawStone);
-  piece(0, 96, 80, 44, drawMuseum);
+  piece(0, 96, 80, 48, drawMuseum);
+  piece(210, 96, 12, 13, drawLit);
   piece(80, 96, 80, 44, drawShop);
   piece(160, 96, 48, 32, drawStairs);
   piece(240, 96, 16, 20, drawWindow);
@@ -195,22 +215,30 @@ function drawBrick(box) {
   }
 }
 
-// The museum: five cubbies on each of two shelves, waiting for relics.
+// The museum: ten boxes, one for each era's boss, five on each of two shelves.
 function drawMuseum(box) {
-  box(LINE, 0, 0, 80, 44);
-  box('#8a5a34', 1, 1, 78, 42);
+  box(LINE, 0, 0, 80, 48);
+  box('#8a5a34', 1, 1, 78, 46);
   box('#b07a48', 1, 1, 78, 2);
-  box('#6b4327', 1, 40, 78, 3);
-  for (const y of [5, 22]) {
+  box('#6b4327', 1, 45, 78, 2);
+  for (const y of [9, 27]) {
     for (let i = 0; i < 5; i++) {
-      const x = 4 + i * 15;
-      box(LINE, x, y, 12, 13);
-      box('#3d2a2c', x + 1, y + 1, 10, 11);
-      box('#533a37', x + 1, y + 10, 10, 2);
-      box('#e2b653', x + 3, y + 14, 6, 2); // a brass name plate
-      box('#fbe08c', x + 3, y + 14, 6, 1);
+      const x = 3 + i * 15;
+      box(LINE, x, y, 14, 15);
+      box('#3d2a2c', x + 1, y + 1, 12, 13);
+      box('#533a37', x + 1, y + 12, 12, 2);
+      box('#e2b653', x + 4, y + 15, 6, 2); // a brass name plate
+      box('#fbe08c', x + 4, y + 15, 6, 1);
     }
   }
+}
+
+// The light in a box with a figure in it.
+function drawLit(box) {
+  box('#e8c67e', 0, 0, 12, 13);
+  box('#f8e2a6', 2, 0, 8, 11);
+  box('#fff3cc', 4, 0, 4, 9);
+  box('#a9794c', 0, 11, 12, 2);
 }
 
 // The shop: tools hanging on a board above a workbench.

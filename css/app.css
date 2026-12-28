@@ -1456,6 +1456,11 @@ button.star-chip { cursor: pointer; }
 .era-words small { font-size: 0.85rem; }
 .era-state { font-weight: 700; font-size: 0.85rem; text-align: right; }
 .era.is-locked { background: color-mix(in srgb, var(--card) 88%, #000 12%); border-color: transparent; }
+/* Ten eras: two columns wherever there is room, so the whole list is seen at once. */
+@media (min-width: 700px) {
+  .dialog:has(.era-list) { width: min(760px, calc(100vw - 40px)); max-width: none; }
+  .era-list { grid-template-columns: 1fr 1fr; }
+}
 @media (max-height: 480px) {
   .dialog:has(.era-list) { width: min(640px, calc(100vw - 40px)); max-width: none; padding: 12px 20px; }
   .dialog:has(.era-list) p { margin: 2px 0; }
@@ -1553,6 +1558,13 @@ button.star-chip { cursor: pointer; }
 .dig-prizes span { display: inline-flex; align-items: center; gap: 6px; }
 .dig-prizes svg { width: 26px; height: 26px; color: #f5a623; fill: #ffd23f; }
 .dig-coins i, .dig-coin { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff0b0, #ffc94d 55%, #d9962b); border: 2px solid #1d1b2a; }
+/* The museum's ten boxes (bossRow in js/screens/dig-chest.js). */
+.dig-bosses { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 10px 8px; }
+.dig-boss-box { display: grid; justify-items: center; align-content: start; gap: 2px; text-align: center; font-size: 0.85rem; line-height: 1.2; }
+.dig-boss-pic { display: grid; place-items: center; width: 84px; height: 72px; margin-bottom: 2px; box-sizing: border-box; border-radius: 10px; border: 3px solid #8a5a34; background: #3d2a2c; color: #a98f7d; font-size: 1.7rem; }
+.dig-boss-pic canvas { max-width: 74px; object-fit: contain; }
+.is-won .dig-boss-pic { border-color: #d9a534; background: radial-gradient(circle at 50% 35%, #fff3cc, #e8c67e); }
+.dialog:has(.dig-bosses) { max-width: 560px; }
 .dig-relics { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 12px 0; }
 .dig-relic { display: grid; justify-items: center; align-content: end; gap: 4px; width: 84px; text-align: center; font-weight: 700; }
 .dig-relic.is-missing canvas { filter: brightness(0); opacity: 0.25; }

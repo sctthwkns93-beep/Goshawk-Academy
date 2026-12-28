@@ -2,9 +2,14 @@
 
 // The eras, in the order they are played: each one is further back in time. open: it can be visited, once the boss
 // before it is beaten. trial: only the Tester can go there, while Scott tries it out.
+// Always ten, newest to oldest (Scott, 28 Dec 2026): each has its own box in the museum, in this order.
 export const ERAS = [
   { id: 'victorians', name: 'Victorians', ago: 'About 150 years ago', open: true },
+  { id: 'tudors', name: 'Tudors', ago: 'About 500 years ago' },
+  { id: 'vikings', name: 'Vikings', ago: 'About 1,100 years ago' },
+  { id: 'saxons', name: 'Anglo-Saxons', ago: 'About 1,400 years ago' },
   { id: 'romans', name: 'Romans', ago: 'About 1,900 years ago', open: true },
+  { id: 'greeks', name: 'Ancient Greece', ago: 'About 2,500 years ago' },
   { id: 'egypt', name: 'Ancient Egypt', ago: 'About 3,300 years ago' },
   { id: 'stone_age', name: 'Stone Age', ago: 'About 5,000 years ago' },
   { id: 'ice_age', name: 'Ice Age', ago: 'About 20,000 years ago' },
@@ -14,10 +19,10 @@ export const ERAS = [
 // The chest, open chest or scroll that goes with a relic, from the same era's pictures (vic_, rom_).
 export const pieceOf = (relic, name) => `${relic.picture.split('_')[0]}_${name}`;
 
-// Each era's boss: its name, and what is said as the fight begins.
+// Each era's boss: its name, its picture (also its figure in the museum), and what is said as the fight begins.
 export const BOSS_WORDS = {
-  victorians: { name: 'the Grumpy Steam Engine', start: ['The Grumpy Steam Engine!', 'Get out of the way when its lamps flash. When it is stuck in the wall, swing!'] },
-  romans: { name: 'the Tortoise', start: ['The Tortoise!', 'Keep away while the shields are marching. When the soldiers stop and peep out, swing!'] },
+  victorians: { name: 'the Grumpy Steam Engine', picture: 'vic_steam_engine', start: ['The Grumpy Steam Engine!', 'Get out of the way when its lamps flash. When it is stuck in the wall, swing!'] },
+  romans: { name: 'the Tortoise', picture: 'rom_tortoise', start: ['The Tortoise!', 'Keep away while the shields are marching. When the soldiers stop and peep out, swing!'] },
 };
 
 export const DIG_WORDS = {
@@ -38,5 +43,6 @@ export const DIG_WORDS = {
   below: ['The way down is open', 'You can step on the hatch to go deeper and beat your record, or go home through the time machine. Next time you will start from floor 1.'],
   goHome: 'Go home',
   timeUp: 'The time machine has brought you home.',
-  museum: ['The museum', 'The relics you find will go on show here.'],
+  museum: ['The museum', 'Beat a boss and its figure goes on show. There are 10 to collect!'],
+  relics: 'Relics',
 };

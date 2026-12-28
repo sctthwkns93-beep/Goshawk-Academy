@@ -15,14 +15,14 @@ import { tintImages } from '../world/accent-tint.js';
 import { accentOf } from '../data/accent.js';
 import { ROOMS } from '../world/maps/rooms.js';
 import { closePortal } from '../world/maps/atrium.js';
-import { loadDigImages } from '../world/dig.js';
+import { loadDigImages, museumFigures } from '../world/dig.js';
 import { BONUS_COINS, BOSS_EVERY, CHECKPOINT, WRONG_COINS, bonusQuestion, checkpointOf, deepestOf, nextFloor, openBelow, pastBoss, startRun, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
 import { featherFlees, featherFor, featherFound, featherSum, findFeather, hatchOpen, openHatch } from '../data/dig-feather.js';
 import { weaponOf } from '../content/dig-weapons.js';
 import { addWayHome } from '../world/maps/dig-rooms.js';
 import { AGAIN_COINS, DIG_STARS, beatBoss, bossBeaten, changeDig, coinsOf, digOf, hasRelic, keepRelic, payAgain, sendDig, settleRelics } from '../data/dig-save.js';
 import { startDigClock, stopDigClock } from '../data/dig-clock.js';
-import { askBonus, askSum, askChest, showBonus, digPicture, relicRow, showBossPrize, showNote, showPrize, showWrong } from './dig-chest.js';
+import { bossRow, askBonus, askSum, askChest, showBonus, digPicture, relicRow, showBossPrize, showNote, showPrize, showWrong } from './dig-chest.js';
 import { guardPlay, showRest, showTimesUp } from './limits.js';
 import { mazeMap } from './maze-map.js';
 import { ERAS, BOSS_WORDS, DIG_WORDS, pieceOf } from '../content/time-dig.js';
@@ -665,7 +665,7 @@ export async function showWorld(child, opts = {}) {
     if (spot.timeMachine) openTimeMachine();
     if (spot.timeHome) { playTwinkle(); enter('history', 'era'); }
     if (spot.chest) openChest();
-    if (spot.museumDig) { playPop(); popup(...DIG_WORDS.museum, ...ERAS.filter((e, i) => eraOpen(e, i)).flatMap((e) => [el('h3', {}, e.name), relicRow(images, relicsOf(e.id), (id) => hasRelic(child, id))])); }
+    if (spot.museumDig) { playPop(); popup(...DIG_WORDS.museum, bossRow(images, (id) => bossBeaten(child, id)), ...ERAS.filter((e, i) => eraOpen(e, i)).flatMap((e) => [el('h3', {}, `${DIG_WORDS.relics}: ${e.name}`), relicRow(images, relicsOf(e.id), (id) => hasRelic(child, id))])); }
     if (spot.digShop) { playPop(); showDigShop(child, { onChange: showPurse }); }
   }
 
@@ -825,7 +825,12 @@ export async function showWorld(child, opts = {}) {
 
   // An era can be visited once it is in the app and the boss of the one before it has been beaten.
   // The Tester can always go, even to one still being tried out (Scott, 28 Dec 2026).
-  const eraOpen = (e, i) => (isTester(child.id) ? Boolean(e.open || e.trial) : Boolean(e.open) && (!i || bossBeaten(child, ERAS[i - 1].id)));
+  // Eras still to be built are stepped over, and an era already visited never locks again.
+  const eraOpen = (e, i) => {
+    if (isTester(child.id)) return Boolean(e.open || e.trial);
+    const before = ERAS.slice(0, i).filter((b) => b.open).pop();
+    return Boolean(e.open) && (!before || bossBeaten(child, before.id) || deepestOf(child, e.id) > 0 || bossBeaten(child, e.id));
+  };
   // The time machine: every era, nearest first. Going to one starts a run, from floor 1 or the checkpoint.
   function openTimeMachine() {
     playTwinkle();
@@ -978,6 +983,8 @@ export async function showWorld(child, opts = {}) {
       r = { ...r, props: [...r.props, { name: 'treasure_glow', x: hiding.x, y: hiding.y, ox: -8, oy: -14 }],
         spots: [...(r.spots || []), { id: 'treasure', x: hiding.x, y: hiding.y, w: 1, h: 1, label: 'See what is sparkling', treasure: true }] };
     }
+    // The bosses beaten so far, on show in the Old History Room's museum.
+    if (r.id === 'history') r = { ...r, props: [...r.props, ...museumFigures((id) => bossBeaten(child, id), { x: 1, y: 1 })] };
     // The house points jar, as full as it is today (r.jarAt: where it stands).
     if (r.jarAt && house) {
       const { x, y, ox = 0 } = r.jarAt;
