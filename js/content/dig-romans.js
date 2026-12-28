@@ -1,0 +1,186 @@
+// The Roman relics, with their fact notes and chest questions. Approved by Scott, 28 Dec 2026
+// (project doc app/time-dig-questions-romans.md, which also says where the facts came from).
+// The right answer is first; the screen shuffles them. The note answers its own question.
+// ids are steady, so each can have its own recording later.
+export const ROMAN_RELICS = [
+  {
+    id: 'romans.mosaic', name: 'Mosaic tile', picture: 'rom_relic_mosaic', asks: [
+      { id: 'dig.romans.mosaic.1', note: 'Roman mosaics were made from lots of tiny pieces of stone, tile or glass.',
+        ask: 'What were Roman mosaics made from?', answers: ['Tiny pieces of stone and tile.', 'Painted paper.', 'Pressed flowers.'] },
+      { id: 'dig.romans.mosaic.2', note: 'There were no mosaic floors in Britain until the Romans brought them.',
+        ask: 'Who brought mosaic floors to Britain?', answers: ['The Romans.', 'The Vikings.', 'The Victorians.'] },
+      { id: 'dig.romans.mosaic.3', note: 'One Roman mosaic from Yorkshire is made of about 150,000 little pieces!',
+        ask: 'About how many pieces are in the Yorkshire mosaic?', answers: ['150,000.', '150.', '15.'] },
+      { id: 'dig.romans.mosaic.4', note: 'A Roman mosaic dug up at Wroxeter shows dolphins and fish swimming.',
+        ask: 'What swims across the mosaic found at Wroxeter?', answers: ['Dolphins and fish.', 'Ducks and frogs.', 'Penguins and seals.'] },
+    ],
+  },
+  {
+    id: 'romans.coin', name: 'Roman coin', picture: 'rom_relic_coin', asks: [
+      { id: 'dig.romans.coin.1', note: 'Roman coins usually showed the head of the emperor.',
+        ask: 'Whose head was usually on a Roman coin?', answers: ['The emperor\'s.', 'A baker\'s.', 'A gladiator\'s.'] },
+      { id: 'dig.romans.coin.2', note: 'Many people never saw the emperor. A coin showed them what he looked like.',
+        ask: 'How could people far away find out what the emperor looked like?', answers: ['By looking at a coin.', 'By looking at a photograph.', 'By watching television.'] },
+      { id: 'dig.romans.coin.3', note: 'A Roman silver coin was called a denarius.',
+        ask: 'What was a Roman silver coin called?', answers: ['A denarius.', 'A farthing.', 'A shilling.'] },
+      { id: 'dig.romans.coin.4', note: 'Emperors had special coins made to celebrate winning a battle.',
+        ask: 'Why did emperors have special coins made?', answers: ['To celebrate a victory.', 'To use as buttons.', 'To feed to horses.'] },
+    ],
+  },
+  {
+    id: 'romans.lamp', name: 'Oil lamp', picture: 'rom_relic_lamp', asks: [
+      { id: 'dig.romans.lamp.1', note: 'Romans lit their lamps by filling them with oil, often olive oil.',
+        ask: 'What did Romans often burn in their lamps?', answers: ['Olive oil.', 'Petrol.', 'Sea water.'] },
+      { id: 'dig.romans.lamp.2', note: 'A lamp had a wick, often made of linen, poking out of the spout.',
+        ask: 'What was a Roman lamp wick often made of?', answers: ['Linen.', 'Iron.', 'Glass.'] },
+      { id: 'dig.romans.lamp.3', note: 'Some Roman lamps had two spouts, so they could burn two wicks at once.',
+        ask: 'Why did some lamps have two spouts?', answers: ['To burn two wicks.', 'To pour two drinks.', 'To whistle two notes.'] },
+      { id: 'dig.romans.lamp.4', note: 'Lamps got hot and messy, so some people carried them in a lamp holder.',
+        ask: 'Why did some people use a lamp holder?', answers: ['Lamps got hot and messy.', 'Lamps kept rolling uphill.', 'Lamps were too tiny to see.'] },
+    ],
+  },
+  {
+    id: 'romans.sandal', name: 'Hobnailed sandal', picture: 'rom_relic_sandal', asks: [
+      { id: 'dig.romans.sandal.1', note: 'Roman soldiers marched in tough sandals called caligae.',
+        ask: 'What were a Roman soldier\'s sandals called?', answers: ['Caligae.', 'Togas.', 'Wellingtons.'] },
+      { id: 'dig.romans.sandal.2', note: 'Iron studs under the sandals, called hobnails, helped soldiers grip the ground.',
+        ask: 'What were the hobnails for?', answers: ['Gripping the ground.', 'Scaring off mice.', 'Holding candles.'] },
+      { id: 'dig.romans.sandal.3', note: 'Britain was cold and wet, so people could wear socks with their sandals!',
+        ask: 'What could people wear with sandals to stay warm?', answers: ['Socks.', 'Flippers.', 'Oven gloves.'] },
+      { id: 'dig.romans.sandal.4', note: 'As a boy, Emperor Caligula wore little soldier boots. His nickname means "little boot".',
+        ask: 'What does the name Caligula mean?', answers: ['Little boot.', 'Big helmet.', 'Loud trumpet.'] },
+    ],
+  },
+  {
+    id: 'romans.strigil', name: 'Strigil', picture: 'rom_relic_strigil', asks: [
+      { id: 'dig.romans.strigil.1', note: 'Romans did not use bars of soap at the baths. They rubbed oil on their skin instead.',
+        ask: 'What did Romans rub on their skin to get clean?', answers: ['Oil.', 'Jam.', 'Chalk.'] },
+      { id: 'dig.romans.strigil.2', note: 'A strigil was a curved metal scraper for scraping off oil and dirt.',
+        ask: 'What was a strigil for?', answers: ['Scraping the skin clean.', 'Stirring soup.', 'Digging the garden.'] },
+      { id: 'dig.romans.strigil.3', note: 'Roman baths had a cold room, a warm room and a hot room.',
+        ask: 'Which three rooms did Roman baths have?', answers: ['Cold, warm and hot.', 'Red, blue and green.', 'Kitchen, stable and attic.'] },
+      { id: 'dig.romans.strigil.4', note: 'The baths were not just for washing. People met their friends there too.',
+        ask: 'What else did people do at the baths?', answers: ['Met their friends.', 'Went to the dentist.', 'Grew vegetables.'] },
+    ],
+  },
+  {
+    id: 'romans.tablet', name: 'Wax tablet and stylus', picture: 'rom_relic_tablet', asks: [
+      { id: 'dig.romans.tablet.1', note: 'Romans wrote on wooden tablets covered in wax, scratching letters with a pointed stylus.',
+        ask: 'What did Romans scratch letters into?', answers: ['Wax.', 'Sand.', 'Butter.'] },
+      { id: 'dig.romans.tablet.2', note: 'A wax tablet could be smoothed over and used again.',
+        ask: 'How could a wax tablet be used again?', answers: ['By smoothing the wax.', 'By washing it in a river.', 'By turning it inside out.'] },
+      { id: 'dig.romans.tablet.3', note: 'More than 400 Roman writing tablets were dug up in London. Wet mud had saved the wood.',
+        ask: 'What saved the London tablets for so long?', answers: ['Wet mud.', 'Dry sand.', 'Thick ice.'] },
+      { id: 'dig.romans.tablet.4', note: 'One London tablet has the alphabet on it. Someone may have been learning their letters!',
+        ask: 'What is written on one of the London tablets?', answers: ['The alphabet.', 'A cake recipe.', 'A football score.'] },
+    ],
+  },
+  {
+    id: 'romans.bulla', name: 'Bulla', picture: 'rom_relic_bulla', asks: [
+      { id: 'dig.romans.bulla.1', note: 'A bulla was a lucky charm that Roman boys wore around their necks.',
+        ask: 'Where was a bulla worn?', answers: ['Around the neck.', 'On the big toe.', 'On top of a helmet.'] },
+      { id: 'dig.romans.bulla.2', note: 'Romans believed a bulla helped to keep a child safe from bad luck.',
+        ask: 'What was a bulla thought to do?', answers: ['Keep a child safe.', 'Make a child taller.', 'Tell the time.'] },
+      { id: 'dig.romans.bulla.3', note: 'A rich boy\'s bulla could be made of gold. Others might have one made of leather.',
+        ask: 'What could a rich boy\'s bulla be made of?', answers: ['Gold.', 'Chocolate.', 'Paper.'] },
+      { id: 'dig.romans.bulla.4', note: 'When a boy grew up, he stopped wearing his bulla.',
+        ask: 'When did a boy stop wearing his bulla?', answers: ['When he grew up.', 'Every bath night.', 'When winter came.'] },
+    ],
+  },
+  {
+    id: 'romans.brooch', name: 'Bow brooch', picture: 'rom_relic_brooch', asks: [
+      { id: 'dig.romans.brooch.1', note: 'Romans used brooches to hold their clothes together.',
+        ask: 'What were Roman brooches used for?', answers: ['Holding clothes together.', 'Cutting bread.', 'Brushing teeth.'] },
+      { id: 'dig.romans.brooch.2', note: 'A bow brooch had a pin, and worked a bit like a safety pin.',
+        ask: 'What did a bow brooch work like?', answers: ['A safety pin.', 'A door key.', 'A spoon.'] },
+      { id: 'dig.romans.brooch.3', note: 'Some brooches were brightened up with coloured enamel.',
+        ask: 'How were some brooches made colourful?', answers: ['With coloured enamel.', 'With felt tip pens.', 'With stickers.'] },
+      { id: 'dig.romans.brooch.4', note: 'Some small brooches were made in the shapes of animals.',
+        ask: 'What shapes did some small brooches have?', answers: ['Animals.', 'Bicycles.', 'Rockets.'] },
+    ],
+  },
+  {
+    id: 'romans.dice', name: 'Bone dice', picture: 'rom_relic_dice', asks: [
+      { id: 'dig.romans.dice.1', note: 'Romans loved games, and many of their dice were carved from bone.',
+        ask: 'What were many Roman dice made from?', answers: ['Bone.', 'Plastic.', 'Soap.'] },
+      { id: 'dig.romans.dice.2', note: 'The dots on Roman dice were often little circles with a dot in the middle.',
+        ask: 'What marked the numbers on many Roman dice?', answers: ['Circles with dots in.', 'Tiny stars.', 'Animal drawings.'] },
+      { id: 'dig.romans.dice.3', note: 'Some players dropped dice down a little tower with steps inside, to stop cheating.',
+        ask: 'Why did some players use a dice tower?', answers: ['To stop cheating.', 'To keep dice warm.', 'To make dice bigger.'] },
+      { id: 'dig.romans.dice.4', note: 'Romans used dice for board games, moving counters around.',
+        ask: 'What did Romans move in some dice games?', answers: ['Counters.', 'Toy cars.', 'Real elephants.'] },
+    ],
+  },
+  {
+    id: 'romans.comb', name: 'Bone comb', picture: 'rom_relic_comb', asks: [
+      { id: 'dig.romans.comb.1', note: 'Many Roman combs had two sides, one with wide teeth and one with fine teeth.',
+        ask: 'What was special about many Roman combs?', answers: ['They had two sides.', 'They had no teeth.', 'They glowed in the dark.'] },
+      { id: 'dig.romans.comb.2', note: 'The fine teeth were very good for catching head lice. Itchy!',
+        ask: 'What were the fine teeth good for catching?', answers: ['Head lice.', 'Fish.', 'Butterflies.'] },
+      { id: 'dig.romans.comb.3', note: 'Scientists have found bits of real head lice with combs from a Roman fort in Lancashire.',
+        ask: 'What was found with combs at a Roman fort?', answers: ['Bits of head lice.', 'A live hamster.', 'A hairdryer.'] },
+      { id: 'dig.romans.comb.4', note: 'Roman combs were not only made of bone. Many were made of wood.',
+        ask: 'Besides bone, what were many Roman combs made of?', answers: ['Wood.', 'Glass.', 'Wool.'] },
+    ],
+  },
+  {
+    id: 'romans.helmet', name: 'Legionary helmet', picture: 'rom_relic_helmet', asks: [
+      { id: 'dig.romans.helmet.1', note: 'A Roman helmet had a wide guard at the back to protect the neck.',
+        ask: 'What did the wide part at the back protect?', answers: ['The neck.', 'The nose.', 'The toes.'] },
+      { id: 'dig.romans.helmet.2', note: 'Flaps called cheek pieces covered the sides of a soldier\'s face.',
+        ask: 'What did cheek pieces protect?', answers: ['The sides of the face.', 'The knees.', 'The elbows.'] },
+      { id: 'dig.romans.helmet.3', note: 'The cheek pieces were tied together under the chin to hold the helmet on.',
+        ask: 'Where was the helmet fastened?', answers: ['Under the chin.', 'Behind the knees.', 'Around the waist.'] },
+      { id: 'dig.romans.helmet.4', note: 'Some helmets had a crest on top that could be taken off.',
+        ask: 'What could be taken off the top of some helmets?', answers: ['The crest.', 'The chimney.', 'The wheels.'] },
+    ],
+  },
+  {
+    id: 'romans.amphora', name: 'Amphora', picture: 'rom_relic_amphora', asks: [
+      { id: 'dig.romans.amphora.1', note: 'An amphora was a big pottery jar with two handles.',
+        ask: 'How many handles did an amphora usually have?', answers: ['Two.', 'Ten.', 'None.'] },
+      { id: 'dig.romans.amphora.2', note: 'Amphorae carried things like olive oil, wine and a fish sauce called garum.',
+        ask: 'What was garum?', answers: ['A fish sauce.', 'A type of hat.', 'A board game.'] },
+      { id: 'dig.romans.amphora.3', note: 'A pointed bottom helped amphorae to be packed tightly into ships.',
+        ask: 'Why did many amphorae have pointed bottoms?', answers: ['To pack them into ships.', 'To spin them like tops.', 'To dig the garden.'] },
+      { id: 'dig.romans.amphora.4', note: 'Olive oil came all the way to Britain from Spain in big round amphorae.',
+        ask: 'Which country sent olive oil to Britain in round amphorae?', answers: ['Spain.', 'Iceland.', 'Australia.'] },
+    ],
+  },
+  {
+    id: 'romans.bowl', name: 'Red samian bowl', picture: 'rom_relic_bowl', asks: [
+      { id: 'dig.romans.bowl.1', note: 'Samian ware was shiny red pottery used at the dinner table.',
+        ask: 'What colour was samian ware?', answers: ['Red.', 'Blue.', 'Green.'] },
+      { id: 'dig.romans.bowl.2', note: 'Samian pottery was made in Gaul, the land we now call France.',
+        ask: 'Where was samian pottery made?', answers: ['In Gaul, now France.', 'On the Moon.', 'In Australia.'] },
+      { id: 'dig.romans.bowl.3', note: 'Some potters stamped their names into the bottom of their pots.',
+        ask: 'What did some potters stamp on their pots?', answers: ['Their names.', 'Their shoe size.', 'Their favourite joke.'] },
+      { id: 'dig.romans.bowl.4', note: 'Patterned samian bowls were shaped using a mould.',
+        ask: 'What helped to make patterned samian bowls?', answers: ['A mould.', 'A hammer.', 'A pair of scissors.'] },
+    ],
+  },
+  {
+    id: 'romans.doll', name: 'Rag doll', picture: 'rom_relic_doll', asks: [
+      { id: 'dig.romans.doll.1', note: 'A Roman rag doll found in Egypt was made of linen.',
+        ask: 'What was the Roman rag doll made of?', answers: ['Linen.', 'Metal.', 'Plastic.'] },
+      { id: 'dig.romans.doll.2', note: 'The doll was stuffed with rags and papyrus, a plant used to make paper.',
+        ask: 'What was inside the doll?', answers: ['Rags and papyrus.', 'Sand and shells.', 'Sweets.'] },
+      { id: 'dig.romans.doll.3', note: 'The very dry ground in Egypt helped the doll to last for hundreds of years.',
+        ask: 'What helped the doll to last so long?', answers: ['Very dry ground.', 'Lots of rain.', 'Deep snow.'] },
+      { id: 'dig.romans.doll.4', note: 'The doll still has a tiny blue glass bead, perhaps a hair decoration.',
+        ask: 'What colour is the doll\'s glass bead?', answers: ['Blue.', 'Orange.', 'Pink.'] },
+    ],
+  },
+  {
+    id: 'romans.sundial', name: 'Pocket sundial', picture: 'rom_relic_sundial', asks: [
+      { id: 'dig.romans.sundial.1', note: 'A sundial tells the time using the sun and a shadow.',
+        ask: 'What does a sundial need to work?', answers: ['Sunshine.', 'Batteries.', 'Moonlight.'] },
+      { id: 'dig.romans.sundial.2', note: 'Some Roman sundials were small enough to carry on a journey.',
+        ask: 'Why were small sundials handy?', answers: ['They could be carried on journeys.', 'They could be eaten.', 'They rang an alarm.'] },
+      { id: 'dig.romans.sundial.3', note: 'A travelling sundial had to be set for the place where you were.',
+        ask: 'What did a traveller do before reading the sundial?', answers: ['Set it for that place.', 'Filled it with water.', 'Wound it up with a key.'] },
+      { id: 'dig.romans.sundial.4', note: 'One tiny sundial has a list of places on the back to help its owner set it.',
+        ask: 'What is on the back of one tiny sundial?', answers: ['A list of places.', 'A picture of a cat.', 'A recipe for bread.'] },
+    ],
+  },
+];

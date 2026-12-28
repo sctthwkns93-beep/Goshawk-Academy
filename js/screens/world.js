@@ -25,7 +25,7 @@ import { startDigClock, stopDigClock } from '../data/dig-clock.js';
 import { askSum, askChest, digPicture, relicRow, showBossPrize, showNote, showPrize, showWrong } from './dig-chest.js';
 import { guardPlay, showRest, showTimesUp } from './limits.js';
 import { mazeMap } from './maze-map.js';
-import { ERAS, DIG_WORDS } from '../content/time-dig.js';
+import { ERAS, DIG_WORDS, pieceOf } from '../content/time-dig.js';
 import { CASES, trophyProps, museumProps, trophyGlintAt } from '../world/maps/trophy.js';
 import { museumState, starStep, STAR_STEPS, CUP_SUBJECTS } from '../data/trophies.js';
 import { openAlbumFor } from './album.js';
@@ -453,8 +453,8 @@ export async function showWorld(child, opts = {}) {
     // A right answer gives a heart back.
     const heart = visitOf(child.id).hearts < visitOf(child.id).limit;
     if (heart) visitOf(child.id).hearts += 1;
-    const prop = room.props.find((p) => p.name === 'vic_chest');
-    if (prop) prop.name = 'vic_chest_open';
+    const prop = room.props.find((p) => p.name === pieceOf(chest.relic, 'chest'));
+    if (prop) prop.name = pieceOf(chest.relic, 'chest_open');
     if (chest.fresh) {
       const relics = relicsOf(visitOf(child.id).era);
       keepRelic(child, chest.relic.id).then(() => { if (canvas.isConnected) refreshStars(); });
@@ -469,7 +469,7 @@ export async function showWorld(child, opts = {}) {
     if (!canvas.isConnected) return;
     restartHere();
     playTada();
-    await showPrize(images, { stars, coins: AGAIN_COINS, heart });
+    await showPrize(images, { chest: pieceOf(chest.relic, 'chest_open'), stars, coins: AGAIN_COINS, heart });
   }
   // Every few seconds in an era: a warning when the daily time is nearly up, and home when it is, or
   // when quiet hours begin (once any question has been answered).
@@ -645,7 +645,7 @@ export async function showWorld(child, opts = {}) {
     if (spot.timeMachine) openTimeMachine();
     if (spot.timeHome) { playTwinkle(); enter('history', 'era'); }
     if (spot.chest) openChest();
-    if (spot.museumDig) { playPop(); popup(...DIG_WORDS.museum, relicRow(images, relicsOf('victorians'), (id) => hasRelic(child, id))); }
+    if (spot.museumDig) { playPop(); popup(...DIG_WORDS.museum, ...ERAS.filter((e, i) => eraOpen(e, i)).flatMap((e) => [el('h3', {}, e.name), relicRow(images, relicsOf(e.id), (id) => hasRelic(child, id))])); }
     if (spot.digSoon) { playPop(); popup(...DIG_WORDS[spot.digSoon]); }
   }
 
@@ -803,6 +803,8 @@ export async function showWorld(child, opts = {}) {
     open(child, { onBack: back, area: spot.area || null, title: spot.title || null, subject: spot.subject || room.subject || 'maths' });
   }
 
+  // An era can be visited once it is in the app and the boss of the one before it has been beaten.
+  const eraOpen = (e, i) => Boolean(e.open) && (!i || bossBeaten(child, ERAS[i - 1].id));
   // The time machine: every era, nearest first. Going to one starts a run, from floor 1 or the checkpoint.
   function openTimeMachine() {
     playTwinkle();
@@ -818,9 +820,9 @@ export async function showWorld(child, opts = {}) {
         enter(startRun(child, era.id, floor), room.id);
       }, { onBack: () => again({ room: 'history', entry: at }) });
     };
-    const list = el('ol', { class: 'era-list' }, ...ERAS.map((e, i) => el('li', { class: `era${e.open ? '' : ' is-locked'}` },
+    const list = el('ol', { class: 'era-list' }, ...ERAS.map((e, i) => el('li', { class: `era${eraOpen(e, i) ? '' : ' is-locked'}` },
       el('span', { class: 'era-words' }, el('b', {}, e.name), el('small', {}, deepestOf(child, e.id) ? `Deepest: floor ${deepestOf(child, e.id)}` : e.ago)),
-      e.open ? el('span', { class: 'era-go' },
+      eraOpen(e, i) ? el('span', { class: 'era-go' },
         checkpointOf(child, e.id) > 1 ? el('button', { class: 'btn btn-small btn-ghost', 'aria-label': `${e.name}, from floor 1`, onclick: () => go(e) }, 'Floor 1') : null,
         el('button', { class: 'btn btn-small', 'aria-label': `${e.name}, from floor ${checkpointOf(child, e.id)}`, onclick: () => go(e, checkpointOf(child, e.id)) }, checkpointOf(child, e.id) > 1 ? `Floor ${CHECKPOINT}` : DIG_WORDS.go))
         // The era after the last boss beaten is next to be opened.

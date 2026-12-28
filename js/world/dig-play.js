@@ -12,6 +12,7 @@
 // enemy (way: true on either) until that is broken or beaten; then standing on it goes down.
 
 import { createBoss } from './dig-boss.js';
+import { pieceOf } from '../content/time-dig.js';
 
 const TILE = 16;
 const HIT_AT = 0.14; // seconds into a swing when it lands
@@ -27,13 +28,21 @@ export const BREAKABLES = {
   vic_crate: { hits: 2, broken: 'vic_crate_broken', coins: [1, 2] },
   vic_coal: { hits: 2, broken: 'vic_coal_broken', coins: [0, 1] },
   vic_desk: { hits: 3, broken: 'vic_desk_broken', coins: [1, 3] },
+  rom_pot: { hits: 1, broken: 'rom_pot_broken', coins: [0, 1] },
+  rom_crate: { hits: 2, broken: 'rom_crate_broken', coins: [1, 2] },
+  rom_rubble: { hits: 3, broken: 'rom_rubble_broken', coins: [1, 3] },
 };
 
 // How each enemy behaves. sees: how near the child must be before it comes over, in pixels.
+// dashes: rests, then runs. turns: its picture faces left, so it is flipped to go right.
+// stomps: kicks up dust each time it lands.
 export const FOES = {
   soot: { picture: 'vic_soot', hits: 2, speed: 30, sees: 105, hop: 5, coins: [2, 3] },
   ink: { picture: 'vic_ink', hits: 3, speed: 17, sees: 90, hop: 1, coins: [3, 4] },
-  mouse: { picture: 'vic_mouse', hits: 2, speed: 68, sees: 120, hop: 0, coins: [2, 4], dashes: true },
+  mouse: { picture: 'vic_mouse', hits: 2, speed: 68, sees: 120, hop: 0, coins: [2, 4], dashes: true, turns: true },
+  shield: { picture: 'rom_shield', hits: 2, speed: 70, sees: 125, hop: 2, coins: [2, 4], dashes: true },
+  sandal: { picture: 'rom_sandal', hits: 3, speed: 34, sees: 110, hop: 9, coins: [3, 4], turns: true, stomps: true },
+  statue: { picture: 'rom_statue', hits: 4, speed: 18, sees: 95, hop: 1, coins: [3, 5] },
 };
 
 const between = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
@@ -205,6 +214,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     const dy = next.y - f.y;
     const d = Math.hypot(dx, dy);
     if (Math.abs(dx) > 2) f.left = dx < 0;
+    if (kind.stomps && !calm && Math.floor((f.clock * 7) / Math.PI) !== Math.floor(((f.clock - dt) * 7) / Math.PI)) puff(f.x, f.y + 5, 2);
     const step = kind.speed * (f.quick || 1) * dt * (kind.hop ? 0.5 + Math.abs(Math.sin(f.clock * 7)) : 1);
     if (d <= step) { f.x = next.x; f.y = next.y; f.path.shift(); } else { f.x += (dx / d) * step; f.y += (dy / d) * step; }
     // Two enemies do not stand in the same place.
@@ -316,14 +326,14 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     const { image, w, h } = picture(kind.picture);
     const beat = Math.abs(Math.sin(f.clock * (f.going ? 7 : 2.4)));
     const lift = calm || !f.going ? 0 : beat * kind.hop;
-    // A squash and stretch as it lands and breathes; the mouse trembles just before it dashes.
+    // A squash and stretch as it lands and breathes; one that dashes trembles just before it goes.
     const sq = calm ? 0 : (f.going ? 0.1 : 0.04) * (beat - 0.5);
     const jitter = !calm && kind.dashes && !f.going && f.rest < 0.35 ? Math.round(Math.sin(f.clock * 60)) : 0;
     ctx.fillStyle = 'rgba(0,0,0,0.2)';
     ctx.beginPath(); ctx.ellipse(f.x, f.y + 6, w * 0.36 * (1 - lift * 0.03), 2.6, 0, 0, Math.PI * 2); ctx.fill();
     ctx.save();
     ctx.translate(Math.round(f.x) + jitter, Math.round(f.y + 7 - lift));
-    ctx.scale((f.kind === 'mouse' && f.left === false ? -1 : 1) * (1 - sq), 1 + sq);
+    ctx.scale((kind.turns && f.left === false ? -1 : 1) * (1 - sq), 1 + sq);
     if (f.flash > 0) ctx.filter = 'brightness(1.9)';
     ctx.drawImage(image, -w / 2, -h, w, h);
     ctx.restore();
@@ -379,7 +389,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
   function drawCoin(c) {
     if (c.heart) { drawHeart(c); return; }
     if (c.note) {
-      const { image, w, h } = picture('vic_scroll');
+      const { image, w, h } = picture(pieceOf(c.note.relic, 'scroll'));
       ctx.drawImage(image, Math.round(c.x - w / 2), Math.round(c.y - c.z - h + 4), w, h);
       return;
     }

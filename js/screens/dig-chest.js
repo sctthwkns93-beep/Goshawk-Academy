@@ -4,6 +4,7 @@ import { el, openPopup } from '../ui.js';
 import { icon } from '../icons.js';
 import { canSpeak, speak } from '../engine/voice.js';
 import { makeInput } from '../engine/inputs.js';
+import { pieceOf } from '../content/time-dig.js';
 import { PROPS } from '../world/sprites.js';
 
 // A piece of the dig's artwork as its own picture. tall: its height on the screen.
@@ -44,12 +45,12 @@ export function showNote(images, { relic, ask }) {
 }
 
 // Returns 'right', 'wrong', or 'later' (closed without answering: the chest can be tried again).
-export async function askChest(images, { ask }) {
+export async function askChest(images, { relic, ask }) {
   const [right] = ask.answers;
   const choices = [...ask.answers];
   for (let i = choices.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [choices[i], choices[j]] = [choices[j], choices[i]]; }
   const picked = await box('dig-ask', (done) => [
-    el('div', { class: 'dig-ask-top' }, digPicture(images, 'vic_chest', 54), el('h2', {}, 'A history question')),
+    el('div', { class: 'dig-ask-top' }, digPicture(images, pieceOf(relic, 'chest'), 54), el('h2', {}, 'A history question')),
     el('p', { class: 'dig-question', 'data-audio-id': ask.id }, ask.ask),
     el('div', { class: 'dig-answers' }, ...choices.map((a) => el('button', { class: 'btn dig-answer', onclick: () => done(a) }, a))),
     el('p', { class: 'dig-small' }, 'You only get one try. Look for a fact note first if you are not sure.'),
@@ -88,15 +89,16 @@ export function showWrong({ ask }, coins) {
   ], true);
 }
 
-// relic: a new one, with how many of the era's are found now. Otherwise coins (and perhaps a star).
-export function showPrize(images, { relic, found, of, stars, coins, heart }) {
+// relic: a new one, with how many of the era's are found now. Otherwise coins (and perhaps a star), from
+// the open chest (its picture).
+export function showPrize(images, { relic, chest, found, of, stars, coins, heart }) {
   const prizes = el('div', { class: 'dig-prizes' },
     stars ? el('span', {}, icon('star'), `+${stars}`) : null,
     coins ? el('span', {}, el('i', { class: 'dig-coin', 'aria-hidden': 'true' }), `+${coins}`) : null,
     heart ? el('span', {}, el('i', { class: 'dig-heart', 'aria-hidden': 'true' }), '+1 life') : null);
   return box('dig-prize', (done) => [
     el('h2', {}, relic ? 'You found a relic!' : 'Well remembered!'),
-    el('div', { class: 'dig-prize-pic' }, digPicture(images, relic ? relic.picture : 'vic_chest_open', relic ? 110 : 90)),
+    el('div', { class: 'dig-prize-pic' }, digPicture(images, relic ? relic.picture : chest, relic ? 110 : 90)),
     relic ? el('p', { class: 'dig-prize-name' }, relic.name) : null,
     prizes,
     relic ? el('p', {}, found === of ? `That is all ${of} relics!` : `${found} of ${of} relics found.`) : null,

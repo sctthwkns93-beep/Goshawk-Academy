@@ -1,5 +1,5 @@
 // The Roman level of the Time Dig: its room designs (see dig-rooms.js for how to read them).
-// 24 dig rooms: 8 in the fort, 8 in the villa and 8 in the bath house. DRAFT, not in the app yet.
+// 24 dig rooms: 8 in the fort, 8 in the villa and 8 in the bath house. Not open to children yet (js/content/time-dig.js).
 const FORT = { floor: 'rom_gravel', wall: 'rom_fort' };
 const VILLA = { floor: 'rom_mosaic', wall: 'rom_painted' };
 const BATHS = { floor: 'rom_marble', wall: 'rom_tiles' };

@@ -10,6 +10,9 @@ export const ERAS = [
   { id: 'dinosaurs', name: 'Dinosaurs', ago: 'About 67 million years ago' },
 ];
 
+// The chest, open chest or scroll that goes with a relic, from the same era's pictures (vic_, rom_).
+export const pieceOf = (relic, name) => `${relic.picture.split('_')[0]}_${name}`;
+
 export const DIG_WORDS = {
   machine: ['The time machine', 'Where in time would you like to go?'],
   go: 'Go',
