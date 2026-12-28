@@ -37,6 +37,15 @@ function shuffled(list, roll) {
 export const BOSS_EVERY = 10;
 export const CHECKPOINT = 5; // reached once, a run may start here until the boss is beaten
 export const WRONG_COINS = 3; // still in the chest after a wrong answer
+export const BONUS_COINS = 15; // for the question after a boss
+
+// The question after a boss: about a relic the child has found in that era, or any of them if none yet.
+export function bonusQuestion(child, era, roll = Math.random) {
+  const all = LEVELS[era].relics;
+  const found = all.filter((r) => hasRelic(child, r.id));
+  const relic = pick(found.length ? found : all, roll);
+  return { relic, ask: pick(relic.asks, roll) };
+}
 
 // (gates: a child who had opened the old maze's boss gate starts with the checkpoint.)
 // Floor 10 is one too: a child who has met the boss can go straight back to it until it is beaten (Scott,

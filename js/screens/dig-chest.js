@@ -60,6 +60,37 @@ export async function askChest(images, { relic, ask }) {
   return picked === right ? 'right' : 'wrong';
 }
 
+// One more question after a boss is beaten (Scott, 28 Dec 2026): one try, and nothing to lose.
+// Returns 'right', 'wrong', or null if the device's back button closed it.
+export async function askBonus(images, { relic, ask }, coins, life) {
+  const [right] = ask.answers;
+  const choices = [...ask.answers];
+  for (let i = choices.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [choices[i], choices[j]] = [choices[j], choices[i]]; }
+  const picked = await box('dig-ask', (done) => [
+    el('div', { class: 'dig-ask-top' }, digPicture(images, relic.picture, 54), el('h2', {}, 'Bonus question!')),
+    el('p', { class: 'dig-question', 'data-audio-id': ask.id }, ask.ask),
+    el('div', { class: 'dig-answers' }, ...choices.map((a) => el('button', { class: 'btn dig-answer', onclick: () => done(a) }, a))),
+    el('p', { class: 'dig-small' }, `Answer it for ${coins} more coins${life ? ' and an extra life' : ''}. You get one try.`),
+    el('div', { class: 'row' }, readAloud(ask.id, `${ask.ask} ${choices.join(' ')}`)),
+  ], null);
+  if (!picked) return null;
+  return picked === right ? 'right' : 'wrong';
+}
+
+export function showBonus({ ask }, { right, coins, heart }) {
+  const words = 'You still keep everything you won.';
+  return box(right ? 'dig-prize' : '', (done) => [
+    el('h2', {}, right ? 'That is right!' : 'Not this time'),
+    right ? el('div', { class: 'dig-prizes' },
+      el('span', {}, el('i', { class: 'dig-coin', 'aria-hidden': 'true' }), `+${coins}`),
+      heart ? el('span', {}, el('i', { class: 'dig-heart', 'aria-hidden': 'true' }), '+1 life') : null) : null,
+    right ? null : el('p', {}, 'The answer is:'),
+    right ? null : el('p', { class: 'dig-right-answer' }, ask.answers[0]),
+    right ? null : el('p', {}, words),
+    el('div', { class: 'row' }, right ? null : readAloud('dig.bonus.wrong', `The answer is: ${ask.answers[0]} ${words}`), button(right ? 'Hooray!' : 'OK', () => done(true))),
+  ], true);
+}
+
 // The golden feather's times table. Returns the number answered, or null if it was closed.
 export async function askSum(images, [title, text], { a, b }) {
   let pad = null;

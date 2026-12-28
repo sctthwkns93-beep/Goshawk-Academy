@@ -15,13 +15,13 @@ import { accentOf } from '../data/accent.js';
 import { ROOMS } from '../world/maps/rooms.js';
 import { closePortal } from '../world/maps/atrium.js';
 import { loadDigImages } from '../world/dig.js';
-import { BOSS_EVERY, CHECKPOINT, WRONG_COINS, checkpointOf, deepestOf, nextFloor, openBelow, pastBoss, startRun, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
+import { BONUS_COINS, BOSS_EVERY, CHECKPOINT, WRONG_COINS, bonusQuestion, checkpointOf, deepestOf, nextFloor, openBelow, pastBoss, startRun, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
 import { featherFlees, featherFor, featherFound, featherSum, findFeather, hatchOpen, openHatch } from '../data/dig-feather.js';
 import { weaponOf } from '../content/dig-weapons.js';
 import { addWayHome } from '../world/maps/dig-rooms.js';
 import { AGAIN_COINS, DIG_STARS, beatBoss, bossBeaten, changeDig, coinsOf, digOf, hasRelic, keepRelic, payAgain, sendDig, settleRelics } from '../data/dig-save.js';
 import { startDigClock, stopDigClock } from '../data/dig-clock.js';
-import { askSum, askChest, digPicture, relicRow, showBossPrize, showNote, showPrize, showWrong } from './dig-chest.js';
+import { askBonus, askSum, askChest, showBonus, digPicture, relicRow, showBossPrize, showNote, showPrize, showWrong } from './dig-chest.js';
 import { guardPlay, showRest, showTimesUp } from './limits.js';
 import { mazeMap } from './maze-map.js';
 import { ERAS, BOSS_WORDS, DIG_WORDS, pieceOf } from '../content/time-dig.js';
@@ -427,7 +427,27 @@ export async function showWorld(child, opts = {}) {
     playTada();
     if (current) { const at = current.position(); current.burst({ x: at.x - 1, y: at.y - 2, w: 3 }); }
     await showBossPrize(images, { stars, name: BOSS_WORDS[mine.era].name });
+    if (canvas.isConnected) await bossBonus(mine.era);
     if (canvas.isConnected) popup(...DIG_WORDS.below);
+  }
+
+  // One more question, after every boss win: right gives coins and a life for going deeper.
+  async function bossBonus(era) {
+    const question = bonusQuestion(child, era);
+    const now = visitOf(child.id);
+    const answer = await askBonus(images, question, BONUS_COINS, Boolean(now) && now.hearts < now.limit);
+    const visit = visitOf(child.id);
+    if (!answer || !canvas.isConnected || !visit) return;
+    const right = answer === 'right';
+    const heart = right && visit.hearts < visit.limit;
+    if (right) {
+      if (heart) visit.hearts += 1;
+      changeDig(child, { coins: coinsOf(child) + BONUS_COINS });
+      sendDig(child);
+      playTada();
+      showHearts();
+    } else playClack();
+    await showBonus(question, { right, coins: BONUS_COINS, heart });
   }
 
   // A relic chest: one history question. Right opens it; wrong still gives a few coins, and never stops the child going deeper.
