@@ -9,6 +9,9 @@ export const TORTOISE = { hits: 12, each: 3, coins: 20 };
 const HALF = 40; // half its width that hurts or can be hit, in pixels
 const DEEP = 26; // and how far up from its feet
 const ROOF = 44; // the roof of shields starts this far up the picture
+// The outermost ring of floor is safe (Scott, 28 Dec 2026): the Tortoise never steps on it and no spear
+// lands there, so a child who runs to a wall can always get their breath back.
+const RING = 32; // the inside edge of that ring at the left and right, in pixels
 const FLIGHT = 1.1; // seconds a spear is in the air
 const STUCK = 0.8; // and stands in the ground afterwards
 // The five soldiers in the open picture: where the head and the legs of each are, [left, width],
@@ -24,7 +27,7 @@ export function createTortoise({ ctx, W, H, walker, fits, picture, calm, play, p
   const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 
   function throwAt(x, y) {
-    boss.spears.push({ x0: boss.x + (x < boss.x ? -20 : 20), y0: boss.y - 44, x: clamp(x, 22, W * 16 - 22), y: clamp(y, 60, H * 16 - 20), t: 0 });
+    boss.spears.push({ x0: boss.x + (x < boss.x ? -20 : 20), y0: boss.y - 44, x: clamp(x, RING + 13, W * 16 - RING - 13), y: clamp(y, 84, H * 16 - RING - 7), t: 0 });
   }
   // A shield spinning off.
   function fling(x, y, way) {
@@ -33,8 +36,8 @@ export function createTortoise({ ctx, W, H, walker, fits, picture, calm, play, p
 
   function march(dt) {
     const speed = (boss.open ? 47 : 34) * dt;
-    const dx = clamp(walker.x, HALF + 22, W * 16 - HALF - 22) - boss.x;
-    const dy = clamp(walker.y + 12, 96, H * 16 - 8) - boss.y;
+    const dx = clamp(walker.x, RING + 48, W * 16 - RING - 48) - boss.x;
+    const dy = clamp(walker.y + 12, 96, H * 16 - RING) - boss.y;
     const d = Math.hypot(dx, dy);
     if (d <= speed) return;
     boss.x += (dx / d) * speed;
