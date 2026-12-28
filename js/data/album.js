@@ -3,7 +3,7 @@
 import { supabase } from '../supabase.js';
 import { ALBUM_STARS } from '../balance.js';
 import { FISH, SUPPLIES } from '../content/fishing-art.js';
-import { TREASURES } from '../content/treasures.js';
+import { TREASURES, foundIn } from '../content/treasures.js';
 import { readFinds, readFishRecords } from './fishing.js';
 import { dormOf, petsOf, PETS } from './dorm.js';
 import { addStarsLocally } from './rewards.js';
@@ -39,7 +39,7 @@ export async function loadAlbum(child, { records = null, found = null } = {}) {
 // How many of a page's things have been found, out of how many.
 export function pageCount(data, page) {
   const need = NEEDED[page];
-  const have = need.filter((id) => data[page].has(id)).length;
+  const have = page === 'treasures' ? TREASURES.filter((t) => foundIn(t, data.treasures)).length : need.filter((id) => data[page].has(id)).length;
   return { have, total: need.length, full: have >= (GOAL[page] || need.length) };
 }
 

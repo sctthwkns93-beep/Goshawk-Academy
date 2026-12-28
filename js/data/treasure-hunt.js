@@ -7,7 +7,7 @@
 // lesson, so opening the app again never changes the result.
 import { supabase } from '../supabase.js';
 import { TREASURE_HUNT } from '../balance.js';
-import { TREASURES } from '../content/treasures.js';
+import { TREASURES, foundIn } from '../content/treasures.js';
 import { hash } from './ids.js';
 import { localDay } from './progress.js';
 import { readFinds, saveTreasure } from './fishing.js';
@@ -16,10 +16,13 @@ import { CHEESE_PLACES, cheeseFor, coinFor, lostFor } from './daily.js';
 const SUBJECTS = ['maths', 'english', 'science'];
 const roll = (text) => hash(text) / 4294967296; // 0 up to 1, always the same for the same text
 
+// A swapped treasure keeps the old one's turn and hiding place, so nothing else a child has won changes.
+const luckId = (t) => (t.old ? t.old.id : t.id);
+
 // A subject's treasures in the order this child will find them.
 function orderFor(childId, subject) {
   return TREASURES.filter((t) => t.subject === subject)
-    .map((t) => [hash(`${childId}|treasure-order|${t.id}`), t])
+    .map((t) => [hash(`${childId}|treasure-order|${luckId(t)}`), t])
     .sort((a, b) => a[0] - b[0]).map(([, t]) => t);
 }
 
@@ -50,14 +53,14 @@ export async function treasuresWaiting(childId) {
     readFinds(childId),
   ]);
   if (passes.error) throw passes.error;
-  return treasuresEarned(childId, passes.data).filter((e) => !finds.treasures.has(e.treasure.id));
+  return treasuresEarned(childId, passes.data).filter((e) => !foundIn(e.treasure, finds.treasures));
 }
 
 // Where a treasure is hiding: { room, place }. It uses the cheese string's checked places, and
 // steps along if today's cheese, coin or lost property is on the same tile.
 export function treasurePlace(childId, treasure, day = localDay()) {
   const rooms = Object.keys(CHEESE_PLACES);
-  const n = hash(`${childId}|treasure-place|${treasure.id}`);
+  const n = hash(`${childId}|treasure-place|${luckId(treasure)}`);
   const room = rooms[n % rooms.length];
   const cheese = cheeseFor(day);
   const taken = [];

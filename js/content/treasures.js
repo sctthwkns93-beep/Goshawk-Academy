@@ -8,7 +8,10 @@ export const TREASURES = [
   { id: 'abacus', subject: 'maths', name: 'Abacus', fact: 'People have counted with beads on an abacus for hundreds of years, and some still use one today.' },
   { id: 'sundial', subject: 'maths', name: 'Sundial', fact: 'A sundial tells the time with a shadow. As the Sun seems to cross the sky, the shadow moves round the dial.' },
   { id: 'scales', subject: 'maths', name: 'Balance scales', fact: 'When both pans are level, the two sides weigh the same. It works just like an equals sign.' },
-  { id: 'hourglass', subject: 'maths', name: 'Hourglass', fact: 'The sand takes the same time to fall every time you turn it over, so it makes a good timer.' },
+  // Took the hourglass's place on 28 Dec 2026, when a golden hourglass became the key to the History hatch.
+  // old: a child who had already found the hourglass keeps it, in the same album space.
+  { id: 'napiers_bones', subject: 'maths', name: 'Napier\'s bones', fact: 'In 1617, John Napier from Scotland wrote about these numbered rods. Line them up, and tricky multiplying turns into easy adding.',
+    old: { id: 'hourglass', subject: 'maths', name: 'Hourglass', fact: 'The sand takes the same time to fall every time you turn it over, so it makes a good timer.' } },
   { id: 'quill', subject: 'english', name: 'Quill and ink', fact: 'People once wrote with feathers dipped in ink. The word "pen" comes from the Latin word for feather.' },
   { id: 'scroll', subject: 'english', name: 'Sealed scroll', fact: 'Letters were closed with melted wax and pressed with a stamp, so you could tell who had sent them.' },
   { id: 'printing_block', subject: 'english', name: 'Printing block', fact: 'The letters on a printing block are back to front, so they come out the right way round on paper.' },
@@ -18,6 +21,10 @@ export const TREASURES = [
   { id: 'meteorite', subject: 'science', name: 'Meteorite', fact: 'A meteorite is a rock from space that has landed on Earth. Many contain iron, so a magnet sticks to them.' },
   { id: 'microscope', subject: 'science', name: 'Brass microscope', fact: 'A microscope makes tiny things look much bigger. It lets scientists see the cells living things are made of.' },
 ];
+
+// What fills this treasure's album space. found: the treasures a child has (a Map or Set of ids).
+// Gives the treasure they found (it may be the old one), or null if the space is still empty.
+export const foundIn = (t, found) => (found.has(t.id) ? t : t.old && found.has(t.old.id) ? t.old : null);
 
 const DRAW = {
   abacus({ rect, px }) {
@@ -70,6 +77,18 @@ const DRAW = {
     rect(8, 13, 4, 1, S); rect(7, 14, 6, 1, S); rect(6, 15, 8, 2, S); rect(6, 16, 8, 1, SD);
     px(6, 4, '#ffffff'); px(6, 5, '#ffffff'); px(6, 13, '#ffffff'); px(6, 14, '#ffffff');
     rect(4, 3, 1, 14, L); rect(15, 3, 1, 14, D);
+  },
+  napiers_bones({ rect, px }) {
+    const W = '#a9683a', L = '#cf8f58', D = '#7a4526', I = '#f6ead2', H = '#fffaf0', S = '#d9c6a2', N = '#8a6a45';
+    // The wooden tray.
+    rect(0, 4, 20, 16, W); rect(0, 4, 20, 1, L); rect(0, 4, 1, 16, L); rect(19, 5, 1, 15, D); rect(0, 18, 20, 2, D); rect(1, 5, 18, 13, '#5e3520');
+    // Three rods, the middle one lifted: a number at the top of each, then boxes with a slanted line.
+    const digits = { 4: ['x.x', 'x.x', 'xxx', '..x', '..x'], 2: ['xxx', '..x', 'xxx', 'x..', 'xxx'], 7: ['xxx', '..x', '..x', '.x.', '.x.'] };
+    [[1, 2, 4, '#c8402a'], [7, 0, 2, '#1a857b'], [13, 2, 7, '#1f55b5']].forEach(([x, y, n, c]) => {
+      rect(x, y, 6, 18 - y, I); rect(x, y, 1, 18 - y, H); rect(x, y, 6, 1, H); rect(x + 5, y, 1, 18 - y, S);
+      digits[n].forEach((r, j) => [...r].forEach((v, i) => { if (v === 'x') px(x + 1 + i, y + 1 + j, c); }));
+      for (let k = y + 7; k < 18; k += 5) { rect(x, k, 6, 1, N); for (let i = 0; i < 4; i += 1) if (k + 4 - i < 18) px(x + 1 + i, k + 4 - i, c); }
+    });
   },
   quill({ rect, line, px }) {
     // The feather, broad at the top right and coming down to a point in the ink pot.

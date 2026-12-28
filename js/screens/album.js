@@ -4,7 +4,7 @@
 // Things not found yet are dark shapes. A finished page turns gold and pays a one-off star bonus.
 import { el, openPopup } from '../ui.js';
 import { FISH, SUPPLIES, fishSprite, supplySprite, spriteUrl } from '../content/fishing-art.js';
-import { TREASURES, treasureSprite } from '../content/treasures.js';
+import { TREASURES, foundIn, treasureSprite } from '../content/treasures.js';
 import { PET_SLOTS } from '../data/dorm.js';
 import { ALBUM_STARS } from '../balance.js';
 import { loadAlbum, pageCount, payFullPages, FIRST_FISH } from '../data/album.js';
@@ -35,7 +35,8 @@ function albumPages(data, images) {
     { id: 'pets', title: 'Pets', how: 'Choose a pet at the paw crate in your dorm.', tab: petPicture('cat', images),
       groups: [{ items: PET_SLOTS.filter((p) => !p.after || data.pets.has(p.slot)).map((p) => { const mine = data.pets.get(p.slot); return { id: p.slot, found: !!mine, name: mine ? mine.name : p.name, canvas: petPicture(p.kind, images, mine && mine.colour), lines: mine ? [p.name, `Arrived ${onDay(mine.arrived)}`] : ['Not in your dorm yet'], known: true }; }) }] },
     { id: 'treasures', title: 'Lost treasures', short: 'Treasures', how: 'Pass a lesson and look out for a sparkle somewhere in the school.', tab: treasureSprite('storybook'),
-      groups: ['maths', 'english', 'science'].map((subject) => ({ subject, items: TREASURES.filter((t) => t.subject === subject).map((t) => {
+      groups: ['maths', 'english', 'science'].map((subject) => ({ subject, items: TREASURES.filter((x) => x.subject === subject).map((x) => {
+        const t = foundIn(x, data.treasures) || x;
         const at = data.treasures.get(t.id);
         return { id: t.id, found: !!at, name: t.name, canvas: treasureSprite(t.id), lines: [], fact: t.fact, at };
       }) })) },
