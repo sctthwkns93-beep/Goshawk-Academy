@@ -1,10 +1,13 @@
 // Walking through the Amazon (js/world/maps/amazon.js): deep mud, marching ants, sudden downpours and spare
 // supplies. The engine runs it in place of dig-play.js, and it answers to the same names.
 // play: { trip, paused(), on(what, data) }. Project doc: app/geography-trips.md.
+import { createAnimals } from './trek-animals.js';
+
 const TILE = 16;
 const middle = (t) => t * TILE + TILE / 2;
 const SAFE = 2.5; // seconds after losing a supply
 const MUD_SPEED = 0.45;
+const CREEP_SPEED = 0.45;
 const WALK = 4.5; // tiles a second, as the engine's
 // The ants march in a column: this fast, this long, with this much of a gap before the next one (pixels).
 const ANT_SPEED = 26;
@@ -31,6 +34,8 @@ export function createTrekPlay({ ctx, W, H, walker, walkable, calm, play, pictur
   let atGoal = false;
   let splashes = [];
   let ripple = 0;
+  let flashing = 0; // the camera's flash
+  const animals = createAnimals({ ctx, walker, calm, play, picture, view, land, flash() { flashing = 1; } });
 
   const tx = () => Math.floor(walker.x / TILE);
   // Well into the brown part, not just brushing its edge.
@@ -130,6 +135,8 @@ export function createTrekPlay({ ctx, W, H, walker, walkable, calm, play, pictur
     for (const s of splashes) s.t += dt;
     splashes = splashes.filter((s) => s.t < 0.4);
     updateRain(dt);
+    flashing = Math.max(0, flashing - dt * 4);
+    animals.update(dt, trip.creep);
     for (const s of land.supplies) {
       if (s.gone || Math.hypot(middle(s.x) - walker.x, middle(s.y) - walker.y) > 13) continue;
       if (trip.supplies >= trip.most) { if (!fullSaid) { fullSaid = true; play.on('full'); } continue; }
@@ -199,17 +206,26 @@ export function createTrekPlay({ ctx, W, H, walker, walkable, calm, play, pictur
   const trees = [...new Set(land.shelter.map(([, , fx, fy]) => `${fx},${fy}`))].map((k) => k.split(',').map((n) => middle(Number(n))));
 
   function items() {
-    return land.supplies.filter((s) => !s.gone && seen(middle(s.x), middle(s.y), 30)).map((s) => ({ y: middle(s.y) + 8, draw: () => {
+    return [...animals.items(), ...land.supplies.filter((s) => !s.gone && seen(middle(s.x), middle(s.y), 30)).map((s) => ({ y: middle(s.y) + 8, draw: () => {
       const { image, w, h } = picture('amz_supply');
       const x = Math.round(middle(s.x) - w / 2);
       const y = Math.round(middle(s.y) + 6 - h - (calm ? 0 : Math.abs(Math.sin(performance.now() / 420)) * 3));
       ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
       ctx.beginPath(); ctx.ellipse(middle(s.x), middle(s.y) + 6, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
       ctx.drawImage(image, x, y, w, h);
-    } }));
+    } }))];
   }
 
   function drawOver(now = performance.now()) {
+    drawRain(now);
+    animals.drawOver();
+    animals.develop();
+    if (!flashing || calm) return;
+    const v = view();
+    ctx.fillStyle = `rgba(255, 255, 255, ${(flashing * 0.7).toFixed(2)})`;
+    ctx.fillRect(v.x, v.y, v.w, v.h);
+  }
+  function drawRain(now) {
     const v = view();
     const dark = rain.state === 'soon' ? 0.22 * (1 - rain.t / rain.of) + 0.06 : rain.state === 'rain' ? 0.3 * Math.min(1, rain.t) : 0;
     if (!dark) return;
@@ -229,11 +245,12 @@ export function createTrekPlay({ ctx, W, H, walker, walkable, calm, play, pictur
 
   return {
     update, items, drawUnder, drawOver,
-    speed: () => (inMud() ? MUD_SPEED : 1),
-    swing() {}, leave() {},
+    speed: () => (inMud() ? MUD_SPEED : 1) * (trip.creep ? CREEP_SPEED : 1),
+    swing() { if (!play.paused()) animals.press(); }, // the camera button
+    leave() {},
     hidden: () => !calm && hurt && Math.floor(safe * 12) % 2 === 0,
     over: () => trip.supplies <= 0,
-    debug: () => ({ supplies: trip.supplies, rain: { ...rain }, dry: isDry(), mud: inMud(), clock,
+    debug: () => ({ animals: animals.debug(), supplies: trip.supplies, rain: { ...rain }, dry: isDry(), mud: inMud(), clock,
       rainNow: (state, t) => Object.assign(rain, { state, t, of: t, wet: false, in: 0 }), ants: lines.map((l) => ({ ...l, now: antAt(l, l.long / 2) })) }),
   };
 }

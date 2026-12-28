@@ -18,9 +18,9 @@ import { closePortal, openGeography } from '../world/maps/atrium.js';
 import { loadDigImages, museumFigures } from '../world/dig.js';
 import { QUIZ_LENGTH, quizQuestions, BONUS_COINS, BOSS_EVERY, CHECKPOINT, WRONG_COINS, bonusQuestion, checkpointOf, deepestOf, nextFloor, openBelow, pastBoss, startRun, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
 import { GEO_WORDS, PLACES } from '../content/geography.js';
-import { MISSIONS, TRIP_WORDS } from '../content/amazon.js';
+import { ANIMALS, MISSIONS, TRIP_WORDS } from '../content/amazon.js';
 import { loadAmazonImages } from '../world/amazon.js';
-import { endTrip, plantFlag, startTrip, tripOf, tripRoom } from '../data/trip.js';
+import { endTrip, keepPhoto, plantFlag, startTrip, tripOf, tripRoom } from '../data/trip.js';
 import { tripMap } from './trip-map.js';
 import { compassFlees, compassFor, compassFound, compassQuestion, findCompass, geoHatchOpen, geographyOn, openGeoHatch } from '../data/compass.js';
 import { featherFlees, featherFor, featherFound, featherSum, findFeather, hatchOpen, openHatch } from '../data/dig-feather.js';
@@ -78,6 +78,9 @@ import { playTick, playChalk, playHoot, playBlub, playPop, playBlips, playBubble
 // The Map button's picture: a pixel pin over a map tile (16 x 16, drawn in code).
 const MENU_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="12" height="2" fill="#fff"/><rect x="2" y="7" width="12" height="2" fill="#fff"/><rect x="2" y="11" width="12" height="2" fill="#fff"/></svg>';
 const MAP_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="7" width="14" height="8" fill="#1d1b2a"/><rect x="2" y="8" width="12" height="6" fill="#6bbf59"/><rect x="2" y="10" width="12" height="1" fill="#4a9a45"/><rect x="6" y="8" width="1" height="6" fill="#4a9a45"/><rect x="10" y="8" width="1" height="6" fill="#4a9a45"/><rect x="10" y="12" width="4" height="2" fill="#6fc3e8"/><rect x="5" y="1" width="6" height="1" fill="#1d1b2a"/><rect x="4" y="2" width="8" height="5" fill="#1d1b2a"/><rect x="5" y="7" width="6" height="1" fill="#1d1b2a"/><rect x="6" y="8" width="4" height="1" fill="#1d1b2a"/><rect x="7" y="9" width="2" height="1" fill="#1d1b2a"/><rect x="5" y="2" width="6" height="1" fill="#e0523f"/><rect x="5" y="3" width="6" height="3" fill="#e0523f"/><rect x="6" y="6" width="4" height="1" fill="#e0523f"/><rect x="7" y="7" width="2" height="1" fill="#e0523f"/><rect x="6" y="3" width="2" height="2" fill="#ffffff"/></svg>';
+
+// The Creep button's picture: two footprints.
+const FEET_ICON = '<svg viewBox="0 0 24 24"><g fill="currentColor"><ellipse cx="8" cy="8" rx="3.4" ry="5"/><ellipse cx="8.5" cy="16.500" rx="2.200" ry="2.400"/><ellipse cx="16" cy="11" rx="3.400" ry="5"/><ellipse cx="15.500" cy="19.500" rx="2.200" ry="2.400"/></g></svg>';
 
 // Which fact each object shows next (kept while the app is open, so tapping again moves on).
 const factTurn = new Map();
@@ -284,7 +287,8 @@ export async function showWorld(child, opts = {}) {
     digChip.hidden = !visit && !room.trip;
     digMap.hidden = !visit && !room.trip;
     digMap.classList.toggle('is-trip', Boolean(room.trip));
-    swingBtn.hidden = !visit;
+    swingBtn.hidden = !visit && !room.trip;
+    creepBtn.hidden = !room.trip;
     if (visit) { // the button shows the weapon in hand
       const w = weaponOf(digOf(child));
       swingBtn.firstChild.src = w.file;
@@ -337,11 +341,22 @@ export async function showWorld(child, opts = {}) {
   swingBtn.addEventListener('click', (e) => { if (e.detail === 0) swing(); }); // from a keyboard
   function onKey(e) {
     if (!canvas.isConnected) { window.removeEventListener('keydown', onKey); return; }
-    if (e.code !== 'Space' || e.repeat || !room.era || document.querySelector('.overlay')) return;
+    if (e.code !== 'Space' || e.repeat || (!room.era && !room.trip) || document.querySelector('.overlay')) return;
     e.preventDefault();
     swing();
   }
   window.addEventListener('keydown', onKey);
+  // On a trip the same button is the camera, and this one beside it is for creeping up on animals.
+  const creepBtn = el('button', { class: 'trip-creep', hidden: true, 'aria-pressed': 'false', onclick: () => {
+    if (!room.trip) return;
+    room.trip.creep = !room.trip.creep;
+    playPop();
+    showCreep();
+  } }, el('span', { 'aria-hidden': 'true', html: FEET_ICON }), 'Creep');
+  function showCreep() {
+    creepBtn.classList.toggle('is-on', room.trip.creep);
+    creepBtn.setAttribute('aria-pressed', String(room.trip.creep));
+  }
   const HEART = (on) => `<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15 1.5 11.500 1.500 7.200 1.500 3.900 4 1.500 7 1.500c2 0 3.900 1.100 5 2.900 1.100-1.800 3-2.900 5-2.900 3 0 5.500 2.400 5.500 5.700C22.500 11.500 19 15 12 21z" fill="${on ? '#ff5a5a' : '#6d6675'}" stroke="#1d1b2a" stroke-width="2"/></svg>`;
   function showHearts() {
     const visit = visitOf(child.id);
@@ -509,18 +524,50 @@ export async function showWorld(child, opts = {}) {
   function showTrip() {
     const { trip } = room;
     showSupplies();
+    showCreep();
+    swingBtn.firstChild.src = 'img/world/amazon/camera.png';
+    swingBtn.setAttribute('aria-label', 'Take a photo');
     tripDot = tripMap(trip, trip.at || { x: room.start.x + 0.5, y: room.start.y + 0.5 });
     digMap.setAttribute('aria-label', 'Map of the jungle. Tap to make it bigger.');
-    digMap.replaceChildren(tripDot.box);
+    digMap.replaceChildren(tripLabel, tripDot.box);
+    showAim();
     if (trip.told) return;
     trip.told = true;
     const m = MISSIONS[trip.mission];
     setTimeout(() => {
       if (!canvas.isConnected || !room.trip) return;
       playTwinkle();
-      const close = popup(m.name, `${m.start} ${TRIP_WORDS.where(trip.square)}`, el('p', {}, TRIP_WORDS.how), el('p', { class: 'dig-small' }, TRIP_WORDS.dangers));
+      const close = popup(m.name, m.start, el('p', {}, el('b', {}, TRIP_WORDS.earn)), el('p', {}, TRIP_WORDS.camera), el('p', { class: 'dig-small' }, TRIP_WORDS.dangers));
       if (close) lastDialog().querySelector('.row .btn').textContent = TRIP_WORDS.go;
     }, 700);
+  }
+  // Over the corner map: how many photos towards the clue, then where to look.
+  const tripLabel = el('b', { class: 'dig-floor' });
+  function showAim() {
+    const { trip } = room;
+    tripLabel.textContent = trip.done ? 'Found!' : trip.clue ? TRIP_WORDS.look(trip.square) : TRIP_WORDS.photos(Object.keys(trip.photos).length);
+  }
+  const starRow = (n) => el('span', { class: 'photo-stars', role: 'img', 'aria-label': `${n} of 3 stars` }, ...[1, 2, 3].map((i) => el('i', { class: i <= n ? 'on' : '' }, icon('star'))));
+  const photoCard = (kind, { stars, src }, ...more) => el('figure', { class: 'trip-photo' }, el('img', { src, alt: ANIMALS[kind].name }), el('figcaption', {}, el('b', {}, ANIMALS[kind].name), starRow(stars), ...more));
+  const photoShelf = (trip) => (Object.keys(trip.photos).length ? el('div', {}, el('h3', {}, TRIP_WORDS.yours), el('div', { class: 'trip-photos' }, ...Object.entries(trip.photos).map(([kind, p]) => photoCard(kind, p)))) : null);
+  let photoShown = null;
+  // A photo just taken drops in at the side for a moment, with a tip for a better one. Play goes on.
+  function showPhoto(photo) {
+    const { clue } = keepPhoto(photo);
+    playClack();
+    if (photo.stars === 3) playTada(); else playTwinkle();
+    document.querySelectorAll('.dorm-toast').forEach((t) => t.remove());
+    if (photoShown) photoShown.remove();
+    const tip = photo.stars === 3 ? TRIP_WORDS.perfect : TRIP_WORDS.tips[photo.close ? 'moment' : 'close'];
+    const card = el('div', { class: 'trip-photo-new', role: 'status' }, photoCard(photo.kind, photo, el('small', {}, tip)));
+    photoShown = card;
+    document.querySelector('.world').append(card);
+    setTimeout(() => card.remove(), 3000);
+    showAim();
+    if (clue) {
+      const { trip } = room;
+      setTimeout(() => { if (canvas.isConnected && room.trip === trip && !trip.done && !document.querySelector('.overlay')) { playFanfare(); popup(...TRIP_WORDS.clue(trip.square)); } }, 1900);
+    }
   }
   const lastDialog = () => [...document.querySelectorAll('.overlay .dialog')].pop();
   function showSupplies() {
@@ -533,7 +580,7 @@ export async function showWorld(child, opts = {}) {
     playPage();
     const at = current.position();
     const map = tripMap(trip, { x: at.px / 16, y: at.py / 16 }, true);
-    popup(MISSIONS[trip.mission].name, trip.done ? TRIP_WORDS.done[0] : TRIP_WORDS.where(trip.square), map.box);
+    popup(MISSIONS[trip.mission].name, trip.done ? TRIP_WORDS.done[0] : trip.clue ? TRIP_WORDS.where(trip.square) : TRIP_WORDS.earn, map.box, photoShelf(trip));
     withHome('Close');
   }
   // Adds a Go home button to the pop-up just opened. stay: the words on the button that closes it.
@@ -550,7 +597,7 @@ export async function showWorld(child, opts = {}) {
     endTrip();
   }
   function useTrek(what) {
-    if (what === 'canoe') { playPop(); popup(...TRIP_WORDS.canoe); withHome(TRIP_WORDS.stay); return; }
+    if (what === 'canoe') { playPop(); popup(...TRIP_WORDS.canoe, photoShelf(room.trip)); withHome(TRIP_WORDS.stay); return; }
     if (!room.trip.done) foundMission(); else popup(...TRIP_WORDS.done);
   }
   function foundMission() {
@@ -581,6 +628,9 @@ export async function showWorld(child, opts = {}) {
       if (!trip) return;
       if (what === 'moved') { trip.at = data; if (tripDot) tripDot.move(data); return; }
       if (what === 'found') { foundMission(); return; }
+      if (what === 'photo') { showPhoto(data); return; }
+      if (what === 'noAnimal') { playClack(); trekToast(what, TRIP_WORDS.noAnimal); return; }
+      if (what === 'fled') { playFlap(); trekToast(what, TRIP_WORDS.fled(ANIMALS[data].name)); return; }
       if (what === 'out') { setTimeout(outOfSupplies, 1200); return; }
       if (what === 'wait') { playBlips(2); trekToast('ants-wait', 'Marching ants! Wait for a gap, then tap again.'); return; }
       if (what === 'rainStarts') { playSplash(); return; }
@@ -599,8 +649,9 @@ export async function showWorld(child, opts = {}) {
   function outOfSupplies() {
     if (!canvas.isConnected || !room.trip) return;
     document.querySelectorAll('.overlay').forEach((o) => { const b = o.querySelector('.row .btn:last-child'); if (b) b.click(); });
+    const photos = photoShelf(room.trip); // every photo comes home (Scott)
     goHomeFromTrip();
-    setTimeout(() => { if (canvas.isConnected) popup(...TRIP_WORDS.out); }, 900);
+    setTimeout(() => { if (canvas.isConnected) popup(...TRIP_WORDS.out, photos); }, 900);
   }
 
   async function bossWon(won) {
@@ -808,7 +859,7 @@ export async function showWorld(child, opts = {}) {
   }, 1000);
 
 
-  show(backTo(el('div', { class: 'world' }, canvas, hud, digMap, bossBar, swingBtn, mapBtn, menuBtn, fade), askLeave));
+  show(backTo(el('div', { class: 'world' }, canvas, hud, digMap, bossBar, creepBtn, swingBtn, mapBtn, menuBtn, fade), askLeave));
 
   // The Interact button shows what the nearby thing does.
   function setNear(spot) {

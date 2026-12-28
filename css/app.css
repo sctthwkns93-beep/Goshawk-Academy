@@ -1552,6 +1552,23 @@ button.star-chip { cursor: pointer; }
 .dig-map.is-trip svg { max-width: none; max-height: none; }
 /* On a phone the coins and stars sit on a second line, so the map goes below them. */
 @media (max-width: 520px) { .dig-map.is-trip { top: calc(env(safe-area-inset-top) + 122px); } }
+.trip-creep { position: absolute; right: max(126px, calc(env(safe-area-inset-right) + 114px)); bottom: calc(env(safe-area-inset-bottom) + 24px); width: 76px; height: 76px; padding: 6px; display: grid; place-items: center; align-content: center; gap: 0; border-radius: 50%; border: 4px solid #1d1b2a; background: #fffaf0; color: #2b2230; font-family: inherit; font-weight: 800; font-size: 0.88rem; line-height: 1.1; box-shadow: 0 5px 0 #1d1b2a; cursor: pointer; }
+.trip-creep[hidden] { display: none; }
+.trip-creep svg { display: block; width: 32px; height: 32px; }
+.trip-creep.is-on { background: #1f7a4d; color: #fff; transform: translateY(4px); box-shadow: 0 1px 0 #1d1b2a, 0 0 0 4px #ffc94d; }
+@media (max-height: 480px) { .trip-creep { width: 66px; height: 66px; right: max(108px, calc(env(safe-area-inset-right) + 96px)); bottom: calc(env(safe-area-inset-bottom) + 14px); } }
+.trip-photo { margin: 0; padding: 6px 6px 8px; border: 2px solid #1d1b2a; border-radius: 6px; background: #fffdf6; color: #2b2230; text-align: center; }
+.trip-photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; }
+.trip-photo figcaption { display: grid; justify-items: center; gap: 2px; margin-top: 6px; font-size: 0.88rem; line-height: 1.2; }
+.photo-stars { display: inline-flex; gap: 2px; }
+.photo-stars svg { display: block; width: 20px; height: 20px; color: #c3bccb; fill: #e4dfe8; }
+.photo-stars .on svg { color: #d98a00; fill: #ffd23f; }
+.trip-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin: 8px 0 14px; }
+.trip-photo-new { position: absolute; left: max(14px, env(safe-area-inset-left)); top: calc(env(safe-area-inset-top) + 74px); width: min(210px, 42vw); pointer-events: none; animation: photo-drop 0.3s ease-out; transform: rotate(-3deg); }
+.trip-photo-new .trip-photo { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4); }
+@keyframes photo-drop { from { transform: translateY(-30px) rotate(6deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .trip-photo-new { animation: none; } }
+@media (max-height: 480px) { .trip-photo-new { width: 150px; } }
 .trip-map-big { padding: 8px; margin: 8px 0 12px; border-radius: 14px; background: #3a324c; }
 .trip-map-big svg { display: block; width: 100%; height: auto; max-height: 52vh; }
 .geo-places { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 4px 28px; margin: 10px 0; padding-left: 1.8em; text-align: left; }

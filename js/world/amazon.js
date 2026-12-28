@@ -2,6 +2,7 @@
 // which is painted here in code. Loaded only when a child goes there (loadAmazonImages).
 // Project doc: app/geography-trips.md. The map itself is made in js/world/maps/amazon.js.
 import { AMAZON_AT } from './amazon-atlas.js';
+import { ANIMALS_AT } from './amazon-animals-atlas.js';
 
 const FINE = 3; // picture pixels to one game pixel
 const piece = (name, more) => { const [sx, sy, sw, sh] = AMAZON_AT[name]; return { sheet: 'amazon', sx, sy, sw, sh, w: sw / FINE, h: sh / FINE, block: [0, 0], ...more }; };
@@ -29,17 +30,19 @@ export const AMAZON_PROPS = {
   amz_lilies: piece('lilies', { layer: 'floor' }),
   amz_giant_lily: piece('giant_lily', { layer: 'floor' }),
   amz_canoe: piece('canoe', { layer: 'floor' }),
+  // The animals (js/world/trek-animals.js): amz_toucan_quiet, amz_toucan_moment and so on.
+  ...Object.fromEntries(Object.entries(ANIMALS_AT).map(([name, [sx, sy, sw, sh]]) => [`amz_${name}`, { sheet: 'amazonAnimals', sx, sy, sw, sh, w: sw / FINE, h: sh / FINE, block: [0, 0] }])),
 };
 
 let loading = null;
 export function loadAmazonImages() {
   if (!loading) {
-    loading = new Promise((resolve, reject) => {
+    loading = Promise.all([['amazon', 'jungle'], ['amazonAnimals', 'animals']].map(([key, file]) => new Promise((resolve, reject) => {
       const img = new Image();
-      img.onload = () => resolve({ amazon: img });
+      img.onload = () => resolve([key, img]);
       img.onerror = () => reject(new Error('Could not load the jungle pictures'));
-      img.src = 'img/world/amazon/jungle.png';
-    });
+      img.src = `img/world/amazon/${file}.png`;
+    }))).then((pairs) => Object.fromEntries(pairs));
     loading.catch(() => { loading = null; }); // try again next time
   }
   return loading;

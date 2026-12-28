@@ -3,6 +3,7 @@
 // winding trails, a mission hidden on the far side, and mud, marching ants and spare supplies.
 // Nothing here draws, so it can be tested on its own. Project doc: app/geography-trips.md.
 import { AMAZON_PROPS } from '../amazon.js';
+import { ANIMALS } from '../../content/amazon.js';
 
 export const W = 64; // about three screens each way
 export const H = 48;
@@ -90,6 +91,15 @@ function attempt(mission, roll) {
   if (tall > 1) for (let dy = -tall; dy <= 0; dy++) for (let dx = -half; dx <= half; dx++) kept.add(key(gx + dx, gy + dy));
 
   const clearings = [{ x: sx, y: sy, r: 3.2 }, { x: gx, y: gy + 2, r: 3.4 }];
+  // A lookout on the river bank, for spotting dolphins.
+  for (let n = 0; n < 40; n++) {
+    const v = int(5, V - 6);
+    if (Math.abs(v - landing) < 13 || line.slice(0, 14).some((l) => Math.abs(l - v) < 6)) continue;
+    const [x, y] = place(bank(v) + 2, v);
+    if (!inside(x, y, 4) || kept.has(key(x, y)) || Math.hypot(x - gx, y - gy) < 9) continue;
+    clearings.push({ x, y, r: 3 });
+    break;
+  }
   for (let n = 0; n < 500 && clearings.length < 13; n++) {
     const c = { x: int(4, W - 5), y: int(4, H - 5), r: between(2, 3.4) };
     if (!dryFor(c.x, c.y, 3) || kept.has(key(c.x, c.y)) || clearings.some((o) => Math.hypot(o.x - c.x, o.y - c.y) < 9)) continue;
@@ -307,11 +317,49 @@ function attempt(mission, roll) {
   }
   if (pools < 4) return null;
 
+  // ---------- Animals ----------
+  // Five kinds, or six with the rare jaguar, and a second of some. Each has up to three places of its own to
+  // turn up in. At least three kinds live on the landing's side of the stream, enough to earn the clue.
+  // A branch beside the trunk that no nearer tree hangs over.
+  const perches = shuffled([...new Set(shelter.map(([, , fx, fy]) => key(fx, fy)))].map((k) => k.split(',').map(Number)))
+    .filter(([x, y]) => y > 4 && Math.hypot(x - gx, y - gy) > 5 && !feet.some(([ox, oy]) => oy > y && oy - y < 6 && Math.abs(ox - x) < 4))
+    .flatMap(([x, y]) => { const near = [[0, 1], [-1, 1], [1, 1]].find(([dx, dy]) => isOpen(x + dx, y + dy)); return near ? [{ x: x + near[0], y: y + near[1], tree: [x, y], side: roll() < 0.5 ? -1 : 1 }] : []; });
+  const wetBy = (x, y, r) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (inside(x + dx, y + dy) && kind[y + dy][x + dx] === 'w') return true; return false; };
+  const ground = shuffled(openTiles).filter(([x, y]) => !hidden.has(key(x, y)) && !blocked.has(key(x, y)) && !mud.has(key(x, y)) && !busy(x, y, 5) && !taken(x, y) && roomRound(x, y, 0)).map(([x, y]) => ({ x, y }));
+  // In the river, near enough to a bank that can be walked to.
+  const [cx, cy] = place(bank(landing) - (upright ? 3 : 2), landing); // the canoe
+  const swims = shuffled(Array.from({ length: W * H }, (_, i) => [i % W, Math.floor(i / W)])).filter(([x, y]) => {
+    if (Math.hypot(x - cx, y - cy) < 9) return false;
+    for (let dy = -2; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!inside(x + dx, y + dy) || kind[y + dy][x + dx] !== 'w') return false;
+    return openTiles.some(([ox, oy]) => Math.hypot(ox - x, oy - y) < 3.4);
+  }).map(([x, y]) => ({ x, y }));
+  const homes = { tree: perches, ground, wet: ground.filter((p) => wetBy(p.x, p.y, 3)), river: swims, far: ground.filter((p) => sideOf(p.x, p.y) !== home && Math.hypot(p.x - sx, p.y - sy) > 24) };
+  const animals = [];
+  const lairs = [];
+  const settle = (name) => {
+    const places = [];
+    for (const p of homes[ANIMALS[name].home]) {
+      if (places.length === 3) break;
+      if (lairs.some((l) => Math.hypot(l.x - p.x, l.y - p.y) < 5)) continue;
+      // Its other places are not far off, on the same side of the stream.
+      if (places.length && (sideOf(p.x, p.y) !== sideOf(places[0].x, places[0].y) || Math.hypot(p.x - places[0].x, p.y - places[0].y) > 22)) continue;
+      places.push(p);
+      lairs.push(p);
+    }
+    if (places.length) animals.push({ kind: name, places, at: 0 });
+    return places.length > 0;
+  };
+  const common = shuffled(Object.keys(ANIMALS).filter((a) => !ANIMALS[a].rare));
+  const chosen = [];
+  for (const name of common) if (chosen.length < 5 && settle(name)) chosen.push(name);
+  if (roll() < 0.25) settle('jaguar');
+  for (const name of shuffled(chosen).slice(0, 3)) settle(name);
+  if (new Set(animals.filter((a) => sideOf(a.places[0].x, a.places[0].y) === home).map((a) => a.kind)).size < 3) return null;
+
   // On the water: the canoe, lilies, and reeds along the banks.
-  const [cx, cy] = place(bank(landing) - (upright ? 3 : 2), landing);
   put('amz_canoe', cx, cy, 0);
   const allWater = (x, y, w, h) => { for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) if (!inside(x + dx, y + dy) || kind[y + dy][x + dx] !== 'w') return false; return true; };
-  const floating = [[cx, cy]];
+  const floating = [[cx, cy], ...animals.filter((a) => a.kind === 'dolphin').flatMap((a) => a.places.map((p) => [p.x, p.y]))];
   const river = shuffled(Array.from({ length: W * H }, (_, i) => [i % W, Math.floor(i / W)])).filter(([x, y]) => kind[y][x] === 'w');
   let giants = 0; let pads = 0;
   for (const [x, y] of river) {
@@ -341,6 +389,7 @@ function attempt(mission, roll) {
   const byAnts = (x, y) => ants.some(({ from, to }) => x >= Math.min(from[0], to[0]) - 2 && x <= Math.max(from[0], to[0]) + 2 && y >= Math.min(from[1], to[1]) - 2 && y <= Math.max(from[1], to[1]) + 2);
   const dryPlaces = shelter.filter(([x, y]) => grid[y][x] === '.' && !mud.has(key(x, y)) && !byAnts(x, y));
   return {
+    animals,
     W, H, side, kind, mud, muds, bridges, props, grid, ants, supplies, shelter: dryPlaces, steps, canoe,
     start: { x: sx, y: sy, dir: { left: 'right', right: 'left', top: 'down', bottom: 'up' }[side] },
     goal: { x: gx, y: gy, square: [Math.floor(gx / SQUARE), H / SQUARE - 1 - Math.floor(gy / SQUARE)] },

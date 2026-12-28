@@ -21,9 +21,32 @@ export const MISSIONS = {
   },
 };
 
+// The animals (approved by Scott, 28 Dec 2026). shy: how quickly it takes fright (0 never does). every: seconds
+// between its big moments. home: where it is found. hops: how high it jumps in its big moment.
+export const ANIMALS = {
+  toucan: { name: 'Toucan', shy: 1, every: [3, 6], home: 'tree', flies: true },
+  macaw: { name: 'Scarlet macaw', shy: 1.1, every: [3.5, 6.5], home: 'tree', flies: true },
+  sloth: { name: 'Sloth', shy: 0, every: [6, 10], home: 'tree' },
+  monkey: { name: 'Squirrel monkey', shy: 1.1, every: [2.5, 5], home: 'ground', hops: 12 },
+  frog: { name: 'Poison dart frog', shy: 1, every: [2.5, 5], home: 'wet', hops: 9 },
+  capybara: { name: 'Capybara', shy: 0.8, every: [4, 7], home: 'wet' },
+  dolphin: { name: 'Pink river dolphin', shy: 0.6, every: [3.5, 6], home: 'river', water: true, hops: 12 },
+  jaguar: { name: 'Jaguar', shy: 1.3, every: [5, 8], home: 'far', rare: true },
+};
+export const CLUE_PHOTOS = 3; // different animals to photograph before the clue is earned
+
 export const TRIP_WORDS = {
   where: (square) => `Your clue: look in grid square ${square}.`,
-  how: 'Tap the map in the corner to see the grid and where you are.',
+  earn: `Earn your clue: take photos of ${CLUE_PHOTOS} different animals.`,
+  photos: (n) => `Photos ${n} of ${CLUE_PHOTOS}`,
+  look: (square) => `Look in ${square}`,
+  camera: 'Tap Creep to move slowly, or animals will run away. Get close, then press the camera at just the right moment.',
+  clue: (square) => ['You have earned your clue!', `Look in grid square ${square}. Tap the map in the corner to find it.`],
+  noAnimal: 'No animal in view. Look for one and get closer.',
+  fled: (name) => `The ${name.toLowerCase()} was frightened away. Try creeping!`,
+  tips: { close: 'Creep closer for another star.', moment: 'Wait for its big moment for another star.' },
+  perfect: 'A perfect photo!',
+  yours: 'Your photos',
   dangers: 'Walk round deep mud, wait for the marching ants to pass, and shelter under a big tree when it rains. Each one can cost you a supply.',
   go: 'Set off',
   flag: 'Plant the flag',

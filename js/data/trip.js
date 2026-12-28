@@ -2,7 +2,7 @@
 // child goes again or closes the app. Nothing is saved yet apart from the time played.
 import { makeJungle, SQUARE } from '../world/maps/amazon.js';
 import { paintJungle } from '../world/amazon.js';
-import { MISSIONS, squareName, usesLetters } from '../content/amazon.js';
+import { CLUE_PHOTOS, MISSIONS, squareName, usesLetters } from '../content/amazon.js';
 
 export const SUPPLIES = 5;
 let trip = null;
@@ -19,7 +19,8 @@ export function startTrip(child, roll = Math.random) {
   const id = `trip-${Date.now().toString(36)}`;
   // Four figure references start somewhere different each time, as on a real map.
   const grid = { letters: usesLetters(child.year_group), across: land.W / SQUARE, up: land.H / SQUARE, east: 11 + Math.floor(roll() * 78), north: 11 + Math.floor(roll() * 78) };
-  trip = { childId: child.id, place: 'amazon', mission, land, grid, square: squareName(grid, ...land.goal.square), supplies: SUPPLIES, most: SUPPLIES, done: false, told: false };
+  trip = { childId: child.id, place: 'amazon', mission, land, grid, square: squareName(grid, ...land.goal.square), supplies: SUPPLIES, most: SUPPLIES, done: false, told: false,
+    creep: false, clue: false, photos: {} }; // photos: the best of each animal, { stars, src }
   const ground = paintJungle(land);
   trip.picture = ground;
   const { x, y } = land.goal;
@@ -40,6 +41,16 @@ export function startTrip(child, roll = Math.random) {
 export const tripOf = (childId) => (trip && trip.childId === childId ? trip : null);
 export const tripRoom = (childId, id) => (trip && trip.childId === childId && trip.room.id === id ? trip.room : null);
 export function endTrip() { trip = null; }
+
+// A photo: the best of each animal is kept (the newest, if it is as good). Returns whether it is a new kind,
+// and whether it has just earned the clue.
+export function keepPhoto({ kind, stars, src }) {
+  const before = trip.photos[kind];
+  if (!before || stars >= before.stars) trip.photos[kind] = { stars, src };
+  const clue = !trip.clue && !trip.done && Object.keys(trip.photos).length >= CLUE_PHOTOS;
+  if (clue) trip.clue = true;
+  return { fresh: !before, clue };
+}
 
 // The flag goes up beside what was found, and stays for the rest of the trip.
 export function plantFlag() {
