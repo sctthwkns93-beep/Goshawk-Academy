@@ -32,15 +32,17 @@ export function buildRoom({ id, name, design, doors, kind, flip, middle }) {
 
   const props = [];
   const put = (piece, x, y) => {
-    const wide = tiles(DIG_PROPS[piece].w);
-    const at = { name: piece, x: flip ? W - x - wide : x, y };
+    // foot: a picture a little wider than the tiles it stands on, kept centred over them.
+    const { w, foot } = DIG_PROPS[piece];
+    const wide = foot || tiles(w);
+    const at = { name: piece, x: flip ? W - x - wide : x, y, ...(foot && { ox: (foot - tiles(w)) * 8 }) };
     props.push(at);
     return { ...at, wide };
   };
   for (const [piece, x] of design.wall || []) put(piece, x, 1);
   for (const [piece, x, foot] of design.things) {
     const at = put(piece, x, foot + 1 - tiles(DIG_PROPS[piece].h));
-    if (piece === 'vic_chest') spots.push({ id: 'chest', x: at.x, y: foot, w: at.wide, h: 1, label: 'Open the chest', chest: true });
+    if (piece.endsWith('_chest')) spots.push({ id: 'chest', x: at.x, y: foot, w: at.wide, h: 1, label: 'Open the chest', chest: true });
   }
   const blocked = [];
   if (kind === 'start') {

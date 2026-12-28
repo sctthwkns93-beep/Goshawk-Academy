@@ -3,9 +3,10 @@
 // in code. They are only loaded when a child goes down the hatch (loadDigImages), so the school itself
 // starts just as quickly as before.
 import { WEAPONS } from '../content/dig-weapons.js';
+import { ROMAN_FLOORS, ROMAN_WALLS, ROMAN_PROPS, drawRomanSheet } from './dig-romans.js';
 import { MACHINE_AT, HISTORY_AT, VICTORIAN_AT } from './dig-atlas.js';
 
-const FILES = { digMachine: 'img/world/dig/machine.png', digHistory: 'img/world/dig/history.png', digVictorian: 'img/world/dig/victorian.png', digTrapdoor: 'img/world/dig/trapdoor.png',
+const FILES = { digMachine: 'img/world/dig/machine.png', digHistory: 'img/world/dig/history.png', digVictorian: 'img/world/dig/victorian.png', digTrapdoor: 'img/world/dig/trapdoor.png', digRomans: 'img/world/dig/romans.png',
   ...Object.fromEntries(WEAPONS.map((w) => [`weapon_${w.id}`, w.file])) };
 const FINE = 3; // picture pixels to one game pixel
 
@@ -36,13 +37,14 @@ export const DIG_PROPS = {
   dig_stairs: { sheet: 'digDrawn', sx: 160, sy: 96, w: 48, h: 32, block: [0, 0], layer: 'floor' },
   dig_window: { sheet: 'digDrawn', sx: 240, sy: 96, w: 16, h: 20, block: [0, 0], layer: 'wall' },
   dig_house_door: { sheet: 'digDrawn', sx: 256, sy: 96, w: 16, h: 27, block: [0, 0], layer: 'wall' },
+  ...ROMAN_PROPS,
 };
 
 // Floors and walls, in tiles on the drawn sheet, the same as FLOORS and WALLS in sprites.js.
 const floor = (col) => ({ sheet: 'digDrawn', col, row: 0, w: 4, h: 4 });
 const wall = (col) => ({ sheet: 'digDrawn', col, row: 4 });
-export const DIG_FLOORS = { dig_boards: floor(0), dig_flags: floor(4), dig_cobbles: floor(8), dig_pine: floor(12) };
-export const DIG_WALLS = { dig_panels: wall(0), dig_brick: wall(3), dig_plaster: wall(6), dig_stone: wall(9) };
+export const DIG_FLOORS = { dig_boards: floor(0), dig_flags: floor(4), dig_cobbles: floor(8), dig_pine: floor(12), ...ROMAN_FLOORS };
+export const DIG_WALLS = { dig_panels: wall(0), dig_brick: wall(3), dig_plaster: wall(6), dig_stone: wall(9), ...ROMAN_WALLS };
 
 let loading = null;
 export function loadDigImages() {
@@ -52,7 +54,7 @@ export function loadDigImages() {
       img.onload = () => resolve([key, img]);
       img.onerror = () => reject(new Error(`Could not load ${src}`));
       img.src = src;
-    }))).then((pairs) => ({ ...Object.fromEntries(pairs), digDrawn: drawSheet() }));
+    }))).then((pairs) => ({ ...Object.fromEntries(pairs), digDrawn: drawSheet(), digRoman: drawRomanSheet() }));
     loading.catch(() => { loading = null; }); // try again next time
   }
   return loading;
