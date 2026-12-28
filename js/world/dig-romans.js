@@ -1,9 +1,10 @@
 // The Roman level of the Time Dig, drawn in code: floors, walls and the pieces built into them.
-// Everything that stands in a room is one of Scott's Gemini pictures; until those are here, the names
-// in STAND_INS are plain sandy shapes of the right size, so the rooms can be laid out and tried.
+// Everything that stands in a room is one of Scott's Gemini pictures (baked by tools/bake-romans.py).
+import { ROMAN_AT } from './dig-roman-atlas.js';
+
 const LINE = '#2b2230';
-const W = 384;
-const H = 224;
+const W = 192;
+const H = 128;
 
 const floor = (col) => ({ sheet: 'digRoman', col, row: 0, w: 4, h: 4 });
 const wall = (col) => ({ sheet: 'digRoman', col, row: 4 });
@@ -20,20 +21,16 @@ const BUILT_IN = {
   rom_fresco_dolphin: [96, 96, 32, 23, 0, 0, 'wall'],
   rom_pool: [128, 96, 64, 32, 4, 2, 'floor'],
 };
-const STAND_INS = {
-  rom_pot: [0, 144, 16, 20, 1, 1],
-  rom_crate: [16, 144, 16, 20, 1, 1],
-  rom_rubble: [40, 144, 28, 16, 2, 1],
-  rom_column: [72, 144, 16, 46, 1, 1],
-  rom_brazier: [88, 144, 16, 28, 1, 1],
-  rom_spears: [104, 144, 30, 34, 2, 1],
-  rom_couch: [136, 144, 44, 24, 3, 1],
-  rom_basin: [184, 144, 16, 26, 1, 1],
-  rom_tree: [200, 144, 16, 34, 1, 1],
-  rom_chest: [216, 144, 28, 22, 2, 1],
+// Scott's pictures: how many tiles the foot of each is wide, and how deep (0: can be walked over). One
+// a little wider than its foot hangs over evenly on both sides (foot, see dig-rooms.js).
+const FEET = { pot: [1, 1], crate: [1, 1], rubble: [2, 1], column: [1, 1], brazier: [1, 1], spears: [2, 1], couch: [3, 1], basin: [2, 1], tree: [1, 1], chest: [2, 1], chest_open: [2, 1] };
+const FINE = 3; // picture pixels to one game pixel
+export const ROMAN_PROPS = {
+  ...Object.fromEntries(Object.entries(BUILT_IN)
+    .map(([name, [sx, sy, w, h, bw, bh, layer]]) => [name, { sheet: 'digRoman', sx, sy, w, h, block: [bw, bh], layer }])),
+  ...Object.fromEntries(Object.entries(ROMAN_AT).map(([name, [sx, sy, sw, sh]]) => [`rom_${name}`,
+    { sheet: 'digRomans', sx, sy, sw, sh, w: sw / FINE, h: sh / FINE, block: FEET[name] || [0, 0], ...(FEET[name] && { foot: FEET[name][0] }) }])),
 };
-export const ROMAN_PROPS = Object.fromEntries(Object.entries({ ...BUILT_IN, ...STAND_INS })
-  .map(([name, [sx, sy, w, h, bw, bh, layer]]) => [name, { sheet: 'digRoman', sx, sy, w, h, block: [bw, bh], ...(layer && { layer }) }]));
 
 function dice(seed) {
   let n = seed;
@@ -59,7 +56,6 @@ export function drawRomanSheet() {
   const PAINT = { rom_window: drawWindow, rom_arch: drawArch, rom_banner: drawBanner, rom_spout: drawSpout,
     rom_fresco_bird: (box) => drawFresco(box, BIRD), rom_fresco_dolphin: (box) => drawFresco(box, DOLPHIN), rom_pool: drawPool };
   for (const [name, draw] of Object.entries(PAINT)) { const [x, y, w, h] = BUILT_IN[name]; piece(x, y, w, h, draw); }
-  for (const [name, [x, y, w, h]] of Object.entries(STAND_INS)) piece(x, y, w, h, (box) => SHAPES[name](box, w, h));
   return c;
 }
 
@@ -274,19 +270,3 @@ function drawPool(box) {
   for (let n = 0; n < 3; n++) { box(['#dfe8e4', '#b5d3d3', '#84bcc6'][n], 5 + n * 4, 9, 4, 17); box('#6b9aa3', 8 + n * 4, 9, 1, 17); }
   for (const [x, y, w] of [[22, 13, 6], [34, 11, 5], [47, 14, 7], [27, 19, 8], [41, 21, 6], [20, 23, 5], [52, 20, 4]]) { box('#bfeaf0', x, y, w, 1); box('#8ed3df', x + 2, y + 1, w - 2, 1); }
 }
-
-// ---------- Stand-ins: plain shapes until the Gemini pictures are drawn ----------
-const S = { mid: '#d9c7a3', light: '#efe2c6', dark: '#a8926a' };
-const slab = (box, x, y, w, h) => { box(LINE, x, y, w, h); box(S.mid, x + 1, y + 1, w - 2, h - 2); box(S.light, x + 1, y + 1, w - 2, 1); box(S.dark, x + 1, y + h - 2, w - 2, 1); };
-const SHAPES = {
-  rom_pot: (box) => { slab(box, 5, 0, 6, 4); slab(box, 2, 5, 12, 11); slab(box, 4, 15, 8, 5); box(S.mid, 5, 3, 6, 3); slab(box, 4, 3, 8, 3); box(S.mid, 5, 14, 6, 3); },
-  rom_crate: (box, w, h) => { slab(box, 0, 0, w, h); for (const y of [6, 12]) box(S.dark, 1, y, w - 2, 1); slab(box, 0, 0, 4, h); slab(box, w - 4, 0, 4, h); },
-  rom_rubble: (box) => { slab(box, 8, 1, 11, 8); slab(box, 1, 7, 11, 9); slab(box, 17, 6, 10, 10); slab(box, 10, 9, 9, 7); },
-  rom_column: (box) => { slab(box, 3, 4, 10, 38); box(S.dark, 6, 6, 1, 35); box(S.dark, 9, 6, 1, 35); slab(box, 0, 0, 16, 6); slab(box, 0, 40, 16, 6); },
-  rom_brazier: (box) => { box('#e58b3a', 5, 1, 6, 9); box('#ffd873', 6, 4, 4, 6); slab(box, 1, 8, 14, 6); for (const x of [2, 7, 12]) box(LINE, x, 14, 2, 14); },
-  rom_spears: (box) => { for (const x of [5, 12, 19, 25]) { box(LINE, x - 1, 0, 3, 6); box(S.light, x, 1, 1, 4); box(S.dark, x, 6, 1, 26); } slab(box, 0, 12, 30, 4); slab(box, 0, 28, 30, 5); },
-  rom_couch: (box, w, h) => { slab(box, 0, 0, 7, h - 2); slab(box, 4, 8, w - 4, 9); slab(box, 6, 5, 11, 6); for (const x of [2, 22, w - 5]) box(LINE, x, h - 7, 3, 7); },
-  rom_basin: (box) => { slab(box, 0, 3, 16, 8); box('#6fbccb', 2, 4, 12, 3); slab(box, 5, 10, 6, 12); slab(box, 2, 21, 12, 5); },
-  rom_tree: (box) => { box(LINE, 2, 0, 12, 18); box('#8f9f74', 3, 1, 10, 16); box('#a9b78d', 4, 2, 4, 5); box(LINE, 7, 18, 2, 6); slab(box, 3, 23, 10, 11); },
-  rom_chest: (box, w, h) => { slab(box, 0, 0, w, 10); slab(box, 0, 9, w, h - 9); slab(box, 11, 6, 6, 7); box('#e2b653', 13, 8, 2, 3); },
-};

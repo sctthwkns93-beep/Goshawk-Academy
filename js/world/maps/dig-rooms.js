@@ -32,8 +32,10 @@ export function buildRoom({ id, name, design, doors, kind, flip, middle }) {
 
   const props = [];
   const put = (piece, x, y) => {
-    const wide = tiles(DIG_PROPS[piece].w);
-    const at = { name: piece, x: flip ? W - x - wide : x, y };
+    // foot: a picture a little wider than the tiles it stands on, kept centred over them.
+    const { w, foot } = DIG_PROPS[piece];
+    const wide = foot || tiles(w);
+    const at = { name: piece, x: flip ? W - x - wide : x, y, ...(foot && { ox: (foot - tiles(w)) * 8 }) };
     props.push(at);
     return { ...at, wide };
   };
