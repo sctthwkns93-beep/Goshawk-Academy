@@ -221,8 +221,9 @@ export async function showWorld(child, opts = {}) {
     walkGuide();
   } });
   // The spot to head for from this room: the board, the subject's door, or the way back to the hall.
+  // None beneath the school: the Old History Room and the Time Dig are a bonus area of their own (Scott, 28 Dec 2026).
   function guideSpot() {
-    if (!next || inQuietHours(child)) return null;
+    if (!next || room.dig || inQuietHours(child)) return null;
     const wanted = room.id === next.room ? (s) => s.open === `${next.subject}_board`
       : room.id === 'atrium' ? (s) => s.go === next.room : (s) => s.go === 'atrium';
     return (room.spots || []).find(wanted) || null;
