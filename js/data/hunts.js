@@ -11,8 +11,8 @@ import { inQuietHours } from './usage.js';
 
 // The golden keys still to find today. When Geography is live, its compass is counted here too.
 export const keysLeft = (child) => (child.cave_on !== false && !featherFound(child) ? 1 : 0);
-// On the notice board, beside whatever is waiting. Say "keys" once there are two hunts.
-export const LOCKED_WORDS = 'Find today\'s golden key first';
+// On the notice board, beside whatever is waiting. "keys" (Scott): the hourglass, and Geography's compass once it is live.
+export const LOCKED_WORDS = 'Find today\'s golden keys first';
 
 const cheeseLeft = (child, daily) => {
   if (!daily || daily.offline) return false;
