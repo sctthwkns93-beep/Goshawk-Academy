@@ -1,5 +1,5 @@
 // The Amazon trip's words (project doc app/geography-trips.md). {square} is the mission's grid square.
-// Facts about the rainforest come in a later step, once Scott has approved each one.
+// Every fact must be approved by Scott before it goes in (list: app/geography-amazon-facts.md).
 export const MISSIONS = {
   camera: {
     name: 'Find the lost camera',
@@ -32,6 +32,65 @@ export const ANIMALS = {
   capybara: { name: 'Capybara', shy: 0.8, every: [4, 7], home: 'wet' },
   dolphin: { name: 'Pink river dolphin', shy: 0.6, every: [3.5, 6], home: 'river', water: true, hops: 12 },
   jaguar: { name: 'Jaguar', shy: 1.3, every: [5, 8], home: 'far', rare: true },
+};
+// Five facts for each animal (approved by Scott, 28 Dec 2026). One goes with each photo, in turn.
+export const ANIMAL_FACTS = {
+  toucan: [
+    "A toucan's huge beak is very light. It is made of the same stuff as your fingernails.",
+    'A toucan can cool down by letting heat out through its beak.',
+    'Its light beak helps it reach fruit on branches too thin to hold its weight.',
+    'Toucans make their nests in holes in trees.',
+    'Mum and dad toucan take turns to keep their eggs warm.',
+  ],
+  macaw: [
+    'A macaw has two toes pointing forwards and two pointing backwards, to help it grip.',
+    'Macaws eat clay from river banks. Scientists think it helps them digest their food.',
+    'A pair of macaws usually stays together for many years.',
+    'Macaws make their nests in holes in tall trees.',
+    'Macaws help the forest by spreading seeds around.',
+  ],
+  sloth: [
+    'All sloths have three toes on each back foot. Two-toed sloths have two on each front foot.',
+    'Sloths move so slowly that tiny green plants called algae grow in their fur.',
+    'A sloth comes down from its tree only about once a week, to have a poo.',
+    'A three-toed sloth can turn its head almost all the way round.',
+    'A mother three-toed sloth can give birth while hanging from a branch.',
+  ],
+  monkey: [
+    "A squirrel monkey's tail cannot grip. It uses it to balance.",
+    'Squirrel monkeys live together in groups called troops.',
+    'They eat mostly fruit and insects.',
+    'Squirrel monkeys rub wee on their hands and feet. It leaves a smell for others to follow.',
+    'They are busy in the day and sleep in groups at night.',
+  ],
+  frog: [
+    'Many poison dart frogs are tiny, only about 2.5 cm long.',
+    'Their poison comes from the small creatures they eat, such as ants.',
+    'In zoos they eat different food, so they are not poisonous there.',
+    'A parent frog carries its tadpoles to water on its back.',
+    'Some tadpoles grow up in tiny pools of water held inside plants.',
+  ],
+  capybara: [
+    'The capybara is the biggest rodent in the world. It is a relative of the guinea pig.',
+    'Its partly webbed feet help it to swim.',
+    'A capybara can stay under water for up to five minutes.',
+    'Its eyes, ears and nose are high on its head, so they can stay above the water.',
+    "A capybara's teeth never stop growing.",
+  ],
+  dolphin: [
+    'Pink river dolphins live in rivers and lakes, not in the sea.',
+    'Males are often the pinkest. Scientists think scars from rough play and fights add to the colour.',
+    'It makes clicks and listens for the echoes to find fish in muddy water.',
+    'It has a bendy neck and can turn its head to the side.',
+    'When the river floods, it can swim between the trees.',
+  ],
+  jaguar: [
+    'The jaguar is the biggest cat in North and South America.',
+    'Only tigers and lions are bigger cats.',
+    "A jaguar's spots are called rosettes, and many have a dot in the middle.",
+    'Jaguars are very good swimmers.',
+    'Every jaguar has its own pattern, a bit like your fingerprint.',
+  ],
 };
 export const CLUE_PHOTOS = 3; // different animals to photograph before the clue is earned
 

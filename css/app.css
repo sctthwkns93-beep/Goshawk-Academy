@@ -1581,12 +1581,16 @@ button.star-chip { cursor: pointer; }
 .photo-stars { display: inline-flex; gap: 2px; }
 .photo-stars svg { display: block; width: 20px; height: 20px; color: #c3bccb; fill: #e4dfe8; }
 .photo-stars .on svg { color: #d98a00; fill: #ffd23f; }
-.trip-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin: 8px 0 14px; }
-.trip-photo-new { position: absolute; left: max(14px, env(safe-area-inset-left)); top: calc(env(safe-area-inset-top) + 74px); width: min(210px, 42vw); pointer-events: none; animation: photo-drop 0.3s ease-out; transform: rotate(-3deg); }
+.photo-fact { display: block; margin: 2px 0; font-size: 0.82rem; line-height: 1.35; }
+.trip-photo-buttons { display: flex; justify-content: center; gap: 8px; margin-top: 4px; }
+.trip-photo-buttons .speak-btn { width: 44px; height: 44px; }
+.trip-photo-buttons .speak-btn svg { width: 24px; height: 24px; }
+.trip-photos { display: grid; align-items: start; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 8px 0 14px; }
+.trip-photo-new { position: absolute; left: max(14px, env(safe-area-inset-left)); top: calc(env(safe-area-inset-top) + 74px); width: min(230px, 56vw); z-index: 5; animation: photo-drop 0.3s ease-out; transform: rotate(-3deg); }
 .trip-photo-new .trip-photo { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4); }
 @keyframes photo-drop { from { transform: translateY(-30px) rotate(6deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .trip-photo-new { animation: none; } }
-@media (max-height: 480px) { .trip-photo-new { width: 150px; } }
+@media (max-height: 480px) { .trip-photo-new { width: 190px; top: calc(env(safe-area-inset-top) + 8px); } .trip-photo-new img { max-height: 90px; } }
 .trip-map-big { padding: 8px; margin: 8px 0 12px; border-radius: 14px; background: #3a324c; }
 .trip-map-big svg { display: block; width: 100%; height: auto; max-height: 52vh; }
 .geo-places { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 4px 28px; margin: 10px 0; padding-left: 1.8em; text-align: left; }

@@ -18,7 +18,7 @@ import { closePortal, openGeography } from '../world/maps/atrium.js';
 import { loadDigImages, museumFigures } from '../world/dig.js';
 import { QUIZ_LENGTH, quizQuestions, BONUS_COINS, BOSS_EVERY, CHECKPOINT, WRONG_COINS, bonusQuestion, checkpointOf, deepestOf, nextFloor, openBelow, pastBoss, startRun, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
 import { GEO_WORDS, PLACES } from '../content/geography.js';
-import { ANIMALS, MISSIONS, TRIP_WORDS } from '../content/amazon.js';
+import { ANIMAL_FACTS, ANIMALS, MISSIONS, TRIP_WORDS } from '../content/amazon.js';
 import { loadAmazonImages } from '../world/amazon.js';
 import { digMark, endTrip, keepPhoto, mend, nextMarks, plantFlag, startTrip, tripOf, tripRoom } from '../data/trip.js';
 import { tripMap } from './trip-map.js';
@@ -659,20 +659,36 @@ export async function showWorld(child, opts = {}) {
   }
   const starRow = (n) => el('span', { class: 'photo-stars', role: 'img', 'aria-label': `${n} of 3 stars` }, ...[1, 2, 3].map((i) => el('i', { class: i <= n ? 'on' : '' }, icon('star'))));
   const photoCard = (kind, { stars, src }, ...more) => el('figure', { class: 'trip-photo' }, el('img', { src, alt: ANIMALS[kind].name }), el('figcaption', {}, el('b', {}, ANIMALS[kind].name), starRow(stars), ...more));
-  const photoShelf = (trip) => (Object.keys(trip.photos).length ? el('div', {}, el('h3', {}, TRIP_WORDS.yours), el('div', { class: 'trip-photos' }, ...Object.entries(trip.photos).map(([kind, p]) => photoCard(kind, p)))) : null);
+  const photoShelf = (trip) => (Object.keys(trip.photos).length ? el('div', {}, el('h3', {}, TRIP_WORDS.yours), el('div', { class: 'trip-photos' }, ...Object.entries(trip.photos).map(([kind, p]) => photoCard(kind, p, factLine(p.fact))))) : null);
+  const factLine = (fact) => el('small', { class: 'photo-fact', 'data-audio-id': fact.id }, fact.text);
+  // An animal's five facts take turns, remembered on this device so the next trip carries on.
+  const factTurns = {};
+  function nextFact(kind) {
+    const key = `goshawk.trip.${child.id}.facts`;
+    try { Object.assign(factTurns, JSON.parse(localStorage.getItem(key)) || {}); } catch (e) { /* kept while open */ }
+    const n = (factTurns[kind] || 0) % ANIMAL_FACTS[kind].length;
+    factTurns[kind] = n + 1;
+    try { localStorage.setItem(key, JSON.stringify(factTurns)); } catch (e) { /* kept while open */ }
+    return { id: `amz.fact.${kind}.${n + 1}`, text: ANIMAL_FACTS[kind][n] };
+  }
   let photoShown = null;
   // A photo just taken drops in at the side for a moment, with a tip for a better one. Play goes on.
   function showPhoto(photo) {
+    photo.fact = nextFact(photo.kind);
     const { clue } = keepPhoto(photo);
     playClack();
     if (photo.stars === 3) playTada(); else playTwinkle();
     document.querySelectorAll('.dorm-toast').forEach((t) => t.remove());
     if (photoShown) photoShown.remove();
     const tip = photo.stars === 3 ? TRIP_WORDS.perfect : TRIP_WORDS.tips[photo.close ? 'moment' : 'close'];
-    const card = el('div', { class: 'trip-photo-new', role: 'status' }, photoCard(photo.kind, photo, el('small', {}, tip)));
+    // The card stays long enough to read the fact. Tap the cross to close it sooner.
+    const card = el('div', { class: 'trip-photo-new', role: 'status' }, photoCard(photo.kind, photo, factLine(photo.fact), el('small', {}, tip),
+      el('div', { class: 'trip-photo-buttons' },
+        canSpeak() ? el('button', { class: 'speak-btn', 'aria-label': 'Read aloud', onclick: () => speak(photo.fact.text) }, icon('speaker')) : null,
+        el('button', { class: 'world-fact-close', 'aria-label': 'Close', onclick: () => card.remove() }, icon('close')))));
     photoShown = card;
     document.querySelector('.world').append(card);
-    setTimeout(() => card.remove(), 3000);
+    setTimeout(() => card.remove(), 12000);
     showAim();
     if (clue) {
       const { trip } = room;

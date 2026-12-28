@@ -96,9 +96,9 @@ export function endTrip() { trip = null; }
 
 // A photo: the best of each animal is kept (the newest, if it is as good). Returns whether it is a new kind,
 // and whether it has just earned the first half of the clue.
-export function keepPhoto({ kind, stars, src }) {
+export function keepPhoto({ kind, stars, src, fact }) {
   const before = trip.photos[kind];
-  if (!before || stars >= before.stars) trip.photos[kind] = { stars, src };
+  if (!before || stars >= before.stars) trip.photos[kind] = { stars, src, fact };
   const clue = !trip.first && !trip.done && Object.keys(trip.photos).length >= CLUE_PHOTOS;
   if (clue) trip.first = true;
   return { fresh: !before, clue };
