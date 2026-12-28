@@ -407,15 +407,11 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
     ctx.restore();
   }
 
-  // The dustbin lid held up in front of the child (drawn here until Scott's picture is in).
+  // The dustbin lid held up in front of the child.
   function drawLid() {
     const x = Math.round(walker.x);
     const y = Math.round(walker.y);
-    if (lidImage) { const h = (20 * lidImage.height) / lidImage.width; ctx.drawImage(lidImage, x - 10, y - h / 2, 20, h); return; }
-    for (const [r, colour] of [[10, '#2b2230'], [9, '#9aa5b1'], [6, '#7d8894'], [5, '#c3ccd6'], [2, '#2b2230']]) {
-      ctx.fillStyle = colour;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-    }
+    ctx.drawImage(lidImage, x - 10, y - 10, 20, 20);
   }
 
   // The open hatch, flat on the floor, with a glow so it is easy to spot.

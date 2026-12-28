@@ -39,5 +39,4 @@ export const DIG_WORDS = {
   goHome: 'Go home',
   timeUp: 'The time machine has brought you home.',
   museum: ['The museum', 'The relics you find will go on show here.'],
-  shop: ['The shop', 'Tools and gear will be sold here for the coins you find on your digs.'],
 };

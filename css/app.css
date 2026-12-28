@@ -1493,7 +1493,7 @@ button.star-chip { cursor: pointer; }
 @media (max-height: 480px) { .dig-swing { width: 80px; height: 80px; bottom: calc(env(safe-area-inset-bottom) + 12px); } }
 
 /* The shop (js/screens/dig-shop.js), and the dustbin lid beside the lives while it is ready. */
-.dig-lid { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #1d1b2a; background: radial-gradient(circle, #1d1b2a 0 12%, #c3ccd6 13% 50%, #7d8894 51% 64%, #aab4bf 65%); }
+.dig-lid { width: 28px; height: 28px; background: url('../img/world/dig/weapons/lid.png') center / contain no-repeat; }
 .dialog.dig-shop { max-width: 700px; }
 .dig-shop-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dig-shop-top h2 { margin: 0; }

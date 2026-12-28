@@ -18,7 +18,7 @@ import { closePortal } from '../world/maps/atrium.js';
 import { loadDigImages } from '../world/dig.js';
 import { BONUS_COINS, BOSS_EVERY, CHECKPOINT, WRONG_COINS, bonusQuestion, checkpointOf, deepestOf, nextFloor, openBelow, pastBoss, startRun, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
 import { featherFlees, featherFor, featherFound, featherSum, findFeather, hatchOpen, openHatch } from '../data/dig-feather.js';
-import { SHOP_OPEN, weaponOf } from '../content/dig-weapons.js';
+import { weaponOf } from '../content/dig-weapons.js';
 import { addWayHome } from '../world/maps/dig-rooms.js';
 import { AGAIN_COINS, DIG_STARS, beatBoss, bossBeaten, changeDig, coinsOf, digOf, hasRelic, keepRelic, payAgain, sendDig, settleRelics } from '../data/dig-save.js';
 import { startDigClock, stopDigClock } from '../data/dig-clock.js';
@@ -666,7 +666,7 @@ export async function showWorld(child, opts = {}) {
     if (spot.timeHome) { playTwinkle(); enter('history', 'era'); }
     if (spot.chest) openChest();
     if (spot.museumDig) { playPop(); popup(...DIG_WORDS.museum, ...ERAS.filter((e, i) => eraOpen(e, i)).flatMap((e) => [el('h3', {}, e.name), relicRow(images, relicsOf(e.id), (id) => hasRelic(child, id))])); }
-    if (spot.digShop) { playPop(); if (!SHOP_OPEN && !isTester(child.id)) popup(...DIG_WORDS.shop); else showDigShop(child, { onChange: showPurse }); }
+    if (spot.digShop) { playPop(); showDigShop(child, { onChange: showPurse }); }
   }
 
   // Look at an object: a small card at the top with the next fun fact for it. It closes with
