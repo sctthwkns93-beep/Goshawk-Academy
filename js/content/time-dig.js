@@ -4,7 +4,7 @@
 // before it is beaten. trial: only the Tester can go there, while Scott tries it out.
 export const ERAS = [
   { id: 'victorians', name: 'Victorians', ago: 'About 150 years ago', open: true },
-  { id: 'romans', name: 'Romans', ago: 'About 1,900 years ago', trial: true },
+  { id: 'romans', name: 'Romans', ago: 'About 1,900 years ago', open: true },
   { id: 'egypt', name: 'Ancient Egypt', ago: 'About 3,300 years ago' },
   { id: 'stone_age', name: 'Stone Age', ago: 'About 5,000 years ago' },
   { id: 'ice_age', name: 'Ice Age', ago: 'About 20,000 years ago' },
