@@ -135,17 +135,29 @@ export function paintJungle({ W, H, kind, muds, bridges, seed }) {
       }
     }
   }
-  for (const b of bridges) paintBridge(box, b);
+  for (const b of bridges) paintBridge(box, b, !b.mended);
   return c;
+}
+// A bridge mended during the trip.
+export function mendBridge(ground, b) {
+  const g = ground.getContext('2d');
+  paintBridge((colour, x, y, w, h) => { g.fillStyle = colour; g.fillRect(x, y, w, h); }, b, false);
 }
 
 // A rope bridge: planks across the stream, with a rope down each side. b: { x, y, w, h, up }, in tiles;
-// up: the child walks up and down it, not side to side.
-function paintBridge(box, { x, y, w, h, up }) {
+// up: the child walks up and down it, not side to side. broken: only its two ends are left.
+function paintBridge(box, { x, y, w, h, up }, broken) {
   const X = x * TILE; const Y = y * TILE; const wide = w * TILE; const tall = h * TILE;
   const long = up ? tall : wide; const deep = up ? wide : tall;
   // a: along the bridge, d: across it.
   const put = (colour, a, d, la, ld) => (up ? box(colour, X + d, Y + a, ld, la) : box(colour, X + a, Y + d, la, ld));
+  if (broken) {
+    for (const a of [-4, 1, long - 6, long - 1]) { put('#3a2618', a, 2, 5, deep - 4); put('#a87545', a, 3, 4, deep - 6); }
+    for (const d of [1, deep - 3]) { put('#d9bf8c', -5, d, 12, 2); put('#d9bf8c', long - 7, d, 12, 2); put('#d9bf8c', 6, d + 1, 2, 5); put('#d9bf8c', long - 9, d + 1, 2, 5); }
+    put('#a87545', long / 2 - 5, deep / 2 + 3, 9, 3); // a plank adrift
+    for (const a of [-7, long + 3]) for (const d of [-1, deep - 5]) { put('#3a2618', a, d, 5, 6); put('#8a5a34', a + 1, d + 1, 3, 4); }
+    return;
+  }
   put('rgba(20, 40, 50, 0.35)', 0, deep - 1, long, 4);
   for (let a = -4; a < long + 4; a += 5) {
     put('#3a2618', a, 2, 5, deep - 4);

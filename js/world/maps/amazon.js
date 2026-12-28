@@ -13,15 +13,47 @@ const tiles = (px) => Math.ceil(px / TILE);
 const key = (x, y) => `${x},${y}`;
 const AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
-export function makeJungle({ mission, roll = Math.random }) {
+// The marks round a compass stone: for each point of the compass, a place on open ground 3 to 7 tiles away
+// that is really that way. clear: tiles a mark may stand on. points: 4 or 8. Returns [{ dir, x, y }], dir from 0
+// (north) round to 7 (north-west).
+export function marksRound(clear, x, y, points) {
+  const out = [];
+  for (let dir = 0; dir < 8; dir += 8 / points) {
+    const way = (dir * Math.PI) / 4;
+    let best = null;
+    for (let dy = -7; dy <= 7; dy++) {
+      for (let dx = -7; dx <= 7; dx++) {
+        const d = Math.hypot(dx, dy);
+        if (d < 3 || d > 7 || !clear.has(key(x + dx, y + dy))) continue;
+        const off = Math.abs(Math.atan2(Math.sin(Math.atan2(dx, -dy) - way), Math.cos(Math.atan2(dx, -dy) - way)));
+        const score = off * 30 + Math.abs(d - 4);
+        if (off < 0.17 && (!best || score < best.score)) best = { dir, x: x + dx, y: y + dy, score };
+      }
+    }
+    if (best) out.push({ dir, x: best.x, y: best.y });
+  }
+  return out;
+}
+export const MARKS = 3; // the fewest to choose between
+// Can a trail with this many marks still to find go on from here?
+export function trailFrom(clear, x, y, points, legs, known = new Map()) {
+  const k = `${x},${y},${legs}`;
+  if (!known.has(k)) {
+    const marks = marksRound(clear, x, y, points);
+    known.set(k, marks.length >= MARKS && (legs === 1 || marks.some((m) => trailFrom(clear, m.x, m.y, points, legs - 1, known))));
+  }
+  return known.get(k);
+}
+
+export function makeJungle({ mission, points = 8, legs = 3, roll = Math.random }) {
   for (let go = 0; go < 400; go++) {
-    const made = attempt(mission, roll);
+    const made = attempt(mission, points, legs, roll);
     if (made) return { ...made, tries: go + 1 };
   }
   throw new Error('No jungle could be made');
 }
 
-function attempt(mission, roll) {
+function attempt(mission, points, legs, roll) {
   const int = (a, b) => a + Math.floor(roll() * (b - a + 1));
   const between = (a, b) => a + roll() * (b - a);
   const pick = (list) => list[Math.floor(roll() * list.length)];
@@ -295,7 +327,14 @@ function attempt(mission, roll) {
     loose += 1;
   }
 
-  // Deep mud. There is always a way round it to the mission and to every supply.
+  // Deep mud. There is always a way round it. The bridges start broken, so that is true on each side of the
+  // stream by itself: from the landing to both bridges, and from either bridge to the mission.
+  const spans = bridges.flatMap((b) => [key(b.x, b.y), key(b.x + 1, b.y), key(b.x, b.y + 1), key(b.x + 1, b.y + 1)]);
+  const across = 1 - home;
+  const mustHome = [...bridges.map((b) => b.ends[home]), ...supplies.filter((s) => sideOf(s.x, s.y) === home).map((s) => [s.x, s.y])];
+  const mustFar = [bridges[1].ends[across], goal, ...supplies.filter((s) => sideOf(s.x, s.y) !== home).map((s) => [s.x, s.y])];
+  const passable = (shut) => { const a = reach([sx, sy], shut); if (mustHome.some((t) => !a.has(key(...t)))) return false; const b = reach(bridges[0].ends[across], shut); return mustFar.every((t) => b.has(key(...t))); };
+  if (!passable(new Set([...spans, ...blocked]))) return null;
   const mud = new Set();
   let pools = 0;
   const lands = [[sx, sy]];
@@ -307,15 +346,14 @@ function attempt(mission, roll) {
     const [rx, ry] = [between(1.2, 2.2), between(0.9, 1.5)];
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if ((dx / rx) ** 2 + (dy / ry) ** 2 <= 1 && isOpen(x + dx, y + dy) && kind[y + dy][x + dx] !== 'b' && !blocked.has(key(x + dx, y + dy))) pool.push(key(x + dx, y + dy));
     if (pool.length < 3) continue;
-    const shut = new Set([...mud, ...pool, ...blocked]);
-    const dry = reach([sx, sy], shut);
-    if (!dry.has(key(...goal)) || supplies.some((s) => !dry.has(key(s.x, s.y))) || bridges.some((b) => !dry.has(key(b.x, b.y)))) continue;
+    if (!passable(new Set([...spans, ...mud, ...pool, ...blocked]))) continue;
     pool.forEach((k) => mud.add(k));
     muds.push({ x, y, rx, ry });
     lands.push([x, y]);
     pools += 1;
   }
   if (pools < 4) return null;
+  const nearSide = reach([sx, sy], new Set([...spans, ...mud, ...blocked])); // before any bridge is mended
 
   // ---------- Animals ----------
   // Five kinds, or six with the rare jaguar, and a second of some. Each has up to three places of its own to
@@ -325,7 +363,8 @@ function attempt(mission, roll) {
     .filter(([x, y]) => y > 4 && Math.hypot(x - gx, y - gy) > 5 && !feet.some(([ox, oy]) => oy > y && oy - y < 6 && Math.abs(ox - x) < 4))
     .flatMap(([x, y]) => { const near = [[0, 1], [-1, 1], [1, 1]].find(([dx, dy]) => isOpen(x + dx, y + dy)); return near ? [{ x: x + near[0], y: y + near[1], tree: [x, y], side: roll() < 0.5 ? -1 : 1 }] : []; });
   const wetBy = (x, y, r) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (inside(x + dx, y + dy) && kind[y + dy][x + dx] === 'w') return true; return false; };
-  const ground = shuffled(openTiles).filter(([x, y]) => !hidden.has(key(x, y)) && !blocked.has(key(x, y)) && !mud.has(key(x, y)) && !busy(x, y, 5) && !taken(x, y) && roomRound(x, y, 0)).map(([x, y]) => ({ x, y }));
+  const gettable = reach([sx, sy], blocked);
+  const ground = shuffled(openTiles).filter(([x, y]) => gettable.has(key(x, y)) && !hidden.has(key(x, y)) && !blocked.has(key(x, y)) && !mud.has(key(x, y)) && !busy(x, y, 5) && !taken(x, y) && roomRound(x, y, 0)).map(([x, y]) => ({ x, y }));
   // In the river, near enough to a bank that can be walked to.
   const [cx, cy] = place(bank(landing) - (upright ? 3 : 2), landing); // the canoe
   const swims = shuffled(Array.from({ length: W * H }, (_, i) => [i % W, Math.floor(i / W)])).filter(([x, y]) => {
@@ -335,6 +374,7 @@ function attempt(mission, roll) {
   }).map(([x, y]) => ({ x, y }));
   const homes = { tree: perches, ground, wet: ground.filter((p) => wetBy(p.x, p.y, 3)), river: swims, far: ground.filter((p) => sideOf(p.x, p.y) !== home && Math.hypot(p.x - sx, p.y - sy) > 24) };
   const animals = [];
+  const watched = (p) => openTiles.some(([x, y]) => Math.hypot(x - p.x, y - p.y) < 3.4 && nearSide.has(key(x, y)));
   const lairs = [];
   const settle = (name) => {
     const places = [];
@@ -354,7 +394,7 @@ function attempt(mission, roll) {
   for (const name of common) if (chosen.length < 5 && settle(name)) chosen.push(name);
   if (roll() < 0.25) settle('jaguar');
   for (const name of shuffled(chosen).slice(0, 3)) settle(name);
-  if (new Set(animals.filter((a) => sideOf(a.places[0].x, a.places[0].y) === home).map((a) => a.kind)).size < 3) return null;
+  if (new Set(animals.filter((a) => a.places.every((p) => (ANIMALS[a.kind].water ? watched(p) : nearSide.has(key(p.x, p.y))))).map((a) => a.kind)).size < 3) return null;
 
   // On the water: the canoe, lilies, and reeds along the banks.
   put('amz_canoe', cx, cy, 0);
@@ -385,11 +425,21 @@ function attempt(mission, roll) {
   // A pocket left behind the lost camera cannot be walked to.
   const walked = reach([sx, sy], blocked);
   for (const [x, y] of openTiles) if (!walked.has(key(x, y))) blocked.add(key(x, y));
+  // The compass trail: somewhere on the landing's side of the stream.
+  const nearAnts = (x, y) => ants.some(({ from, to }) => x >= Math.min(from[0], to[0]) - 1 && x <= Math.max(from[0], to[0]) + 1 && y >= Math.min(from[1], to[1]) - 1 && y <= Math.max(from[1], to[1]) + 1);
+  const clear = new Set(openTiles.filter(([x, y]) => nearSide.has(key(x, y)) && !hidden.has(key(x, y)) && !blocked.has(key(x, y)) && !mud.has(key(x, y)) && !nearAnts(x, y) && !supplies.some((s) => Math.hypot(s.x - x, s.y - y) < 1.5) && Math.hypot(x - sx, y - sy) > 2.5
+    && !bridges.some((b) => Math.hypot(b.x + 1 - x, b.y + 1 - y) < 3)).map(([x, y]) => key(x, y)));
+  const known = new Map();
+  const stone = shuffled(openTiles).find(([x, y]) => clear.has(key(x, y)) && Math.hypot(x - sx, y - sy) > 9 && trailFrom(clear, x, y, points, legs, known));
+  if (!stone) return null;
+  // Both bridges are broken until they are mended, so everything needed for that is on this side.
+  for (const b of bridges) { b.mended = false; b.stand = { x: b.ends[home][0], y: b.ends[home][1] }; }
+
   const grid = kind.map((row, y) => row.map((k, x) => ('gpb'.includes(k) && !blocked.has(key(x, y)) ? '.' : '#')).join(''));
   const byAnts = (x, y) => ants.some(({ from, to }) => x >= Math.min(from[0], to[0]) - 2 && x <= Math.max(from[0], to[0]) + 2 && y >= Math.min(from[1], to[1]) - 2 && y <= Math.max(from[1], to[1]) + 2);
   const dryPlaces = shelter.filter(([x, y]) => grid[y][x] === '.' && !mud.has(key(x, y)) && !byAnts(x, y));
   return {
-    animals,
+    animals, clear, points, legs, stone: { x: stone[0], y: stone[1] },
     W, H, side, kind, mud, muds, bridges, props, grid, ants, supplies, shelter: dryPlaces, steps, canoe,
     start: { x: sx, y: sy, dir: { left: 'right', right: 'left', top: 'down', bottom: 'up' }[side] },
     goal: { x: gx, y: gy, square: [Math.floor(gx / SQUARE), H / SQUARE - 1 - Math.floor(gy / SQUARE)] },

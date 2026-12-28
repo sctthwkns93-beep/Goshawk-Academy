@@ -641,7 +641,24 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     const from = { x: Math.floor(walker.x / TILE), y: Math.floor(walker.y / TILE) };
     const goal = walkable(target.x, target.y) ? target : nearestWalkable(target);
     if (!goal) return;
-    const path = findPath(from, goal);
+    let path = findPath(from, goal);
+    // Outdoors, the other side of a stream may be out of reach: go to the nearest place this side of it.
+    if (!path && room.wide) {
+      const seen = new Set([from.y * W + from.x]);
+      const queue = [from];
+      let best = from;
+      const far = (t) => Math.hypot(t.x - goal.x, t.y - goal.y);
+      for (let i = 0; i < queue.length; i++) {
+        if (far(queue[i]) < far(best)) best = queue[i];
+        for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
+          const n = { x: queue[i].x + dx, y: queue[i].y + dy };
+          if (seen.has(n.y * W + n.x) || !walkable(n.x, n.y)) continue;
+          seen.add(n.y * W + n.x);
+          queue.push(n);
+        }
+      }
+      path = findPath(from, best);
+    }
     if (!path) return;
     walker.path = path.map((t) => ({ x: t.x * TILE + TILE / 2, y: t.y * TILE + TILE / 2 }));
     marker = { x: goal.x, y: goal.y, t: 0 };
@@ -1311,6 +1328,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     if (door) { walkTo(doorTile(door)); doorTap = door; return; }
     doorTap = null;
     if (s.step) { walkTo(stepTile(s)); return; }
+    if (s.stand) { walkTo(s.stand); return; } // where to use it from
     walkTo({ x: s.x + Math.floor(s.w / 2), y: s.y + s.h });
   }
 

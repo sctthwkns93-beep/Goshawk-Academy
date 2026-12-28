@@ -1552,6 +1552,24 @@ button.star-chip { cursor: pointer; }
 .dig-map.is-trip svg { max-width: none; max-height: none; }
 /* On a phone the coins and stars sit on a second line, so the map goes below them. */
 @media (max-width: 520px) { .dig-map.is-trip { top: calc(env(safe-area-inset-top) + 122px); } }
+.dig-floor small { display: block; font-size: 0.8rem; font-weight: 600; opacity: 0.9; }
+.trip-todo { margin: 6px 0 12px; padding-left: 1.2em; }
+.trip-todo li { margin: 4px 0; }
+.trip-todo .is-done { font-weight: 800; }
+.dialog.trip-pack { max-width: 620px; }
+.pack-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+.pack-item { display: grid; justify-items: center; align-content: end; gap: 6px; padding: 10px 6px; border: 3px solid #c9bfa6; border-radius: 14px; background: #fffaf0; color: #2b2230; font: inherit; font-weight: 700; font-size: 0.95rem; line-height: 1.2; cursor: pointer; }
+.pack-item img { width: min(84px, 20vw); height: min(84px, 20vw); object-fit: contain; }
+.pack-item.is-on { border-color: #1f7a4d; background: #dff3e4; box-shadow: 0 0 0 3px #1f7a4d; }
+.pack-list { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 10px; text-align: left; }
+.pack-list li { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; border: 3px solid #1f7a4d; background: #fffaf0; color: #2b2230; }
+.pack-list li.is-poor { border-color: #d98a00; }
+.pack-list img { flex: none; width: 56px; height: 56px; object-fit: contain; }
+.pack-list b { display: block; }
+.trip-stream svg { display: block; width: 100%; max-width: 440px; max-height: 40vh; margin: 8px auto; }
+.trip-choices.dig-answers { grid-template-columns: repeat(2, 1fr); }
+.trip-rose svg { display: block; width: min(150px, 34vh); height: auto; margin: 6px auto; }
+@media (max-height: 480px) { .pack-items { grid-template-columns: repeat(6, 1fr); } .pack-item img { width: 52px; height: 52px; } .trip-choices.dig-answers { grid-template-columns: repeat(4, 1fr); } }
 .trip-creep { position: absolute; right: max(126px, calc(env(safe-area-inset-right) + 114px)); bottom: calc(env(safe-area-inset-bottom) + 24px); width: 76px; height: 76px; padding: 6px; display: grid; place-items: center; align-content: center; gap: 0; border-radius: 50%; border: 4px solid #1d1b2a; background: #fffaf0; color: #2b2230; font-family: inherit; font-weight: 800; font-size: 0.88rem; line-height: 1.1; box-shadow: 0 5px 0 #1d1b2a; cursor: pointer; }
 .trip-creep[hidden] { display: none; }
 .trip-creep svg { display: block; width: 32px; height: 32px; }

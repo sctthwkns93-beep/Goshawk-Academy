@@ -47,6 +47,8 @@ export function createTrekPlay({ ctx, W, H, walker, walkable, calm, play, pictur
 
   function lose(why) {
     if (safe > 0 || trip.supplies <= 0) return;
+    // What was packed helps.
+    if ((why === 'mud' && trip.boots) || (why === 'rain' && trip.jacket)) { play.on(`${why}Helped`); return; }
     trip.supplies -= 1;
     safe = SAFE;
     hurt = true;
@@ -147,6 +149,9 @@ export function createTrekPlay({ ctx, W, H, walker, walkable, calm, play, pictur
     const near = Math.hypot(middle(land.goal.x) - walker.x, middle(land.goal.y + 1) - walker.y) < 40;
     if (near && !atGoal && !trip.done) { halt(); play.on('found'); }
     atGoal = near;
+    // Coming up to a broken bridge or the compass stone opens it, the first time.
+    land.bridges.forEach((b, n) => { if (!b.mended && !b.seen && Math.hypot(middle(b.stand.x) - walker.x, middle(b.stand.y) - walker.y) < 20) { b.seen = true; halt(); play.on('bridge', n); } });
+    if (!trip.trail.number && !trip.trail.seen && Math.hypot(middle(land.stone.x) - walker.x, middle(land.stone.y) - walker.y) < 18) { trip.trail.seen = true; halt(); play.on('stone'); }
     told -= dt;
     if (told <= 0) { told = 0.25; play.on('moved', { x: walker.x / TILE, y: walker.y / TILE }); }
   }
@@ -203,10 +208,34 @@ export function createTrekPlay({ ctx, W, H, walker, walkable, calm, play, pictur
       ctx.beginPath(); ctx.ellipse(s.x, s.y, 2 + s.t * 14, 1 + s.t * 6, 0, 0, Math.PI * 2); ctx.stroke();
     }
   }
+  // The compass stone: a flat round stone with its red end pointing north.
+  function drawStone(x, y) {
+    const oval = (colour, r) => { ctx.fillStyle = colour; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.86, 0, 0, Math.PI * 2); ctx.fill(); };
+    oval('rgba(0, 0, 0, 0.25)', 13); oval('#4a4652', 12); oval('#b9b4c0', 11); oval('#a39eab', 8);
+    const arm = (colour, dx, dy) => { ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(x + dx * 9, y + dy * 8); ctx.lineTo(x + dy * 2.5, y + dx * 2.5); ctx.lineTo(x - dy * 2.5, y - dx * 2.5); ctx.fill(); };
+    arm('#4a4652', 1, 0); arm('#4a4652', -1, 0); arm('#4a4652', 0, 1); arm('#d8412f', 0, -1);
+  }
+  // An X of crossed sticks on a patch of dug earth.
+  function drawMark(x, y, now) {
+    ctx.fillStyle = '#7d5b3c'; ctx.beginPath(); ctx.ellipse(x, y + 1, 10, 7, 0, 0, Math.PI * 2); ctx.fill();
+    for (const [colour, wide] of [['#1d1b2a', 5], ['#fff1cf', 2.5]]) {
+      ctx.strokeStyle = colour; ctx.lineWidth = wide; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x - 6, y - 4); ctx.lineTo(x + 6, y + 5); ctx.moveTo(x + 6, y - 4); ctx.lineTo(x - 6, y + 5); ctx.stroke();
+    }
+    ctx.lineCap = 'butt';
+    if (calm) return;
+    const k = (now / 1400 + x * 0.01) % 1;
+    ctx.strokeStyle = `rgba(255, 241, 207, ${(0.6 * (1 - k)).toFixed(2)})`; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(x, y + 1, 10 + k * 5, 7 + k * 4, 0, 0, Math.PI * 2); ctx.stroke();
+  }
   const trees = [...new Set(land.shelter.map(([, , fx, fy]) => `${fx},${fy}`))].map((k) => k.split(',').map((n) => middle(Number(n))));
 
   function items() {
-    return [...animals.items(), ...land.supplies.filter((s) => !s.gone && seen(middle(s.x), middle(s.y), 30)).map((s) => ({ y: middle(s.y) + 8, draw: () => {
+    // The compass stone and its marks lie flat, but in front of the plants beside them so none is hidden.
+    const flat = ({ x, y }) => (Math.hypot(middle(x) - walker.x, middle(y) - walker.y) < 22 ? middle(y) - 8 : middle(y) + 30);
+    const trail = trip.second ? [] : [{ y: flat(trip.trail.at), draw: () => drawStone(middle(trip.trail.at.x), middle(trip.trail.at.y)) },
+      ...trip.trail.marks.map((m) => ({ y: flat(m), draw: () => drawMark(middle(m.x), middle(m.y), performance.now()) }))];
+    return [...trail, ...animals.items(), ...land.supplies.filter((s) => !s.gone && seen(middle(s.x), middle(s.y), 30)).map((s) => ({ y: middle(s.y) + 8, draw: () => {
       const { image, w, h } = picture('amz_supply');
       const x = Math.round(middle(s.x) - w / 2);
       const y = Math.round(middle(s.y) + 6 - h - (calm ? 0 : Math.abs(Math.sin(performance.now() / 420)) * 3));
