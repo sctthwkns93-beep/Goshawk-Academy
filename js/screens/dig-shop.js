@@ -13,6 +13,9 @@ import { sparkleBurst } from './shop-fun.js';
 
 const coin = () => el('i', { class: 'dig-coin', 'aria-hidden': 'true' });
 
+// How long a thing lasts, shown on its own label so that it stands apart from what it does (Scott).
+const lasts = (item, which) => (item.usedUp ? `Next ${which === 'trip' ? 'trip' : 'dig'} only` : 'Yours to keep');
+
 const SHOPS = {
   dig: { title: 'The shop', audio: 'dig.shop', note: 'Bosses are too tough for tricks: every weapon counts as 1 hit on them.', items: [...WEAPONS.map((w) => ({ ...w, weapon: true })), ...GEAR] },
   trip: { title: 'The shop', audio: 'geo.shop', note: 'Earn coins on School Trips and in the Time Machine.', items: TRIP_GEAR },
@@ -26,7 +29,7 @@ export function showDigShop(child, { which = 'dig', onChange = () => {} } = {}) 
   const forget = openPopup(close);
   const { title, audio, note, items } = SHOPS[which];
   // Words said for a child who taps the speaker.
-  const aloud = () => items.filter((i) => i.price).map((i) => `${i.name}. ${i.does} ${i.soon ? 'Coming soon.' : `${i.price} coins.`}`).join(' ');
+  const aloud = () => items.filter((i) => i.price).map((i) => `${i.name}. ${i.does} ${lasts(i, which)}. ${i.soon ? 'Coming soon.' : `${i.price} coins.`}`).join(' ');
 
   function tile(item) {
     const dig = digOf(child);
@@ -48,6 +51,7 @@ export function showDigShop(child, { which = 'dig', onChange = () => {} } = {}) 
       el('div', { class: 'dig-shop-words' },
         el('b', {}, item.name),
         el('small', {}, item.does),
+        el('span', { class: `dig-shop-lasts ${item.usedUp ? 'is-once' : 'is-keep'}` }, lasts(item, which)),
         el('div', { class: 'dig-shop-foot' },
           item.price && !mine ? el('span', { class: 'dig-shop-price', 'aria-label': `${item.price} coins` }, coin(), String(item.price)) : null,
           state)));

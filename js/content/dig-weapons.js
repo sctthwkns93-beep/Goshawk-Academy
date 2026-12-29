@@ -14,8 +14,8 @@ export const WEAPONS = [
 // file: from tools/bake-weapon.py with the word whole. For something new that is not ready, use
 // file: null and soon: true: only the Tester can buy it, and the children see "Coming soon".
 export const GEAR = [
-  { id: 'lid', name: 'Dustbin lid', price: 500, file: 'img/world/dig/weapons/lid.png', does: 'Blocks the first hit on every dig. Yours to keep.' },
-  { id: 'bun', name: 'Currant bun', price: 150, file: 'img/world/dig/weapons/bun.png', usedUp: true, ready: 'Ready for your next dig', does: 'Start your next dig with 6 lives.' },
+  { id: 'lid', name: 'Dustbin lid', price: 500, file: 'img/world/dig/weapons/lid.png', does: 'Blocks the first hit on every dig.' },
+  { id: 'bun', name: 'Currant bun', price: 150, file: 'img/world/dig/weapons/bun.png', usedUp: true, ready: 'Ready for your next dig', does: 'Start with 6 lives.' },
 ];
 export const BUN_LIVES = 1;
 
