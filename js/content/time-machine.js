@@ -5,7 +5,7 @@
 // Always ten, newest to oldest (Scott, 28 Dec 2026): each has its own box in the museum, in this order.
 export const ERAS = [
   { id: 'victorians', name: 'Victorians', ago: 'About 150 years ago', open: true },
-  { id: 'tudors', name: 'Tudors', ago: 'About 500 years ago' },
+  { id: 'tudors', name: 'Tudors', ago: 'About 500 years ago', trial: true },
   { id: 'vikings', name: 'Vikings', ago: 'About 1,100 years ago' },
   { id: 'saxons', name: 'Anglo-Saxons', ago: 'About 1,400 years ago' },
   { id: 'romans', name: 'Romans', ago: 'About 1,900 years ago', open: true },
@@ -22,6 +22,7 @@ export const pieceOf = (relic, name) => `${relic.picture.split('_')[0]}_${name}`
 // Each era's boss: its name, its picture (also its figure in the museum), and what is said as the fight begins.
 export const BOSS_WORDS = {
   victorians: { name: 'the Grumpy Steam Engine', picture: 'vic_steam_engine', start: ['The Grumpy Steam Engine!', 'Get out of the way when its lamps flash. When it is stuck in the wall, swing!'] },
+  tudors: { name: 'the Clanking Knight', picture: 'tud_knight', start: ['The Clanking Knight!', 'Get off the red lane before he charges down it. When he hits the wall and sees stars, swing!'] },
   romans: { name: 'the Tortoise', picture: 'rom_tortoise', start: ['The Tortoise!', 'Keep away while the shields are marching. When the soldiers stop and peep out, swing!'] },
 };
 

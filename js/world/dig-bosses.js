@@ -1,9 +1,11 @@
 // Which boss is on floor 10 of each era of the Time Machine, and how many hits it takes. Each era's is a
 // little trickier than the last (Scott, 28 Dec 2026). Their words: BOSS_WORDS in js/content/time-machine.js.
 import { BOSS, createBoss } from './dig-boss.js';
+import { KNIGHT, createKnight } from './dig-knight.js';
 import { TORTOISE, createTortoise } from './dig-tortoise.js';
 
 export const BOSSES = {
   victorians: { hits: BOSS.hits, make: createBoss },
+  tudors: { hits: KNIGHT.hits, make: createKnight },
   romans: { hits: TORTOISE.hits, make: createTortoise },
 };
