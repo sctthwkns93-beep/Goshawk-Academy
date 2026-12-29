@@ -1,4 +1,4 @@
--- Patch 013 (Time Dig, 27 Dec 2026). Safe to run more than once. Nothing already saved is changed.
+-- Patch 013 (Time Machine, 27 Dec 2026). Safe to run more than once. Nothing already saved is changed.
 -- The dig column holds a child's cave coins and the relics they have found, for example:
 --   { "coins": 45, "relics": { "victorians.slate": "2026-12-27" } }
 alter table public.child_profiles

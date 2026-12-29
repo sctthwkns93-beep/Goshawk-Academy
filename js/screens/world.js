@@ -35,7 +35,7 @@ import { startDigClock, stopDigClock } from '../data/dig-clock.js';
 import { bossRow, askQuiz, showQuizEnd, askBonus, askDirection, askSum, askChest, showBonus, digPicture, relicRow, showBossPrize, showNote, showPrize, showWrong } from './dig-chest.js';
 import { guardPlay, showRest, showTimesUp } from './limits.js';
 import { mazeMap } from './maze-map.js';
-import { ERAS, BOSS_WORDS, DIG_WORDS, pieceOf } from '../content/time-dig.js';
+import { ERAS, BOSS_WORDS, DIG_WORDS, pieceOf } from '../content/time-machine.js';
 import { CASES, trophyProps, museumProps, trophyGlintAt } from '../world/maps/trophy.js';
 import { museumState, starStep, STAR_STEPS, CUP_SUBJECTS } from '../data/trophies.js';
 import { openAlbumFor } from './album.js';

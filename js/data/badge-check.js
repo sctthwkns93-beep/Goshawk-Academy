@@ -10,7 +10,7 @@ import { characterOf } from '../world/character.js';
 import { accentOf } from './accent.js';
 import { digOf } from './dig-save.js';
 import { QUIZ_LENGTH, relicsOf } from './dig-visit.js';
-import { ERAS } from '../content/time-dig.js';
+import { ERAS } from '../content/time-machine.js';
 
 function check({ data, error }) {
   if (error) throw error;

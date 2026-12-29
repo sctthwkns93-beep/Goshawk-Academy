@@ -4,7 +4,7 @@ import { el, openPopup } from '../ui.js';
 import { icon } from '../icons.js';
 import { canSpeak, speak } from '../engine/voice.js';
 import { makeInput } from '../engine/inputs.js';
-import { BOSS_WORDS, ERAS, pieceOf } from '../content/time-dig.js';
+import { BOSS_WORDS, ERAS, pieceOf } from '../content/time-machine.js';
 import { PROPS } from '../world/sprites.js';
 
 // A piece of the dig's artwork as its own picture. tall: its height on the screen.

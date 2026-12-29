@@ -1,0 +1,186 @@
+// The Tudor relics, with their fact notes and chest questions. Approved by Scott, 29 Dec 2026
+// (project doc app/time-dig-questions-tudors.md, which also says where the facts came from).
+// The right answer is first; the screen shuffles them. The note answers its own question.
+// ids are steady, so each can have its own recording later.
+export const TUDOR_RELICS = [
+  {
+    id: 'tudors.hornbook', name: 'Hornbook', picture: 'tud_relic_hornbook', asks: [
+      { id: 'dig.tudors.hornbook.1', note: 'A hornbook was not really a book. It was a single page on a wooden paddle with a handle.',
+        ask: 'What did a hornbook look like?', answers: ['A paddle with a handle.', 'A rolled up scroll.', 'A fat book with a lock.'] },
+      { id: 'dig.tudors.hornbook.2', note: 'A very thin layer of animal horn covered the page to protect it from grubby fingers.',
+        ask: 'What protected the page on a hornbook?', answers: ['A thin layer of horn.', 'A sheet of plastic.', 'A woolly sock.'] },
+      { id: 'dig.tudors.hornbook.3', note: 'Children used hornbooks to learn the letters of the alphabet.',
+        ask: 'What did children learn from a hornbook?', answers: ['The alphabet.', 'How to swim.', 'How to bake bread.'] },
+      { id: 'dig.tudors.hornbook.4', note: 'Tudor children usually learnt to read first, and learnt to write afterwards.',
+        ask: 'What did Tudor children usually learn first?', answers: ['Reading.', 'Writing.', 'Typing.'] },
+    ],
+  },
+  {
+    id: 'tudors.quill', name: 'Quill pen', picture: 'tud_relic_quill', asks: [
+      { id: 'dig.tudors.quill.1', note: 'A quill pen was made from a large bird\'s feather, often from a goose.',
+        ask: 'What was a quill pen often made from?', answers: ['A goose feather.', 'A fish bone.', 'A carrot.'] },
+      { id: 'dig.tudors.quill.2', note: 'The end of the feather was cut into a point. When it got blunt, it was cut again.',
+        ask: 'What happened when a quill got blunt?', answers: ['It was cut again.', 'It was charged up.', 'It was boiled in soup.'] },
+      { id: 'dig.tudors.quill.3', note: 'Tudor ink was often made using oak galls, the little round lumps that grow on oak trees.',
+        ask: 'What was often used to make Tudor ink?', answers: ['Oak galls.', 'Blackberry jam.', 'Coal tar soap.'] },
+      { id: 'dig.tudors.quill.4', note: 'Queen Elizabeth the First liked to write with quills made from swan feathers.',
+        ask: 'Which feathers did Queen Elizabeth the First like for quills?', answers: ['Swan.', 'Penguin.', 'Parrot.'] },
+    ],
+  },
+  {
+    id: 'tudors.book', name: 'Printed book', picture: 'tud_relic_book', asks: [
+      { id: 'dig.tudors.book.1', note: 'William Caxton set up England\'s first printing press, just before Tudor times.',
+        ask: 'Who set up England\'s first printing press?', answers: ['William Caxton.', 'Julius Caesar.', 'Queen Victoria.'] },
+      { id: 'dig.tudors.book.2', note: 'Caxton\'s press was in Westminster, which is now part of London.',
+        ask: 'Where was Caxton\'s printing press?', answers: ['Westminster.', 'Egypt.', 'The North Pole.'] },
+      { id: 'dig.tudors.book.3', note: 'Before printing, books were copied out by hand, which took a very long time.',
+        ask: 'How were books made before printing?', answers: ['Copied by hand.', 'Copied by computer.', 'Grown on trees.'] },
+      { id: 'dig.tudors.book.4', note: 'A printing press could make many copies of the same page, much faster than writing.',
+        ask: 'Why was the printing press so useful?', answers: ['It made many copies quickly.', 'It could cook dinner.', 'It could read aloud.'] },
+    ],
+  },
+  {
+    id: 'tudors.ruff', name: 'Ruff', picture: 'tud_relic_ruff', asks: [
+      { id: 'dig.tudors.ruff.1', note: 'A ruff was a frilly collar that stood out all around the neck.',
+        ask: 'Where was a ruff worn?', answers: ['Around the neck.', 'On the feet.', 'On top of the head.'] },
+      { id: 'dig.tudors.ruff.2', note: 'Ruffs were usually made of fine linen.',
+        ask: 'What were ruffs usually made of?', answers: ['Linen.', 'Leather.', 'Tin.'] },
+      { id: 'dig.tudors.ruff.3', note: 'Starch was used to make a ruff stiff, so it kept its shape.',
+        ask: 'What made a ruff stiff?', answers: ['Starch.', 'Honey.', 'Sand.'] },
+      { id: 'dig.tudors.ruff.4', note: 'The neat folds in a ruff were shaped using hot irons.',
+        ask: 'What was used to shape the folds of a ruff?', answers: ['Hot irons.', 'Snowballs.', 'Garden forks.'] },
+    ],
+  },
+  {
+    id: 'tudors.pomander', name: 'Pomander', picture: 'tud_relic_pomander', asks: [
+      { id: 'dig.tudors.pomander.1', note: 'A pomander held sweet smelling things, such as herbs, flowers and spices.',
+        ask: 'What was inside a pomander?', answers: ['Sweet smelling herbs and spices.', 'Tiny coins.', 'Fishing worms.'] },
+      { id: 'dig.tudors.pomander.2', note: 'Many Tudors believed bad smells spread illness, so they carried nice smells with them.',
+        ask: 'What did many Tudors think spread illness?', answers: ['Bad smells.', 'Loud noises.', 'Bright colours.'] },
+      { id: 'dig.tudors.pomander.3', note: 'Some people made a pomander from an orange stuck all over with cloves.',
+        ask: 'Which fruit was stuck with cloves to make a pomander?', answers: ['An orange.', 'A banana.', 'A watermelon.'] },
+      { id: 'dig.tudors.pomander.4', note: 'A pomander could hang from a chain or a belt, ready to sniff.',
+        ask: 'Where might someone carry a pomander?', answers: ['Hanging from a belt.', 'Inside a boot.', 'Under a pillow at sea.'] },
+    ],
+  },
+  {
+    id: 'tudors.groat', name: 'Groat coin', picture: 'tud_relic_groat', asks: [
+      { id: 'dig.tudors.groat.1', note: 'A groat was a silver coin worth four pennies.',
+        ask: 'How many pennies was a groat worth?', answers: ['Four.', 'One hundred.', 'None.'] },
+      { id: 'dig.tudors.groat.2', note: 'A groat was made of silver.',
+        ask: 'What metal was a groat made of?', answers: ['Silver.', 'Plastic.', 'Chocolate.'] },
+      { id: 'dig.tudors.groat.3', note: 'Tudor groats showed a picture of the king or queen.',
+        ask: 'Whose picture was on a Tudor groat?', answers: ['The king or queen.', 'A footballer.', 'A friendly dragon.'] },
+      { id: 'dig.tudors.groat.4', note: 'Most Tudor coins were struck by hand, using a hammer.',
+        ask: 'How were most Tudor coins made?', answers: ['Struck with a hammer.', 'Baked in an oven.', 'Printed on paper.'] },
+    ],
+  },
+  {
+    id: 'tudors.lute', name: 'Lute', picture: 'tud_relic_lute', asks: [
+      { id: 'dig.tudors.lute.1', note: 'A lute was a stringed instrument, played by plucking or strumming.',
+        ask: 'How was a lute played?', answers: ['By plucking the strings.', 'By blowing down it.', 'By banging it with sticks.'] },
+      { id: 'dig.tudors.lute.2', note: 'A lute had a deep, rounded back, shaped a bit like half a pear.',
+        ask: 'What shape was the back of a lute?', answers: ['Rounded.', 'Perfectly flat.', 'Pointed like a spike.'] },
+      { id: 'dig.tudors.lute.3', note: 'King Henry the Eighth loved music and could play the lute.',
+        ask: 'Which king could play the lute?', answers: ['Henry the Eighth.', 'King Tut.', 'Julius Caesar.'] },
+      { id: 'dig.tudors.lute.4', note: 'A lute\'s neck had frets, which helped the player\'s fingers find the notes.',
+        ask: 'What helped a lute player find the notes?', answers: ['Frets.', 'Buttons.', 'Pedals.'] },
+    ],
+  },
+  {
+    id: 'tudors.chess', name: 'Chess piece', picture: 'tud_relic_chess', asks: [
+      { id: 'dig.tudors.chess.1', note: 'Tudors played chess, a board game that people still play today.',
+        ask: 'Which of these games did Tudors play?', answers: ['Chess.', 'Video games.', 'Table football.'] },
+      { id: 'dig.tudors.chess.2', note: 'Just before Tudor times, the queen changed from a weak piece to the strongest one.',
+        ask: 'Which chess piece became the strongest?', answers: ['The queen.', 'The pawn.', 'The dice.'] },
+      { id: 'dig.tudors.chess.3', note: 'Queen Elizabeth the First was one of the people who played chess.',
+        ask: 'Which queen played chess?', answers: ['Elizabeth the First.', 'Victoria.', 'Cleopatra.'] },
+      { id: 'dig.tudors.chess.4', note: 'Tudors also played a game called tables, which was like backgammon.',
+        ask: 'What was the Tudor game "tables" like?', answers: ['Backgammon.', 'Hopscotch.', 'Tennis.'] },
+    ],
+  },
+  {
+    id: 'tudors.tankard', name: 'Leather tankard', picture: 'tud_relic_tankard', asks: [
+      { id: 'dig.tudors.tankard.1', note: 'A tankard was a big cup for drinking from, with a handle.',
+        ask: 'What was a tankard used for?', answers: ['Drinking.', 'Digging.', 'Telling the time.'] },
+      { id: 'dig.tudors.tankard.2', note: 'Leather cups were often lined with pitch, made from tree resin, to stop leaks.',
+        ask: 'What stopped a leather tankard leaking?', answers: ['A lining of pitch.', 'A lining of paper.', 'A lining of wool.'] },
+      { id: 'dig.tudors.tankard.3', note: 'Leather was handy because it would not smash if you dropped it.',
+        ask: 'Why was leather handy for cups and jugs?', answers: ['It did not smash.', 'It glowed at night.', 'It filled itself up.'] },
+      { id: 'dig.tudors.tankard.4', note: 'Some Tudor tankards were wider at the bottom, so they did not tip over easily.',
+        ask: 'Why were some tankards wide at the bottom?', answers: ['So they did not tip over.', 'So mice could live there.', 'So they could roll.'] },
+    ],
+  },
+  {
+    id: 'tudors.plate', name: 'Pewter plate', picture: 'tud_relic_plate', asks: [
+      { id: 'dig.tudors.plate.1', note: 'Pewter is a metal made mostly from tin, mixed with other metals.',
+        ask: 'What is pewter mostly made from?', answers: ['Tin.', 'Gold.', 'Glass.'] },
+      { id: 'dig.tudors.plate.2', note: 'When pewter was polished, it shone a bit like silver.',
+        ask: 'What did polished pewter look like?', answers: ['Silver.', 'Wood.', 'Grass.'] },
+      { id: 'dig.tudors.plate.3', note: 'On the Tudor ship Mary Rose, officers had pewter plates.',
+        ask: 'Who had pewter plates on the Mary Rose?', answers: ['The officers.', 'The ship\'s rats.', 'The fish.'] },
+      { id: 'dig.tudors.plate.4', note: 'Most sailors on the Mary Rose ate from wooden plates and bowls.',
+        ask: 'What did most sailors on the Mary Rose eat from?', answers: ['Wooden plates and bowls.', 'Golden plates.', 'Plastic trays.'] },
+    ],
+  },
+  {
+    id: 'tudors.cap', name: 'Flat cap', picture: 'tud_relic_cap', asks: [
+      { id: 'dig.tudors.cap.1', note: 'Many Tudor caps were knitted from wool.',
+        ask: 'What were many Tudor caps knitted from?', answers: ['Wool.', 'Paper.', 'Spaghetti.'] },
+      { id: 'dig.tudors.cap.2', note: 'A law in 1571 said most men and boys must wear a wool cap on Sundays and holidays.',
+        ask: 'When did the law say to wear a wool cap?', answers: ['Sundays and holidays.', 'Only at bath time.', 'Never.'] },
+      { id: 'dig.tudors.cap.3', note: 'Tudor knitted caps were made to be warm and waterproof.',
+        ask: 'What were knitted caps good at?', answers: ['Keeping you warm and dry.', 'Telling the time.', 'Lighting the way.'] },
+      { id: 'dig.tudors.cap.4', note: 'Knitted caps were found on the Tudor ship Mary Rose.',
+        ask: 'What was found on the Mary Rose?', answers: ['Knitted caps.', 'Sunglasses.', 'Roller skates.'] },
+    ],
+  },
+  {
+    id: 'tudors.longbow', name: 'Longbow', picture: 'tud_relic_longbow', asks: [
+      { id: 'dig.tudors.longbow.1', note: 'The longbows on the Mary Rose were made from the wood of yew trees.',
+        ask: 'Which tree were the Mary Rose longbows made from?', answers: ['Yew.', 'Palm.', 'Banana.'] },
+      { id: 'dig.tudors.longbow.2', note: 'A longbow was very tall, often taller than the archer using it.',
+        ask: 'How big was a longbow?', answers: ['Often taller than the archer.', 'As small as a spoon.', 'As long as a bus.'] },
+      { id: 'dig.tudors.longbow.3', note: 'Archers started training as young boys, to build up strong muscles.',
+        ask: 'Why did archers start training young?', answers: ['To build strong muscles.', 'To grow longer hair.', 'To learn to swim.'] },
+      { id: 'dig.tudors.longbow.4', note: 'More than 3,500 arrows were found on the Mary Rose.',
+        ask: 'What did longbows shoot?', answers: ['Arrows.', 'Cannonballs.', 'Marbles.'] },
+    ],
+  },
+  {
+    id: 'tudors.astrolabe', name: 'Astrolabe', picture: 'tud_relic_astrolabe', asks: [
+      { id: 'dig.tudors.astrolabe.1', note: 'Sailors used an astrolabe to help work out where their ship was.',
+        ask: 'Who used a mariner\'s astrolabe?', answers: ['Sailors.', 'Bakers.', 'Farmers.'] },
+      { id: 'dig.tudors.astrolabe.2', note: 'An astrolabe measured how high the sun or a star was in the sky.',
+        ask: 'What did an astrolabe measure?', answers: ['The height of the sun or a star.', 'The weight of a fish.', 'The depth of a puddle.'] },
+      { id: 'dig.tudors.astrolabe.3', note: 'A sailor\'s astrolabe was a heavy metal ring, so it would hang steady on a rocking ship.',
+        ask: 'Why was a sailor\'s astrolabe heavy?', answers: ['To hang steady.', 'To squash bugs.', 'To sink to the seabed.'] },
+      { id: 'dig.tudors.astrolabe.4', note: 'The word astrolabe comes from Greek words meaning "star taker".',
+        ask: 'What does the word astrolabe mean?', answers: ['Star taker.', 'Fish finder.', 'Moon cheese.'] },
+    ],
+  },
+  {
+    id: 'tudors.bell', name: 'Ship\'s bell', picture: 'tud_relic_bell', asks: [
+      { id: 'dig.tudors.bell.1', note: 'The bell from the Mary Rose has writing that says it was made in 1510.',
+        ask: 'When was the Mary Rose bell made?', answers: ['1510.', '1999.', 'Last week.'] },
+      { id: 'dig.tudors.bell.2', note: 'The ship\'s bell was rung every half hour, to help the crew know the time.',
+        ask: 'How often was the ship\'s bell rung to mark time?', answers: ['Every half hour.', 'Once a year.', 'Every second.'] },
+      { id: 'dig.tudors.bell.3', note: 'Sailors took turns on duty, called watches. A long watch lasted four hours.',
+        ask: 'What was a sailor\'s turn on duty called?', answers: ['A watch.', 'A nap.', 'A picnic.'] },
+      { id: 'dig.tudors.bell.4', note: 'The Mary Rose bell is made of bronze, a metal that is mostly copper.',
+        ask: 'What metal is the Mary Rose bell made of?', answers: ['Bronze.', 'Gold.', 'Pewter.'] },
+    ],
+  },
+  {
+    id: 'tudors.sandglass', name: 'Sand timer', picture: 'tud_relic_sandglass', asks: [
+      { id: 'dig.tudors.sandglass.1', note: 'In a sand timer, sand trickles from the top to the bottom to measure time.',
+        ask: 'What moves inside a sand timer?', answers: ['Sand.', 'Clockwork mice.', 'Orange juice.'] },
+      { id: 'dig.tudors.sandglass.2', note: 'On the Mary Rose, a sandglass measured half an hour.',
+        ask: 'How long did the ship\'s sandglass measure?', answers: ['Half an hour.', 'A whole week.', 'One second.'] },
+      { id: 'dig.tudors.sandglass.3', note: 'When the sand ran out, the glass was turned over and the bell was rung.',
+        ask: 'What happened when the sand ran out?', answers: ['The glass was turned over.', 'The glass was thrown away.', 'Everyone went home.'] },
+      { id: 'dig.tudors.sandglass.4', note: 'Clocks then did not work well at sea, so sailors used sandglasses.',
+        ask: 'Why did sailors use sandglasses?', answers: ['Clocks did not work well at sea.', 'Sand was good to eat.', 'Watches were too noisy.'] },
+    ],
+  },
+];

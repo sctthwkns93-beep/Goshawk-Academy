@@ -12,7 +12,7 @@
 // enemy (way: true on either) until that is broken or beaten; then standing on it goes down.
 
 import { BOSSES } from './dig-bosses.js';
-import { pieceOf } from '../content/time-dig.js';
+import { pieceOf } from '../content/time-machine.js';
 
 const TILE = 16;
 const HIT_AT = 0.14; // seconds into a swing when it lands
@@ -28,6 +28,9 @@ export const BREAKABLES = {
   vic_crate: { hits: 2, broken: 'vic_crate_broken', coins: [1, 2] },
   vic_coal: { hits: 2, broken: 'vic_coal_broken', coins: [0, 1] },
   vic_desk: { hits: 3, broken: 'vic_desk_broken', coins: [1, 3] },
+  tud_sack: { hits: 1, broken: 'tud_sack_broken', coins: [0, 1] },
+  tud_stool: { hits: 2, broken: 'tud_stool_broken', coins: [1, 2] },
+  tud_barrel: { hits: 3, broken: 'tud_barrel_broken', coins: [1, 3] },
   rom_pot: { hits: 1, broken: 'rom_pot_broken', coins: [0, 1] },
   rom_crate: { hits: 2, broken: 'rom_crate_broken', coins: [1, 2] },
   rom_rubble: { hits: 3, broken: 'rom_rubble_broken', coins: [1, 3] },
@@ -40,6 +43,9 @@ export const FOES = {
   soot: { picture: 'vic_soot', hits: 2, speed: 30, sees: 105, hop: 5, coins: [2, 3] },
   ink: { picture: 'vic_ink', hits: 3, speed: 17, sees: 90, hop: 1, coins: [3, 4] },
   mouse: { picture: 'vic_mouse', hits: 2, speed: 68, sees: 120, hop: 0, coins: [2, 4], dashes: true, turns: true },
+  goose: { picture: 'tud_goose', hits: 2, speed: 69, sees: 122, hop: 3, coins: [2, 4], dashes: true },
+  cabbage: { picture: 'tud_cabbage', hits: 3, speed: 27, sees: 105, hop: 11, coins: [3, 4], stomps: true },
+  gauntlet: { picture: 'tud_gauntlet', hits: 3, speed: 24, sees: 100, hop: 2, coins: [3, 5] },
   shield: { picture: 'rom_shield', hits: 2, speed: 70, sees: 125, hop: 2, coins: [2, 4], dashes: true },
   sandal: { picture: 'rom_sandal', hits: 3, speed: 34, sees: 110, hop: 9, coins: [3, 4], turns: true, stomps: true },
   statue: { picture: 'rom_statue', hits: 4, speed: 18, sees: 95, hop: 1, coins: [3, 5] },

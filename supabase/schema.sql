@@ -82,7 +82,7 @@ create table public.child_profiles (
   plaza_games_on       boolean not null default true,        -- plaza mini games switched on (patch 003)
   cave_on              boolean not null default true,        -- the cave's own switch: off shows the closed portal (patch 010)
   dorm                 jsonb not null default '{}'::jsonb,   -- dorm decorations and pets (patch 007)
-  dig                  jsonb not null default '{}'::jsonb,   -- Time Dig coins and relics (patch 013)
+  dig                  jsonb not null default '{}'::jsonb,   -- Time Machine coins and relics (patch 013)
   sort_order           smallint not null default 0,
   created_at           timestamptz not null default now(),
   updated_at           timestamptz not null default now()
