@@ -1552,12 +1552,29 @@ button.star-chip { cursor: pointer; }
 .trip-supplies i.on { filter: none; opacity: 1; }
 .trip-map svg { display: block; width: min(168px, 34vw); height: auto; border-radius: 8px; }
 .dig-map.is-trip svg { max-width: none; max-height: none; }
-/* On a phone the coins and stars sit on a second line, so the map goes below them. */
-@media (max-width: 520px) { .dig-side.is-trip { top: calc(env(safe-area-inset-top) + 122px); } }
+.trip-map-icon { display: none; }
 .dig-floor small { display: block; font-size: 0.8rem; font-weight: 600; opacity: 0.9; }
 /* The explorer's notes: the button under the corner map, and the bar on the question page. */
 .trip-notes-btn { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px 4px 10px; border: 3px solid #1d1b2a; border-radius: 999px; background: #fffaf0; color: #2b2230; font: inherit; font-weight: 800; font-size: 1rem; white-space: nowrap; box-shadow: 0 3px 0 #1d1b2a; cursor: pointer; }
 .trip-notes-btn svg, .trip-look svg { display: block; width: 24px; height: 24px; }
+/* On a phone the small map gives way to a Map button beside the Notes, and a tap still opens the big map
+   (Scott, 29 Dec 2026). The supplies are small enough to share the top line with the coins. */
+@media (max-width: 520px), (max-height: 480px) {
+  .dig-side.is-trip { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  .dig-map.is-trip { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px 4px 10px; border-radius: 999px; background: #fffaf0; box-shadow: 0 3px 0 #1d1b2a; }
+  .dig-map.is-trip .trip-map { display: none; }
+  .dig-map.is-trip .dig-floor { padding: 0; color: #2b2230; font-weight: 800; }
+  .trip-map-icon { display: block; }
+  .dig-map.is-trip .trip-map-icon svg { display: block; width: 26px; height: 26px; }
+}
+@media (max-width: 520px) {
+  .trip-supplies { gap: 2px; }
+  .trip-supplies i { width: 6.4vw; }
+  .dig-side.is-trip { left: max(10px, env(safe-area-inset-left)); }
+  .dig-side.is-trip ~ .dorm-toast { top: calc(env(safe-area-inset-top) + 122px); }
+  .world .trip-photo-new { top: calc(env(safe-area-inset-top) + 128px); }
+}
+@media (max-width: 380px) { .dig-map.is-trip, .trip-notes-btn { gap: 5px; padding: 4px 8px 4px 6px; font-size: 0.92rem; } .dig-map.is-trip .dig-floor { font-size: 0.92rem; } }
 .trip-look { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin: 6px 0; padding: 6px 14px; border: 3px solid #b98d4f; border-radius: 14px; background: #f8e9c3; color: #3a2a16; font: inherit; font-weight: 800; cursor: pointer; }
 .trip-look:disabled { opacity: 0.45; cursor: default; }
 .trip-notes .dig-note-paper { margin: 8px 0; padding: 8px 12px; font-size: 1rem; line-height: 1.35; }
@@ -1582,6 +1599,7 @@ button.star-chip { cursor: pointer; }
 @media (max-height: 480px) { .pack-items { grid-template-columns: repeat(6, 1fr); } .pack-item img { width: 52px; height: 52px; } .trip-choices.dig-answers { grid-template-columns: repeat(4, 1fr); } }
 .trip-creep { position: absolute; right: max(126px, calc(env(safe-area-inset-right) + 114px)); bottom: calc(env(safe-area-inset-bottom) + 24px); width: 76px; height: 76px; padding: 6px; display: grid; place-items: center; align-content: center; gap: 0; border-radius: 50%; border: 4px solid #1d1b2a; background: #fffaf0; color: #2b2230; font-family: inherit; font-weight: 800; font-size: 0.88rem; line-height: 1.1; box-shadow: 0 5px 0 #1d1b2a; cursor: pointer; }
 .trip-creep[hidden] { display: none; }
+@media (max-width: 350px) { .trip-creep { right: 112px; width: 60px; height: 60px; font-size: 0.75rem; } .trip-creep svg { width: 24px; height: 24px; } }
 .trip-creep svg { display: block; width: 32px; height: 32px; }
 .trip-creep.is-on { background: #1f7a4d; color: #fff; transform: translateY(4px); box-shadow: 0 1px 0 #1d1b2a, 0 0 0 4px #ffc94d; }
 @media (max-height: 480px) { .trip-creep { width: 66px; height: 66px; right: max(108px, calc(env(safe-area-inset-right) + 96px)); bottom: calc(env(safe-area-inset-bottom) + 14px); } }

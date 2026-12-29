@@ -583,7 +583,7 @@ export async function showWorld(child, opts = {}) {
     swingBtn.setAttribute('aria-label', 'Take a photo');
     tripDot = tripMap(trip, trip.at || { x: room.start.x + 0.5, y: room.start.y + 0.5 });
     digMap.setAttribute('aria-label', 'Map of the jungle. Tap to make it bigger.');
-    digMap.replaceChildren(tripLabel, tripDot.box);
+    digMap.replaceChildren(el('span', { class: 'trip-map-icon', 'aria-hidden': 'true', html: MAP_ICON }), tripLabel, tripDot.box); // the icon is for phones, in place of the small map
     showAim();
     if (trip.told) return;
     trip.told = true;
