@@ -5,7 +5,8 @@ import { makeJungle, marksRound, SQUARE, trailFrom } from '../world/maps/amazon.
 import { mendBridge, paintJungle } from '../world/amazon.js';
 import { PACK, trailClue, trailLegs, trailPoints } from '../content/trip-puzzles.js';
 import { QUIZ_PASS, quizTopics } from '../content/trip-quiz.js';
-import { changeDig, digOf } from './dig-save.js';
+import { MIX_SUPPLIES, tripGear } from '../content/trip-gear.js';
+import { changeDig, digOf, sendDig } from './dig-save.js';
 import { CLUE_PHOTOS, MISSIONS, squareName, usesLetters } from '../content/amazon.js';
 
 export const SUPPLIES = 5;
@@ -33,10 +34,14 @@ export function startTrip(child, packed = [], roll = Math.random) {
   // Four figure references start somewhere different each time, as on a real map.
   const grid = { letters: usesLetters(child.year_group), across: land.W / SQUARE, up: land.H / SQUARE, east: 11 + Math.floor(roll() * 78), north: 11 + Math.floor(roll() * 78) };
   const has = (item) => packed.includes(item) && PACK.some((p) => p.id === item && p.good);
-  const supplies = SUPPLIES + Number(has('bottle')) + Number(has('hat'));
+  // From the explorer's shop. Trail mix is eaten on this trip.
+  const gear = tripGear(digOf(child));
+  if (gear.mix) { changeDig(child, { mix: false }); sendDig(child); }
+  const supplies = SUPPLIES + Number(has('bottle')) + Number(has('hat')) + (gear.mix ? MIX_SUPPLIES : 0);
   const square = squareName(grid, ...land.goal.square);
   trip = { childId: child.id, place: 'amazon', mission, land, grid, square, supplies, most: supplies, done: false, told: false,
     jacket: has('jacket'), boots: has('boots'), year: child.year_group,
+    gear, kit: gear.kit, // kit: the first aid kit has not been used yet on this trip
     // The clue is the grid square, given once enough photos have been taken. Every photo counts, however many stars.
     clue: false, shots: 0, puzzle,
     // The compass puzzle, while its rope is still buried (on), and the rope once it has been dug up.
@@ -102,6 +107,13 @@ export function takeNote(n) {
   return note.topic;
 }
 export function passQuiz() { trip.quiz.stage = 'passed'; }
+
+// A supply is about to be lost. The first aid kit takes the first of each trip. Returns whether it did.
+export function loseSupply(t = trip) {
+  if (t.kit) { t.kit = false; return true; }
+  t.supplies = Math.max(0, t.supplies - 1);
+  return false;
+}
 
 export function mend(n) {
   const b = trip.land.bridges[n];

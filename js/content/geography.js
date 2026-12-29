@@ -24,7 +24,6 @@ export const GEO_WORDS = {
   hatch: ['The hatch swings open!', 'The golden compass fits the keyhole perfectly. The hatch will seal itself again at midnight.'],
   globe: ['The globe', 'Where in the world would you like to explore? Every trip is different.'],
   journal: ['The journal', 'Your best photo of every animal is kept here. Tap one to read about it.'],
-  shop: ['The explorer\'s shop', 'The shelves are still being stocked. Come back soon!'],
 };
 
 // The golden compass's question: one about directions, made up here, so there are no facts to look up.

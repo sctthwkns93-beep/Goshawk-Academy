@@ -20,7 +20,7 @@ import { QUIZ_LENGTH, quizQuestions, BONUS_COINS, BOSS_EVERY, CHECKPOINT, WRONG_
 import { GEO_WORDS, PLACES } from '../content/geography.js';
 import { ANIMAL_FACTS, ANIMALS, SCENERY_FACTS, MISSIONS, TRIP_WORDS } from '../content/amazon.js';
 import { loadAmazonImages } from '../world/amazon.js';
-import { TRIP_COINS, digMark, earn, endTrip, keepPhoto, markQuiz, mend, nextMarks, passQuiz, plantFlag, startQuiz, startTrip, takeNote, tripOf, tripRoom } from '../data/trip.js';
+import { TRIP_COINS, digMark, earn, endTrip, keepPhoto, loseSupply, markQuiz, mend, nextMarks, passQuiz, plantFlag, startQuiz, startTrip, takeNote, tripOf, tripRoom } from '../data/trip.js';
 import { tripMap } from './trip-map.js';
 import { NOTE_ICON, askMission, askRope, packBag, showExplorerNote, showNotes, showTrailClue, showWhy } from './trip-puzzles.js';
 import { POINTS, ropeQuestion } from '../content/trip-puzzles.js';
@@ -501,11 +501,11 @@ export async function showWorld(child, opts = {}) {
     if (current) current.burst({ x: 30, y: 21, w: 3 });
     popup(...GEO_WORDS.hatch);
   }
-  // The Old Geography Room's globe, journal and shop. The shop is still to be stocked.
+  // The Old Geography Room's globe, journal and shop.
   function useGeography(what) {
     if (what === 'globe') { openGlobe(); return; }
     playPop();
-    if (what === 'journal') openJournal(); else popup(...GEO_WORDS[what]);
+    if (what === 'journal') openJournal(); else showDigShop(child, { which: 'trip', onChange: showPurse });
   }
   // The journal: the best photo of every animal, place by place.
   function openJournal() {
@@ -629,9 +629,10 @@ export async function showWorld(child, opts = {}) {
   const paidCoins = (coins) => { earn(child, coins); showPurse(); };
   const earnedLine = (trip) => el('p', {}, el('b', {}, TRIP_WORDS.earned(trip.earned)));
   // A wrong answer costs a supply (Scott). Returns false if that was the last one.
+  let lost; // what to say instead of losing a supply, when the first aid kit has saved it
   function wrongAnswer() {
     const { trip } = room;
-    trip.supplies = Math.max(0, trip.supplies - 1);
+    lost = loseSupply() ? TRIP_WORDS.kitSaved : undefined;
     playClack();
     showSupplies();
     digChip.classList.remove('is-hurt'); void digChip.offsetWidth; digChip.classList.add('is-hurt');
@@ -670,7 +671,7 @@ export async function showWorld(child, opts = {}) {
           return;
         }
         const left = wrongAnswer();
-        await showWhy({ title: 'That rope will not fit', why: q.why, next: left ? 'Try a new one' : 'OK' });
+        await showWhy({ title: 'That rope will not fit', why: q.why, lost, next: left ? 'Try a new one' : 'OK' });
         if (!left) { outOfSupplies(); return; }
       }
     } finally { puzzling = false; }
@@ -700,7 +701,7 @@ export async function showWorld(child, opts = {}) {
       playShuffle();
       if (found === 'wrong') {
         const left = wrongAnswer();
-        await showWhy({ title: 'Nothing here!', why: `You went ${went}. ${why}`, next: left ? 'Get a new clue' : 'OK' });
+        await showWhy({ title: 'Nothing here!', why: `You went ${went}. ${why}`, lost, next: left ? 'Get a new clue' : 'OK' });
         if (!left) { outOfSupplies(); return; }
         if (!stillOn(trip)) return;
         nextMarks(true);
@@ -767,8 +768,8 @@ export async function showWorld(child, opts = {}) {
   }
   const lastDialog = () => [...document.querySelectorAll('.overlay .dialog')].pop();
   function showSupplies() {
-    const { supplies, most } = room.trip;
-    digChip.innerHTML = `<span class="trip-supplies" role="img" aria-label="${supplies} of ${most} supplies">${Array.from({ length: most }, (_, i) => `<i class="${i < supplies ? 'on' : ''}"></i>`).join('')}</span>`;
+    const { supplies, most, kit } = room.trip;
+    digChip.innerHTML = `<span class="trip-supplies${most + Number(kit) > 7 ? ' is-many' : ''}" role="img" aria-label="${supplies} of ${most} supplies">${Array.from({ length: most }, (_, i) => `<i class="${i < supplies ? 'on' : ''}"></i>`).join('')}</span>${kit ? '<i class="trip-kit" role="img" aria-label="First aid kit ready"></i>' : ''}`;
   }
   function showTripMap() {
     const { trip } = room;
@@ -776,7 +777,7 @@ export async function showWorld(child, opts = {}) {
     playPage();
     const at = current.position();
     const map = tripMap(trip, { x: at.px / 16, y: at.py / 16 }, true);
-    popup(MISSIONS[trip.mission].name, trip.done ? TRIP_WORDS.done[0] : null, map.box, ...clueLines(trip), earnedLine(trip), photoShelf(trip));
+    popup(MISSIONS[trip.mission].name, trip.done ? TRIP_WORDS.done[0] : null, map.box, trip.gear.binoculars ? el('p', { class: 'dig-small' }, TRIP_WORDS.paws) : null, ...clueLines(trip), earnedLine(trip), photoShelf(trip));
     withHome('Close');
   }
   // Adds a Go home button to the pop-up just opened. stay: the words on the button that closes it.
@@ -916,10 +917,10 @@ export async function showWorld(child, opts = {}) {
       if (what === 'out') { setTimeout(outOfSupplies, 1200); return; }
       if (what === 'wait') { playBlips(2); trekToast('ants-wait', 'Marching ants! Wait for a gap, then tap again.'); return; }
       if (what === 'rainStarts') { playSplash(); return; }
-      const sound = { mud: playGloop, ants: playClack, rain: playSplash, supply: playTwinkle, full: playPop, mudHelped: playGloop, rainHelped: playSplash }[what];
+      const sound = { mud: playGloop, ants: playClack, antsSaved: playTwinkle, rain: playSplash, supply: playTwinkle, full: playPop, mudHelped: playGloop, rainHelped: playSplash }[what];
       if (sound) sound();
       trekToast(what, TRIP_WORDS[what]);
-      if (['ants', 'supply'].includes(what)) showSupplies();
+      if (['ants', 'antsSaved', 'supply'].includes(what)) showSupplies();
       if (what === 'ants') { digChip.classList.remove('is-hurt'); void digChip.offsetWidth; digChip.classList.add('is-hurt'); }
     },
   });

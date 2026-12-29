@@ -1,6 +1,7 @@
 // Walking through the Amazon (js/world/maps/amazon.js): marching ants, which cost a supply, spare supplies, and
 // mud and rain, which only slow a child down (Scott, 28 Dec 2026: keep it simple). The engine runs it in place of dig-play.js, and it answers to the same names.
 // play: { trip, paused(), on(what, data) }. Project doc: app/geography-trips.md.
+import { loseSupply } from '../data/trip.js';
 import { createAnimals } from './trek-animals.js';
 
 const TILE = 16;
@@ -9,6 +10,7 @@ const SAFE = 2.5; // seconds after losing a supply
 const MUD_SPEED = 0.45;
 const RAIN_SPEED = 0.7;
 const CREEP_SPEED = 0.45;
+const SOFT_CREEP = 0.75; // in soft shoes, from the shop
 // The ants march in a column: this fast, this long, with this much of a gap before the next one (pixels).
 const ANT_SPEED = 26;
 const ANT_LINE = 84;
@@ -36,7 +38,7 @@ export function createTrekPlay({ ctx, W, H, walker, calm, play, picture, view, h
   let splashes = [];
   let ripple = 0;
   let flashing = 0; // the camera's flash
-  const animals = createAnimals({ ctx, walker, calm, play, picture, view, land, flash() { flashing = 1; } });
+  const animals = createAnimals({ ctx, walker, calm, play, picture, view, land, golden: trip.gear.golden, flash() { flashing = 1; } });
 
   // Said once a trip: what the mud or rain does, or how the right thing in the bag helps.
   const said = trip.said || (trip.said = {});
@@ -46,10 +48,10 @@ export function createTrekPlay({ ctx, W, H, walker, calm, play, picture, view, h
   let wasInMud = inMud();
   function lose(why) {
     if (safe > 0 || trip.supplies <= 0) return;
-    trip.supplies -= 1;
+    const saved = loseSupply(trip);
     safe = SAFE;
     hurt = true;
-    play.on(why);
+    play.on(saved ? `${why}Saved` : why);
     if (trip.supplies <= 0) { halt(); play.on('out'); }
   }
 
@@ -250,7 +252,7 @@ export function createTrekPlay({ ctx, W, H, walker, calm, play, picture, view, h
   return {
     update, items, drawUnder, drawOver,
     // The slowest of them counts, never all of them together.
-    speed: () => Math.min(inMud() && !trip.boots ? MUD_SPEED : 1, rain.state === 'rain' && !trip.jacket ? RAIN_SPEED : 1, trip.creep ? CREEP_SPEED : 1),
+    speed: () => Math.min(inMud() && !trip.boots ? MUD_SPEED : 1, rain.state === 'rain' && !trip.jacket ? RAIN_SPEED : 1, trip.creep ? (trip.gear.shoes ? SOFT_CREEP : CREEP_SPEED) : 1),
     swing() { if (!play.paused()) animals.press(); }, // the camera button
     leave() {},
     hidden: () => !calm && hurt && Math.floor(safe * 12) % 2 === 0,

@@ -1,6 +1,6 @@
 // The map of a trip, with its grid: small in the corner of the screen, and big when it is tapped. The
 // river, the stream, the bridges and the trails are on it, but never where the mission is
-// hidden. Once Years 2 and 3 have their clue, its square is gold.
+// hidden. Once Years 2 and 3 have their clue, its square is gold. With binoculars from the shop, the animals are too.
 import { el } from '../ui.js';
 import { notesOnMap } from '../data/trip.js';
 import { SQUARE } from '../world/maps/amazon.js';
@@ -41,10 +41,18 @@ export function tripMap(trip, at, big = false) {
   const todo = gold + (!trip.trail.on ? '' : `<circle cx="${left + stone.x + 0.5}" cy="${top + stone.y + 0.5}" r="2.200" fill="#ffc94d" stroke="#1d1b2a" stroke-width="0.7"/><path d="M${left + stone.x + 0.5} ${top + stone.y - 1}l0.900 2.100h-1.800z" fill="#d8412f"/>`)
     + notesOnMap(trip).map(({ x, y }) => `<rect x="${left + x - 1.300}" y="${top + y - 1.600}" width="3.600" height="4.200" rx="0.500" fill="#fffaf0" stroke="#1d1b2a" stroke-width="0.800"/><path d="M${left + x - 0.400} ${top + y - 0.300}h1.800m-1.800 1.400h1.800" stroke="#1d1b2a" stroke-width="0.600"/>`).join('')
     + bridges.filter((b) => !b.mended).map((b) => `<path d="M${left + b.x - 0.6} ${top + b.y - 0.6}l3.200 3.200m0-3.200l-3.200 3.200" stroke="#1d1b2a" stroke-width="1.800"/><path d="M${left + b.x - 0.6} ${top + b.y - 0.6}l3.200 3.200m0-3.200l-3.200 3.200" stroke="#ff7a59" stroke-width="0.900"/>`).join('');
+  // A paw print for each animal about just now, for a child with binoculars. They move, so this is drawn again.
+  const paws = () => (!trip.gear.binoculars ? '' : trip.land.animals.filter((a) => !a.shot && (a.state || 'here') === 'here').map((a) => {
+    const p = a.places[a.at];
+    const [x, y] = p.tree || [p.x, p.y];
+    return `<g transform="translate(${left + x + 0.5} ${top + y + 0.5})${big ? '' : ' scale(1.3)'}"><circle r="2" fill="#5a2d12" stroke="#fffaf0" stroke-width="0.4"/><g fill="#fffaf0"><ellipse cy="0.6" rx="0.8" ry="0.65"/><circle cx="-0.95" cy="-0.25" r="0.36"/><circle cx="-0.35" cy="-0.85" r="0.36"/><circle cx="0.35" cy="-0.85" r="0.36"/><circle cx="0.95" cy="-0.25" r="0.36"/></g></g>`;
+  }).join(''));
   const box = el('div', { class: big ? 'trip-map-big' : 'trip-map', html: `<svg viewBox="0 0 ${left + W + (big ? 12 : 0)} ${top + H + foot}" role="img" aria-label="Map of the jungle">
     <image href="${landPicture(trip)}" x="${left}" y="${top}" width="${W}" height="${H}" preserveAspectRatio="none" style="image-rendering: pixelated"/>
-    <g stroke="rgba(29, 27, 42, ${big ? 0.7 : 0.35})" stroke-width="${big ? 0.35 : 0.5}">${lines}</g>${names}${todo}${marks}
+    <g stroke="rgba(29, 27, 42, ${big ? 0.7 : 0.35})" stroke-width="${big ? 0.35 : 0.5}">${lines}</g>${names}${todo}${marks}<g class="trip-paws">${paws()}</g>
     <circle class="trip-here" cx="${left + at.x}" cy="${top + at.y}" r="${big ? 1.8 : 2.6}" fill="#e0523f" stroke="#fff" stroke-width="${big ? 0.7 : 1}"/></svg>` });
   const here = box.querySelector('.trip-here');
-  return { box, move({ x, y }) { here.setAttribute('cx', left + x); here.setAttribute('cy', top + y); } };
+  const prints = box.querySelector('.trip-paws');
+  let drawn = paws();
+  return { box, move({ x, y }) { const now = paws(); if (now !== drawn) { drawn = now; prints.innerHTML = now; } here.setAttribute('cx', left + x); here.setAttribute('cy', top + y); } };
 }

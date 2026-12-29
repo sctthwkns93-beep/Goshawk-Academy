@@ -6,7 +6,7 @@ import { fixedId } from './ids.js';
 import { localDay } from './progress.js';
 import { addStarsLocally, isTester } from './rewards.js';
 import { TESTER } from '../balance.js';
-import { WEAPONS, hasBun, ownsWeapon, weaponOf } from '../content/dig-weapons.js';
+import { WEAPONS, ownsWeapon, weaponOf } from '../content/dig-weapons.js';
 
 export const DIG_STARS = { relic: 5, again: 1, againADay: 3, boss: 25, quiz: 50, photo: 5, first: 25 }; // photo, first: a new animal, and a place's first mission (Geography)
 export const QUIZ_COINS = 50; // with the quiz's stars, for full marks the first time (Scott, 28 Dec 2026)
@@ -80,14 +80,15 @@ export function sendDig(child) {
 // The Tester always has plenty, as with stars (Scott, 28 Dec 2026).
 export const coinsOf = (child) => (isTester(child.id) ? TESTER.stars : digOf(child).coins);
 
-// The shop (js/screens/dig-shop.js). Paying and getting it are one change, so neither can happen alone.
+// Both shops (js/screens/dig-shop.js). Something used up (the bun, the trail mix) is kept under its own name until then. Paying and getting it are one change, so neither can happen alone.
 // Returns false if there are not enough coins or the child already has it. A stronger weapon goes straight into the hand.
+export const hasGear = (dig, item) => Boolean(item.usedUp ? dig[item.id] : (dig.owned || {})[item.id]);
 export function buyGear(child, item) {
   const dig = digOf(child);
   const coins = coinsOf(child);
-  if (coins < item.price || (item.usedUp ? hasBun(dig) : (dig.owned || {})[item.id])) return false;
+  if (coins < item.price || hasGear(dig, item)) return false;
   const changes = { coins: coins - item.price };
-  if (item.usedUp) changes.bun = true;
+  if (item.usedUp) changes[item.id] = true;
   else changes.owned = { ...dig.owned, [item.id]: localDay() };
   if (item.power > weaponOf(dig).power) changes.weapon = item.id;
   changeDig(child, changes);

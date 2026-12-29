@@ -13,12 +13,13 @@ const CLOSE = 3.3 * TILE; // near enough for the star for being close
 const CLOSE_WATER = 4.6 * TILE; // the dolphin cannot be walked up to
 const FEEL = 6.5; // tiles: how near a child must be for an animal to notice them walking
 const TELL = 0.45; // seconds of fidgeting just before its big moment
-const MOMENT = 1.6; // how long the big moment lasts
+const MOMENT = 1.6; // how long the big moment lasts, or twice this with the golden camera (golden)
 const GRACE = 0.25; // still counts just after it
 const AWAY = [14, 22]; // seconds before one that ran off is back
 const between = ([a, b]) => a + Math.random() * (b - a);
 
-export function createAnimals({ ctx, walker, calm, play, picture, view, land, flash }) {
+export function createAnimals({ ctx, walker, calm, play, picture, view, land, golden, flash }) {
+  const lasts = golden ? MOMENT * 2 : MOMENT;
   const list = land.animals;
   for (const a of list) if (!a.state) Object.assign(a, { state: 'here', wary: 0, clock: between([1, 4]), moment: 0, t: 0 });
   let coolDown = 0;
@@ -34,7 +35,7 @@ export function createAnimals({ ctx, walker, calm, play, picture, view, land, fl
   }
   const far = (a) => { const w = where(a); return Math.hypot(w.gx - walker.x, w.gy - walker.y); };
   // How far it has jumped up in its big moment, and the space its picture takes up now.
-  const jump = (a) => (a.moment > 0 && info(a).hops && !calm ? Math.sin((1 - a.moment / MOMENT) * Math.PI) * info(a).hops : 0);
+  const jump = (a) => (a.moment > 0 && info(a).hops && !calm ? Math.abs(Math.sin(((lasts - a.moment) / MOMENT) * Math.PI)) * info(a).hops : 0);
   const box = (a) => { const w = where(a); const { w: wide, h } = picture(`amz_${a.kind}_${a.moment > 0 ? 'moment' : 'quiet'}`); return { x: w.x - wide / 2, y: w.y - h - jump(a), w: wide, h }; };
   function onScreen(a, edge = 0) {
     const v = view();
@@ -74,7 +75,7 @@ export function createAnimals({ ctx, walker, calm, play, picture, view, land, fl
       if (a.moment > 0) a.moment = Math.max(0, a.moment - dt);
       a.since = a.moment > 0 ? 0 : (a.since ?? 9) + dt;
       a.clock -= dt;
-      if (a.clock <= 0) { a.moment = MOMENT; a.clock = MOMENT + between(info(a).every); }
+      if (a.clock <= 0) { a.moment = lasts; a.clock = lasts + between(info(a).every); }
       const d = far(a);
       // Wary: quickly when a child walks near, hardly at all when they creep.
       const near = 1 - d / TILE / FEEL;

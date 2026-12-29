@@ -1550,6 +1550,8 @@ button.star-chip { cursor: pointer; }
 .trip-supplies { display: flex; gap: 4px; }
 .trip-supplies i { width: min(33px, 7.4vw); aspect-ratio: 20 / 14; background: url('../img/world/amazon/supply.png') center / contain no-repeat; filter: grayscale(1) brightness(0.55); opacity: 0.4; }
 .trip-supplies i.on { filter: none; opacity: 1; }
+/* The first aid kit from the shop, beside the supplies until it is used. */
+.trip-kit { flex: none; width: 22px; height: 17px; margin-left: 4px; border: 2px solid #1d1b2a; border-radius: 4px; background: linear-gradient(#fff, #fff) center / 4px 11px no-repeat, linear-gradient(#fff, #fff) center / 11px 4px no-repeat, #2f9e6e; }
 .trip-map svg { display: block; width: min(168px, 34vw); height: auto; border-radius: 8px; }
 .dig-map.is-trip svg { max-width: none; max-height: none; }
 .trip-map-icon { display: none; }
@@ -1570,6 +1572,9 @@ button.star-chip { cursor: pointer; }
 @media (max-width: 520px) {
   .trip-supplies { gap: 2px; }
   .trip-supplies i { width: 6.4vw; }
+  .trip-supplies.is-many { gap: 1px; }
+  .trip-supplies.is-many i { width: 4.7vw; }
+  .trip-kit { margin-left: -10px; }
   .dig-side.is-trip { left: max(10px, env(safe-area-inset-left)); }
   .dig-side.is-trip ~ .dorm-toast { top: calc(env(safe-area-inset-top) + 122px); }
   .world .trip-photo-new { top: calc(env(safe-area-inset-top) + 128px); }

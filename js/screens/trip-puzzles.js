@@ -150,11 +150,11 @@ export function showNotes({ topics, title, none, back }) {
 export const NOTE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2" fill="#fff1cf" stroke="#1d1b2a" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#7d5b3c" stroke-width="2"/></svg>';
 
 // A wrong answer: what the right one was, and why.
-export function showWhy({ title, why, next }) {
+export function showWhy({ title, why, next, lost = 'You lost a supply.' }) {
   return box('', (done) => [
     el('h2', {}, title),
     el('p', { class: 'dig-right-answer' }, why),
-    el('p', {}, 'You lost a supply.'),
+    el('p', {}, lost),
     el('div', { class: 'row' }, readAloud('trip.why', why), button(next, () => done(true))),
   ], true);
 }
