@@ -4,7 +4,7 @@
 // somewhere else. Each poses for ONE photo, then leaves for good (Scott, 28 Dec 2026), so it pays to wait.
 // A photo is worth 1 to 3 stars: one for the animal, one for being close, one for catching its big moment.
 // land.animals: [{ kind, places: [{ x, y, tree?: [x, y] }], at }] in tiles, from the map maker.
-import { ANIMALS } from '../content/amazon.js';
+import { ALL_ANIMALS as ANIMALS } from '../content/trip-places.js';
 
 const TILE = 16;
 const middle = (t) => t * TILE + TILE / 2;
@@ -18,7 +18,7 @@ const GRACE = 0.25; // still counts just after it
 const AWAY = [14, 22]; // seconds before one that ran off is back
 const between = ([a, b]) => a + Math.random() * (b - a);
 
-export function createAnimals({ ctx, walker, calm, play, picture, view, land, golden, flash }) {
+export function createAnimals({ ctx, walker, calm, play, picture, view, land, pre, golden, flash }) {
   const lasts = golden ? MOMENT * 2 : MOMENT;
   const list = land.animals;
   for (const a of list) if (!a.state) Object.assign(a, { state: 'here', wary: 0, clock: between([1, 4]), moment: 0, t: 0 });
@@ -36,7 +36,7 @@ export function createAnimals({ ctx, walker, calm, play, picture, view, land, go
   const far = (a) => { const w = where(a); return Math.hypot(w.gx - walker.x, w.gy - walker.y); };
   // How far it has jumped up in its big moment, and the space its picture takes up now.
   const jump = (a) => (a.moment > 0 && info(a).hops && !calm ? Math.abs(Math.sin(((lasts - a.moment) / MOMENT) * Math.PI)) * info(a).hops : 0);
-  const box = (a) => { const w = where(a); const { w: wide, h } = picture(`amz_${a.kind}_${a.moment > 0 ? 'moment' : 'quiet'}`); return { x: w.x - wide / 2, y: w.y - h - jump(a), w: wide, h }; };
+  const box = (a) => { const w = where(a); const { w: wide, h } = picture(`${pre}_${a.kind}_${a.moment > 0 ? 'moment' : 'quiet'}`); return { x: w.x - wide / 2, y: w.y - h - jump(a), w: wide, h }; };
   function onScreen(a, edge = 0) {
     const v = view();
     const b = box(a);
@@ -133,7 +133,7 @@ export function createAnimals({ ctx, walker, calm, play, picture, view, land, go
     const w = where(a);
     const going = a.state === 'going';
     const big = a.moment > 0 || going;
-    const { image, w: wide, h } = picture(`amz_${a.kind}_${big ? 'moment' : 'quiet'}`);
+    const { image, w: wide, h } = picture(`${pre}_${a.kind}_${big ? 'moment' : 'quiet'}`);
     let x = w.x;
     let y = w.y;
     let alpha = 1;

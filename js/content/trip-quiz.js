@@ -1,6 +1,8 @@
 // The three questions at the end of a trip (approved by Scott, 29 Dec 2026; project doc
 // app/geography-amazon-questions.md). Each topic has an explorer's note, a first question, and a fresh one
 // for after the note. The first answer is the right one: the screen shuffles them.
+import { SAHARA } from './trip-quiz-sahara.js';
+
 const topic = (id, note, first, second) => ({ id, note, asks: [first, second].map(([ask, ...answers]) => ({ ask, answers })) });
 
 const AMAZON = {
@@ -65,7 +67,7 @@ const AMAZON = {
       ['What splits the Northern and Southern Hemispheres?', 'The equator', 'The Prime Meridian', 'The Andes']),
   ],
 };
-export const TRIP_QUIZ = { amazon: AMAZON };
+export const TRIP_QUIZ = { amazon: AMAZON, sahara: SAHARA };
 export const QUIZ_ASKS = 3; // questions at the mission, each on a different topic
 export const QUIZ_PASS = 2; // right answers needed to plant the flag (Scott)
 

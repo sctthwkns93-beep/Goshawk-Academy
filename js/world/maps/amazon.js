@@ -1,9 +1,37 @@
-// Makes the Amazon's jungle: a new one on every visit (Scott), as the floors of the Time Machine are.
+// Makes the land for a trip: a new one on every visit (Scott), as the floors of the Time Machine are.
+// Written for the Amazon and shared with the Sahara, so the notes speak of the jungle. In the desert the river is a
+// sea of dunes, the stream a rocky ridge, the bridges places to climb it, the mud soft sand and the ants scorpions.
 // Each has the big river along one side, a stream to cross by one of two rope bridges, clearings joined by
 // winding trails, a mission hidden on the far side, and mud, marching ants and spare supplies.
 // Nothing here draws, so it can be tested on its own. Project doc: app/geography-trips.md.
 import { AMAZON_PROPS } from '../amazon.js';
+import { SAHARA_PROPS } from '../sahara.js';
 import { ANIMALS } from '../../content/amazon.js';
+import { ANIMALS as DESERT_ANIMALS } from '../../content/sahara.js';
+
+// What is different about each place.
+// missions: [picture, rows it needs behind it, tiles to each side]. big: tall things on the thick ground, [chance
+// up to, pictures, half its width, rows tall, room round it, shelter under it]. low: what fills the gaps, [chance up
+// to, picture], and lowKeep: how many of the gaps. den: where the marching ants (or scorpions) come from.
+// glades: how open the land is. places, apart: how many places each animal has, and the tiles between any two.
+const LOOKS = {
+  amazon: {
+    props: AMAZON_PROPS, animals: ANIMALS, water: true,
+    missions: { camera: ['amz_lost_camera', 1, 1], waterfall: ['amz_waterfall', 7, 4], kapok: ['amz_kapok', 8, 4] },
+    big: [[0.72, ['amz_tree_a', 'amz_tree_b'], 2, 6, 3.3, true], [1, ['amz_palm'], 1, 5, 2.6, false]],
+    low: [[0.44, 'amz_bush'], [0.88, 'amz_fern'], [0.95, 'amz_flowers'], [1, 'amz_boulder']],
+    loose: ['amz_boulder', 'amz_stump', 'amz_flowers', 'amz_log', 'amz_fern'], den: 'amz_ant_mound', plants: /bush|fern|flowers|boulder/,
+    ride: 'amz_canoe', rideTall: 2, glades: 13, places: 3, apart: 5,
+  },
+  sahara: {
+    props: SAHARA_PROPS, animals: DESERT_ANIMALS, water: false,
+    missions: { oasis: ['sah_oasis', 6, 4], paintings: ['sah_paintings', 5, 4], whale: ['sah_whale', 3, 4] },
+    big: [[0.45, ['sah_acacia'], 2, 4, 5.5, true], [0.6, ['sah_palm', 'sah_palms'], 2, 5, 5.5, false], [1, ['sah_cliff_a', 'sah_cliff_b'], 1, 3, 4, false]],
+    low: [[0.35, 'sah_shrub'], [0.7, 'sah_grass'], [1, 'sah_boulders']], lowKeep: 0.4,
+    loose: ['sah_boulders', 'sah_shrub', 'sah_grass'], den: 'sah_skull', plants: /shrub|grass|boulders/,
+    ride: 'sah_truck', rideTall: 3, glades: 34, places: 2, apart: 4,
+  },
+};
 
 export const W = 48; // about two screens each way
 export const H = 32;
@@ -45,15 +73,16 @@ export function trailFrom(clear, x, y, points, legs, known = new Map()) {
   return known.get(k);
 }
 
-export function makeJungle({ mission, points = 8, legs = 1, roll = Math.random }) {
+export function makeLand({ place = 'amazon', mission, points = 8, legs = 1, roll = Math.random }) {
   for (let go = 0; go < 400; go++) {
-    const made = attempt(mission, points, legs, roll);
+    const made = attempt(LOOKS[place], mission, points, legs, roll);
     if (made) return { ...made, tries: go + 1 };
   }
-  throw new Error('No jungle could be made');
+  throw new Error('No land could be made');
 }
 
-function attempt(mission, points, legs, roll) {
+function attempt(look, mission, points, legs, roll) {
+  const { props: PROPS, animals: CREATURES } = look;
   const int = (a, b) => a + Math.floor(roll() * (b - a + 1));
   const between = (a, b) => a + roll() * (b - a);
   const pick = (list) => list[Math.floor(roll() * list.length)];
@@ -105,8 +134,7 @@ function attempt(mission, points, legs, roll) {
   if (hi < lo) return null;
   const landing = int(lo, hi);
   const [sx, sy] = place(bank(landing) + 2, landing);
-  const tall = mission === 'kapok' ? 8 : mission === 'waterfall' ? 7 : 1; // how much room it needs behind it
-  const half = mission === 'camera' ? 1 : 4;
+  const [goalPicture, tall, half] = look.missions[mission]; // tall: how much room it needs behind it
   const spots = [];
   for (let y = tall + 2; y < H - 6; y++) {
     for (let x = half + 3; x < W - half - 3; x++) {
@@ -194,7 +222,7 @@ function attempt(mission, points, legs, roll) {
   }
 
   // Wide glades beside the trails.
-  for (let n = 0; n < 13; n++) {
+  for (let n = 0; n < look.glades; n++) {
     const c = { x: int(3, W - 4), y: int(3, H - 4), r: between(1.4, 2.8) };
     for (let y = Math.floor(c.y - c.r); y <= c.y + c.r; y++) for (let x = Math.floor(c.x - c.r); x <= c.x + c.r; x++) if (inside(x, y, 2) && kind[y][x] === 't' && !kept.has(key(x, y)) && Math.hypot(x - c.x, y - c.y) <= c.r) kind[y][x] = 'g';
   }
@@ -230,7 +258,7 @@ function attempt(mission, points, legs, roll) {
   const shelter = []; // dry places in front of and beside each big tree
   // cx: the tile its middle is over; foot: the row it stands on. half2: over the join between cx and the next tile.
   const put = (name, cx, foot, over = 0) => {
-    const { w, h } = AMAZON_PROPS[name];
+    const { w, h } = PROPS[name];
     const [tw, th] = [tiles(w), tiles(h)];
     const x = cx - Math.floor(tw / 2);
     const p = { name, x, y: foot + 1 - th, ox: cx * TILE + 8 + over - (x * TILE + (tw * TILE) / 2) };
@@ -241,7 +269,7 @@ function attempt(mission, points, legs, roll) {
   // How much open ground a tall thing would hide, from the row above its foot up. Nothing but a little is allowed.
   const hides = (x, y, r, tall2) => { const out = []; for (let dy = 2; dy < tall2; dy++) for (let dx = -r; dx <= r; dx++) if (isOpen(x + dx, y - dy)) out.push(key(x + dx, y - dy)); return out; };
 
-  const m = put(`amz_${mission === 'camera' ? 'lost_camera' : mission}`, gx, gy);
+  const m = put(goalPicture, gx, gy);
   m.goal = true;
   if (mission === 'camera') for (const dx of [-1, 0, 1]) blocked.add(key(gx + dx, gy));
   // Whatever stands on open ground must not cut anything off, and never stands near the landing, the mission or a bridge.
@@ -254,18 +282,19 @@ function attempt(mission, points, legs, roll) {
   const byEdge = ([x, y]) => (isOpen(x, y + 1) || isOpen(x - 1, y) || isOpen(x + 1, y) ? 0 : 1);
   thick.sort((a, b) => byEdge(a) - byEdge(b));
   // Never in front of the mission.
+  const byClimb = (x, y) => !look.water && bridges.some((b) => Math.hypot(b.x + 0.5 - x, b.y + 0.5 - y) < 3.5); // nor, in the desert, by a place to climb
   const inFront = (x, y, r, tall2) => y > gy && y - tall2 < gy && Math.abs(x - gx) <= r + half;
   for (const [x, y] of thick) {
+    if (byClimb(x, y)) continue;
     if (feet.some(([fx, fy, d]) => Math.hypot((fx - x) * 0.85, (fy - y) * 1.25) < d)) continue;
     const r = roll();
-    const big = r < 0.72;
-    const [radius, tall2] = big ? [2, 6] : [1, 5];
+    const [, pictures, radius, tall2, room, big] = look.big.find(([upTo]) => r < upTo);
     const lost = hides(x, y, radius, tall2);
     if (lost.length > 2 || inFront(x, y, radius, tall2)) continue;
     if (water(x, Math.min(H - 1, y + 1)) && !big) continue;
     lost.forEach((k) => hidden.add(k));
-    feet.push([x, y, big ? 3.3 : 2.6]);
-    put(big ? pick(['amz_tree_a', 'amz_tree_b']) : 'amz_palm', x, y);
+    feet.push([x, y, room]);
+    put(pictures.length > 1 ? pick(pictures) : pictures[0], x, y);
     if (big) {
       for (const [dx, dy] of [[0, 1], [-1, 1], [1, 1], [-1, 0], [1, 0], [-2, 0], [2, 0]]) if (isOpen(x + dx, y + dy)) shelter.push([x + dx, y + dy, x, y]);
     }
@@ -276,10 +305,12 @@ function attempt(mission, points, legs, roll) {
   // Some close in at either side of the mission too.
   const sides = [...kept].map((k) => k.split(',').map(Number)).filter(([x, y]) => Math.abs(x - gx) >= half - (mission === 'waterfall' ? 1 : 0) && y < gy - 1);
   for (const [x, y] of [...sides, ...thick]) {
+    if (byClimb(x, y)) continue;
     if (feet.some(([fx, fy]) => Math.abs(fx - x) < 2 && Math.abs(fy - y) < 1) || low.some(([lx, ly]) => Math.abs(lx - x) < 2 && Math.abs(ly - y) < 1.2) || inFront(x, y, 1, 2)) continue;
     low.push([x, y]);
+    if (look.lowKeep && roll() > look.lowKeep) continue;
     const r = roll();
-    put(r < 0.44 ? 'amz_bush' : r < 0.88 ? 'amz_fern' : r < 0.95 ? 'amz_flowers' : 'amz_boulder', x, y);
+    put(look.low.find(([upTo]) => r < upTo)[1], x, y);
   }
 
   // Marching ants: lines from one side of a trail to the other, from their mound.
@@ -299,8 +330,8 @@ function attempt(mission, points, legs, roll) {
     if (roll() < 0.5) ends.reverse();
     ants.push({ at: [x, y], from: ends[0], to: ends[1], start: roll() * 7 });
     // The mound, in place of whatever plant was there.
-    for (let i = props.length - 1; i >= 0; i--) if (/bush|fern|flowers|boulder/.test(props[i].name)) { const p = props[i]; if (Math.abs(p.x + 1 - ends[0][0]) <= 1 && Math.abs(p.y + 1 - ends[0][1]) <= 1) props.splice(i, 1); }
-    put('amz_ant_mound', ends[0][0], ends[0][1]);
+    for (let i = props.length - 1; i >= 0; i--) if (look.plants.test(props[i].name)) { const p = props[i]; if (Math.abs(p.x + 1 - ends[0][0]) <= 1 && Math.abs(p.y + 1 - ends[0][1]) <= 1) props.splice(i, 1); }
+    put(look.den, ends[0][0], ends[0][1]);
   }
   if (!ants.length) return null;
 
@@ -319,7 +350,7 @@ function attempt(mission, points, legs, roll) {
   let loose = 0;
   for (const [x, y] of shuffled(openTiles)) {
     if (loose === 8) break;
-    const name = pick(['amz_boulder', 'amz_stump', 'amz_flowers', 'amz_log', 'amz_fern']);
+    const name = pick(look.loose);
     const r = name === 'amz_log' ? 1 : 0;
     if (kind[y][x] === 'p' || busy(x, y, 5) || taken(x, y) || !roomRound(x, y, r)) continue;
     put(name, x, y);
@@ -378,9 +409,9 @@ function attempt(mission, points, legs, roll) {
   const lairs = [];
   const settle = (name) => {
     const places = [];
-    for (const p of homes[ANIMALS[name].home]) {
-      if (places.length === 3) break;
-      if (lairs.some((l) => Math.hypot(l.x - p.x, l.y - p.y) < 5)) continue;
+    for (const p of homes[CREATURES[name].home]) {
+      if (places.length === look.places) break;
+      if (lairs.some((l) => Math.hypot(l.x - p.x, l.y - p.y) < look.apart)) continue;
       // Its other places are not far off, on the same side of the stream.
       if (places.length && (sideOf(p.x, p.y) !== sideOf(places[0].x, places[0].y) || Math.hypot(p.x - places[0].x, p.y - places[0].y) > 22)) continue;
       places.push(p);
@@ -389,25 +420,25 @@ function attempt(mission, points, legs, roll) {
     if (places.length) animals.push({ kind: name, places, at: 0 });
     return places.length > 0;
   };
-  const common = shuffled(Object.keys(ANIMALS).filter((a) => !ANIMALS[a].rare));
+  const common = shuffled(Object.keys(CREATURES).filter((a) => !CREATURES[a].rare));
   const chosen = [];
   for (const name of common) if (chosen.length < 5 && settle(name)) chosen.push(name);
-  if (roll() < 0.25) settle('jaguar');
+  if (roll() < 0.25) settle(Object.keys(CREATURES).find((a) => CREATURES[a].rare));
   for (const name of shuffled(chosen).slice(0, 2)) settle(name);
-  if (new Set(animals.filter((a) => a.places.every((p) => (ANIMALS[a.kind].water ? watched(p) : nearSide.has(key(p.x, p.y))))).map((a) => a.kind)).size < 3) return null;
+  if (new Set(animals.filter((a) => a.places.every((p) => (CREATURES[a.kind].water ? watched(p) : nearSide.has(key(p.x, p.y))))).map((a) => a.kind)).size < 3) return null;
 
   // On the water: the canoe, lilies, and reeds along the banks.
-  put('amz_canoe', cx, cy, 0);
+  put(look.ride, cx, cy, 0);
   const allWater = (x, y, w, h) => { for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) if (!inside(x + dx, y + dy) || kind[y + dy][x + dx] !== 'w') return false; return true; };
-  const floating = [[cx, cy], ...animals.filter((a) => a.kind === 'dolphin').flatMap((a) => a.places.map((p) => [p.x, p.y]))];
+  const floating = [[cx, cy], ...animals.filter((a) => CREATURES[a.kind].water).flatMap((a) => a.places.map((p) => [p.x, p.y]))];
   const river = shuffled(Array.from({ length: W * H }, (_, i) => [i % W, Math.floor(i / W)])).filter(([x, y]) => kind[y][x] === 'w');
   let giants = 0; let pads = 0;
-  for (const [x, y] of river) {
+  for (const [x, y] of look.water ? river : []) {
     if (floating.some(([fx, fy]) => Math.hypot(fx - x, fy - y) < 7)) continue;
     if (giants < 2 && allWater(x - 2, y - 3, 5, 4)) { put('amz_giant_lily', x, y); giants += 1; floating.push([x, y]); } else if (pads < 6 && allWater(x - 1, y - 1, 3, 2)) { put('amz_lilies', x, y); pads += 1; floating.push([x, y]); }
   }
   let reeds = 0;
-  for (const [x, y] of thick) {
+  for (const [x, y] of look.water ? thick : []) {
     if (reeds === 12) break;
     if (!AROUND.some(([dx, dy]) => inside(x + dx, y + dy) && kind[y + dy][x + dx] === 'w') || low.some(([lx, ly]) => Math.hypot(lx - x, ly - y) < 1.5) || isOpen(x, y - 1)) continue;
     low.push([x, y]);
@@ -415,7 +446,7 @@ function attempt(mission, points, legs, roll) {
     reeds += 1;
   }
   // A tent by the landing, if there is thick jungle behind it to stand against.
-  const canoe = { x: cx - 2, y: cy - 1, w: 4, h: 2 };
+  const canoe = { x: cx - 2, y: cy + 1 - look.rideTall, w: 4, h: look.rideTall };
   // It reaches the bank, so a child at the water's edge is beside it.
   if (side === 'left') canoe.w = bank(landing) - canoe.x;
   if (side === 'right') { const edge = W - bank(landing); canoe.w = canoe.x + canoe.w - edge; canoe.x = edge; }
@@ -451,6 +482,22 @@ function attempt(mission, points, legs, roll) {
   const last = lying.find(([x, y]) => { const d = walk.get(key(x, y)); return d >= 6 && d <= 16 && Math.hypot(x - goal[0], y - goal[1]) >= 5; });
   if (!last) return null;
   notes.push({ x: last[0], y: last[1] });
+  // The ridge: rocks all the way along it but for the places to climb. It is not water, so it is marked 'r'.
+  if (!look.water) {
+    for (let u = 0; u < U; u++) {
+      for (let v = 0; v < V; v++) { const [x, y] = place(u, v); if (kind[y][x] === 'w' && u >= bank(v)) kind[y][x] = 'r'; }
+    }
+    for (let u = 0; u < U - 1; u += 2) {
+      if (crossings.some((c) => u + 1 >= c && u <= c + 1)) { u = crossings.find((c) => u + 1 >= c && u <= c + 1); continue; } // carries on just after it
+      const cells = [[u, line[u]], [u, line[u] + 1], [u + 1, line[u + 1]], [u + 1, line[u + 1] + 1]];
+      if (u + 1 < bank(line[u])) continue;
+      const at = cells.map(([a, b]) => place(a, b));
+      const [xs, ys] = [at.map((c) => c[0]), at.map((c) => c[1])];
+      // Just below a place to climb sideways, something lower, so that the ladder can be seen.
+      const under = !upright && crossings.some((c) => (side === 'top' ? u === c + 2 : u < c && u >= c - 3));
+      put(under ? 'sah_boulders' : pick(['sah_cliff_a', 'sah_cliff_b']), Math.floor((Math.min(...xs) + Math.max(...xs)) / 2), Math.max(...ys), (Math.min(...xs) + Math.max(...xs)) % 2 ? 8 : 0);
+    }
+  }
   const dryPlaces = shelter.filter(([x, y]) => grid[y][x] === '.' && !mud.has(key(x, y)) && !byAnts(x, y));
   return {
     notes,

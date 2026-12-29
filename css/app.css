@@ -1551,6 +1551,15 @@ button.star-chip { cursor: pointer; }
 
 /* The ten places, in the globe's and the journal's pop-ups. */
 /* A trip with the globe: supplies at the top, and its map (js/screens/trip-map.js). */
+.dialog.trip-old { max-width: min(560px, 94vw); width: 100%; }
+.old-map { display: flex; gap: 12px; align-items: center; justify-content: center; margin: 8px 0; }
+.old-map-paper { flex: 0 1 min(300px, 44vh); min-width: 0; }
+.old-map-paper svg { display: block; width: 100%; }
+.old-map-key { display: grid; gap: 3px; padding: 8px 10px; border: 2px solid #b98b48; border-radius: 10px; background: #fff4d2; color: #3a2210; font-size: 14px; text-align: left; }
+.old-map-key span { display: flex; align-items: center; gap: 6px; }
+.old-map-key i { width: 24px; height: 24px; flex: none; }
+@media (max-height: 480px) { .old-map { margin: 2px 0; } .old-map-paper { flex-basis: 140px; } .old-map-key { grid-template-columns: repeat(2, 1fr); column-gap: 12px; font-size: 12px; padding: 5px 8px; } .old-map-key b { grid-column: 1 / -1; } .old-map-key i { width: 19px; height: 19px; } .trip-old .dig-question, .trip-old .dig-small { margin: 4px 0; font-size: 15px; } .trip-old .dig-small { font-size: 12px; } }
+@media (max-width: 480px) { .old-map { flex-direction: column; } .old-map-paper { flex: none; width: min(230px, 32vh); } .old-map-key { grid-template-columns: repeat(2, 1fr); column-gap: 14px; } .old-map-key b { grid-column: 1 / -1; } }
 .trip-supplies { display: flex; gap: 4px; }
 .trip-supplies i { width: min(33px, 7.4vw); aspect-ratio: 20 / 14; background: url('../img/world/amazon/supply.png') center / contain no-repeat; filter: grayscale(1) brightness(0.55); opacity: 0.4; }
 .trip-supplies i.on { filter: none; opacity: 1; }

@@ -4,7 +4,7 @@
 // used up in dig[id] until the next trip (js/data/dig-save.js).
 // file: Scott's pictures, cut out by tools/bake-trip-gear.py.
 export const TRIP_GEAR = [
-  { id: 'mix', name: 'Trail mix', price: 150, file: 'img/world/amazon/gear/mix.png', usedUp: true, ready: 'Ready for your next trip', does: 'Start with 1 extra supply.' },
+  { id: 'mix', name: 'Trail mix', price: 150, file: 'img/world/amazon/gear/mix.png', usedUp: true, ready: 'Ready for your next trip', does: 'Start with 6 supplies, not 5.' },
   { id: 'soft_shoes', name: 'Soft shoes', price: 300, file: 'img/world/amazon/gear/soft_shoes.png', plural: true, does: 'Creep faster without scaring the animals.' },
   { id: 'first_aid', name: 'First aid kit', price: 500, file: 'img/world/amazon/gear/first_aid.png', does: 'Saves the first supply you would lose on every trip.' },
   { id: 'binoculars', name: 'Binoculars', price: 500, file: 'img/world/amazon/gear/binoculars.png', plural: true, does: 'See where the animals are on your map.' },

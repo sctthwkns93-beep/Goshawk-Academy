@@ -124,11 +124,21 @@ export const SCENERY_FACTS = {
     'In the rainy season, the river floods into the forest around it.',
   ] },
 };
+// Where each of those is noticed: near a picture, near the mission, or where the trip starts. tiles: how near.
+export const SCENES = [
+  { topic: 'lily', props: ['amz_giant_lily'], tiles: 9 }, { topic: 'ants', props: ['amz_ant_mound'], tiles: 5 },
+  { topic: 'kapok', mission: true, tiles: 6 }, { topic: 'river', start: true, tiles: 5 },
+];
 export const CLUE_PHOTOS = 3; // photos to take before the clue is given: any animals, any stars (Scott)
 
 export const TRIP_WORDS = {
   // The three steps of every trip.
   steps: (mission) => [`Take ${CLUE_PHOTOS} photos of animals to get your clue.`, 'Mend a broken bridge. They are the orange crosses on your map.', `${mission}, then answer 3 questions.`],
+  // What can be tapped: the way home, and a bridge that is down.
+  spots: { ride: ['Go home in the canoe', 'Canoe'], cross: ['Mend the bridge', 'Broken bridge'], stone: ['Read the compass stone', 'Compass stone'] },
+  map: 'Map of the jungle',
+  noWay: 'Could not open the way to the jungle. Check the internet connection and try again.',
+  wait: 'Marching ants! Wait for a gap, then tap again.',
   photos: (n) => `Photos ${n} of ${CLUE_PHOTOS}`,
   look: (square) => `Look in ${square}`,
   camera: 'Creep up slowly. You get one photo of each animal, then it leaves. Wait for the right moment!',

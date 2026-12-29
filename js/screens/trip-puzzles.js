@@ -3,7 +3,7 @@
 import { el, openPopup } from '../ui.js';
 import { icon } from '../icons.js';
 import { canSpeak, speak } from '../engine/voice.js';
-import { PACK, PACK_SIZE, PACK_WORDS } from '../content/trip-puzzles.js';
+import { PACKS, PACK_SIZE, PACK_WORDS, SYMBOLS } from '../content/trip-puzzles.js';
 
 const readAloud = (id, text) => (canSpeak() ? el('button', { class: 'speak-btn', 'aria-label': 'Read aloud', 'data-audio-id': id, onclick: () => speak(text) }, icon('speaker')) : null);
 const button = (label, onclick, ghost) => el('button', { class: `btn${ghost ? ' btn-ghost' : ''}`, onclick }, label);
@@ -23,18 +23,21 @@ function box(className, build, shut) {
 }
 
 // Returns the ids of the things taken, or null if the child changed their mind about going.
-export function packBag({ onPick = () => {}, onPacked = () => {} } = {}) {
+export function packBag(place, { onPick = () => {}, onPacked = () => {} } = {}) {
   return box('trip-pack', (done, dialog) => {
+    const PACK = PACKS[place];
+    const ask = PACK_WORDS.ask[place];
+    const said = place === 'amazon' ? 'trip.pack' : `trip.pack.${place}`;
     const taken = new Set();
-    const pic = (p) => el('img', { src: `img/world/amazon/pack-${p.id}.png`, alt: '' });
+    const pic = (p) => el('img', { src: `img/world/${p.id === 'headscarf' ? 'sahara' : 'amazon'}/pack-${p.id}.png`, alt: '' });
     const go = button(`Choose ${PACK_SIZE}`, () => {
       onPacked();
       const chosen = PACK.filter((p) => taken.has(p.id));
       const words = chosen.map((p) => `${p.name}. ${p.why}`).join(' ');
       dialog.replaceChildren(...[
         el('h2', {}, PACK_WORDS.packed),
-        el('ul', { class: 'pack-list' }, ...chosen.map((p) => el('li', { class: p.good ? 'is-good' : 'is-poor' }, pic(p), el('span', { 'data-audio-id': `trip.pack.${p.id}` }, el('b', {}, p.name), p.why)))),
-        el('div', { class: 'row' }, readAloud('trip.pack.done', words), button(PACK_WORDS.go, () => done([...taken]))),
+        el('ul', { class: 'pack-list' }, ...chosen.map((p) => el('li', { class: p.good ? 'is-good' : 'is-poor' }, pic(p), el('span', { 'data-audio-id': `${said}.${p.id}` }, el('b', {}, p.name), p.why)))),
+        el('div', { class: 'row' }, readAloud(`${said}.done`, words), button(PACK_WORDS.go, () => done([...taken]))),
       ].filter(Boolean));
       dialog.scrollTop = 0;
     });
@@ -52,9 +55,9 @@ export function packBag({ onPick = () => {}, onPacked = () => {} } = {}) {
     });
     return [
       el('h2', {}, PACK_WORDS.title),
-      el('p', { 'data-audio-id': 'trip.pack.ask' }, PACK_WORDS.ask),
+      el('p', { 'data-audio-id': `${said}.ask` }, ask),
       el('div', { class: 'pack-items' }, ...cards),
-      el('div', { class: 'row' }, readAloud('trip.pack.ask', `${PACK_WORDS.ask} ${PACK.map((p) => p.name).join(', ')}`), button('Not now', () => done(null), true), go),
+      el('div', { class: 'row' }, readAloud(`${said}.ask`, `${ask} ${PACK.map((p) => p.name).join(', ')}`), button('Not now', () => done(null), true), go),
     ];
   }, null);
 }
@@ -171,6 +174,40 @@ export function showTrailClue({ clue, names }) {
     el('div', { class: 'trip-rose', html: rose }),
     el('p', { class: 'dig-question', 'data-audio-id': clue.id }, clue.ask),
     el('p', { class: 'dig-small' }, 'Tap the right cross to dig there. A wrong one costs a supply.'),
+    el('div', { class: 'row' }, readAloud(clue.id, clue.ask), button('OK', () => done(true))),
+  ], true);
+}
+
+// ---------- The traveller's map (the Sahara) ----------
+// Its symbols, each drawn in a 20 by 20 box with its middle at 0, 0.
+const INK = 'stroke="#5a2d12" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
+const SYMBOL_ART = {
+  well: `<path d="M-6 0h12v7h-12zM-7-5h14M-6-5v5M6-5v5M0-5v4" fill="#8fc7d6" ${INK}/>`,
+  'palm trees': `<path d="M0 8Q1 1 0-3" fill="none" ${INK}/><path d="M0-3Q-5-8-8-2Q-4-4 0-3Q5-8 8-2Q4-4 0-3Q-1-9-5-9Q0-8 0-3Q1-9 5-9Q0-8 0-3" fill="#5f9a45" ${INK}/>`,
+  tent: `<path d="M-8 7L0-7L8 7z" fill="#e8973f" ${INK}/><path d="M-2.500 7L0 0L2.500 7z" fill="#5a2d12"/>`,
+  'camp fire': `<path d="M0-8Q6-1 4 3Q2 6-0 6Q-5 5-4 0Q-3-3-1-3Q-1-6 0-8z" fill="#e0523f" ${INK}/><path d="M-7 8L7 5M-7 5L7 8" fill="none" ${INK}/>`,
+  rocks: `<path d="M-8 6Q-8 0-3 0Q-2-6 2-6Q6-5 5 0Q9 1 8 6z" fill="#b9aa98" ${INK}/><path d="M-3 0Q0 2 0 6M5 0Q3 1 3 3" fill="none" ${INK}/>`,
+  cave: `<path d="M-8 7Q-8-7 0-7Q8-7 8 7z" fill="#c98a50" ${INK}/><path d="M-4 7Q-4-1 0-1Q4-1 4 7z" fill="#2b1608"/>`,
+  ruins: `<path d="M-8 7h16M-6 7v-12h3v12M-1 7v-7h3v7M4 7v-10h3v10" fill="#e6ddc8" ${INK}/>`,
+  tower: `<path d="M-4 8L-3-4h6L4 8zM-5-4v-4h2v2h2v-2h2v2h2v-2h2v4z" fill="#d9b06a" ${INK}/>`,
+};
+const symbol = (name, x, y, size = 1) => `<g transform="translate(${x} ${y}) scale(${size})">${SYMBOL_ART[name]}</g>`;
+
+// The old map and its clue. at: where the child is reading it. marks: [{ x, y, symbol }], in tiles.
+export function showOldMap({ at, marks, clue }) {
+  const step = 9; // to a tile, so the places are just where they are on the ground
+  const map = `<svg viewBox="-78 -78 156 156" role="img" aria-label="An old map: ${marks.map((m) => m.symbol).join(', ')}">
+    <rect x="-77" y="-77" width="154" height="154" rx="7" fill="#efd9a4" stroke="#8a5a1e" stroke-width="2.500"/>
+    <path d="M-70 40Q-40 30-20 50T30 58M20-66Q36-52 66-58M-68-30Q-54-22-50-8" fill="none" stroke="#d3b275" stroke-width="2" stroke-dasharray="5 4"/>
+    <circle r="4.500" fill="#e0523f" stroke="#fffaf0" stroke-width="1.500"/><text y="15" text-anchor="middle" font-size="8" font-weight="800" fill="#5a2d12">You</text>
+    ${marks.map((m) => `<circle cx="${(m.x - at.x) * step}" cy="${(m.y - at.y) * step}" r="12" fill="#fff4d2" stroke="#b98b48" stroke-width="1"/>${symbol(m.symbol, (m.x - at.x) * step, (m.y - at.y) * step)}`).join('')}
+    <g transform="translate(64 -60)"><path d="M0-9l4 12L0 1l-4 2z" fill="#e0523f" stroke="#5a2d12" stroke-width="1"/><text y="13" text-anchor="middle" font-size="9" font-weight="800" fill="#5a2d12">N</text></g></svg>`;
+  return box('trip-old', (done) => [
+    el('h2', {}, 'An old map'),
+    el('div', { class: 'old-map' }, el('div', { class: 'old-map-paper', html: map }),
+      el('div', { class: 'old-map-key' }, el('b', {}, 'Key'), ...SYMBOLS.map((name) => el('span', {}, el('i', { html: `<svg viewBox="-11 -11 22 22" aria-hidden="true">${symbol(name, 0, 0)}</svg>` }), name)))),
+    el('p', { class: 'dig-question', 'data-audio-id': clue.id }, clue.ask),
+    el('p', { class: 'dig-small' }, 'Find it on this map, then tap the cross in the same place on the ground. A wrong one costs a supply.'),
     el('div', { class: 'row' }, readAloud(clue.id, clue.ask), button('OK', () => done(true))),
   ], true);
 }

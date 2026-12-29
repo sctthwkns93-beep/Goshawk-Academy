@@ -1,4 +1,5 @@
-// Walking through the Amazon (js/world/maps/amazon.js): marching ants, which cost a supply, spare supplies, and
+// Walking through a trip's land (js/world/maps/amazon.js), written for the Amazon. In the Sahara the ants are
+// scorpions, the mud soft sand and the rain a sandstorm, and all of them work in the same way. It has: marching ants, which cost a supply, spare supplies, and
 // mud and rain, which only slow a child down (Scott, 28 Dec 2026: keep it simple). The engine runs it in place of dig-play.js, and it answers to the same names.
 // play: { trip, paused(), on(what, data) }. Project doc: app/geography-trips.md.
 import { loseSupply } from '../data/trip.js';
@@ -10,6 +11,7 @@ const SAFE = 2.5; // seconds after losing a supply
 const MUD_SPEED = 0.45;
 const RAIN_SPEED = 0.7;
 const CREEP_SPEED = 0.45;
+const BRISK = 0.1; // how much faster a child walks for the water bottle, and again for the hat (Scott: a little)
 const SOFT_CREEP = 0.75; // in soft shoes, from the shop
 // The ants march in a column: this fast, this long, with this much of a gap before the next one (pixels).
 const ANT_SPEED = 26;
@@ -26,6 +28,7 @@ export function createTrekPlay({ ctx, W, H, walker, calm, play, picture, view, h
   const { land } = trip;
   if (!trip.rain) trip.rain = { state: 'dry', t: between(FIRST_RAIN) };
   const { rain } = trip;
+  const desert = trip.place === 'sahara';
   let safe = 1; // no harm in the first moment
   let hurt = false; // flickering after losing a supply
   let clock = 0;
@@ -38,7 +41,7 @@ export function createTrekPlay({ ctx, W, H, walker, calm, play, picture, view, h
   let splashes = [];
   let ripple = 0;
   let flashing = 0; // the camera's flash
-  const animals = createAnimals({ ctx, walker, calm, play, picture, view, land, golden: trip.gear.golden, flash() { flashing = 1; } });
+  const animals = createAnimals({ ctx, walker, calm, play, picture, view, land, pre: trip.pre, golden: trip.gear.golden, flash() { flashing = 1; } });
 
   // Said once a trip: what the mud or rain does, or how the right thing in the bag helps.
   const said = trip.said || (trip.said = {});
@@ -135,7 +138,7 @@ export function createTrekPlay({ ctx, W, H, walker, calm, play, picture, view, h
   function drawUnder(now) {
     const t = calm ? 0 : now / 1000;
     const v = view();
-    for (let y = Math.max(0, Math.floor(v.y / TILE)); y <= Math.min(H - 1, Math.floor((v.y + v.h) / TILE)); y++) {
+    if (!desert) for (let y = Math.max(0, Math.floor(v.y / TILE)); y <= Math.min(H - 1, Math.floor((v.y + v.h) / TILE)); y++) {
       for (let x = Math.max(0, Math.floor(v.x / TILE)); x <= Math.min(W - 1, Math.floor((v.x + v.w) / TILE)); x++) {
         if (land.kind[y][x] !== 'w') continue;
         const n = (x * 7 + y * 13) % 11;
@@ -152,6 +155,7 @@ export function createTrekPlay({ ctx, W, H, walker, calm, play, picture, view, h
       // The worn line they follow is always there, so it is no surprise.
       ctx.fillStyle = 'rgba(70, 45, 25, 0.35)';
       for (let a = 0; a < l.long; a += 6) ctx.fillRect(Math.round(l.ax + l.dx * a) - 1, Math.round(l.ay + l.dy * a), 3, 2);
+      if (desert) { drawScorpions(l); continue; }
       for (let a = 2; a < l.long; a += 7) {
         if (!antAt(l, a)) continue;
         const step = calm ? 0 : Math.floor(clock * 8 + a) % 2;
@@ -166,9 +170,28 @@ export function createTrekPlay({ ctx, W, H, walker, calm, play, picture, view, h
       }
     }
     for (const s of splashes) {
-      ctx.strokeStyle = `rgba(141, 106, 76, ${(1 - s.t / 0.4).toFixed(2)})`;
+      ctx.strokeStyle = `rgba(${desert ? '176, 130, 70' : '141, 106, 76'}, ${(1 - s.t / 0.4).toFixed(2)})`;
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.ellipse(s.x, s.y, 2 + s.t * 14, 1 + s.t * 6, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+  // Three scorpions to a line, scuttling: a dash, a stop, then a dash. They stay inside the stretch antAt covers.
+  function drawScorpions(l) {
+    const every = ANT_LINE + ANT_GAP;
+    const front = (clock * ANT_SPEED + l.start) % every;
+    for (let first = front - every; first < l.long + ANT_LINE; first += every) {
+      for (const [n, back] of [14, 42, 70].entries()) {
+        const dash = calm ? 0 : Math.sin(clock * 5 + n * 2) * 4;
+        const a = first - back + dash;
+        if (a < 0 || a > l.long) continue;
+        const { image, w, h } = picture(Math.floor(clock * 9 + n) % 2 && !calm ? 'sah_scorpion_a' : 'sah_scorpion_b');
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, a / 8, (l.long - a) / 8); // out from under the stones, and away again
+        ctx.translate(Math.round(l.ax + l.dx * a), Math.round(l.ay + l.dy * a));
+        if (l.dx > 0.5) ctx.scale(-1, 1);
+        ctx.drawImage(image, -w / 2, -h + 7, w, h);
+        ctx.restore();
+      }
     }
   }
   // The compass stone: a flat round stone with its red end pointing north.
@@ -177,6 +200,15 @@ export function createTrekPlay({ ctx, W, H, walker, calm, play, picture, view, h
     oval('rgba(0, 0, 0, 0.25)', 13); oval('#4a4652', 12); oval('#b9b4c0', 11); oval('#a39eab', 8);
     const arm = (colour, dx, dy) => { ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(x + dx * 9, y + dy * 8); ctx.lineTo(x + dy * 2.5, y + dx * 2.5); ctx.lineTo(x - dy * 2.5, y - dx * 2.5); ctx.fill(); };
     arm('#4a4652', 1, 0); arm('#4a4652', -1, 0); arm('#4a4652', 0, 1); arm('#d8412f', 0, -1);
+  }
+  // The old map in the Sahara, lying on the ground with a ring round it.
+  function drawOldMap(x, y, now) {
+    const { image, w, h } = picture('sah_map');
+    const k = calm ? 0.3 : (now / 1600) % 1;
+    ctx.strokeStyle = `rgba(122, 70, 30, ${(0.8 * (1 - k)).toFixed(2)})`; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(x, y + 3, 14 + k * 8, 9 + k * 5, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)'; ctx.beginPath(); ctx.ellipse(x, y + 9, 13, 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.drawImage(image, Math.round(x - w / 2), Math.round(y - h / 2), w, h);
   }
   // An X of crossed sticks on a patch of dug earth.
   function drawMark(x, y, now) {
@@ -210,11 +242,11 @@ export function createTrekPlay({ ctx, W, H, walker, calm, play, picture, view, h
   function items() {
     // The compass stone and its marks lie flat, but in front of the plants beside them so none is hidden.
     const flat = ({ x, y }) => (Math.hypot(middle(x) - walker.x, middle(y) - walker.y) < 22 ? middle(y) - 8 : middle(y) + 30);
-    const trail = !trip.trail.on ? [] : [{ y: flat(trip.trail.at), draw: () => drawStone(middle(trip.trail.at.x), middle(trip.trail.at.y)) },
+    const trail = !trip.trail.on ? [] : [{ y: flat(trip.trail.at), draw: () => (desert ? drawOldMap : drawStone)(middle(trip.trail.at.x), middle(trip.trail.at.y), performance.now()) },
       ...trip.trail.marks.map((m) => ({ y: flat(m), draw: () => drawMark(middle(m.x), middle(m.y), performance.now()) }))];
     const notes = trip.notes.filter((n) => !n.got && seen(middle(n.x), middle(n.y), 30)).map((n) => ({ y: middle(n.y) + 8, draw: () => drawNote(n, performance.now()) }));
     return [...trail, ...notes, ...animals.items(), ...land.supplies.filter((s) => !s.gone && seen(middle(s.x), middle(s.y), 30)).map((s) => ({ y: middle(s.y) + 8, draw: () => {
-      const { image, w, h } = picture('amz_supply');
+      const { image, w, h } = picture(`${trip.pre}_supply`);
       const x = Math.round(middle(s.x) - w / 2);
       const y = Math.round(middle(s.y) + 6 - h - (calm ? 0 : Math.abs(Math.sin(performance.now() / 420)) * 3));
       ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
@@ -236,6 +268,7 @@ export function createTrekPlay({ ctx, W, H, walker, calm, play, picture, view, h
     const v = view();
     const dark = rain.state === 'rain' ? 0.24 * Math.min(1, rain.t, RAIN_FOR - rain.t) : 0;
     if (dark <= 0) return;
+    if (desert) { drawStorm(v, dark, now); return; }
     ctx.fillStyle = `rgba(20, 34, 58, ${dark.toFixed(3)})`;
     ctx.fillRect(v.x, v.y, v.w, v.h);
     ctx.fillStyle = 'rgba(200, 228, 255, 0.6)';
@@ -249,10 +282,25 @@ export function createTrekPlay({ ctx, W, H, walker, calm, play, picture, view, h
     }
   }
 
+  // Blown sand: a haze, with streaks and clouds of it going by.
+  function drawStorm(v, dark, now) {
+    ctx.fillStyle = `rgba(196, 142, 72, ${(dark * 1.9).toFixed(3)})`;
+    ctx.fillRect(v.x, v.y, v.w, v.h);
+    const thick = dark / 0.24;
+    const grains = Math.round((v.w * v.h) / 420);
+    for (let i = 0; i < grains; i++) {
+      const go = calm ? 0 : now * (0.28 + (i % 5) * 0.05);
+      const x = v.x + v.w - ((i * 97.3 + go) % (v.w + 20));
+      const y = v.y + ((i * 53.9 + (calm ? 0 : Math.sin(now / 300 + i) * 3)) % v.h);
+      ctx.fillStyle = i % 3 ? `rgba(255, 236, 190, ${(0.75 * thick).toFixed(2)})` : `rgba(150, 98, 44, ${(0.6 * thick).toFixed(2)})`;
+      ctx.fillRect(Math.round(x), Math.round(y), 5 + (i % 4) * 3, 1);
+    }
+  }
+
   return {
     update, items, drawUnder, drawOver,
-    // The slowest of them counts, never all of them together.
-    speed: () => Math.min(inMud() && !trip.boots ? MUD_SPEED : 1, rain.state === 'rain' && !trip.jacket ? RAIN_SPEED : 1, trip.creep ? (trip.gear.shoes ? SOFT_CREEP : CREEP_SPEED) : 1),
+    // The slowest of them counts, never all of them together. The bottle and hat help except when creeping.
+    speed: () => (trip.creep ? 1 : 1 + BRISK * trip.brisk) * Math.min(inMud() && !trip.boots ? MUD_SPEED : 1, rain.state === 'rain' && !trip.jacket ? RAIN_SPEED : 1, trip.creep ? (trip.gear.shoes ? SOFT_CREEP : CREEP_SPEED) : 1),
     swing() { if (!play.paused()) animals.press(); }, // the camera button
     leave() {},
     hidden: () => !calm && hurt && Math.floor(safe * 12) % 2 === 0,

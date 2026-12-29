@@ -18,11 +18,12 @@ import { closePortal, openGeography } from '../world/maps/atrium.js';
 import { loadDigImages, museumFigures } from '../world/dig.js';
 import { QUIZ_LENGTH, quizQuestions, BONUS_COINS, BOSS_EVERY, CHECKPOINT, WRONG_COINS, bonusQuestion, checkpointOf, deepestOf, nextFloor, openBelow, pastBoss, startRun, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
 import { GEO_WORDS, PLACES } from '../content/geography.js';
-import { ANIMAL_FACTS, ANIMALS, SCENERY_FACTS, MISSIONS, TRIP_WORDS } from '../content/amazon.js';
+import { ALL_ANIMALS as ANIMALS, TRIPS } from '../content/trip-places.js';
 import { loadAmazonImages } from '../world/amazon.js';
-import { TRIP_COINS, digMark, earn, endTrip, keepPhoto, loseSupply, markQuiz, mend, nextMarks, passQuiz, plantFlag, startQuiz, startTrip, takeNote, tripOf, tripRoom } from '../data/trip.js';
+import { loadSaharaImages } from '../world/sahara.js';
+import { SUPPLIES, TRIP_COINS, digMark, earn, endTrip, keepPhoto, loseSupply, markQuiz, mend, nextMarks, passQuiz, plantFlag, startQuiz, startTrip, takeNote, tripOf, tripRoom } from '../data/trip.js';
 import { tripMap } from './trip-map.js';
-import { NOTE_ICON, askMission, askRope, packBag, showExplorerNote, showNotes, showTrailClue, showWhy } from './trip-puzzles.js';
+import { NOTE_ICON, askMission, askRope, packBag, showExplorerNote, showNotes, showOldMap, showTrailClue, showWhy } from './trip-puzzles.js';
 import { POINTS, ropeQuestion } from '../content/trip-puzzles.js';
 import { compassFlees, compassFor, compassFound, compassQuestion, findCompass, geoHatchOpen, geographyOn, openGeoHatch } from '../data/compass.js';
 import { featherFlees, featherFor, featherFound, featherSum, findFeather, hatchOpen, openHatch } from '../data/dig-feather.js';
@@ -157,6 +158,9 @@ export async function showWorld(child, opts = {}) {
   const digOpen = !caveOff;
   // The Old Geography Room, beneath the other hatch (js/data/compass.js): the Tester's only, for now.
   const geoOpen = geographyOn(child);
+  // The place the child is on a trip to (js/content/trip-places.js), and how its messages are worded.
+  const placeNow = () => TRIPS[room.trip ? room.trip.place : 'amazon'];
+  const loadTripImages = (place) => (place === 'sahara' ? loadSaharaImages() : loadAmazonImages());
   const mayGo = (r) => !r.dig || (r.id === 'geography' || r.trip ? geoOpen : digOpen);
   // A room by its id: the school's own, or one in the era or on the trip being visited.
   const roomOf = (id) => ROOMS[id] || visitRoom(child.id, id) || tripRoom(child.id, id);
@@ -512,23 +516,23 @@ export async function showWorld(child, opts = {}) {
   function openJournal() {
     const missing = (kind, had) => el('div', { class: 'trip-photo is-missing' }, el('span', { class: 'photo-gap', 'aria-hidden': 'true' }, '?'),
       el('div', { class: 'photo-words' }, el('b', {}, ANIMALS[kind].name), el('small', {}, had ? 'The picture is not on this device yet' : 'Not photographed yet')));
-    const pages = PLACES.filter((p) => p.open).map((p) => {
-      const kinds = Object.keys(ANIMALS);
+    const pages = PLACES.filter(placeOpen).map((p) => {
+      const kinds = Object.keys(TRIPS[p.id].animals);
       const got = kinds.filter((k) => starsOf(child, p.id, k)).length;
       return el('section', { class: 'journal-page' }, el('h3', {}, p.name),
         el('p', { class: 'dig-small' }, `${got} of ${kinds.length} animals.${missionDone(child, p.id) ? ' Mission complete!' : ''}`),
         el('div', { class: 'trip-photos' }, ...kinds.map((k) => {
           const photo = photoOf(child.id, p.id, k);
-          return photo ? el('button', { class: 'photo-button', 'aria-label': `Read about the ${ANIMALS[k].name.toLowerCase()}`, onclick: () => openAnimal(k, photo) }, photoCard(k, photo)) : missing(k, starsOf(child, p.id, k));
+          return photo ? el('button', { class: 'photo-button', 'aria-label': `Read about the ${ANIMALS[k].name.toLowerCase()}`, onclick: () => openAnimal(p.id, k, photo) }, photoCard(k, photo)) : missing(k, starsOf(child, p.id, k));
         })));
     });
-    popup(...GEO_WORDS.journal, ...pages, el('h3', {}, 'More places to come'), el('ol', { class: 'geo-places' }, ...PLACES.filter((p) => !p.open).map((p) => el('li', {}, p.name))));
+    popup(...GEO_WORDS.journal, ...pages, el('h3', {}, 'More places to come'), el('ol', { class: 'geo-places' }, ...PLACES.filter((p) => !placeOpen(p)).map((p) => el('li', {}, p.name))));
   }
-  function openAnimal(kind, photo) {
+  function openAnimal(place, kind, photo) {
     playPage();
-    const facts = ANIMAL_FACTS[kind];
+    const facts = TRIPS[place].facts[kind];
     popup(ANIMALS[kind].name, null, el('img', { class: 'journal-photo', src: photo.src, alt: `Your photo of a ${ANIMALS[kind].name.toLowerCase()}` }), starRow(photo.stars),
-      el('ul', { class: 'journal-facts' }, ...facts.map((f, n) => el('li', { 'data-audio-id': `amz.fact.${kind}.${n + 1}` }, f))));
+      el('ul', { class: 'journal-facts' }, ...facts.map((f, n) => el('li', { 'data-audio-id': `${TRIPS[place].pre}.fact.${kind}.${n + 1}` }, f))));
     if (canSpeak()) lastDialog().querySelector('.row').prepend(el('button', { class: 'speak-btn', 'aria-label': 'Read aloud', onclick: () => speak(facts.join(' ')) }, icon('speaker')));
   }
   // The best photo of each place is pinned in its box on the wall. The list is filled in as pictures arrive.
@@ -551,23 +555,25 @@ export async function showWorld(child, opts = {}) {
   }
 
   // ---------- Trips with the globe (js/data/trip.js, project doc app/geography-trips.md) ----------
+  // A place opens once a mission has been completed in the one before it. The Tester can always go (Scott).
+  const placeOpen = (p) => Boolean(p.open) && (!p.after || isTester(child.id) || missionDone(child, p.after));
   function openGlobe() {
     playTwinkle();
     let close = () => {};
-    const go = async () => {
+    const go = async (place) => {
       close();
-      const packed = await packBag({ onPick: playPop, onPacked: playTwinkle });
+      const packed = await packBag(place, { onPick: playPop, onPacked: playTwinkle });
       if (!packed || !canvas.isConnected) return;
       const back = () => again({ room: 'geography', entry: ROOMS.geography.entries.trip });
       guardPlay(child, () => {
         if (!canvas.isConnected) { back(); return; }
         playRumble();
-        enter(startTrip(child, packed), room.id);
+        enter(startTrip(child, place, packed), room.id);
       }, { onBack: back });
     };
-    const list = el('ol', { class: 'era-list' }, ...PLACES.map((p) => el('li', { class: `era${p.open ? '' : ' is-locked'}` },
+    const list = el('ol', { class: 'era-list' }, ...PLACES.map((p) => el('li', { class: `era${placeOpen(p) ? '' : ' is-locked'}` },
       el('span', { class: 'era-words' }, el('b', {}, p.name)),
-      p.open ? el('span', { class: 'era-go' }, el('button', { class: 'btn btn-small', 'aria-label': `Go to ${p.name}`, onclick: go }, 'Go')) : el('span', { class: 'era-state' }, 'Coming soon'))));
+      placeOpen(p) ? el('span', { class: 'era-go' }, el('button', { class: 'btn btn-small', 'aria-label': `Go to ${p.name}`, onclick: () => go(p.id) }, 'Go')) : el('span', { class: 'era-state' }, p.open ? GEO_WORDS.locked : 'Coming soon'))));
     close = popup(...GEO_WORDS.globe, list);
     const done = list.closest('.dialog').querySelector('.row .btn');
     done.textContent = 'Close';
@@ -585,12 +591,12 @@ export async function showWorld(child, opts = {}) {
     swingBtn.classList.toggle('is-gold', golden);
     swingBtn.setAttribute('aria-label', 'Take a photo');
     tripDot = tripMap(trip, trip.at || { x: room.start.x + 0.5, y: room.start.y + 0.5 });
-    digMap.setAttribute('aria-label', 'Map of the jungle. Tap to make it bigger.');
+    digMap.setAttribute('aria-label', `${placeNow().words.map}. Tap to make it bigger.`);
     digMap.replaceChildren(el('span', { class: 'trip-map-icon', 'aria-hidden': 'true', html: MAP_ICON }), tripLabel, tripDot.box); // the icon is for phones, in place of the small map
     showAim();
     if (trip.told) return;
     trip.told = true;
-    const m = MISSIONS[trip.mission];
+    const m = placeNow().missions[trip.mission];
     setTimeout(() => {
       if (!canvas.isConnected || !room.trip) return;
       playTwinkle();
@@ -598,10 +604,10 @@ export async function showWorld(child, opts = {}) {
       const key = `goshawk.trip.${child.id}.told`;
       let tips = true;
       try { tips = !localStorage.getItem(key); localStorage.setItem(key, '1'); } catch { /* said again next time */ }
-      popup(m.name, m.start, ...clueLines(trip), el('p', {}, TRIP_WORDS.notesTip), tips ? el('p', { class: 'dig-small' }, TRIP_WORDS.camera) : null);
+      popup(m.name, m.start, ...clueLines(trip), el('p', {}, placeNow().words.notesTip), tips ? el('p', { class: 'dig-small' }, placeNow().words.camera) : null);
       const box = lastDialog();
       const row = box.querySelector('.row');
-      row.querySelector('.btn').textContent = TRIP_WORDS.go;
+      row.querySelector('.btn').textContent = placeNow().words.go;
       if (canSpeak()) {
         const words = [...box.querySelectorAll('h2, p, li')].map((n) => n.textContent.replace(/([^.!?])$/, '$1.')).join(' ');
         row.prepend(el('button', { class: 'speak-btn', 'aria-label': 'Read aloud', onclick: () => speak(words) }, icon('speaker')));
@@ -613,29 +619,29 @@ export async function showWorld(child, opts = {}) {
   function showAim() {
     const { trip } = room;
     const stage = trip.quiz && trip.quiz.stage;
-    tripLabel.replaceChildren(trip.done ? 'Found!' : stage === 'note' ? TRIP_WORDS.noteLabel : stage === 'again' ? TRIP_WORDS.againLabel : trip.clue ? TRIP_WORDS.look(trip.square) : TRIP_WORDS.photos(trip.shots));
+    tripLabel.replaceChildren(trip.done ? 'Found!' : stage === 'note' ? placeNow().words.noteLabel : stage === 'again' ? placeNow().words.againLabel : trip.clue ? placeNow().words.look(trip.square) : placeNow().words.photos(trip.shots));
   }
   // The three steps, ticked off as they are done, for the start and the big map.
   const clueLines = (trip) => {
     if (trip.done) return [];
-    const [photos, bridge, find] = TRIP_WORDS.steps(MISSIONS[trip.mission].name);
+    const [photos, bridge, find] = placeNow().words.steps(placeNow().missions[trip.mission].name);
     const line = (done, words) => el('li', { class: done ? 'is-done' : '' }, words);
-    return [el('ol', { class: 'trip-todo' }, line(trip.clue, photos), line(trip.land.bridges.some((b) => b.mended), bridge), line(false, trip.quiz && trip.quiz.stage === 'note' ? TRIP_WORDS.noteStep : trip.quiz && trip.quiz.stage === 'again' ? TRIP_WORDS.againStep : trip.clue ? `${find} ${TRIP_WORDS.clue(trip.square, trip.grid.letters)[1]}` : find))];
+    return [el('ol', { class: 'trip-todo' }, line(trip.clue, photos), line(trip.land.bridges.some((b) => b.mended), bridge), line(false, trip.quiz && trip.quiz.stage === 'note' ? placeNow().words.noteStep : trip.quiz && trip.quiz.stage === 'again' ? placeNow().words.againStep : trip.clue ? `${find} ${placeNow().words.clue(trip.square, trip.grid.letters)[1]}` : find))];
   };
   // The third photo has been taken: here is the clue, and the corner map shows it.
   function giveClue() {
     playFanfare();
     showTrip();
-    popup(...TRIP_WORDS.clue(room.trip.square, room.trip.grid.letters));
+    popup(...placeNow().words.clue(room.trip.square, room.trip.grid.letters));
   }
   // ---------- Puzzles on the trip (js/screens/trip-puzzles.js) ----------
   const paidCoins = (coins) => { earn(child, coins); showPurse(); };
-  const earnedLine = (trip) => el('p', {}, el('b', {}, TRIP_WORDS.earned(trip.earned)));
+  const earnedLine = (trip) => el('p', {}, el('b', {}, placeNow().words.earned(trip.earned)));
   // A wrong answer costs a supply (Scott). Returns false if that was the last one.
   let lost; // what to say instead of losing a supply, when the first aid kit has saved it
   function wrongAnswer() {
     const { trip } = room;
-    lost = loseSupply() ? TRIP_WORDS.kitSaved : undefined;
+    lost = loseSupply() ? placeNow().words.kitSaved : undefined;
     playClack();
     showSupplies();
     digChip.classList.remove('is-hurt'); void digChip.offsetWidth; digChip.classList.add('is-hurt');
@@ -650,13 +656,13 @@ export async function showWorld(child, opts = {}) {
     playShuffle();
     playTada();
     if (first) paidCoins(TRIP_COINS.puzzle); // one puzzle a trip
-    trekToast('mended', `${TRIP_WORDS.mended}${first ? ` ${TRIP_WORDS.coins(TRIP_COINS.puzzle)}` : ''}`);
+    trekToast('mended', `${placeNow().words.mended}${first ? ` ${placeNow().words.coins(TRIP_COINS.puzzle)}` : ''}`);
   }
   async function mendBridge(n) {
     const { trip } = room;
     if (puzzling || !trip || trip.land.bridges[n].mended) return;
-    if (trip.puzzle === 'compass') { // no question here: the rope has to be dug up first
-      if (!trip.rope) { playClack(); popup(...TRIP_WORDS.needRope); return; }
+    if (trip.puzzle !== 'rope') { // no question here: the rope has to be dug up first
+      if (!trip.rope) { playClack(); popup(...placeNow().words.needRope); return; }
       fixBridge(n);
       return;
     }
@@ -680,7 +686,8 @@ export async function showWorld(child, opts = {}) {
     } finally { puzzling = false; }
   }
   const trailWords = () => {
-    const { trail, year } = room.trip;
+    const { trail, year, puzzle } = room.trip;
+    if (puzzle === 'map') return showOldMap({ at: trail.at, marks: trail.marks, clue: trail.clue });
     return showTrailClue({ clue: trail.clue, names: Number(year) <= 4 });
   };
   async function readStone() {
@@ -698,13 +705,14 @@ export async function showWorld(child, opts = {}) {
     puzzling = true;
     try {
       const { trail } = trip;
-      const went = POINTS[trail.marks[n].dir];
+      const mark = trail.marks[n];
+      const went = mark.symbol ? `You dug at the ${mark.symbol}.` : `You went ${POINTS[mark.dir]}.`;
       const { why } = trail.clue;
       const found = digMark(n);
       playShuffle();
       if (found === 'wrong') {
         const left = wrongAnswer();
-        await showWhy({ title: 'Nothing here!', why: `You went ${went}. ${why}`, lost, next: left ? 'Get a new clue' : 'OK' });
+        await showWhy({ title: 'Nothing here!', why: `${went} ${why}`, lost, next: left ? 'Get a new clue' : 'OK' });
         if (!left) { outOfSupplies(); return; }
         if (!stillOn(trip)) return;
         nextMarks(true);
@@ -716,22 +724,22 @@ export async function showWorld(child, opts = {}) {
       restartHere();
       if (found === 'next') { playTwinkle(); await trailWords(); return; }
       playTada();
-      popup(...TRIP_WORDS.rope);
+      popup(...placeNow().words.rope);
     } finally { puzzling = false; }
   }
   const starRow = (n) => el('span', { class: 'photo-stars', role: 'img', 'aria-label': `${n} of 3 stars` }, ...[1, 2, 3].map((i) => el('i', { class: i <= n ? 'on' : '' }, icon('star'))));
   const photoCard = (kind, { stars, src }, ...more) => el('figure', { class: 'trip-photo' }, el('img', { src, alt: ANIMALS[kind].name }), el('figcaption', {}, el('b', {}, ANIMALS[kind].name), starRow(stars), ...more));
-  const photoShelf = (trip) => (Object.keys(trip.photos).length ? el('div', {}, el('h3', {}, TRIP_WORDS.yours), el('div', { class: 'trip-photos' }, ...Object.entries(trip.photos).map(([kind, p]) => photoCard(kind, p, factLine(p.fact))))) : null);
+  const photoShelf = (trip) => (Object.keys(trip.photos).length ? el('div', {}, el('h3', {}, placeNow().words.yours), el('div', { class: 'trip-photos' }, ...Object.entries(trip.photos).map(([kind, p]) => photoCard(kind, p, factLine(p.fact))))) : null);
   const factLine = (fact) => el('small', { class: 'photo-fact', 'data-audio-id': fact.id }, fact.text);
   // An animal's five facts take turns, remembered on this device so the next trip carries on.
   const factTurns = {};
-  function nextFact(kind, list = ANIMAL_FACTS[kind]) {
+  function nextFact(kind, list = placeNow().facts[kind]) {
     const key = `goshawk.trip.${child.id}.facts`;
     try { Object.assign(factTurns, JSON.parse(localStorage.getItem(key)) || {}); } catch (e) { /* kept while open */ }
     const n = (factTurns[kind] || 0) % list.length;
     factTurns[kind] = n + 1;
     try { localStorage.setItem(key, JSON.stringify(factTurns)); } catch (e) { /* kept while open */ }
-    return { id: `amz.fact.${kind}.${n + 1}`, text: list[n] };
+    return { id: `${placeNow().pre}.fact.${kind}.${n + 1}`, text: list[n] };
   }
   let photoShown = null;
   // A photo just taken drops in at the side for a moment, with a tip for a better one. Play goes on.
@@ -741,12 +749,12 @@ export async function showWorld(child, opts = {}) {
     paidCoins(coins);
     const kept = keepForGood(child, room.trip.place, photo);
     if (kept.paid) kept.paid.then(() => { if (canvas.isConnected) refreshStars(); });
-    const news = [kept.fresh ? TRIP_WORDS.newAnimal(kept.stars) : kept.better ? TRIP_WORDS.better : null, coins ? TRIP_WORDS.coins(coins) : null].filter(Boolean);
+    const news = [kept.fresh ? placeNow().words.newAnimal(kept.stars) : kept.better ? placeNow().words.better : null, coins ? placeNow().words.coins(coins) : null].filter(Boolean);
     playClack();
     if (photo.stars === 3) playTada(); else playTwinkle();
     document.querySelectorAll('.dorm-toast').forEach((t) => t.remove());
     if (photoShown) photoShown.remove();
-    const tip = photo.stars === 3 ? TRIP_WORDS.perfect : TRIP_WORDS.tips[photo.close ? 'moment' : 'close'];
+    const tip = photo.stars === 3 ? placeNow().words.perfect : placeNow().words.tips[photo.close ? 'moment' : 'close'];
     // The card stays long enough to read the fact. Tap the cross to close it sooner.
     const card = el('div', { class: 'trip-photo-new', role: 'status' }, photoCard(photo.kind, photo, ...news.map((n) => el('small', { class: 'photo-news' }, n)), factLine(photo.fact), el('small', {}, tip),
       el('div', { class: 'trip-photo-buttons' },
@@ -771,7 +779,8 @@ export async function showWorld(child, opts = {}) {
   }
   const lastDialog = () => [...document.querySelectorAll('.overlay .dialog')].pop();
   function showSupplies() {
-    const { supplies, most, kit } = room.trip;
+    const { supplies, kit } = room.trip;
+    const most = Math.max(SUPPLIES, supplies); // the sixth only shows once it is found, as a spare life does
     digChip.innerHTML = `<span class="trip-supplies${most + Number(kit) > 7 ? ' is-many' : ''}" role="img" aria-label="${supplies} of ${most} supplies">${Array.from({ length: most }, (_, i) => `<i class="${i < supplies ? 'on' : ''}"></i>`).join('')}</span>${kit ? '<i class="trip-kit" role="img" aria-label="First aid kit ready"></i>' : ''}`;
   }
   function showTripMap() {
@@ -780,7 +789,7 @@ export async function showWorld(child, opts = {}) {
     playPage();
     const at = current.position();
     const map = tripMap(trip, { x: at.px / 16, y: at.py / 16 }, true);
-    popup(MISSIONS[trip.mission].name, trip.done ? TRIP_WORDS.done[0] : null, map.box, trip.gear.binoculars ? el('p', { class: 'dig-small' }, TRIP_WORDS.paws) : null, ...clueLines(trip), earnedLine(trip), photoShelf(trip));
+    popup(placeNow().missions[trip.mission].name, trip.done ? placeNow().words.done[0] : null, map.box, trip.gear.binoculars ? el('p', { class: 'dig-small' }, placeNow().words.paws) : null, ...clueLines(trip), earnedLine(trip), photoShelf(trip));
     withHome('Close');
   }
   // Adds a Go home button to the pop-up just opened. stay: the words on the button that closes it.
@@ -788,7 +797,7 @@ export async function showWorld(child, opts = {}) {
     const row = lastDialog().querySelector('.row');
     const shut = row.querySelector('.btn');
     shut.textContent = stay;
-    row.prepend(el('button', { class: 'btn btn-ghost', onclick: () => { shut.click(); goHomeFromTrip(); } }, TRIP_WORDS.home));
+    row.prepend(el('button', { class: 'btn btn-ghost', onclick: () => { shut.click(); goHomeFromTrip(); } }, placeNow().words.home));
   }
   function goHomeFromTrip() {
     if (!room.trip || busy) return;
@@ -800,28 +809,28 @@ export async function showWorld(child, opts = {}) {
     if (what === 'bridge') { mendBridge(bridge); return; }
     if (what === 'stone') { readStone(); return; }
     if (what === 'mark') { digHere(mark); return; }
-    if (what === 'canoe') { playPop(); popup(...TRIP_WORDS.canoe, earnedLine(room.trip), photoShelf(room.trip)); withHome(TRIP_WORDS.stay); return; }
-    if (!room.trip.done) foundMission(); else popup(...TRIP_WORDS.done);
+    if (what === 'canoe') { playPop(); popup(...placeNow().words.canoe, earnedLine(room.trip), photoShelf(room.trip)); withHome(placeNow().words.stay); return; }
+    if (!room.trip.done) foundMission(); else popup(...placeNow().words.done);
   }
   function foundMission() {
     const { trip } = room;
     if (trip.done || document.querySelector('.overlay')) return;
     if (trip.quiz) { missionQuiz(); return; } // been here before
     playTada();
-    popup(...MISSIONS[trip.mission].found, el('p', {}, el('b', {}, TRIP_WORDS.quizReady(myNotes().length, trip.notes.length))));
+    popup(...placeNow().missions[trip.mission].found, el('p', {}, el('b', {}, placeNow().words.quizReady(myNotes().length, trip.notes.length))));
     const button = lastDialog().querySelector('.row .btn');
-    button.textContent = TRIP_WORDS.quizGo;
+    button.textContent = placeNow().words.quizGo;
     button.addEventListener('click', () => missionQuiz());
   }
   // The explorer's notes: picked up on the way, and there to look things up in when the questions come.
   const myNotes = () => room.trip.notes.filter((n) => n.got).map((n) => n.topic);
   function showNoteCount() {
     const { notes } = room.trip;
-    notesBtn.replaceChildren(el('span', { html: NOTE_ICON }), TRIP_WORDS.notes(myNotes().length, notes.length));
+    notesBtn.replaceChildren(el('span', { html: NOTE_ICON }), placeNow().words.notes(myNotes().length, notes.length));
   }
   function openNotes(back = 'Close') {
     playPage();
-    return showNotes({ topics: myNotes(), title: TRIP_WORDS.notesTitle, none: TRIP_WORDS.noNotes, back });
+    return showNotes({ topics: myNotes(), title: placeNow().words.notesTitle, none: placeNow().words.noNotes, back });
   }
   const askNow = (more) => askMission({ ...more, onNotes: myNotes().length ? () => openNotes('Back to the question') : null });
   // The questions at the mission (Scott, 29 Dec 2026): 2 of 3 right and the flag can go up. If not, a child who
@@ -841,17 +850,17 @@ export async function showWorld(child, opts = {}) {
         const stage = markQuiz(right);
         if (stage === 'again') {
           playPage();
-          await showExplorerNote({ topic: quiz.topic, title: 'Not quite yet', words: TRIP_WORDS.noteAgain(quiz.right, of), next: 'I am ready' });
+          await showExplorerNote({ topic: quiz.topic, title: 'Not quite yet', words: placeNow().words.noteAgain(quiz.right, of), next: 'I am ready' });
           if (!stillOn(trip)) return;
         }
         if (stage !== 'note') continue;
         showTrip();
         playPage();
-        popup(...TRIP_WORDS.failed(quiz.right, of));
-        lastDialog().querySelector('.row .btn').textContent = TRIP_WORDS.failedGo;
+        popup(...placeNow().words.failed(quiz.right, of));
+        lastDialog().querySelector('.row .btn').textContent = placeNow().words.failedGo;
         return;
       }
-      if (quiz.stage === 'note') { playPop(); trekToast('needNote', TRIP_WORDS.needNote); return; }
+      if (quiz.stage === 'note') { playPop(); trekToast('needNote', placeNow().words.needNote); return; }
       while (quiz.stage === 'again') {
         const { topic } = quiz;
         const right = await askNow({ topic, again: true });
@@ -873,7 +882,7 @@ export async function showWorld(child, opts = {}) {
       const topic = takeNote(n);
       playPage();
       showTrip();
-      await showExplorerNote({ topic, words: !looking ? TRIP_WORDS.noteTaken : trip.quiz.stage === 'again' ? TRIP_WORDS.noteHelps : TRIP_WORDS.noteMore, next: 'Got it' });
+      await showExplorerNote({ topic, words: !looking ? placeNow().words.noteTaken : trip.quiz.stage === 'again' ? placeNow().words.noteHelps : placeNow().words.noteMore, next: 'Got it' });
     } finally { puzzling = false; }
   }
   // right: how many were right first time, or 0 after the note.
@@ -887,6 +896,7 @@ export async function showWorld(child, opts = {}) {
       plantFlag();
       paidCoins(TRIP_COINS.mission);
       const sure = missionDone(child, trip.place) ? 0 : DIG_STARS.first;
+      const opens = PLACES.filter((p) => p.after === trip.place && !placeOpen(p)); // the first mission opens the next place
       const paid = finishMission(child, trip.place);
       paid.then(() => { if (canvas.isConnected) refreshStars(); });
       restartHere();
@@ -894,12 +904,12 @@ export async function showWorld(child, opts = {}) {
       if (current) current.burst({ x: trip.land.goal.x - 1, y: trip.land.goal.y - 1, w: 4 });
       setTimeout(async () => {
         const stars = await Promise.race([paid, new Promise((r) => { setTimeout(r, 2500, sure); })]); // a slow connection never holds this up
-        if (canvas.isConnected && room.trip === trip && !document.querySelector('.overlay')) { popup(...TRIP_WORDS.done, el('p', {}, el('b', {}, TRIP_WORDS.prize(stars, TRIP_COINS.mission)))); withHome(TRIP_WORDS.stay); }
+        if (canvas.isConnected && room.trip === trip && !document.querySelector('.overlay')) { popup(...placeNow().words.done, el('p', {}, el('b', {}, placeNow().words.prize(stars, TRIP_COINS.mission))), ...opens.map((p) => el('p', {}, GEO_WORDS.opened(p.name)))); withHome(placeNow().words.stay); }
       }, 1800);
     };
-    popup(...TRIP_WORDS.passed(right, of));
+    popup(...placeNow().words.passed(right, of));
     const button = lastDialog().querySelector('.row .btn');
-    button.textContent = TRIP_WORDS.flag;
+    button.textContent = placeNow().words.flag;
     button.addEventListener('click', flag);
   }
   // What the jungle tells us (js/world/trek-play.js), with its sounds.
@@ -915,14 +925,14 @@ export async function showWorld(child, opts = {}) {
       if (what === 'bridge') { mendBridge(data); return; }
       if (what === 'stone') { readStone(); return; }
       if (what === 'note') { pickUpNote(data); return; }
-      if (what === 'noAnimal') { playClack(); trekToast(what, TRIP_WORDS.noAnimal); return; }
-      if (what === 'fled') { playFlap(); trekToast(what, TRIP_WORDS.fled(ANIMALS[data].name)); return; }
+      if (what === 'noAnimal') { playClack(); trekToast(what, placeNow().words.noAnimal); return; }
+      if (what === 'fled') { playFlap(); trekToast(what, placeNow().words.fled(ANIMALS[data].name)); return; }
       if (what === 'out') { setTimeout(outOfSupplies, 1200); return; }
-      if (what === 'wait') { playBlips(2); trekToast('ants-wait', 'Marching ants! Wait for a gap, then tap again.'); return; }
+      if (what === 'wait') { playBlips(2); trekToast('ants-wait', placeNow().words.wait); return; }
       if (what === 'rainStarts') { playSplash(); return; }
       const sound = { mud: playGloop, ants: playClack, antsSaved: playTwinkle, rain: playSplash, supply: playTwinkle, full: playPop, mudHelped: playGloop, rainHelped: playSplash }[what];
       if (sound) sound();
-      trekToast(what, TRIP_WORDS[what]);
+      trekToast(what, placeNow().words[what]);
       if (['ants', 'antsSaved', 'supply'].includes(what)) showSupplies();
       if (what === 'ants') { digChip.classList.remove('is-hurt'); void digChip.offsetWidth; digChip.classList.add('is-hurt'); }
     },
@@ -935,10 +945,11 @@ export async function showWorld(child, opts = {}) {
   function outOfSupplies() {
     if (!canvas.isConnected || !room.trip) return;
     document.querySelectorAll('.overlay').forEach((o) => { const b = o.querySelector('.row .btn:last-child'); if (b) b.click(); });
+    const said = placeNow().words.out; // the trip is over by the time it is shown
     const photos = photoShelf(room.trip); // every photo comes home (Scott)
-    const dropped = el('p', {}, TRIP_WORDS.dropped(dropCoins(child)));
+    const dropped = el('p', {}, placeNow().words.dropped(dropCoins(child)));
     goHomeFromTrip();
-    setTimeout(() => { if (canvas.isConnected) popup(...TRIP_WORDS.out, dropped, photos); }, 900);
+    setTimeout(() => { if (canvas.isConnected) popup(...said, dropped, photos); }, 900);
   }
 
   async function bossWon(won) {
@@ -1157,18 +1168,15 @@ export async function showWorld(child, opts = {}) {
     if (Date.now() - trip.began < 9000) return; // let a child get going first
     const at = current.position();
     const close = (x, y, tiles) => Math.hypot(x - at.px / 16, y - at.py / 16) <= tiles;
-    const prop = (name, tiles) => trip.land.props.some((p) => p.name === name && close(p.x, p.y, tiles));
-    const found = {
-      lily: () => prop('amz_giant_lily', 9),
-      ants: () => prop('amz_ant_mound', 5),
-      kapok: () => trip.mission === 'kapok' && close(trip.land.goal.x, trip.land.goal.y, 6),
-      river: () => close(trip.land.start.x, trip.land.start.y, 5),
-    };
+    const { goal, start: from, props } = trip.land;
+    const scene = ({ topic, props: names, mission, start: first, tiles }) => (names ? props.some((p) => names.includes(p.name) && close(p.x, p.y, tiles))
+      : mission ? trip.mission === topic && close(goal.x, goal.y, tiles) : first && close(from.x, from.y, tiles));
     trip.seen = trip.seen || new Set();
-    const topic = Object.keys(found).find((k) => !trip.seen.has(k) && found[k]());
-    if (!topic) return;
+    const next = placeNow().scenes.find((c) => !trip.seen.has(c.topic) && scene(c));
+    if (!next) return;
+    const { topic } = next;
     trip.seen.add(topic);
-    const { title, facts } = SCENERY_FACTS[topic];
+    const { title, facts } = placeNow().scenery[topic];
     const fact = nextFact(topic, facts);
     showCard(null, title, fact.id, fact.text, 12000);
     factCard.node.classList.add('is-trip');
@@ -1470,16 +1478,16 @@ export async function showWorld(child, opts = {}) {
       });
       return;
     }
-    if (next.trip && !images.amazon) { // and the jungle's, the first time there
+    if (next.trip && !images[next.trip.place]) { // and those of the place, the first time there
       busy = true;
-      loadAmazonImages().then((jungle) => {
+      loadTripImages(next.trip.place).then((more) => {
         busy = false;
         if (!canvas.isConnected) return;
-        images = { ...images, ...jungle };
+        images = { ...images, ...more };
         enter(id, from);
       }).catch(() => {
         busy = false;
-        if (canvas.isConnected) popup('Not just now', 'Could not open the way to the jungle. Check the internet connection and try again.');
+        if (canvas.isConnected) popup('Not just now', TRIPS[next.trip.place].words.noWay);
       });
       return;
     }
@@ -2115,7 +2123,7 @@ export async function showWorld(child, opts = {}) {
     // The child's theme colour on the small details (Original leaves them as drawn).
     images = tintImages(images, accentOf(child));
     if (room.dig) images = { ...images, ...await loadDigImages() };
-    if (room.trip) images = { ...images, ...await loadAmazonImages() };
+    if (room.trip) images = { ...images, ...await loadTripImages(room.trip.place) };
     if (!canvas.isConnected) return;
     start((at && (allowed || !wanted) && at.entry) || room.start);
     hintTreasure();

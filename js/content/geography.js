@@ -4,8 +4,8 @@
 // The Amazon is first (Scott). open: it has been built.
 export const PLACES = [
   { id: 'amazon', name: 'The Amazon rainforest', open: true },
+  { id: 'sahara', name: 'The Sahara desert', open: true, after: 'amazon' }, // after: opens once that place's mission is completed
   { id: 'british_isles', name: 'The British Isles' },
-  { id: 'sahara', name: 'The Sahara desert' },
   { id: 'arctic', name: 'The Arctic' },
   { id: 'coral_reef', name: 'The coral reef' },
   { id: 'iceland', name: 'The volcanoes of Iceland' },
@@ -23,6 +23,8 @@ export const GEO_WORDS = {
   found: ['You found the golden compass!', 'It is the key to the other hatch in the hall. Take it there to open the lid.'],
   hatch: ['The hatch swings open!', 'The golden compass fits the keyhole perfectly. The hatch will seal itself again at midnight.'],
   globe: ['School Trips', 'Where in the world would you like to explore? Every trip is different.'],
+  locked: 'Complete an Amazon mission to open',
+  opened: (name) => `A new School Trip is open: ${name}!`,
   journal: ['The journal', 'Your best photo of every animal is kept here. Tap one to read about it.'],
 };
 

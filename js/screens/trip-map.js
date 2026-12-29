@@ -3,9 +3,13 @@
 // hidden. Once Years 2 and 3 have their clue, its square is gold. With binoculars from the shop, the animals are too.
 import { el } from '../ui.js';
 import { notesOnMap } from '../data/trip.js';
+import { TRIPS } from '../content/trip-places.js';
 import { SQUARE } from '../world/maps/amazon.js';
 
-const INK = { t: '#4f7f52', g: '#a9c97a', p: '#e3c78f', w: '#5aa9b0', b: '#8a5a34' };
+const INK = {
+  amazon: { t: '#4f7f52', g: '#a9c97a', p: '#e3c78f', w: '#5aa9b0', b: '#8a5a34' },
+  sahara: { t: '#b98d62', g: '#f0dfb2', p: '#cfa562', w: '#e0ab52', r: '#7d4526', b: '#e2ac73' }, // r: the ridge
+};
 
 // The land as a small picture, made once for each trip.
 function landPicture(trip) {
@@ -15,7 +19,7 @@ function landPicture(trip) {
   c.width = W * 4;
   c.height = H * 4;
   const g = c.getContext('2d');
-  kind.forEach((row, y) => row.forEach((k, x) => { g.fillStyle = INK[k]; g.fillRect(x * 4, y * 4, 4, 4); }));
+  kind.forEach((row, y) => row.forEach((k, x) => { g.fillStyle = INK[trip.place][k]; g.fillRect(x * 4, y * 4, 4, 4); }));
   trip.chart = c.toDataURL();
   return trip.chart;
 }
@@ -47,7 +51,7 @@ export function tripMap(trip, at, big = false) {
     const [x, y] = p.tree || [p.x, p.y];
     return `<g transform="translate(${left + x + 0.5} ${top + y + 0.5})${big ? '' : ' scale(1.3)'}"><circle r="2" fill="#5a2d12" stroke="#fffaf0" stroke-width="0.4"/><g fill="#fffaf0"><ellipse cy="0.6" rx="0.8" ry="0.65"/><circle cx="-0.95" cy="-0.25" r="0.36"/><circle cx="-0.35" cy="-0.85" r="0.36"/><circle cx="0.35" cy="-0.85" r="0.36"/><circle cx="0.95" cy="-0.25" r="0.36"/></g></g>`;
   }).join(''));
-  const box = el('div', { class: big ? 'trip-map-big' : 'trip-map', html: `<svg viewBox="0 0 ${left + W + (big ? 12 : 0)} ${top + H + foot}" role="img" aria-label="Map of the jungle">
+  const box = el('div', { class: big ? 'trip-map-big' : 'trip-map', html: `<svg viewBox="0 0 ${left + W + (big ? 12 : 0)} ${top + H + foot}" role="img" aria-label="${TRIPS[trip.place].words.map}">
     <image href="${landPicture(trip)}" x="${left}" y="${top}" width="${W}" height="${H}" preserveAspectRatio="none" style="image-rendering: pixelated"/>
     <g stroke="rgba(29, 27, 42, ${big ? 0.7 : 0.35})" stroke-width="${big ? 0.35 : 0.5}">${lines}</g>${names}${todo}${marks}<g class="trip-paws">${paws()}</g>
     <circle class="trip-here" cx="${left + at.x}" cy="${top + at.y}" r="${big ? 1.8 : 2.6}" fill="#e0523f" stroke="#fff" stroke-width="${big ? 0.7 : 1}"/></svg>` });
