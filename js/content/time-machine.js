@@ -5,7 +5,7 @@
 // Always ten, newest to oldest (Scott, 28 Dec 2026): each has its own box in the museum, in this order.
 export const ERAS = [
   { id: 'victorians', name: 'Victorians', ago: 'About 150 years ago', open: true },
-  { id: 'tudors', name: 'Tudors', ago: 'About 500 years ago', trial: true },
+  { id: 'tudors', name: 'Tudors', ago: 'About 500 years ago', open: true },
   { id: 'vikings', name: 'Vikings', ago: 'About 1,100 years ago' },
   { id: 'saxons', name: 'Anglo-Saxons', ago: 'About 1,400 years ago' },
   { id: 'romans', name: 'Romans', ago: 'About 1,900 years ago', open: true },
