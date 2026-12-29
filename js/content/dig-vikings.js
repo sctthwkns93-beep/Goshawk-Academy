@@ -1,0 +1,186 @@
+// The Viking relics, with their fact notes and chest questions. Facts checked 29 Dec 2026
+// (project doc app/time-dig-questions-vikings.md, which also says where they came from).
+// The right answer is first; the screen shuffles them. The note answers its own question.
+// ids are steady, so each can have its own recording later.
+export const VIKING_RELICS = [
+  {
+    id: 'vikings.stone', name: 'Rune stone', picture: 'vik_relic_stone', asks: [
+      { id: 'dig.vikings.stone.1', note: 'Vikings wrote with letters called runes.',
+        ask: 'What were Viking letters called?', answers: ['Runes.', 'Emojis.', 'Numbers.'] },
+      { id: 'dig.vikings.stone.2', note: 'The Viking rune alphabet is called the futhark, after its first six sounds.',
+        ask: 'What was the rune alphabet called?', answers: ['The futhark.', 'The ABC.', 'The longship.'] },
+      { id: 'dig.vikings.stone.3', note: 'Many rune stones were put up to remember someone who had died.',
+        ask: 'Why were many rune stones put up?', answers: ['To remember someone.', 'To mark a football pitch.', 'To dry the washing.'] },
+      { id: 'dig.vikings.stone.4', note: 'King Harald Bluetooth raised a big rune stone at Jelling, in Denmark, to remember his parents.',
+        ask: 'Which king raised a big rune stone at Jelling?', answers: ['Harald Bluetooth.', 'Henry the Eighth.', 'King Tut.'] },
+    ],
+  },
+  {
+    id: 'vikings.vane', name: 'Weathervane', picture: 'vik_relic_vane', asks: [
+      { id: 'dig.vikings.vane.1', note: 'A weathervane turns to show which way the wind is blowing.',
+        ask: 'What does a weathervane show?', answers: ['The wind\'s direction.', 'The time of day.', 'The depth of the sea.'] },
+      { id: 'dig.vikings.vane.2', note: 'Historians think some Viking ships carried a shiny weathervane at the front.',
+        ask: 'Where might a Viking weathervane go?', answers: ['At the front of a ship.', 'Under a bed.', 'Inside an oven.'] },
+      { id: 'dig.vikings.vane.3', note: 'Some Viking weathervanes were made of metal covered in a thin layer of gold.',
+        ask: 'What made some weathervanes shine?', answers: ['A layer of gold.', 'A coat of jam.', 'A battery.'] },
+      { id: 'dig.vikings.vane.4', note: 'One Viking weathervane was later used on top of a church in Sweden.',
+        ask: 'Where was one Viking weathervane used later?', answers: ['On a church.', 'On a train.', 'On a rocket.'] },
+    ],
+  },
+  {
+    id: 'vikings.shield', name: 'Round shield', picture: 'vik_relic_shield', asks: [
+      { id: 'dig.vikings.shield.1', note: 'Viking shields were round.',
+        ask: 'What shape was a Viking shield?', answers: ['Round.', 'Square.', 'Star shaped.'] },
+      { id: 'dig.vikings.shield.2', note: 'Viking shields were made from thin planks of wood.',
+        ask: 'What were Viking shields mostly made from?', answers: ['Wood.', 'Glass.', 'Cardboard.'] },
+      { id: 'dig.vikings.shield.3', note: 'A metal dome in the middle of a shield, called a boss, protected the hand.',
+        ask: 'What did the shield boss protect?', answers: ['The hand.', 'The feet.', 'The lunch.'] },
+      { id: 'dig.vikings.shield.4', note: 'The Gokstad ship, found in Norway, had shields painted yellow and black.',
+        ask: 'Which colours were the Gokstad ship shields?', answers: ['Yellow and black.', 'Pink and purple.', 'Silver and green.'] },
+    ],
+  },
+  {
+    id: 'vikings.axe', name: 'Bearded axe', picture: 'vik_relic_axe', asks: [
+      { id: 'dig.vikings.axe.1', note: 'On a bearded axe, the bottom of the blade hangs down like a beard.',
+        ask: 'Why is it called a bearded axe?', answers: ['The blade hangs down like a beard.', 'It grew real hair.', 'Only grandads used it.'] },
+      { id: 'dig.vikings.axe.2', note: 'Viking axes had blades made of iron.',
+        ask: 'What metal were Viking axe blades made from?', answers: ['Iron.', 'Gold.', 'Tin foil.'] },
+      { id: 'dig.vikings.axe.3', note: 'Axes were useful for chopping wood as well as for fighting.',
+        ask: 'What else were axes useful for?', answers: ['Chopping wood.', 'Eating soup.', 'Brushing hair.'] },
+      { id: 'dig.vikings.axe.4', note: 'A fancy axe found at Mammen, in Denmark, is decorated with silver.',
+        ask: 'What decorates the Mammen axe?', answers: ['Silver.', 'Stickers.', 'Seashells.'] },
+    ],
+  },
+  {
+    id: 'vikings.helmet', name: 'Helmet', picture: 'vik_relic_helmet', asks: [
+      { id: 'dig.vikings.helmet.1', note: 'Archaeologists have found no sign that Vikings wore horns on their helmets.',
+        ask: 'What was not on a Viking helmet?', answers: ['Horns.', 'Metal.', 'Room for a head.'] },
+      { id: 'dig.vikings.helmet.2', note: 'Very few Viking helmets have ever been found.',
+        ask: 'How many Viking helmets have been found?', answers: ['Very few.', 'Millions.', 'One in every house.'] },
+      { id: 'dig.vikings.helmet.3', note: 'A famous Viking helmet was found at a farm called Gjermundbu, in Norway.',
+        ask: 'In which country was the Gjermundbu helmet found?', answers: ['Norway.', 'Egypt.', 'Australia.'] },
+      { id: 'dig.vikings.helmet.4', note: 'The Gjermundbu helmet has a guard around the eyes that looks a bit like glasses.',
+        ask: 'What does the eye guard look a bit like?', answers: ['Glasses.', 'A moustache.', 'A crown.'] },
+    ],
+  },
+  {
+    id: 'vikings.hammer', name: 'Thor\'s hammer', picture: 'vik_relic_hammer', asks: [
+      { id: 'dig.vikings.hammer.1', note: 'Many Vikings wore a little hammer on a necklace.',
+        ask: 'What did many Vikings wear on a necklace?', answers: ['A little hammer.', 'A wristwatch.', 'A rubber duck.'] },
+      { id: 'dig.vikings.hammer.2', note: 'The little hammer stood for the hammer of Thor, the god of thunder.',
+        ask: 'Whose hammer did the necklace stand for?', answers: ['Thor\'s.', 'Caesar\'s.', 'Queen Victoria\'s.'] },
+      { id: 'dig.vikings.hammer.3', note: 'A hammer pendant may have been worn as a charm for protection.',
+        ask: 'Why might a Viking wear a hammer charm?', answers: ['For protection.', 'To tell the time.', 'To crack eggs.'] },
+      { id: 'dig.vikings.hammer.4', note: 'One tiny hammer found in Denmark has runes that say "this is a hammer".',
+        ask: 'What do the runes on one tiny hammer say?', answers: ['This is a hammer.', 'Do not touch.', 'Made in China.'] },
+    ],
+  },
+  {
+    id: 'vikings.horn', name: 'Drinking horn', picture: 'vik_relic_horn', asks: [
+      { id: 'dig.vikings.horn.1', note: 'Some Vikings drank from the horns of animals.',
+        ask: 'What did some Vikings drink from?', answers: ['An animal horn.', 'A paper straw.', 'A welly boot.'] },
+      { id: 'dig.vikings.horn.2', note: 'Viking drinking horns came from cattle and goats.',
+        ask: 'Which animals gave horns for drinking?', answers: ['Cattle and goats.', 'Fish and frogs.', 'Cats and mice.'] },
+      { id: 'dig.vikings.horn.3', note: 'Some drinking horns were decorated with metal fittings.',
+        ask: 'What decorated some drinking horns?', answers: ['Metal fittings.', 'Balloons.', 'Wheels.'] },
+      { id: 'dig.vikings.horn.4', note: 'Horn rots away in the ground, so often only the metal parts are found.',
+        ask: 'Which part of a drinking horn often survives?', answers: ['The metal parts.', 'The drink.', 'The smell.'] },
+    ],
+  },
+  {
+    id: 'vikings.ring', name: 'Arm ring', picture: 'vik_relic_ring', asks: [
+      { id: 'dig.vikings.ring.1', note: 'A leader might give an arm ring to a loyal follower.',
+        ask: 'Who might give a follower an arm ring?', answers: ['A leader.', 'A seagull.', 'A robot.'] },
+      { id: 'dig.vikings.ring.2', note: 'In old Norse poems, kings were called "ring givers".',
+        ask: 'What were kings called in old poems?', answers: ['Ring givers.', 'Ring masters.', 'Bell ringers.'] },
+      { id: 'dig.vikings.ring.3', note: 'Vikings could cut pieces off a silver arm ring to pay for things.',
+        ask: 'How could an arm ring be used to pay?', answers: ['By cutting pieces off it.', 'By swiping it.', 'By singing to it.'] },
+      { id: 'dig.vikings.ring.4', note: 'Cut up pieces of silver are called hack silver.',
+        ask: 'What are cut up pieces of silver called?', answers: ['Hack silver.', 'Snip gold.', 'Chop tin.'] },
+    ],
+  },
+  {
+    id: 'vikings.beads', name: 'Glass beads', picture: 'vik_relic_beads', asks: [
+      { id: 'dig.vikings.beads.1', note: 'Ribe, in Denmark, was a busy Viking town where craftspeople made glass beads.',
+        ask: 'Where did craftspeople make glass beads?', answers: ['Ribe.', 'London Zoo.', 'The Moon.'] },
+      { id: 'dig.vikings.beads.2', note: 'Bead makers in Ribe melted down old Roman glass to use again.',
+        ask: 'What did bead makers in Ribe recycle?', answers: ['Old Roman glass.', 'Old crisp packets.', 'Old tyres.'] },
+      { id: 'dig.vikings.beads.3', note: 'Soft, hot glass was wound around an iron rod to make a bead.',
+        ask: 'What was hot glass wound around?', answers: ['An iron rod.', 'A sausage.', 'A pencil.'] },
+      { id: 'dig.vikings.beads.4', note: 'The rod left a hole, so the bead could be threaded on a string.',
+        ask: 'Why did a bead need a hole?', answers: ['To go on a string.', 'To let rain in.', 'To whistle.'] },
+    ],
+  },
+  {
+    id: 'vikings.pin', name: 'Cloak pin', picture: 'vik_relic_pin', asks: [
+      { id: 'dig.vikings.pin.1', note: 'Vikings often used a pin to fasten their cloaks.',
+        ask: 'What did a cloak pin do?', answers: ['Held a cloak together.', 'Held up a tent.', 'Picked locks.'] },
+      { id: 'dig.vikings.pin.2', note: 'Some cloak pins had a ring at the top.',
+        ask: 'What did some cloak pins have at the top?', answers: ['A ring.', 'A flag.', 'A light.'] },
+      { id: 'dig.vikings.pin.3', note: 'Lots of ringed pins were made in the Viking town of Dublin, in Ireland.',
+        ask: 'Where were lots of ringed pins made?', answers: ['Dublin.', 'Cairo.', 'Sydney.'] },
+      { id: 'dig.vikings.pin.4', note: 'Cloak pins could be made from metal or from bone.',
+        ask: 'What could a cloak pin be made from?', answers: ['Metal or bone.', 'Bread or cheese.', 'Paper or string.'] },
+    ],
+  },
+  {
+    id: 'vikings.key', name: 'Iron key', picture: 'vik_relic_key', asks: [
+      { id: 'dig.vikings.key.1', note: 'Vikings used keys to lock away precious things.',
+        ask: 'What did Viking keys help to keep safe?', answers: ['Precious things.', 'The weather.', 'The sea.'] },
+      { id: 'dig.vikings.key.2', note: 'Viking keys often opened chests that held valuables.',
+        ask: 'What did a Viking key often open?', answers: ['A chest.', 'A car.', 'A fridge.'] },
+      { id: 'dig.vikings.key.3', note: 'Keys are often found in the graves of Viking women, who ran the home.',
+        ask: 'In whose graves are keys often found?', answers: ['Viking women.', 'Viking cats.', 'Roman emperors.'] },
+      { id: 'dig.vikings.key.4', note: 'A key worn where people could see it showed that its owner was important.',
+        ask: 'What could a key on show tell people?', answers: ['Its owner was important.', 'Its owner was lost.', 'It was lunch time.'] },
+    ],
+  },
+  {
+    id: 'vikings.scales', name: 'Folding scales', picture: 'vik_relic_scales', asks: [
+      { id: 'dig.vikings.scales.1', note: 'Viking traders used small scales to weigh silver.',
+        ask: 'What did Viking traders often weigh?', answers: ['Silver.', 'Clouds.', 'Elephants.'] },
+      { id: 'dig.vikings.scales.2', note: 'Some Viking scales folded up small, so a trader could carry them.',
+        ask: 'Why did some scales fold up?', answers: ['So they were easy to carry.', 'So they could swim.', 'So they could sleep.'] },
+      { id: 'dig.vikings.scales.3', note: 'Vikings often paid by the weight of silver, not by counting coins.',
+        ask: 'How did Vikings often pay?', answers: ['By the weight of silver.', 'With a bank card.', 'With paper notes.'] },
+      { id: 'dig.vikings.scales.4', note: 'Small weights were put on one side of the scales to balance the silver.',
+        ask: 'What balanced the silver on the scales?', answers: ['Small weights.', 'A sleeping cat.', 'A bowl of soup.'] },
+    ],
+  },
+  {
+    id: 'vikings.skate', name: 'Bone ice skate', picture: 'vik_relic_skate', asks: [
+      { id: 'dig.vikings.skate.1', note: 'Vikings made ice skates from animal bones.',
+        ask: 'What were Viking ice skates made from?', answers: ['Bone.', 'Plastic.', 'Glass.'] },
+      { id: 'dig.vikings.skate.2', note: 'The bones often came from the legs of horses or cattle.',
+        ask: 'Which animals\' leg bones made skates?', answers: ['Horses or cattle.', 'Spiders or snails.', 'Sharks or whales.'] },
+      { id: 'dig.vikings.skate.3', note: 'Bone skates have no sharp edge, so skaters pushed along with a pole.',
+        ask: 'How did a skater on bone skates push along?', answers: ['With a pole.', 'With a motor.', 'With a sail on their hat.'] },
+      { id: 'dig.vikings.skate.4', note: 'Leather straps held bone skates on to the feet.',
+        ask: 'What held bone skates on?', answers: ['Leather straps.', 'Sticky tape.', 'Magnets.'] },
+    ],
+  },
+  {
+    id: 'vikings.king', name: 'Hnefatafl piece', picture: 'vik_relic_king', asks: [
+      { id: 'dig.vikings.king.1', note: 'Vikings played a board game called hnefatafl.',
+        ask: 'What was hnefatafl?', answers: ['A board game.', 'A type of soup.', 'A winter coat.'] },
+      { id: 'dig.vikings.king.2', note: 'In hnefatafl, one side had a king who tried to escape.',
+        ask: 'What did the king try to do?', answers: ['Escape.', 'Bake a cake.', 'Fall asleep.'] },
+      { id: 'dig.vikings.king.3', note: 'The attackers in hnefatafl tried to capture the king.',
+        ask: 'What did the attackers try to capture?', answers: ['The king.', 'The dice.', 'The table.'] },
+      { id: 'dig.vikings.king.4', note: 'In hnefatafl, the attackers had more pieces than the king\'s side.',
+        ask: 'Which side had more pieces?', answers: ['The attackers.', 'The king\'s side.', 'They had none.'] },
+    ],
+  },
+  {
+    id: 'vikings.weight', name: 'Loom weight', picture: 'vik_relic_weight', asks: [
+      { id: 'dig.vikings.weight.1', note: 'Vikings wove cloth on an upright frame called a loom.',
+        ask: 'What did Vikings use to weave cloth?', answers: ['A loom.', 'A washing machine.', 'A toaster.'] },
+      { id: 'dig.vikings.weight.2', note: 'Loom weights hung at the bottom of the threads to pull them tight.',
+        ask: 'What did loom weights do?', answers: ['Pulled the threads tight.', 'Rang like bells.', 'Cut the cloth.'] },
+      { id: 'dig.vikings.weight.3', note: 'Loom weights were often made of clay or stone.',
+        ask: 'What were loom weights often made of?', answers: ['Clay or stone.', 'Jelly.', 'Feathers.'] },
+      { id: 'dig.vikings.weight.4', note: 'Wooden looms have mostly rotted away, but the weights are still found.',
+        ask: 'Which part of a loom is often still found?', answers: ['The weights.', 'The wool jumper.', 'The weaver\'s sandwich.'] },
+    ],
+  },
+];

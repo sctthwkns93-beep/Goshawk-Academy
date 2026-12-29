@@ -6,7 +6,7 @@
 export const ERAS = [
   { id: 'victorians', name: 'Victorians', ago: 'About 150 years ago', open: true },
   { id: 'tudors', name: 'Tudors', ago: 'About 500 years ago', open: true },
-  { id: 'vikings', name: 'Vikings', ago: 'About 1,100 years ago' },
+  { id: 'vikings', name: 'Vikings', ago: 'About 1,100 years ago', trial: true },
   { id: 'saxons', name: 'Anglo-Saxons', ago: 'About 1,400 years ago' },
   { id: 'romans', name: 'Romans', ago: 'About 1,900 years ago', open: true },
   { id: 'greeks', name: 'Ancient Greece', ago: 'About 2,500 years ago' },
@@ -16,13 +16,14 @@ export const ERAS = [
   { id: 'dinosaurs', name: 'Dinosaurs', ago: 'About 67 million years ago' },
 ];
 
-// The chest, open chest or scroll that goes with a relic, from the same era's pictures (vic_, tud_, rom_).
+// The chest, open chest or scroll that goes with a relic, from the same era's pictures (vic_, tud_, vik_, rom_).
 export const pieceOf = (relic, name) => `${relic.picture.split('_')[0]}_${name}`;
 
 // Each era's boss: its name, its picture (also its figure in the museum), and what is said as the fight begins.
 export const BOSS_WORDS = {
   victorians: { name: 'the Grumpy Steam Engine', picture: 'vic_steam_engine', start: ['The Grumpy Steam Engine!', 'Get out of the way when its lamps flash. When it is stuck in the wall, swing!'] },
   tudors: { name: 'the Clanking Knight', picture: 'tud_knight', start: ['The Clanking Knight!', 'Get off the red lane before he charges down it. When he hits the wall and sees stars, swing!'] },
+  vikings: { name: 'the Dragon Prow', picture: 'vik_prow', start: ['The Dragon Prow!', 'It rows after you, so lead it on to the sandbank. When it is stuck, swing! Step back if a red ring shows.'] },
   romans: { name: 'the Tortoise', picture: 'rom_tortoise', start: ['The Tortoise!', 'Keep away while the shields are marching. When the soldiers stop and peep out, swing!'] },
 };
 

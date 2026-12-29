@@ -2,12 +2,14 @@
 // app/time-dig-levels.md). It lasts until the child goes to an era again or closes the app.
 import { VICTORIANS } from '../world/maps/victorians.js';
 import { TUDORS } from '../world/maps/tudors.js';
+import { VIKINGS } from '../world/maps/vikings.js';
 import { ROMANS } from '../world/maps/romans.js';
 import { buildRoom } from '../world/maps/dig-rooms.js';
 import { BOSSES } from '../world/dig-bosses.js';
 import { FOES, BREAKABLES } from '../world/dig-play.js';
 import { VICTORIAN_RELICS } from '../content/dig-victorians.js';
 import { TUDOR_RELICS } from '../content/dig-tudors.js';
+import { VIKING_RELICS } from '../content/dig-vikings.js';
 import { ROMAN_RELICS } from '../content/dig-romans.js';
 import { BUN_LIVES, hasBun, hasLid } from '../content/dig-weapons.js';
 import { bossBeaten, changeDig, coinsOf, digOf, dropCoins, hasRelic, sendDig } from './dig-save.js';
@@ -15,6 +17,7 @@ import { bossBeaten, changeDig, coinsOf, digOf, dropCoins, hasRelic, sendDig } f
 const LEVELS = {
   victorians: { ...VICTORIANS, relics: VICTORIAN_RELICS },
   tudors: { ...TUDORS, relics: TUDOR_RELICS },
+  vikings: { ...VIKINGS, relics: VIKING_RELICS },
   romans: { ...ROMANS, relics: ROMAN_RELICS },
 };
 export const relicsOf = (era) => LEVELS[era].relics;
