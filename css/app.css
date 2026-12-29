@@ -1487,7 +1487,9 @@ button.star-chip { cursor: pointer; }
 .dig-chip.is-hurt { animation: dig-hurt 0.4s; }
 @keyframes dig-hurt { 20%, 60% { transform: translateX(-5px); background: #ffd0d0; } 40%, 80% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { .dig-chip.is-hurt { animation: none; } }
-.dig-map { position: absolute; right: max(10px, env(safe-area-inset-right)); top: calc(env(safe-area-inset-top) + 66px); padding: 6px; border-radius: 14px; border: 3px solid #1d1b2a; background: rgba(58, 50, 76, 0.85); cursor: pointer; font: inherit; }
+.dig-side { position: absolute; right: max(10px, env(safe-area-inset-right)); top: calc(env(safe-area-inset-top) + 66px); display: grid; justify-items: end; gap: 12px; pointer-events: none; }
+.dig-side > * { pointer-events: auto; }
+.dig-map { padding: 6px; border-radius: 14px; border: 3px solid #1d1b2a; background: rgba(58, 50, 76, 0.85); cursor: pointer; font: inherit; }
 .dig-map svg { display: block; width: auto; height: auto; max-width: min(150px, 34vw); max-height: 130px; }
 .dig-floor { display: block; text-align: center; color: #fffaf0; font-size: 1rem; line-height: 1.3; padding: 0 6px 2px; white-space: nowrap; }
 .dig-heart { display: inline-block; width: 22px; height: 20px; background: #ff5a5a; clip-path: path('M11 20C4 14 0 10 0 6 0 3 3 0 6 0c2 0 4 1 5 3 1-2 3-3 5-3 3 0 6 3 6 6 0 4-4 8-11 14z'); }
@@ -1551,8 +1553,16 @@ button.star-chip { cursor: pointer; }
 .trip-map svg { display: block; width: min(168px, 34vw); height: auto; border-radius: 8px; }
 .dig-map.is-trip svg { max-width: none; max-height: none; }
 /* On a phone the coins and stars sit on a second line, so the map goes below them. */
-@media (max-width: 520px) { .dig-map.is-trip { top: calc(env(safe-area-inset-top) + 122px); } }
+@media (max-width: 520px) { .dig-side.is-trip { top: calc(env(safe-area-inset-top) + 122px); } }
 .dig-floor small { display: block; font-size: 0.8rem; font-weight: 600; opacity: 0.9; }
+/* The explorer's notes: the button under the corner map, and the bar on the question page. */
+.trip-notes-btn { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px 4px 10px; border: 3px solid #1d1b2a; border-radius: 999px; background: #fffaf0; color: #2b2230; font: inherit; font-weight: 800; font-size: 1rem; white-space: nowrap; box-shadow: 0 3px 0 #1d1b2a; cursor: pointer; }
+.trip-notes-btn svg, .trip-look svg { display: block; width: 24px; height: 24px; }
+.trip-look { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin: 6px 0; padding: 6px 14px; border: 3px solid #b98d4f; border-radius: 14px; background: #f8e9c3; color: #3a2a16; font: inherit; font-weight: 800; cursor: pointer; }
+.trip-look:disabled { opacity: 0.45; cursor: default; }
+.trip-notes .dig-note-paper { margin: 8px 0; padding: 8px 12px; font-size: 1rem; line-height: 1.35; }
+.trip-notes .dig-note-paper p { flex: 1; }
+.trip-notes .speak-btn { flex: none; }
 .trip-todo { margin: 6px 0 12px; padding-left: 1.2em; }
 .trip-todo li { margin: 4px 0; }
 .trip-todo .is-done { font-weight: 800; }

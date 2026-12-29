@@ -119,8 +119,9 @@ export function createTrekPlay({ ctx, W, H, walker, calm, play, picture, view, h
     // Only one bridge speaks up, and neither once a way across is open.
     if (!land.bridges.some((b) => b.mended)) land.bridges.forEach((b, n) => { if (!b.seen && Math.hypot(middle(b.stand.x) - walker.x, middle(b.stand.y) - walker.y) < 20) { for (const o of land.bridges) o.seen = true; halt(); play.on('bridge', n); } });
     if (trip.trail.on && !trip.trail.number && !trip.trail.seen && Math.hypot(middle(land.stone.x) - walker.x, middle(land.stone.y) - walker.y) < 18) { trip.trail.seen = true; halt(); play.on('stone'); }
-    // An explorer's note (after the questions at the mission) is read by walking up to it.
-    if (trip.quiz && trip.quiz.stage === 'note' && Math.hypot(middle(land.note.x) - walker.x, middle(land.note.y) - walker.y) < 14) { halt(); play.on('note'); }
+    // An explorer's note is picked up by walking up to it.
+    const found = trip.notes.findIndex((n) => !n.got && Math.hypot(middle(n.x) - walker.x, middle(n.y) - walker.y) < 18);
+    if (found >= 0) { halt(); play.on('note', found); }
     told -= dt;
     if (told <= 0) { told = 0.25; play.on('moved', { x: walker.x / TILE, y: walker.y / TILE }); }
   }
@@ -188,17 +189,14 @@ export function createTrekPlay({ ctx, W, H, walker, calm, play, picture, view, h
     ctx.strokeStyle = `rgba(255, 241, 207, ${(0.6 * (1 - k)).toFixed(2)})`; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.ellipse(x, y + 1, 10 + k * 5, 7 + k * 4, 0, 0, Math.PI * 2); ctx.stroke();
   }
-  // An explorer's note: a sheet of paper that bobs, with a ring round it until it has been read.
-  function drawNote(now) {
-    const { x, y } = land.note;
+  // An explorer's note: a sheet of paper that bobs, with a ring round it.
+  function drawNote({ x, y }, now) {
     const [cx, foot] = [middle(x), middle(y) + 6];
     const up = calm ? 0 : Math.abs(Math.sin(now / 420)) * 3;
     ctx.fillStyle = 'rgba(0, 0, 0, 0.25)'; ctx.beginPath(); ctx.ellipse(cx, foot, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
-    if (trip.quiz.stage === 'note') {
-      const k = calm ? 0.3 : (now / 1400) % 1;
-      ctx.strokeStyle = `rgba(255, 241, 207, ${(0.9 * (1 - k)).toFixed(2)})`; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.ellipse(cx, foot, 10 + k * 9, 5 + k * 5, 0, 0, Math.PI * 2); ctx.stroke();
-    }
+    const k = calm ? 0.3 : (now / 1400) % 1;
+    ctx.strokeStyle = `rgba(255, 241, 207, ${(0.9 * (1 - k)).toFixed(2)})`; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(cx, foot, 10 + k * 9, 5 + k * 5, 0, 0, Math.PI * 2); ctx.stroke();
     const top = Math.round(foot - 19 - up);
     const left = Math.round(cx - 7);
     ctx.fillStyle = '#1d1b2a'; ctx.fillRect(left - 1, top - 1, 16, 19);
@@ -212,8 +210,8 @@ export function createTrekPlay({ ctx, W, H, walker, calm, play, picture, view, h
     const flat = ({ x, y }) => (Math.hypot(middle(x) - walker.x, middle(y) - walker.y) < 22 ? middle(y) - 8 : middle(y) + 30);
     const trail = !trip.trail.on ? [] : [{ y: flat(trip.trail.at), draw: () => drawStone(middle(trip.trail.at.x), middle(trip.trail.at.y)) },
       ...trip.trail.marks.map((m) => ({ y: flat(m), draw: () => drawMark(middle(m.x), middle(m.y), performance.now()) }))];
-    const note = trip.quiz && ['note', 'again'].includes(trip.quiz.stage) ? [{ y: middle(land.note.y) + 8, draw: () => drawNote(performance.now()) }] : [];
-    return [...trail, ...note, ...animals.items(), ...land.supplies.filter((s) => !s.gone && seen(middle(s.x), middle(s.y), 30)).map((s) => ({ y: middle(s.y) + 8, draw: () => {
+    const notes = trip.notes.filter((n) => !n.got && seen(middle(n.x), middle(n.y), 30)).map((n) => ({ y: middle(n.y) + 8, draw: () => drawNote(n, performance.now()) }));
+    return [...trail, ...notes, ...animals.items(), ...land.supplies.filter((s) => !s.gone && seen(middle(s.x), middle(s.y), 30)).map((s) => ({ y: middle(s.y) + 8, draw: () => {
       const { image, w, h } = picture('amz_supply');
       const x = Math.round(middle(s.x) - w / 2);
       const y = Math.round(middle(s.y) + 6 - h - (calm ? 0 : Math.abs(Math.sin(performance.now() / 420)) * 3));

@@ -440,14 +440,20 @@ function attempt(mission, points, legs, roll) {
 
   const grid = kind.map((row, y) => row.map((k, x) => ('gpb'.includes(k) && !blocked.has(key(x, y)) ? '.' : '#')).join(''));
   const byAnts = (x, y) => ants.some(({ from, to }) => x >= Math.min(from[0], to[0]) - 2 && x <= Math.max(from[0], to[0]) + 2 && y >= Math.min(from[1], to[1]) - 2 && y <= Math.max(from[1], to[1]) + 2);
-  // Where an explorer's note turns up if the questions at the mission go wrong: a short walk away, in plain
-  // sight, with no mud on the way.
+  // Three explorer's notes for the questions at the end (js/content/trip-quiz.js): two beside the trails before
+  // the stream, and one near the mission. In plain sight, with no mud on the way, and clear of everything else.
   const walk = reach(goal, new Set([...spans, ...mud, ...blocked]));
-  const notes = shuffled(openTiles).filter(([x, y]) => { const d = walk.get(key(x, y)); return d >= 7 && d <= 12 && Math.hypot(x - goal[0], y - goal[1]) >= 5 && !hidden.has(key(x, y)) && !byAnts(x, y) && !supplies.some((s) => Math.hypot(s.x - x, s.y - y) < 2); });
-  if (!notes.length) return null;
+  const things = [[sx, sy], stone, ...bridges.map((b) => [b.x + 1, b.y + 1]), ...supplies.map((s) => [s.x, s.y])];
+  const lying = shuffled(openTiles).filter(([x, y]) => kind[y][x] === 'p' && !hidden.has(key(x, y)) && !blocked.has(key(x, y)) && !mud.has(key(x, y)) && !byAnts(x, y) && things.every(([ax, ay]) => Math.hypot(ax - x, ay - y) >= 4));
+  const notes = [];
+  for (const [x, y] of lying) if (notes.length < 2 && nearSide.get(key(x, y)) <= 40 && notes.every((n) => Math.hypot(n.x - x, n.y - y) >= 9)) notes.push({ x, y });
+  if (notes.length < 2) return null;
+  const last = lying.find(([x, y]) => { const d = walk.get(key(x, y)); return d >= 6 && d <= 16 && Math.hypot(x - goal[0], y - goal[1]) >= 5; });
+  if (!last) return null;
+  notes.push({ x: last[0], y: last[1] });
   const dryPlaces = shelter.filter(([x, y]) => grid[y][x] === '.' && !mud.has(key(x, y)) && !byAnts(x, y));
   return {
-    note: { x: notes[0][0], y: notes[0][1] },
+    notes,
     animals, clear, points, legs, stone: { x: stone[0], y: stone[1] },
     W, H, side, kind, mud, muds, bridges, props, grid, ants, supplies, shelter: dryPlaces, steps, canoe,
     start: { x: sx, y: sy, dir: { left: 'right', right: 'left', top: 'down', bottom: 'up' }[side] },

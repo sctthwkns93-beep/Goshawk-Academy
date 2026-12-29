@@ -20,9 +20,9 @@ import { QUIZ_LENGTH, quizQuestions, BONUS_COINS, BOSS_EVERY, CHECKPOINT, WRONG_
 import { GEO_WORDS, PLACES } from '../content/geography.js';
 import { ANIMAL_FACTS, ANIMALS, SCENERY_FACTS, MISSIONS, TRIP_WORDS } from '../content/amazon.js';
 import { loadAmazonImages } from '../world/amazon.js';
-import { TRIP_COINS, digMark, earn, endTrip, keepPhoto, markQuiz, mend, nextMarks, noteRead, passQuiz, plantFlag, startQuiz, startTrip, tripOf, tripRoom } from '../data/trip.js';
+import { TRIP_COINS, digMark, earn, endTrip, keepPhoto, markQuiz, mend, nextMarks, passQuiz, plantFlag, startQuiz, startTrip, takeNote, tripOf, tripRoom } from '../data/trip.js';
 import { tripMap } from './trip-map.js';
-import { askMission, askRope, packBag, showExplorerNote, showTrailClue, showWhy } from './trip-puzzles.js';
+import { NOTE_ICON, askMission, askRope, packBag, showExplorerNote, showNotes, showTrailClue, showWhy } from './trip-puzzles.js';
 import { POINTS, ropeQuestion } from '../content/trip-puzzles.js';
 import { compassFlees, compassFor, compassFound, compassQuestion, findCompass, geoHatchOpen, geographyOn, openGeoHatch } from '../data/compass.js';
 import { featherFlees, featherFor, featherFound, featherSum, findFeather, hatchOpen, openHatch } from '../data/dig-feather.js';
@@ -270,11 +270,15 @@ export async function showWorld(child, opts = {}) {
   const digChip = el('div', { class: 'dig-chip', hidden: true });
   // The corner map of a floor. Tapping it opens the big one, with Go home and the fact notes.
   const digMap = el('button', { class: 'dig-map', hidden: true, 'aria-label': 'Map of this floor. Tap to make it bigger.', onclick: () => (room.trip ? showTripMap() : showMaze()) });
-  // Coins sit beside the stars, in the Old History Room and on the floors (Scott, 27 Dec 2026).
+  // On a trip, the explorer's notes picked up so far sit under it (Scott, 29 Dec 2026).
+  const notesBtn = el('button', { class: 'trip-notes-btn', hidden: true, onclick: () => { if (!busy && room.trip) openNotes(); } });
+  const digSide = el('div', { class: 'dig-side' }, digMap, notesBtn);
+  // Beneath the school coins are the only money, so they show in place of the stars (Scott, 29 Dec 2026).
   const purse = el('div', { class: 'dig-chip dig-purse', hidden: true });
   function showPurse() {
     const visit = room.era ? visitOf(child.id) : null;
     purse.hidden = !visit && !room.dig;
+    starChip.hidden = !purse.hidden;
     if (purse.hidden) return;
     const coins = visit ? visit.coins : coinsOf(child);
     purse.innerHTML = `<span class="dig-coins" aria-label="${coins} coins"><i aria-hidden="true"></i>${coins}</span>`;
@@ -292,6 +296,8 @@ export async function showWorld(child, opts = {}) {
     digMap.classList.toggle('is-trip', Boolean(room.trip));
     swingBtn.hidden = !visit && !room.trip;
     creepBtn.hidden = !room.trip;
+    notesBtn.hidden = !room.trip;
+    digSide.classList.toggle('is-trip', Boolean(room.trip));
     if (visit) { // the button shows the weapon in hand
       const w = weaponOf(digOf(child));
       swingBtn.firstChild.src = w.file;
@@ -572,6 +578,7 @@ export async function showWorld(child, opts = {}) {
     const { trip } = room;
     showSupplies();
     showCreep();
+    showNoteCount();
     swingBtn.firstChild.src = 'img/world/amazon/camera.png';
     swingBtn.setAttribute('aria-label', 'Take a photo');
     tripDot = tripMap(trip, trip.at || { x: room.start.x + 0.5, y: room.start.y + 0.5 });
@@ -588,7 +595,7 @@ export async function showWorld(child, opts = {}) {
       const key = `goshawk.trip.${child.id}.told`;
       let tips = true;
       try { tips = !localStorage.getItem(key); localStorage.setItem(key, '1'); } catch { /* said again next time */ }
-      popup(m.name, m.start, ...clueLines(trip), tips ? el('p', { class: 'dig-small' }, TRIP_WORDS.camera) : null);
+      popup(m.name, m.start, ...clueLines(trip), el('p', {}, TRIP_WORDS.notesTip), tips ? el('p', { class: 'dig-small' }, TRIP_WORDS.camera) : null);
       const box = lastDialog();
       const row = box.querySelector('.row');
       row.querySelector('.btn').textContent = TRIP_WORDS.go;
@@ -789,7 +796,6 @@ export async function showWorld(child, opts = {}) {
     if (what === 'bridge') { mendBridge(bridge); return; }
     if (what === 'stone') { readStone(); return; }
     if (what === 'mark') { digHere(mark); return; }
-    if (what === 'note') { readNote(); return; }
     if (what === 'canoe') { playPop(); popup(...TRIP_WORDS.canoe, earnedLine(room.trip), photoShelf(room.trip)); withHome(TRIP_WORDS.stay); return; }
     if (!room.trip.done) foundMission(); else popup(...TRIP_WORDS.done);
   }
@@ -798,13 +804,25 @@ export async function showWorld(child, opts = {}) {
     if (trip.done || document.querySelector('.overlay')) return;
     if (trip.quiz) { missionQuiz(); return; } // been here before
     playTada();
-    popup(...MISSIONS[trip.mission].found, el('p', {}, el('b', {}, TRIP_WORDS.quizReady)));
+    popup(...MISSIONS[trip.mission].found, el('p', {}, el('b', {}, TRIP_WORDS.quizReady(myNotes().length, trip.notes.length))));
     const button = lastDialog().querySelector('.row .btn');
     button.textContent = TRIP_WORDS.quizGo;
     button.addEventListener('click', () => missionQuiz());
   }
-  // The questions at the mission (Scott, 29 Dec 2026): 2 of 3 right and the flag can go up. If not, an
-  // explorer's note nearby teaches one that went wrong, and a fresh question on it opens the way. Nothing is lost.
+  // The explorer's notes: picked up on the way, and there to look things up in when the questions come.
+  const myNotes = () => room.trip.notes.filter((n) => n.got).map((n) => n.topic);
+  function showNoteCount() {
+    const { notes } = room.trip;
+    notesBtn.replaceChildren(el('span', { html: NOTE_ICON }), TRIP_WORDS.notes(myNotes().length, notes.length));
+  }
+  function openNotes(back = 'Close') {
+    playPage();
+    return showNotes({ topics: myNotes(), title: TRIP_WORDS.notesTitle, none: TRIP_WORDS.noNotes, back });
+  }
+  const askNow = (more) => askMission({ ...more, onNotes: myNotes().length ? () => openNotes('Back to the question') : null });
+  // The questions at the mission (Scott, 29 Dec 2026): 2 of 3 right and the flag can go up. If not, a child who
+  // missed a note that would have helped goes to find it; one who has it reads it again. Then a fresh question
+  // on it opens the way. Nothing is lost.
   async function missionQuiz() {
     const { trip } = room;
     if (puzzling || !trip || trip.done) return;
@@ -814,11 +832,16 @@ export async function showWorld(child, opts = {}) {
       const of = quiz.topics.length;
       while (quiz.stage === 'asking') {
         const topic = quiz.topics[quiz.at];
-        const right = await askMission({ key: topic.key, topic, turn: quiz.at + 1, of });
+        const right = await askNow({ topic, turn: quiz.at + 1, of });
         if (right === null || !stillOn(trip)) return;
-        if (markQuiz(right) !== 'note') continue;
-        restartHere();
-        showAim();
+        const stage = markQuiz(right);
+        if (stage === 'again') {
+          playPage();
+          await showExplorerNote({ topic: quiz.topic, title: 'Not quite yet', words: TRIP_WORDS.noteAgain(quiz.right, of), next: 'I am ready' });
+          if (!stillOn(trip)) return;
+        }
+        if (stage !== 'note') continue;
+        showTrip();
         playPage();
         popup(...TRIP_WORDS.failed(quiz.right, of));
         lastDialog().querySelector('.row .btn').textContent = TRIP_WORDS.failedGo;
@@ -827,26 +850,26 @@ export async function showWorld(child, opts = {}) {
       if (quiz.stage === 'note') { playPop(); trekToast('needNote', TRIP_WORDS.needNote); return; }
       while (quiz.stage === 'again') {
         const { topic } = quiz;
-        const right = await askMission({ key: topic.key, topic, again: true });
+        const right = await askNow({ topic, again: true });
         if (right === null || !stillOn(trip)) return;
-        if (right) { passQuiz(); quiz.right = 0; restartHere(); showAim(); break; }
+        if (right) { passQuiz(); quiz.right = 0; showTrip(); break; }
         playPage();
-        await showExplorerNote({ key: topic.key, topic, words: 'Read it once more, then have another go.', next: 'Try again' });
+        await showExplorerNote({ topic, words: 'Read it once more, then have another go.', next: 'Try again' });
         if (!stillOn(trip)) return;
       }
       raiseFlag(quiz.right, of);
     } finally { puzzling = false; }
   }
-  async function readNote() {
+  async function pickUpNote(n) {
     const { trip } = room;
-    if (puzzling || !trip || !trip.quiz || document.querySelector('.overlay')) return;
+    if (puzzling || !trip || trip.notes[n].got || document.querySelector('.overlay')) return;
     puzzling = true;
     try {
-      const { topic } = trip.quiz;
+      const looking = trip.quiz && trip.quiz.stage === 'note';
+      const topic = takeNote(n);
       playPage();
-      noteRead();
       showTrip();
-      await showExplorerNote({ key: topic.key, topic, words: 'Now go back and answer one more question.', next: 'Got it' });
+      await showExplorerNote({ topic, words: !looking ? TRIP_WORDS.noteTaken : trip.quiz.stage === 'again' ? TRIP_WORDS.noteHelps : TRIP_WORDS.noteMore, next: 'Got it' });
     } finally { puzzling = false; }
   }
   // right: how many were right first time, or 0 after the note.
@@ -887,7 +910,7 @@ export async function showWorld(child, opts = {}) {
       if (what === 'photo') { showPhoto(data); return; }
       if (what === 'bridge') { mendBridge(data); return; }
       if (what === 'stone') { readStone(); return; }
-      if (what === 'note') { readNote(); return; }
+      if (what === 'note') { pickUpNote(data); return; }
       if (what === 'noAnimal') { playClack(); trekToast(what, TRIP_WORDS.noAnimal); return; }
       if (what === 'fled') { playFlap(); trekToast(what, TRIP_WORDS.fled(ANIMALS[data].name)); return; }
       if (what === 'out') { setTimeout(outOfSupplies, 1200); return; }
@@ -1120,7 +1143,7 @@ export async function showWorld(child, opts = {}) {
   }, 1000);
 
 
-  show(backTo(el('div', { class: 'world' }, canvas, hud, digMap, bossBar, creepBtn, swingBtn, mapBtn, menuBtn, fade), askLeave));
+  show(backTo(el('div', { class: 'world' }, canvas, hud, digSide, bossBar, creepBtn, swingBtn, mapBtn, menuBtn, fade), askLeave));
 
   // Walking up to something worth knowing about shows a fact, once a trip. It waits for anything else on screen.
   function sceneryFact() {

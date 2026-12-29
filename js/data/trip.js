@@ -41,7 +41,8 @@ export function startTrip(child, packed = [], roll = Math.random) {
     clue: false, shots: 0, puzzle,
     // The compass puzzle, while its rope is still buried (on), and the rope once it has been dug up.
     trail: { on: puzzle === 'compass', at: { ...land.stone }, number: 0, marks: [], clue: null, right: null }, rope: false,
-    quiz: null, // the questions at the mission, once it has been found (startQuiz)
+    // The explorer's notes, each with the topic it helps with, and the questions once the mission is found (startQuiz).
+    notes: quizTopics('amazon', child.year_group, roll).map((topic, n) => ({ topic, ...land.notes[n], got: false })), quiz: null,
     earned: 0, creep: false, photos: {} }; // photos: the best of each animal, { stars, src }
   const ground = paintJungle(land);
   trip.room = {
@@ -57,7 +58,7 @@ export function startTrip(child, packed = [], roll = Math.random) {
 
 // What can be used just now, and which bridges are still down. The screen starts the map again after a change.
 function layOut() {
-  const { land, room, trail, quiz } = trip;
+  const { land, room, trail } = trip;
   const { x, y } = land.goal;
   const down = land.bridges.map((b, n) => ({ ...b, n })).filter((b) => !b.mended);
   room.blocked = down.map((b) => [b.x, b.y, b.w, b.h]);
@@ -67,15 +68,14 @@ function layOut() {
     ...down.map((b) => ({ id: `bridge${b.n}`, x: b.x, y: b.y, w: b.w, h: b.h, stand: b.stand, label: 'Mend the bridge', tag: 'Broken bridge', colour: 'dig', trek: 'bridge', bridge: b.n })),
     ...(!trail.on ? [] : [{ id: 'stone', x: trail.at.x, y: trail.at.y, w: 1, h: 1, stand: trail.at, label: 'Read the compass stone', trek: 'stone', ...(trail.number ? {} : { tag: 'Compass stone', colour: 'trophy' }) }]),
     ...trail.marks.map((m, n) => ({ id: `mark${n}`, x: m.x, y: m.y, w: 1, h: 1, stand: { x: m.x, y: m.y }, label: 'Dig here', trek: 'mark', mark: n })),
-    ...(!noteOut(quiz) ? [] : [{ id: 'note', x: land.note.x, y: land.note.y, w: 1, h: 1, stand: land.note, label: 'Read the note', trek: 'note' }]),
   ];
 }
 
-// The questions at the mission (js/content/trip-quiz.js). stage: 'asking' until all have been answered, then
-// 'passed', or 'note' (there is an explorer's note to find) and 'again' (it has been read: one fresh question).
-const noteOut = (quiz) => Boolean(quiz) && ['note', 'again'].includes(quiz.stage);
+// The questions at the mission (js/content/trip-quiz.js), one on each of the trip's notes, in any order. stage: 'asking' until
+// all have been answered, then 'passed', 'note' (a note that would have helped was missed, so find it) or
+// 'again' (they have the note: one fresh question on it).
 export function startQuiz() {
-  trip.quiz ||= { stage: 'asking', topics: quizTopics(trip.place, trip.year), at: 0, wrong: [], topic: null };
+  trip.quiz ||= { stage: 'asking', topics: trip.notes.map((n) => [Math.random(), n.topic]).sort((a, b) => a[0] - b[0]).map(([, t]) => t), at: 0, wrong: [], topic: null };
   return trip.quiz;
 }
 // An answer to one of the first questions. Returns the stage.
@@ -85,12 +85,23 @@ export function markQuiz(right) {
   quiz.at += 1;
   if (quiz.at < quiz.topics.length) return quiz.stage;
   quiz.right = quiz.topics.length - quiz.wrong.length;
-  quiz.stage = quiz.right >= QUIZ_PASS ? 'passed' : 'note';
-  if (quiz.stage === 'note') { [quiz.topic] = quiz.wrong; layOut(); }
+  if (quiz.right >= QUIZ_PASS) quiz.stage = 'passed';
+  else if (missed().length) quiz.stage = 'note';
+  else { quiz.stage = 'again'; [quiz.topic] = quiz.wrong; }
   return quiz.stage;
 }
-export function noteRead() { trip.quiz.stage = 'again'; }
-export function passQuiz() { trip.quiz.stage = 'passed'; layOut(); }
+// The notes still lying about for questions that went wrong.
+const missed = () => trip.notes.filter((n) => !n.got && trip.quiz.wrong.includes(n.topic));
+// The notes to show on the map: all of them, or only those that help once the questions have gone wrong.
+export const notesOnMap = (t) => t.notes.filter((n) => !n.got && (!t.quiz || t.quiz.stage === 'asking' || (t.quiz.stage === 'note' && t.quiz.wrong.includes(n.topic))));
+export function takeNote(n) {
+  const note = trip.notes[n];
+  note.got = true;
+  const { quiz } = trip;
+  if (quiz && quiz.stage === 'note' && quiz.wrong.includes(note.topic)) Object.assign(quiz, { stage: 'again', topic: note.topic });
+  return note.topic;
+}
+export function passQuiz() { trip.quiz.stage = 'passed'; }
 
 export function mend(n) {
   const b = trip.land.bridges[n];

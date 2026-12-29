@@ -94,10 +94,11 @@ export async function askRope(q) {
 }
 
 // A question at the mission. The right answer is shown straight away. again: the one after the note.
+// onNotes: opens the child's notes, over the question (left out if they have none).
 // Returns true, false, or null (left for later).
-export async function askMission({ key, topic, turn, of, again }) {
+export async function askMission({ topic, turn, of, again, onNotes }) {
   const { ask, answers } = topic.asks[again ? 1 : 0];
-  const id = `${key}.q${again ? 2 : 1}`;
+  const id = `${topic.key}.q${again ? 2 : 1}`;
   const choices = mixed(answers);
   let answered = null; // kept even if the device's back button closes it
   await box('dig-ask dig-quiz', (done) => {
@@ -105,18 +106,21 @@ export async function askMission({ key, topic, turn, of, again }) {
     const later = button('Not yet', () => done(), true);
     const next = button(again || turn === of ? 'OK' : 'Next', () => done());
     next.hidden = true;
+    const notes = onNotes ? el('button', { class: 'trip-look', onclick: onNotes }, el('span', { html: NOTE_ICON }), 'Look in my notes') : null;
     const buttons = choices.map((a) => el('button', { class: 'btn dig-answer', onclick: () => {
       if (answered !== null) return;
       answered = a === answers[0];
       buttons.forEach((b, i) => { b.disabled = true; if (choices[i] === answers[0]) b.classList.add('is-right'); else if (choices[i] === a) b.classList.add('is-wrong'); });
       said.textContent = answered ? 'That is right!' : `The answer is: ${answers[0]}`;
       later.remove();
+      if (notes) notes.disabled = true;
       next.hidden = false;
       next.focus();
     } }, a));
     return [
       el('h2', {}, again ? 'One more question' : `Question ${turn} of ${of}`),
       el('p', { class: 'dig-question', 'data-audio-id': id }, ask),
+      notes,
       el('div', { class: 'dig-answers' }, ...buttons),
       said,
       el('div', { class: 'row' }, readAloud(id, `${ask} ${choices.join(', ')}`), later, next),
@@ -125,15 +129,25 @@ export async function askMission({ key, topic, turn, of, again }) {
   return answered;
 }
 
-// The explorer's note. next: the words on its button.
-export function showExplorerNote({ key, topic, words, next }) {
+const notePaper = (topic) => el('div', { class: 'dig-note-paper' }, el('p', { 'data-audio-id': `${topic.key}.note` }, topic.note));
+// An explorer's note. words: what is said under it. next: the words on its button.
+export function showExplorerNote({ topic, words, next, title = 'An explorer\'s note' }) {
   return box('dig-note', (done) => [
-    el('h2', {}, 'An explorer\'s note'),
-    el('div', { class: 'dig-note-paper' }, el('p', { 'data-audio-id': `${key}.note` }, topic.note)),
+    el('h2', {}, title),
+    notePaper(topic),
     el('p', { class: 'dig-small' }, words),
-    el('div', { class: 'row' }, readAloud(`${key}.note`, topic.note), button(next, () => done(true))),
+    el('div', { class: 'row' }, readAloud(`${topic.key}.note`, topic.note), button(next, () => done(true))),
   ], true);
 }
+// Every note picked up so far. none: what to say if there are none.
+export function showNotes({ topics, title, none, back }) {
+  return box('dig-note trip-notes', (done) => [
+    el('h2', {}, title),
+    ...(topics.length ? topics.map((t) => { const paper = notePaper(t); paper.append(...[readAloud(`${t.key}.note`, t.note)].filter(Boolean)); return paper; }) : [el('p', {}, none)]),
+    el('div', { class: 'row' }, button(back, () => done(true))),
+  ], true);
+}
+export const NOTE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2" fill="#fff1cf" stroke="#1d1b2a" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#7d5b3c" stroke-width="2"/></svg>';
 
 // A wrong answer: what the right one was, and why.
 export function showWhy({ title, why, next }) {
