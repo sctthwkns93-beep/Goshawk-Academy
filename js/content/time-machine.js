@@ -6,7 +6,7 @@
 export const ERAS = [
   { id: 'victorians', name: 'Victorians', ago: 'About 150 years ago', open: true },
   { id: 'tudors', name: 'Tudors', ago: 'About 500 years ago', open: true },
-  { id: 'vikings', name: 'Vikings', ago: 'About 1,100 years ago', trial: true },
+  { id: 'vikings', name: 'Vikings', ago: 'About 1,100 years ago', open: true },
   { id: 'saxons', name: 'Anglo-Saxons', ago: 'About 1,400 years ago' },
   { id: 'romans', name: 'Romans', ago: 'About 1,900 years ago', open: true },
   { id: 'greeks', name: 'Ancient Greece', ago: 'About 2,500 years ago' },
