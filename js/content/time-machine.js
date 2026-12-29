@@ -30,7 +30,8 @@ export const BOSS_WORDS = {
 export const DIG_WORDS = {
   machine: ['The time machine', 'Where in time would you like to go?'],
   go: 'Go',
-  locked: 'Locked',
+  soon: 'Coming soon',
+  beatFirst: (era) => `Beat ${era}`,
   chestEmpty: ['An empty chest', 'You have already opened this one.'],
   chestLocked: ['A locked chest', 'It will not open again on this visit.'],
   sealed: ['The hatch is sealed', 'There is a keyhole in the lid, shaped like an hourglass. The key is a golden hourglass, hidden somewhere in the school today. Find it to open the hatch.'],

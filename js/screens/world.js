@@ -1451,8 +1451,8 @@ export async function showWorld(child, opts = {}) {
         el('button', { class: 'btn btn-small', 'aria-label': `${e.name}, from floor ${checkpointOf(child, e.id)}`, onclick: () => go(e, checkpointOf(child, e.id)) }, checkpointOf(child, e.id) === BOSS_EVERY ? 'Boss' : checkpointOf(child, e.id) > 1 ? `Floor ${CHECKPOINT}` : DIG_WORDS.go),
         // Straight to the boss, for testing: the Tester only (Scott, 28 Dec 2026).
         isTester(child.id) && checkpointOf(child, e.id) !== BOSS_EVERY ? el('button', { class: 'btn btn-small', 'aria-label': `${e.name}, the boss`, onclick: () => go(e, BOSS_EVERY) }, 'Boss') : null)
-        // The era after the last boss beaten is next to be opened.
-        : el('span', { class: 'era-state' }, i && ERAS[i - 1].open && bossBeaten(child, ERAS[i - 1].id) ? 'Coming soon' : DIG_WORDS.locked))));
+        // Not built yet, or which era's boss to beat first (Scott, 29 Dec 2026).
+        : el('span', { class: 'era-state' }, e.open ? DIG_WORDS.beatFirst(ERAS.slice(0, i).filter((b) => b.open).pop().name) : DIG_WORDS.soon))));
     close = popup(...DIG_WORDS.machine, list);
     const done = list.closest('.dialog').querySelector('.row .btn');
     done.textContent = 'Close';
