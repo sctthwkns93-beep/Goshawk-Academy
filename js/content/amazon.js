@@ -128,7 +128,7 @@ export const CLUE_PHOTOS = 3; // photos to take before the clue is given: any an
 
 export const TRIP_WORDS = {
   // The three steps of every trip.
-  steps: (mission) => [`Take ${CLUE_PHOTOS} photos of animals to get your clue.`, 'Mend a broken bridge. They are the orange crosses on your map.', `${mission}.`],
+  steps: (mission) => [`Take ${CLUE_PHOTOS} photos of animals to get your clue.`, 'Mend a broken bridge. They are the orange crosses on your map.', `${mission}, then answer 3 questions.`],
   photos: (n) => `Photos ${n} of ${CLUE_PHOTOS}`,
   look: (square) => `Look in ${square}`,
   camera: 'Creep up slowly. You get one photo of each animal, then it leaves. Wait for the right moment!',
@@ -150,6 +150,17 @@ export const TRIP_WORDS = {
   dropped: (n) => (n ? `You dropped ${n} ${n === 1 ? 'coin' : 'coins'} on the way.` : 'You kept all your coins.'),
   go: 'Set off',
   flag: 'Plant the flag',
+  // The questions at the mission.
+  quizReady: 'Answer 3 questions about the Amazon to plant your flag. You need 2 right.',
+  quizGo: 'Start',
+  passed: (right, of) => ['Well done, explorer!', right ? `You got ${right} out of ${of}. Time to plant your flag!` : 'You got it! Time to plant your flag!'],
+  failed: (right, of) => ['Not quite yet', `You got ${right} out of ${of}. An explorer has left a note near here that will help. Find it, then come back.`],
+  failedGo: 'Find the note',
+  needNote: 'Find the explorer\'s note first. It is the white paper on your map.',
+  noteStep: 'Find the explorer\'s note. It is the white paper on your map.',
+  againStep: 'Go back and answer one more question.',
+  noteLabel: 'Find the note',
+  againLabel: 'Now go back',
   stay: 'Keep exploring',
   home: 'Go home',
   done: ['Mission complete!', 'Your flag is flying over the Amazon.'],

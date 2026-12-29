@@ -4,6 +4,7 @@
 import { makeJungle, marksRound, SQUARE, trailFrom } from '../world/maps/amazon.js';
 import { mendBridge, paintJungle } from '../world/amazon.js';
 import { PACK, trailClue, trailLegs, trailPoints } from '../content/trip-puzzles.js';
+import { QUIZ_PASS, quizTopics } from '../content/trip-quiz.js';
 import { changeDig, digOf } from './dig-save.js';
 import { CLUE_PHOTOS, MISSIONS, squareName, usesLetters } from '../content/amazon.js';
 
@@ -40,6 +41,7 @@ export function startTrip(child, packed = [], roll = Math.random) {
     clue: false, shots: 0, puzzle,
     // The compass puzzle, while its rope is still buried (on), and the rope once it has been dug up.
     trail: { on: puzzle === 'compass', at: { ...land.stone }, number: 0, marks: [], clue: null, right: null }, rope: false,
+    quiz: null, // the questions at the mission, once it has been found (startQuiz)
     earned: 0, creep: false, photos: {} }; // photos: the best of each animal, { stars, src }
   const ground = paintJungle(land);
   trip.room = {
@@ -55,7 +57,7 @@ export function startTrip(child, packed = [], roll = Math.random) {
 
 // What can be used just now, and which bridges are still down. The screen starts the map again after a change.
 function layOut() {
-  const { land, room, trail } = trip;
+  const { land, room, trail, quiz } = trip;
   const { x, y } = land.goal;
   const down = land.bridges.map((b, n) => ({ ...b, n })).filter((b) => !b.mended);
   room.blocked = down.map((b) => [b.x, b.y, b.w, b.h]);
@@ -65,8 +67,30 @@ function layOut() {
     ...down.map((b) => ({ id: `bridge${b.n}`, x: b.x, y: b.y, w: b.w, h: b.h, stand: b.stand, label: 'Mend the bridge', tag: 'Broken bridge', colour: 'dig', trek: 'bridge', bridge: b.n })),
     ...(!trail.on ? [] : [{ id: 'stone', x: trail.at.x, y: trail.at.y, w: 1, h: 1, stand: trail.at, label: 'Read the compass stone', trek: 'stone', ...(trail.number ? {} : { tag: 'Compass stone', colour: 'trophy' }) }]),
     ...trail.marks.map((m, n) => ({ id: `mark${n}`, x: m.x, y: m.y, w: 1, h: 1, stand: { x: m.x, y: m.y }, label: 'Dig here', trek: 'mark', mark: n })),
+    ...(!noteOut(quiz) ? [] : [{ id: 'note', x: land.note.x, y: land.note.y, w: 1, h: 1, stand: land.note, label: 'Read the note', trek: 'note' }]),
   ];
 }
+
+// The questions at the mission (js/content/trip-quiz.js). stage: 'asking' until all have been answered, then
+// 'passed', or 'note' (there is an explorer's note to find) and 'again' (it has been read: one fresh question).
+const noteOut = (quiz) => Boolean(quiz) && ['note', 'again'].includes(quiz.stage);
+export function startQuiz() {
+  trip.quiz ||= { stage: 'asking', topics: quizTopics(trip.place, trip.year), at: 0, wrong: [], topic: null };
+  return trip.quiz;
+}
+// An answer to one of the first questions. Returns the stage.
+export function markQuiz(right) {
+  const { quiz } = trip;
+  if (!right) quiz.wrong.push(quiz.topics[quiz.at]);
+  quiz.at += 1;
+  if (quiz.at < quiz.topics.length) return quiz.stage;
+  quiz.right = quiz.topics.length - quiz.wrong.length;
+  quiz.stage = quiz.right >= QUIZ_PASS ? 'passed' : 'note';
+  if (quiz.stage === 'note') { [quiz.topic] = quiz.wrong; layOut(); }
+  return quiz.stage;
+}
+export function noteRead() { trip.quiz.stage = 'again'; }
+export function passQuiz() { trip.quiz.stage = 'passed'; layOut(); }
 
 export function mend(n) {
   const b = trip.land.bridges[n];

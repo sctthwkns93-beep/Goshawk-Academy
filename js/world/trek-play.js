@@ -31,7 +31,8 @@ export function createTrekPlay({ ctx, W, H, walker, calm, play, picture, view, h
   let halted = null; // the line of ants a tapped walk has already stopped for
   let bitten = null; // the line of ants last trodden on: it costs one supply until the child steps right off it
   let fullSaid = false;
-  let atGoal = false;
+  const byGoal = () => Math.hypot(middle(land.goal.x) - walker.x, middle(land.goal.y + 1) - walker.y) < 40;
+  let atGoal = byGoal(); // the map starting again under a child already there says nothing new
   let splashes = [];
   let ripple = 0;
   let flashing = 0; // the camera's flash
@@ -111,13 +112,15 @@ export function createTrekPlay({ ctx, W, H, walker, calm, play, picture, view, h
       trip.supplies += 1;
       play.on('supply');
     }
-    const near = Math.hypot(middle(land.goal.x) - walker.x, middle(land.goal.y + 1) - walker.y) < 40;
+    const near = byGoal();
     if (near && !atGoal && !trip.done) { halt(); play.on('found'); }
     atGoal = near;
     // Coming up to a broken bridge or the compass stone opens it, the first time.
     // Only one bridge speaks up, and neither once a way across is open.
     if (!land.bridges.some((b) => b.mended)) land.bridges.forEach((b, n) => { if (!b.seen && Math.hypot(middle(b.stand.x) - walker.x, middle(b.stand.y) - walker.y) < 20) { for (const o of land.bridges) o.seen = true; halt(); play.on('bridge', n); } });
     if (trip.trail.on && !trip.trail.number && !trip.trail.seen && Math.hypot(middle(land.stone.x) - walker.x, middle(land.stone.y) - walker.y) < 18) { trip.trail.seen = true; halt(); play.on('stone'); }
+    // An explorer's note (after the questions at the mission) is read by walking up to it.
+    if (trip.quiz && trip.quiz.stage === 'note' && Math.hypot(middle(land.note.x) - walker.x, middle(land.note.y) - walker.y) < 14) { halt(); play.on('note'); }
     told -= dt;
     if (told <= 0) { told = 0.25; play.on('moved', { x: walker.x / TILE, y: walker.y / TILE }); }
   }
@@ -185,12 +188,32 @@ export function createTrekPlay({ ctx, W, H, walker, calm, play, picture, view, h
     ctx.strokeStyle = `rgba(255, 241, 207, ${(0.6 * (1 - k)).toFixed(2)})`; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.ellipse(x, y + 1, 10 + k * 5, 7 + k * 4, 0, 0, Math.PI * 2); ctx.stroke();
   }
+  // An explorer's note: a sheet of paper that bobs, with a ring round it until it has been read.
+  function drawNote(now) {
+    const { x, y } = land.note;
+    const [cx, foot] = [middle(x), middle(y) + 6];
+    const up = calm ? 0 : Math.abs(Math.sin(now / 420)) * 3;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.25)'; ctx.beginPath(); ctx.ellipse(cx, foot, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
+    if (trip.quiz.stage === 'note') {
+      const k = calm ? 0.3 : (now / 1400) % 1;
+      ctx.strokeStyle = `rgba(255, 241, 207, ${(0.9 * (1 - k)).toFixed(2)})`; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(cx, foot, 10 + k * 9, 5 + k * 5, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    const top = Math.round(foot - 19 - up);
+    const left = Math.round(cx - 7);
+    ctx.fillStyle = '#1d1b2a'; ctx.fillRect(left - 1, top - 1, 16, 19);
+    ctx.fillStyle = '#fff1cf'; ctx.fillRect(left, top, 14, 17);
+    ctx.fillStyle = '#e3c78f'; ctx.fillRect(left, top + 15, 14, 2); ctx.fillRect(left + 11, top, 3, 3);
+    ctx.fillStyle = '#7d5b3c'; for (const [row, wide] of [[4, 8], [7, 10], [10, 7]]) ctx.fillRect(left + 2, top + row, wide, 1);
+    ctx.fillStyle = '#d8412f'; ctx.fillRect(left + 9, top + 11, 3, 3);
+  }
   function items() {
     // The compass stone and its marks lie flat, but in front of the plants beside them so none is hidden.
     const flat = ({ x, y }) => (Math.hypot(middle(x) - walker.x, middle(y) - walker.y) < 22 ? middle(y) - 8 : middle(y) + 30);
     const trail = !trip.trail.on ? [] : [{ y: flat(trip.trail.at), draw: () => drawStone(middle(trip.trail.at.x), middle(trip.trail.at.y)) },
       ...trip.trail.marks.map((m) => ({ y: flat(m), draw: () => drawMark(middle(m.x), middle(m.y), performance.now()) }))];
-    return [...trail, ...animals.items(), ...land.supplies.filter((s) => !s.gone && seen(middle(s.x), middle(s.y), 30)).map((s) => ({ y: middle(s.y) + 8, draw: () => {
+    const note = trip.quiz && ['note', 'again'].includes(trip.quiz.stage) ? [{ y: middle(land.note.y) + 8, draw: () => drawNote(performance.now()) }] : [];
+    return [...trail, ...note, ...animals.items(), ...land.supplies.filter((s) => !s.gone && seen(middle(s.x), middle(s.y), 30)).map((s) => ({ y: middle(s.y) + 8, draw: () => {
       const { image, w, h } = picture('amz_supply');
       const x = Math.round(middle(s.x) - w / 2);
       const y = Math.round(middle(s.y) + 6 - h - (calm ? 0 : Math.abs(Math.sin(performance.now() / 420)) * 3));

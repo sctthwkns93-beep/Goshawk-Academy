@@ -93,6 +93,48 @@ export async function askRope(q) {
   return picked === null ? null : picked === q.answers[0];
 }
 
+// A question at the mission. The right answer is shown straight away. again: the one after the note.
+// Returns true, false, or null (left for later).
+export async function askMission({ key, topic, turn, of, again }) {
+  const { ask, answers } = topic.asks[again ? 1 : 0];
+  const id = `${key}.q${again ? 2 : 1}`;
+  const choices = mixed(answers);
+  let answered = null; // kept even if the device's back button closes it
+  await box('dig-ask dig-quiz', (done) => {
+    const said = el('p', { class: 'dig-quiz-said', role: 'status' });
+    const later = button('Not yet', () => done(), true);
+    const next = button(again || turn === of ? 'OK' : 'Next', () => done());
+    next.hidden = true;
+    const buttons = choices.map((a) => el('button', { class: 'btn dig-answer', onclick: () => {
+      if (answered !== null) return;
+      answered = a === answers[0];
+      buttons.forEach((b, i) => { b.disabled = true; if (choices[i] === answers[0]) b.classList.add('is-right'); else if (choices[i] === a) b.classList.add('is-wrong'); });
+      said.textContent = answered ? 'That is right!' : `The answer is: ${answers[0]}`;
+      later.remove();
+      next.hidden = false;
+      next.focus();
+    } }, a));
+    return [
+      el('h2', {}, again ? 'One more question' : `Question ${turn} of ${of}`),
+      el('p', { class: 'dig-question', 'data-audio-id': id }, ask),
+      el('div', { class: 'dig-answers' }, ...buttons),
+      said,
+      el('div', { class: 'row' }, readAloud(id, `${ask} ${choices.join(', ')}`), later, next),
+    ];
+  });
+  return answered;
+}
+
+// The explorer's note. next: the words on its button.
+export function showExplorerNote({ key, topic, words, next }) {
+  return box('dig-note', (done) => [
+    el('h2', {}, 'An explorer\'s note'),
+    el('div', { class: 'dig-note-paper' }, el('p', { 'data-audio-id': `${key}.note` }, topic.note)),
+    el('p', { class: 'dig-small' }, words),
+    el('div', { class: 'row' }, readAloud(`${key}.note`, topic.note), button(next, () => done(true))),
+  ], true);
+}
+
 // A wrong answer: what the right one was, and why.
 export function showWhy({ title, why, next }) {
   return box('', (done) => [

@@ -20,9 +20,9 @@ import { QUIZ_LENGTH, quizQuestions, BONUS_COINS, BOSS_EVERY, CHECKPOINT, WRONG_
 import { GEO_WORDS, PLACES } from '../content/geography.js';
 import { ANIMAL_FACTS, ANIMALS, SCENERY_FACTS, MISSIONS, TRIP_WORDS } from '../content/amazon.js';
 import { loadAmazonImages } from '../world/amazon.js';
-import { TRIP_COINS, digMark, earn, endTrip, keepPhoto, mend, nextMarks, plantFlag, startTrip, tripOf, tripRoom } from '../data/trip.js';
+import { TRIP_COINS, digMark, earn, endTrip, keepPhoto, markQuiz, mend, nextMarks, noteRead, passQuiz, plantFlag, startQuiz, startTrip, tripOf, tripRoom } from '../data/trip.js';
 import { tripMap } from './trip-map.js';
-import { askRope, packBag, showTrailClue, showWhy } from './trip-puzzles.js';
+import { askMission, askRope, packBag, showExplorerNote, showTrailClue, showWhy } from './trip-puzzles.js';
 import { POINTS, ropeQuestion } from '../content/trip-puzzles.js';
 import { compassFlees, compassFor, compassFound, compassQuestion, findCompass, geoHatchOpen, geographyOn, openGeoHatch } from '../data/compass.js';
 import { featherFlees, featherFor, featherFound, featherSum, findFeather, hatchOpen, openHatch } from '../data/dig-feather.js';
@@ -602,14 +602,15 @@ export async function showWorld(child, opts = {}) {
   const tripLabel = el('b', { class: 'dig-floor' });
   function showAim() {
     const { trip } = room;
-    tripLabel.replaceChildren(trip.done ? 'Found!' : trip.clue ? TRIP_WORDS.look(trip.square) : TRIP_WORDS.photos(trip.shots));
+    const stage = trip.quiz && trip.quiz.stage;
+    tripLabel.replaceChildren(trip.done ? 'Found!' : stage === 'note' ? TRIP_WORDS.noteLabel : stage === 'again' ? TRIP_WORDS.againLabel : trip.clue ? TRIP_WORDS.look(trip.square) : TRIP_WORDS.photos(trip.shots));
   }
   // The three steps, ticked off as they are done, for the start and the big map.
   const clueLines = (trip) => {
     if (trip.done) return [];
     const [photos, bridge, find] = TRIP_WORDS.steps(MISSIONS[trip.mission].name);
     const line = (done, words) => el('li', { class: done ? 'is-done' : '' }, words);
-    return [el('ol', { class: 'trip-todo' }, line(trip.clue, photos), line(trip.land.bridges.some((b) => b.mended), bridge), line(false, trip.clue ? `${find} ${TRIP_WORDS.clue(trip.square, trip.grid.letters)[1]}` : find))];
+    return [el('ol', { class: 'trip-todo' }, line(trip.clue, photos), line(trip.land.bridges.some((b) => b.mended), bridge), line(false, trip.quiz && trip.quiz.stage === 'note' ? TRIP_WORDS.noteStep : trip.quiz && trip.quiz.stage === 'again' ? TRIP_WORDS.againStep : trip.clue ? `${find} ${TRIP_WORDS.clue(trip.square, trip.grid.letters)[1]}` : find))];
   };
   // The third photo has been taken: here is the clue, and the corner map shows it.
   function giveClue() {
@@ -788,12 +789,69 @@ export async function showWorld(child, opts = {}) {
     if (what === 'bridge') { mendBridge(bridge); return; }
     if (what === 'stone') { readStone(); return; }
     if (what === 'mark') { digHere(mark); return; }
+    if (what === 'note') { readNote(); return; }
     if (what === 'canoe') { playPop(); popup(...TRIP_WORDS.canoe, earnedLine(room.trip), photoShelf(room.trip)); withHome(TRIP_WORDS.stay); return; }
     if (!room.trip.done) foundMission(); else popup(...TRIP_WORDS.done);
   }
   function foundMission() {
     const { trip } = room;
     if (trip.done || document.querySelector('.overlay')) return;
+    if (trip.quiz) { missionQuiz(); return; } // been here before
+    playTada();
+    popup(...MISSIONS[trip.mission].found, el('p', {}, el('b', {}, TRIP_WORDS.quizReady)));
+    const button = lastDialog().querySelector('.row .btn');
+    button.textContent = TRIP_WORDS.quizGo;
+    button.addEventListener('click', () => missionQuiz());
+  }
+  // The questions at the mission (Scott, 29 Dec 2026): 2 of 3 right and the flag can go up. If not, an
+  // explorer's note nearby teaches one that went wrong, and a fresh question on it opens the way. Nothing is lost.
+  async function missionQuiz() {
+    const { trip } = room;
+    if (puzzling || !trip || trip.done) return;
+    puzzling = true;
+    try {
+      const quiz = startQuiz();
+      const of = quiz.topics.length;
+      while (quiz.stage === 'asking') {
+        const topic = quiz.topics[quiz.at];
+        const right = await askMission({ key: topic.key, topic, turn: quiz.at + 1, of });
+        if (right === null || !stillOn(trip)) return;
+        if (markQuiz(right) !== 'note') continue;
+        restartHere();
+        showAim();
+        playPage();
+        popup(...TRIP_WORDS.failed(quiz.right, of));
+        lastDialog().querySelector('.row .btn').textContent = TRIP_WORDS.failedGo;
+        return;
+      }
+      if (quiz.stage === 'note') { playPop(); trekToast('needNote', TRIP_WORDS.needNote); return; }
+      while (quiz.stage === 'again') {
+        const { topic } = quiz;
+        const right = await askMission({ key: topic.key, topic, again: true });
+        if (right === null || !stillOn(trip)) return;
+        if (right) { passQuiz(); quiz.right = 0; restartHere(); showAim(); break; }
+        playPage();
+        await showExplorerNote({ key: topic.key, topic, words: 'Read it once more, then have another go.', next: 'Try again' });
+        if (!stillOn(trip)) return;
+      }
+      raiseFlag(quiz.right, of);
+    } finally { puzzling = false; }
+  }
+  async function readNote() {
+    const { trip } = room;
+    if (puzzling || !trip || !trip.quiz || document.querySelector('.overlay')) return;
+    puzzling = true;
+    try {
+      const { topic } = trip.quiz;
+      playPage();
+      noteRead();
+      showTrip();
+      await showExplorerNote({ key: topic.key, topic, words: 'Now go back and answer one more question.', next: 'Got it' });
+    } finally { puzzling = false; }
+  }
+  // right: how many were right first time, or 0 after the note.
+  function raiseFlag(right, of) {
+    const { trip } = room;
     playTada();
     let planted = false;
     const flag = () => {
@@ -812,7 +870,7 @@ export async function showWorld(child, opts = {}) {
         if (canvas.isConnected && room.trip === trip && !document.querySelector('.overlay')) { popup(...TRIP_WORDS.done, el('p', {}, el('b', {}, TRIP_WORDS.prize(stars, TRIP_COINS.mission)))); withHome(TRIP_WORDS.stay); }
       }, 1800);
     };
-    popup(...MISSIONS[trip.mission].found);
+    popup(...TRIP_WORDS.passed(right, of));
     const button = lastDialog().querySelector('.row .btn');
     button.textContent = TRIP_WORDS.flag;
     button.addEventListener('click', flag);
@@ -829,6 +887,7 @@ export async function showWorld(child, opts = {}) {
       if (what === 'photo') { showPhoto(data); return; }
       if (what === 'bridge') { mendBridge(data); return; }
       if (what === 'stone') { readStone(); return; }
+      if (what === 'note') { readNote(); return; }
       if (what === 'noAnimal') { playClack(); trekToast(what, TRIP_WORDS.noAnimal); return; }
       if (what === 'fled') { playFlap(); trekToast(what, TRIP_WORDS.fled(ANIMALS[data].name)); return; }
       if (what === 'out') { setTimeout(outOfSupplies, 1200); return; }

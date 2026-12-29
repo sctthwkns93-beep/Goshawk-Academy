@@ -440,8 +440,14 @@ function attempt(mission, points, legs, roll) {
 
   const grid = kind.map((row, y) => row.map((k, x) => ('gpb'.includes(k) && !blocked.has(key(x, y)) ? '.' : '#')).join(''));
   const byAnts = (x, y) => ants.some(({ from, to }) => x >= Math.min(from[0], to[0]) - 2 && x <= Math.max(from[0], to[0]) + 2 && y >= Math.min(from[1], to[1]) - 2 && y <= Math.max(from[1], to[1]) + 2);
+  // Where an explorer's note turns up if the questions at the mission go wrong: a short walk away, in plain
+  // sight, with no mud on the way.
+  const walk = reach(goal, new Set([...spans, ...mud, ...blocked]));
+  const notes = shuffled(openTiles).filter(([x, y]) => { const d = walk.get(key(x, y)); return d >= 7 && d <= 12 && Math.hypot(x - goal[0], y - goal[1]) >= 5 && !hidden.has(key(x, y)) && !byAnts(x, y) && !supplies.some((s) => Math.hypot(s.x - x, s.y - y) < 2); });
+  if (!notes.length) return null;
   const dryPlaces = shelter.filter(([x, y]) => grid[y][x] === '.' && !mud.has(key(x, y)) && !byAnts(x, y));
   return {
+    note: { x: notes[0][0], y: notes[0][1] },
     animals, clear, points, legs, stone: { x: stone[0], y: stone[1] },
     W, H, side, kind, mud, muds, bridges, props, grid, ants, supplies, shelter: dryPlaces, steps, canoe,
     start: { x: sx, y: sy, dir: { left: 'right', right: 'left', top: 'down', bottom: 'up' }[side] },
