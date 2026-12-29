@@ -22,7 +22,7 @@ export const GEO_WORDS = {
   fled: ['The compass has vanished!', 'It has a new hiding place in the school. Can you find it again?'],
   found: ['You found the golden compass!', 'It is the key to the other hatch in the hall. Take it there to open the lid.'],
   hatch: ['The hatch swings open!', 'The golden compass fits the keyhole perfectly. The hatch will seal itself again at midnight.'],
-  globe: ['The globe', 'Where in the world would you like to explore? Every trip is different.'],
+  globe: ['School Trips', 'Where in the world would you like to explore? Every trip is different.'],
   journal: ['The journal', 'Your best photo of every animal is kept here. Tap one to read about it.'],
 };
 

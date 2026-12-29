@@ -2,13 +2,13 @@
 // 29 Dec 2026). None of it helps with the questions, and none does the job of anything in the bag.
 // The purse is shared with the Time Machine's shop. Bought things are kept in dig.owned, and one that is
 // used up in dig[id] until the next trip (js/data/dig-save.js).
-// file: null leaves an empty frame until Scott's picture is ready.
+// file: Scott's pictures, cut out by tools/bake-trip-gear.py.
 export const TRIP_GEAR = [
-  { id: 'mix', name: 'Trail mix', price: 150, file: null, usedUp: true, ready: 'Ready for your next trip', does: 'Start your next trip with 1 extra supply.' },
-  { id: 'soft_shoes', name: 'Soft shoes', price: 300, file: null, plural: true, does: 'Creep faster without scaring the animals. Yours to keep.' },
-  { id: 'first_aid', name: 'First aid kit', price: 500, file: null, does: 'Saves the first supply you would lose on every trip. Yours to keep.' },
-  { id: 'binoculars', name: 'Binoculars', price: 500, file: null, plural: true, does: 'See where the animals are on your map. Yours to keep.' },
-  { id: 'golden_camera', name: 'Golden camera', price: 1000, file: null, does: 'An animal\'s big moment lasts twice as long. Yours to keep.' },
+  { id: 'mix', name: 'Trail mix', price: 150, file: 'img/world/amazon/gear/mix.png', usedUp: true, ready: 'Ready for your next trip', does: 'Start your next trip with 1 extra supply.' },
+  { id: 'soft_shoes', name: 'Soft shoes', price: 300, file: 'img/world/amazon/gear/soft_shoes.png', plural: true, does: 'Creep faster without scaring the animals. Yours to keep.' },
+  { id: 'first_aid', name: 'First aid kit', price: 500, file: 'img/world/amazon/gear/first_aid.png', does: 'Saves the first supply you would lose on every trip. Yours to keep.' },
+  { id: 'binoculars', name: 'Binoculars', price: 500, file: 'img/world/amazon/gear/binoculars.png', plural: true, does: 'See where the animals are on your map. Yours to keep.' },
+  { id: 'golden_camera', name: 'Golden camera', price: 1000, file: 'img/world/amazon/gear/golden_camera.png', does: 'An animal\'s big moment lasts twice as long. Yours to keep.' },
 ];
 export const MIX_SUPPLIES = 1;
 

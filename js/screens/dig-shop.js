@@ -15,7 +15,7 @@ const coin = () => el('i', { class: 'dig-coin', 'aria-hidden': 'true' });
 
 const SHOPS = {
   dig: { title: 'The shop', audio: 'dig.shop', note: 'Bosses are too tough for tricks: every weapon counts as 1 hit on them.', items: [...WEAPONS.map((w) => ({ ...w, weapon: true })), ...GEAR] },
-  trip: { title: 'The shop', audio: 'geo.shop', note: 'Earn coins on trips and in the Time Machine.', items: TRIP_GEAR },
+  trip: { title: 'The shop', audio: 'geo.shop', note: 'Earn coins on School Trips and in the Time Machine.', items: TRIP_GEAR },
 };
 
 // which: 'dig' or 'trip'. onChange: called when coins are spent, so the purse behind the shop keeps up.

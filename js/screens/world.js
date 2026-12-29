@@ -301,6 +301,7 @@ export async function showWorld(child, opts = {}) {
     if (visit) { // the button shows the weapon in hand
       const w = weaponOf(digOf(child));
       swingBtn.firstChild.src = w.file;
+      swingBtn.classList.remove('is-gold');
       swingBtn.setAttribute('aria-label', `Swing the ${w.name.toLowerCase()}`);
     }
     if (visit) startDigClock(canvas, child, visit.era, digTime);
@@ -579,7 +580,9 @@ export async function showWorld(child, opts = {}) {
     showSupplies();
     showCreep();
     showNoteCount();
-    swingBtn.firstChild.src = 'img/world/amazon/camera.png';
+    const { golden } = trip.gear; // the golden camera from the shop makes the button gold
+    swingBtn.firstChild.src = golden ? 'img/world/amazon/gear/golden_camera.png' : 'img/world/amazon/camera.png';
+    swingBtn.classList.toggle('is-gold', golden);
     swingBtn.setAttribute('aria-label', 'Take a photo');
     tripDot = tripMap(trip, trip.at || { x: room.start.x + 0.5, y: room.start.y + 0.5 });
     digMap.setAttribute('aria-label', 'Map of the jungle. Tap to make it bigger.');

@@ -95,7 +95,7 @@ const NAMES = {
   game_lost: 'Lost Property',
   game_climb: 'Treehouse Climb',
   game_dig: 'Time Machine',
-  game_trip: 'Geography trip',
+  game_trip: 'School Trip',
   english_quickfire: 'English quick-fire',
   science_quickfire: 'Science quick-fire',
   qotd: 'Maths question of the day',
