@@ -7,12 +7,13 @@ import { BOSS_WORDS, ERAS } from '../content/time-machine.js';
 import { ROMAN_FLOORS, ROMAN_WALLS, ROMAN_PROPS, drawRomanSheet } from './dig-romans.js';
 import { TUDOR_FLOORS, TUDOR_WALLS, TUDOR_PROPS, drawTudorSheet } from './dig-tudors.js';
 import { VIKING_FLOORS, VIKING_WALLS, VIKING_PROPS, drawVikingSheet } from './dig-vikings.js';
+import { SAXON_FLOORS, SAXON_WALLS, SAXON_PROPS, drawSaxonSheet } from './dig-saxons.js';
 import { MACHINE_AT, HISTORY_AT, VICTORIAN_AT } from './dig-atlas.js';
 import { GEOGRAPHY_AT } from './dig-geography-atlas.js';
 import { HISTORY_THINGS_AT } from './dig-history-things-atlas.js';
 import { VICTORIAN_RELICS_AT } from './dig-victorian-relics-atlas.js';
 
-const FILES = { digMachine: 'img/world/dig/machine.png', digHistory: 'img/world/dig/history.png', digHistoryThings: 'img/world/dig/history-things.png', digGeography: 'img/world/dig/geography.png', digShops: 'img/world/dig/shops.png', digVictorian: 'img/world/dig/victorian.png', digVictorianRelics: 'img/world/dig/victorian-relics.png', digTrapdoor: 'img/world/dig/trapdoor.png', digRomans: 'img/world/dig/romans.png', digTudors: 'img/world/dig/tudors.png', digVikings: 'img/world/dig/vikings.png',
+const FILES = { digMachine: 'img/world/dig/machine.png', digHistory: 'img/world/dig/history.png', digHistoryThings: 'img/world/dig/history-things.png', digGeography: 'img/world/dig/geography.png', digShops: 'img/world/dig/shops.png', digVictorian: 'img/world/dig/victorian.png', digVictorianRelics: 'img/world/dig/victorian-relics.png', digTrapdoor: 'img/world/dig/trapdoor.png', digRomans: 'img/world/dig/romans.png', digTudors: 'img/world/dig/tudors.png', digVikings: 'img/world/dig/vikings.png', digSaxons: 'img/world/dig/saxons.png',
   ...Object.fromEntries(WEAPONS.map((w) => [`weapon_${w.id}`, w.file])),
   ...Object.fromEntries(GEAR.filter((g) => g.file).map((g) => [`gear_${g.id}`, g.file])) };
 const FINE = 3; // picture pixels to one game pixel
@@ -71,6 +72,7 @@ export const DIG_PROPS = {
   ...ROMAN_PROPS,
   ...TUDOR_PROPS,
   ...VIKING_PROPS,
+  ...SAXON_PROPS,
 };
 
 // A figure of each boss, to stand in its box in the museum (26 x 27 inside).
@@ -101,8 +103,8 @@ export function museumFigures(beaten, gold, at) {
 // Floors and walls, in tiles on the drawn sheet, the same as FLOORS and WALLS in sprites.js.
 const floor = (col) => ({ sheet: 'digDrawn', col, row: 0, w: 4, h: 4 });
 const wall = (col) => ({ sheet: 'digDrawn', col, row: 4 });
-export const DIG_FLOORS = { geo_slate: { sheet: 'digDrawn', col: 0, row: 19, w: 4, h: 4 }, dig_boards: floor(0), dig_flags: floor(4), dig_cobbles: floor(8), dig_pine: floor(12), ...ROMAN_FLOORS, ...TUDOR_FLOORS, ...VIKING_FLOORS };
-export const DIG_WALLS = { geo_paper: { sheet: 'digDrawn', col: 16, row: 19 }, dig_panels: wall(0), dig_brick: wall(3), dig_plaster: wall(6), dig_stone: wall(9), ...ROMAN_WALLS, ...TUDOR_WALLS, ...VIKING_WALLS };
+export const DIG_FLOORS = { geo_slate: { sheet: 'digDrawn', col: 0, row: 19, w: 4, h: 4 }, dig_boards: floor(0), dig_flags: floor(4), dig_cobbles: floor(8), dig_pine: floor(12), ...ROMAN_FLOORS, ...TUDOR_FLOORS, ...VIKING_FLOORS, ...SAXON_FLOORS };
+export const DIG_WALLS = { geo_paper: { sheet: 'digDrawn', col: 16, row: 19 }, dig_panels: wall(0), dig_brick: wall(3), dig_plaster: wall(6), dig_stone: wall(9), ...ROMAN_WALLS, ...TUDOR_WALLS, ...VIKING_WALLS, ...SAXON_WALLS };
 
 let loading = null;
 export function loadDigImages() {
@@ -112,7 +114,7 @@ export function loadDigImages() {
       img.onload = () => resolve([key, img]);
       img.onerror = () => reject(new Error(`Could not load ${src}`));
       img.src = src;
-    }))).then((pairs) => ({ ...Object.fromEntries(pairs), digDrawn: drawSheet(), digRoman: drawRomanSheet(), digTudor: drawTudorSheet(), digViking: drawVikingSheet() }));
+    }))).then((pairs) => ({ ...Object.fromEntries(pairs), digDrawn: drawSheet(), digRoman: drawRomanSheet(), digTudor: drawTudorSheet(), digViking: drawVikingSheet(), digSaxon: drawSaxonSheet() }));
     loading.catch(() => { loading = null; }); // try again next time
   }
   return loading;

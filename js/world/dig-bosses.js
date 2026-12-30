@@ -3,11 +3,13 @@
 import { BOSS, createBoss } from './dig-boss.js';
 import { KNIGHT, createKnight } from './dig-knight.js';
 import { PROW, createProw } from './dig-prow.js';
+import { GRENDEL, createGrendel } from './dig-grendel.js';
 import { TORTOISE, createTortoise } from './dig-tortoise.js';
 
 export const BOSSES = {
   victorians: { hits: BOSS.hits, make: createBoss },
   tudors: { hits: KNIGHT.hits, make: createKnight },
   vikings: { hits: PROW.hits, make: createProw },
+  saxons: { hits: GRENDEL.hits, make: createGrendel },
   romans: { hits: TORTOISE.hits, make: createTortoise },
 };
