@@ -1,0 +1,186 @@
+// The Anglo-Saxon relics, with their fact notes and chest questions. Approved by Scott, 30 Dec 2026, each fact
+// checked in more than one source (project doc app/time-dig-questions-anglo-saxons.md, which lists them).
+// The right answer is first; the screen shuffles them. The note answers its own question.
+// ids are steady, so each can have its own recording later.
+export const SAXON_RELICS = [
+  {
+    id: 'saxons.helmet', name: 'Sutton Hoo helmet', picture: 'sax_relic_helmet', asks: [
+      { id: 'dig.saxons.helmet.1', note: 'This helmet was found in an Anglo-Saxon ship burial at Sutton Hoo, in Suffolk.',
+        ask: 'Where was this famous helmet found?', answers: ['Sutton Hoo.', 'Stonehenge.', 'Blackpool Tower.'] },
+      { id: 'dig.saxons.helmet.2', note: 'The Sutton Hoo helmet was made mainly of iron.',
+        ask: 'What was the helmet mainly made of?', answers: ['Iron.', 'Cardboard.', 'Glass.'] },
+      { id: 'dig.saxons.helmet.3', note: 'The helmet was found broken into hundreds of pieces and had to be put back together.',
+        ask: 'How was the helmet found?', answers: ['In hundreds of pieces.', 'Shiny and new.', 'On a statue.'] },
+      { id: 'dig.saxons.helmet.4', note: 'The helmet has a face mask, with holes under the nose to help the wearer breathe.',
+        ask: 'What were the holes under the nose for?', answers: ['Breathing.', 'Drinking straws.', 'Posting letters.'] },
+    ],
+  },
+  {
+    id: 'saxons.clasp', name: 'Gold shoulder clasp', picture: 'sax_relic_clasp', asks: [
+      { id: 'dig.saxons.clasp.1', note: 'Two matching gold shoulder clasps were found at Sutton Hoo.',
+        ask: 'How many shoulder clasps were found?', answers: ['Two.', 'Fifty.', 'A hundred.'] },
+      { id: 'dig.saxons.clasp.2', note: 'The shoulder clasps are decorated with deep red stones called garnets.',
+        ask: 'What are the red stones called?', answers: ['Garnets.', 'Conkers.', 'Jelly beans.'] },
+      { id: 'dig.saxons.clasp.3', note: 'The clasps are also decorated with tiny patterns of coloured glass.',
+        ask: 'What else decorates the clasps?', answers: ['Coloured glass.', 'Stickers.', 'Seashells.'] },
+      { id: 'dig.saxons.clasp.4', note: 'Each clasp has two halves that are held together by a pin.',
+        ask: 'What holds the two halves together?', answers: ['A pin.', 'Glue.', 'A shoelace.'] },
+    ],
+  },
+  {
+    id: 'saxons.buckle', name: 'Great gold buckle', picture: 'sax_relic_buckle', asks: [
+      { id: 'dig.saxons.buckle.1', note: 'The great buckle from Sutton Hoo is made of gold.',
+        ask: 'What is the great buckle made of?', answers: ['Gold.', 'Chocolate.', 'Plastic.'] },
+      { id: 'dig.saxons.buckle.2', note: 'The great buckle is heavy. It weighs over 400 grams.',
+        ask: 'How heavy is the great buckle?', answers: ['Over 400 grams.', 'Lighter than a feather.', 'As heavy as a car.'] },
+      { id: 'dig.saxons.buckle.3', note: 'Snakes and birds of prey are hidden in the twisting patterns on the buckle.',
+        ask: 'What is hidden in the buckle\'s patterns?', answers: ['Animals.', 'Trains.', 'Numbers.'] },
+      { id: 'dig.saxons.buckle.4', note: 'The buckle opens at the back, and it is hollow inside.',
+        ask: 'What is the inside of the buckle like?', answers: ['Hollow.', 'Full of soup.', 'Made of wood.'] },
+    ],
+  },
+  {
+    id: 'saxons.purse', name: 'Purse lid', picture: 'sax_relic_purse', asks: [
+      { id: 'dig.saxons.purse.1', note: 'This lid covered a leather pouch that held gold coins.',
+        ask: 'What did the pouch hold?', answers: ['Gold coins.', 'Marbles.', 'Sandwiches.'] },
+      { id: 'dig.saxons.purse.2', note: 'The pouch hung from a belt around the waist.',
+        ask: 'Where was the purse worn?', answers: ['Hanging from a belt.', 'On top of a hat.', 'Inside a shoe.'] },
+      { id: 'dig.saxons.purse.3', note: 'The purse lid is decorated with gold, red garnets and glass.',
+        ask: 'Which red stones decorate the purse lid?', answers: ['Garnets.', 'Rubber.', 'Bricks.'] },
+      { id: 'dig.saxons.purse.4', note: 'The treasures of Sutton Hoo, including this purse lid, are in the British Museum in London.',
+        ask: 'Which museum looks after the purse lid?', answers: ['The British Museum.', 'A sweet shop.', 'A railway station.'] },
+    ],
+  },
+  {
+    id: 'saxons.jewel', name: 'Alfred Jewel', picture: 'sax_relic_jewel', asks: [
+      { id: 'dig.saxons.jewel.1', note: 'Words around the Alfred Jewel say "Alfred ordered me to be made".',
+        ask: 'Who do the words say ordered the jewel?', answers: ['Alfred.', 'Victoria.', 'Caesar.'] },
+      { id: 'dig.saxons.jewel.2', note: 'The jewel was found in 1693, in a field in Somerset.',
+        ask: 'Where was the Alfred Jewel found?', answers: ['In a field.', 'Up a chimney.', 'On the Moon.'] },
+      { id: 'dig.saxons.jewel.3', note: 'A clear stone called rock crystal protects the picture on the jewel.',
+        ask: 'What protects the picture?', answers: ['Rock crystal.', 'Cling film.', 'A wooden lid.'] },
+      { id: 'dig.saxons.jewel.4', note: 'Historians think the jewel may have been the handle of a pointer, used to follow words in a book.',
+        ask: 'What may the jewel have helped with?', answers: ['Reading.', 'Cooking.', 'Fishing.'] },
+    ],
+  },
+  {
+    id: 'saxons.lyre', name: 'Lyre', picture: 'sax_relic_lyre', asks: [
+      { id: 'dig.saxons.lyre.1', note: 'A lyre is a stringed musical instrument, and one was found at Sutton Hoo.',
+        ask: 'What is a lyre?', answers: ['A musical instrument.', 'A type of boat.', 'A kind of hat.'] },
+      { id: 'dig.saxons.lyre.2', note: 'The Sutton Hoo lyre had six strings.',
+        ask: 'How many strings did the Sutton Hoo lyre have?', answers: ['Six.', 'Sixty.', 'None.'] },
+      { id: 'dig.saxons.lyre.3', note: 'The Sutton Hoo lyre was made of maple wood.',
+        ask: 'What was the lyre made of?', answers: ['Maple wood.', 'Plastic.', 'Stone.'] },
+      { id: 'dig.saxons.lyre.4', note: 'The lyre was probably kept in a bag made of animal skin.',
+        ask: 'What was the lyre probably kept in?', answers: ['A bag.', 'A fridge.', 'A bird\'s nest.'] },
+    ],
+  },
+  {
+    id: 'saxons.beaker', name: 'Claw beaker', picture: 'sax_relic_beaker', asks: [
+      { id: 'dig.saxons.beaker.1', note: 'A claw beaker is a drinking glass.',
+        ask: 'What was a claw beaker used for?', answers: ['Drinking.', 'Digging.', 'Writing.'] },
+      { id: 'dig.saxons.beaker.2', note: 'It gets its name from the glass shapes on its sides that look like claws.',
+        ask: 'Why is it called a claw beaker?', answers: ['Its shapes look like claws.', 'A crab made it.', 'It scratches people.'] },
+      { id: 'dig.saxons.beaker.3', note: 'Claw beakers have been found in Anglo-Saxon graves.',
+        ask: 'Where have claw beakers been found?', answers: ['In graves.', 'Up trees.', 'In space.'] },
+      { id: 'dig.saxons.beaker.4', note: 'Some claw beakers were made of green glass.',
+        ask: 'What colour were some claw beakers?', answers: ['Green.', 'Tartan.', 'Invisible.'] },
+    ],
+  },
+  {
+    id: 'saxons.cross', name: 'St Cuthbert\'s cross', picture: 'sax_relic_cross', asks: [
+      { id: 'dig.saxons.cross.1', note: 'St Cuthbert\'s cross is made of gold and red garnets.',
+        ask: 'What is St Cuthbert\'s cross made of?', answers: ['Gold and garnets.', 'Paper and glue.', 'Wool and string.'] },
+      { id: 'dig.saxons.cross.2', note: 'The cross was found in St Cuthbert\'s coffin.',
+        ask: 'Where was the cross found?', answers: ['In his coffin.', 'In a teapot.', 'On a beach.'] },
+      { id: 'dig.saxons.cross.3', note: 'St Cuthbert was a monk who became a bishop.',
+        ask: 'Who was St Cuthbert?', answers: ['A monk and bishop.', 'A pirate.', 'A clown.'] },
+      { id: 'dig.saxons.cross.4', note: 'Today the cross is looked after at Durham Cathedral.',
+        ask: 'Where is the cross looked after today?', answers: ['Durham Cathedral.', 'A supermarket.', 'A zoo.'] },
+    ],
+  },
+  {
+    id: 'saxons.casket', name: 'Franks Casket', picture: 'sax_relic_casket', asks: [
+      { id: 'dig.saxons.casket.1', note: 'The Franks Casket is a small box made from the bone of a whale.',
+        ask: 'What is the Franks Casket made from?', answers: ['Whale bone.', 'Cardboard.', 'Ice.'] },
+      { id: 'dig.saxons.casket.2', note: 'Letters called runes are carved on the Franks Casket.',
+        ask: 'What are the carved letters called?', answers: ['Runes.', 'Emojis.', 'Noodles.'] },
+      { id: 'dig.saxons.casket.3', note: 'A riddle carved on the casket is about the whale whose bone it is made from.',
+        ask: 'What is the carved riddle about?', answers: ['A whale.', 'A bicycle.', 'A cheese.'] },
+      { id: 'dig.saxons.casket.4', note: 'One side of the casket shows Romulus and Remus with a wolf.',
+        ask: 'Which animal is shown with Romulus and Remus?', answers: ['A wolf.', 'A penguin.', 'A kangaroo.'] },
+    ],
+  },
+  {
+    id: 'saxons.gospels', name: 'Lindisfarne Gospels', picture: 'sax_relic_gospels', asks: [
+      { id: 'dig.saxons.gospels.1', note: 'The Lindisfarne Gospels were made on Lindisfarne, also called Holy Island.',
+        ask: 'What is another name for Lindisfarne?', answers: ['Holy Island.', 'Treasure Island.', 'Desert Island.'] },
+      { id: 'dig.saxons.gospels.2', note: 'Historians believe a monk called Eadfrith wrote and decorated the book.',
+        ask: 'Who is believed to have made the book?', answers: ['A monk called Eadfrith.', 'A knight called Kevin.', 'A queen called Bess.'] },
+      { id: 'dig.saxons.gospels.3', note: 'The pages are vellum, which is made from calf skin.',
+        ask: 'What are the pages made from?', answers: ['Calf skin.', 'Banana skin.', 'Tin foil.'] },
+      { id: 'dig.saxons.gospels.4', note: 'The Lindisfarne Gospels are now looked after by the British Library.',
+        ask: 'Who looks after the book now?', answers: ['The British Library.', 'A toy shop.', 'A bus station.'] },
+    ],
+  },
+  {
+    id: 'saxons.penny', name: 'Silver penny', picture: 'sax_relic_penny', asks: [
+      { id: 'dig.saxons.penny.1', note: 'Many Anglo-Saxon pennies were made of silver.',
+        ask: 'What were Anglo-Saxon pennies made of?', answers: ['Silver.', 'Wood.', 'Jelly.'] },
+      { id: 'dig.saxons.penny.2', note: 'Many pennies showed the name of the king.',
+        ask: 'Whose name did many pennies show?', answers: ['The king\'s.', 'A dog\'s.', 'A footballer\'s.'] },
+      { id: 'dig.saxons.penny.3', note: 'Many pennies also named the moneyer, who was in charge of making the coin.',
+        ask: 'What did a moneyer do?', answers: ['Made coins.', 'Baked bread.', 'Fixed roofs.'] },
+      { id: 'dig.saxons.penny.4', note: 'King Offa of Mercia had lots of silver pennies made with his name on.',
+        ask: 'Which king of Mercia put his name on pennies?', answers: ['Offa.', 'Elvis.', 'Tut.'] },
+    ],
+  },
+  {
+    id: 'saxons.candle', name: 'Candle clock', picture: 'sax_relic_candle', asks: [
+      { id: 'dig.saxons.candle.1', note: 'A story says King Alfred used candles to tell the time.',
+        ask: 'Which king used a candle clock?', answers: ['Alfred.', 'Henry the Eighth.', 'Arthur\'s dog.'] },
+      { id: 'dig.saxons.candle.2', note: 'Alfred\'s clock used six candles, lit one after another.',
+        ask: 'How many candles did Alfred\'s clock use?', answers: ['Six.', 'A million.', 'None.'] },
+      { id: 'dig.saxons.candle.3', note: 'Each of Alfred\'s candles burned for about four hours.',
+        ask: 'How long did each candle burn?', answers: ['About four hours.', 'Two seconds.', 'A whole year.'] },
+      { id: 'dig.saxons.candle.4', note: 'The candles were kept in lanterns of wood and thin horn to stop draughts.',
+        ask: 'What kept draughts off the candles?', answers: ['Lanterns.', 'Umbrellas.', 'Wellies.'] },
+    ],
+  },
+  {
+    id: 'saxons.pommel', name: 'Sword pommel', picture: 'sax_relic_pommel', asks: [
+      { id: 'dig.saxons.pommel.1', note: 'A pommel is the knob at the end of a sword\'s handle.',
+        ask: 'Where is a sword\'s pommel?', answers: ['At the end of the handle.', 'At the tip of the blade.', 'In the kitchen.'] },
+      { id: 'dig.saxons.pommel.2', note: 'Some Anglo-Saxon pommels were made of gold and decorated with garnets.',
+        ask: 'What decorated some gold pommels?', answers: ['Garnets.', 'Crisps.', 'Buttons.'] },
+      { id: 'dig.saxons.pommel.3', note: 'In 2009 a metal detectorist found the Staffordshire Hoard, which has many sword pommels.',
+        ask: 'How was the Staffordshire Hoard found?', answers: ['With a metal detector.', 'With a telescope.', 'With a fishing net.'] },
+      { id: 'dig.saxons.pommel.4', note: 'The Staffordshire Hoard was found in a field.',
+        ask: 'Where was the Staffordshire Hoard found?', answers: ['In a field.', 'In a volcano.', 'In a wardrobe.'] },
+    ],
+  },
+  {
+    id: 'saxons.whorl', name: 'Spindle whorl', picture: 'sax_relic_whorl', asks: [
+      { id: 'dig.saxons.whorl.1', note: 'A spindle was used to spin wool into thread.',
+        ask: 'What was a spindle used to make?', answers: ['Thread.', 'Butter.', 'Bricks.'] },
+      { id: 'dig.saxons.whorl.2', note: 'The whorl was a small weight on the spindle that helped it spin.',
+        ask: 'What was a spindle whorl?', answers: ['A small weight.', 'A big bird.', 'A type of soup.'] },
+      { id: 'dig.saxons.whorl.3', note: 'Spindle whorls could be made from bone, clay or stone.',
+        ask: 'What could a whorl be made from?', answers: ['Bone, clay or stone.', 'Snow or fog.', 'Cake or custard.'] },
+      { id: 'dig.saxons.whorl.4', note: 'The thread could then be woven into cloth for clothes.',
+        ask: 'What was the thread woven into?', answers: ['Cloth.', 'Glass.', 'Paper aeroplanes.'] },
+    ],
+  },
+  {
+    id: 'saxons.bucket', name: 'Wooden bucket', picture: 'sax_relic_bucket', asks: [
+      { id: 'dig.saxons.bucket.1', note: 'Some Anglo-Saxon buckets were made of wooden strips called staves.',
+        ask: 'What are the wooden strips of a bucket called?', answers: ['Staves.', 'Sausages.', 'Sleeves.'] },
+      { id: 'dig.saxons.bucket.2', note: 'Bands of copper alloy, such as bronze, held the wooden staves together.',
+        ask: 'What held the staves together?', answers: ['Metal bands.', 'Sticky tape.', 'Ribbons.'] },
+      { id: 'dig.saxons.bucket.3', note: 'Many of these buckets were made from yew wood.',
+        ask: 'Which wood were many buckets made from?', answers: ['Yew.', 'Liquorice.', 'Rubber.'] },
+      { id: 'dig.saxons.bucket.4', note: 'Decorated buckets have been found in Anglo-Saxon graves.',
+        ask: 'Where have decorated buckets been found?', answers: ['In graves.', 'On the Moon.', 'In a car park lift.'] },
+    ],
+  },
+];
