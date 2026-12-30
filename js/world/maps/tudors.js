@@ -17,9 +17,9 @@ export const TUDORS = {
     { look: HALL, wall: [['tud_tapestry', 9], ['tud_window', 12]], things: [['tud_candles', 12, 4], ['tud_barrel', 1, 10], ['tud_barrel', 2, 10], ['tud_stool', 12, 9], ['tud_sack', 9, 10]] },
   ],
   chest: [
-    { look: HALL, wall: HANGINGS, things: [['tud_chest', 9, 5], ['tud_candles', 1, 4], ['tud_candles', 12, 4], ['tud_stool', 2, 9], ['tud_barrel', 11, 10]] },
-    { look: KITCHEN, wall: LARDER, things: [['tud_chest', 9, 5], ['tud_worktop', 1, 4], ['tud_sack', 2, 9], ['tud_sack', 3, 10], ['tud_barrel', 12, 10]] },
-    { look: SHIP, wall: RIGGING, things: [['tud_chest', 9, 5], ['tud_anchor', 2, 4], ['tud_barrel', 1, 10], ['tud_barrel', 2, 10], ['tud_shot', 10, 10]] },
+    { look: HALL, wall: HANGINGS, things: [['rom_chest', 9, 5], ['tud_candles', 1, 4], ['tud_candles', 12, 4], ['tud_stool', 2, 9], ['tud_barrel', 11, 10]] },
+    { look: KITCHEN, wall: LARDER, things: [['rom_chest', 9, 5], ['tud_worktop', 1, 4], ['tud_sack', 2, 9], ['tud_sack', 3, 10], ['tud_barrel', 12, 10]] },
+    { look: SHIP, wall: RIGGING, things: [['rom_chest', 9, 5], ['tud_anchor', 2, 4], ['tud_barrel', 1, 10], ['tud_barrel', 2, 10], ['tud_shot', 10, 10]] },
   ],
   // The Knight's jousting hall: the floor is kept clear for the fight.
   boss: [

@@ -15,9 +15,9 @@ export const VICTORIANS = {
     { look: STREET, wall: [['dig_house_door', 9], ['dig_window', 11]], things: [['vic_gas_lamp', 10, 4], ['vic_post_box', 12, 3], ['vic_crate', 1, 10], ['vic_crate', 2, 10], ['vic_coal', 11, 10]] },
   ],
   chest: [
-    { look: SCHOOL, wall: [['dig_window', 4], ['dig_window', 9]], things: [['vic_chest', 9, 5], ['vic_clock', 1, 3], ['vic_desk', 2, 9], ['vic_desk', 10, 9]] },
-    { look: CELLAR, things: [['vic_chest', 9, 5], ['vic_crate', 11, 5], ['vic_crate', 2, 3], ['vic_crate', 3, 3], ['vic_coal', 2, 10], ['vic_coal', 10, 9]] },
-    { look: STREET, wall: HOUSES, things: [['vic_chest', 9, 5], ['vic_gas_lamp', 3, 4], ['vic_barrow', 1, 9], ['vic_crate', 11, 10]] },
+    { look: SCHOOL, wall: [['dig_window', 4], ['dig_window', 9]], things: [['rom_chest', 9, 5], ['vic_clock', 1, 3], ['vic_desk', 2, 9], ['vic_desk', 10, 9]] },
+    { look: CELLAR, things: [['rom_chest', 9, 5], ['vic_crate', 11, 5], ['vic_crate', 2, 3], ['vic_crate', 3, 3], ['vic_coal', 2, 10], ['vic_coal', 10, 9]] },
+    { look: STREET, wall: HOUSES, things: [['rom_chest', 9, 5], ['vic_gas_lamp', 3, 4], ['vic_barrow', 1, 9], ['vic_crate', 11, 10]] },
   ],
   // The Grumpy Steam Engine's shed: the floor is kept clear for the fight.
   boss: [

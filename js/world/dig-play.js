@@ -453,7 +453,7 @@ export function createDigPlay({ ctx, W, H, walker, walkable, fits, findPath, pla
   function drawCoin(c) {
     if (c.heart) { drawHeart(c); return; }
     if (c.note) {
-      const { image, w, h } = picture(pieceOf(c.note.relic, 'scroll'));
+      const { image, w, h } = picture(pieceOf('scroll'));
       ctx.drawImage(image, Math.round(c.x - w / 2), Math.round(c.y - c.z - h + 4), w, h);
       return;
     }

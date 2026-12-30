@@ -1009,8 +1009,8 @@ export async function showWorld(child, opts = {}) {
     // A right answer gives a heart back.
     const heart = visitOf(child.id).hearts < visitOf(child.id).limit;
     if (heart) visitOf(child.id).hearts += 1;
-    const prop = room.props.find((p) => p.name === pieceOf(chest.relic, 'chest'));
-    if (prop) prop.name = pieceOf(chest.relic, 'chest_open');
+    const prop = room.props.find((p) => p.name === pieceOf('chest'));
+    if (prop) prop.name = pieceOf('chest_open');
     if (chest.fresh) {
       const relics = relicsOf(visitOf(child.id).era);
       keepRelic(child, chest.relic.id).then(() => { if (canvas.isConnected) refreshStars(); });
@@ -1026,7 +1026,7 @@ export async function showWorld(child, opts = {}) {
     if (!canvas.isConnected) return;
     restartHere();
     playTada();
-    await showPrize(images, { chest: pieceOf(chest.relic, 'chest_open'), stars, coins: AGAIN_COINS, heart });
+    await showPrize(images, { chest: pieceOf('chest_open'), stars, coins: AGAIN_COINS, heart });
   }
   // Every few seconds in an era: a warning when the daily time is nearly up, and home when it is, or
   // when quiet hours begin (once any question has been answered).

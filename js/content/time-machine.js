@@ -16,8 +16,8 @@ export const ERAS = [
   { id: 'dinosaurs', name: 'Dinosaurs', ago: 'About 67 million years ago' },
 ];
 
-// The chest, open chest or scroll that goes with a relic, from the same era's pictures (vic_, tud_, vik_, rom_).
-export const pieceOf = (relic, name) => `${relic.picture.split('_')[0]}_${name}`;
+// The chest, open chest or scroll: one set of pictures for every era, the Roman one (Scott, 30 Dec 2026).
+export const pieceOf = (name) => `rom_${name}`;
 
 // Each era's boss: its name, its picture (also its figure in the museum), and what is said as the fight begins.
 export const BOSS_WORDS = {

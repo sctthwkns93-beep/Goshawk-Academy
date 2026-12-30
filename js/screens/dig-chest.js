@@ -50,7 +50,7 @@ export async function askChest(images, { relic, ask }) {
   const choices = [...ask.answers];
   for (let i = choices.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [choices[i], choices[j]] = [choices[j], choices[i]]; }
   const picked = await box('dig-ask', (done) => [
-    el('div', { class: 'dig-ask-top' }, digPicture(images, pieceOf(relic, 'chest'), 54), el('h2', {}, 'A history question')),
+    el('div', { class: 'dig-ask-top' }, digPicture(images, pieceOf('chest'), 54), el('h2', {}, 'A history question')),
     el('p', { class: 'dig-question', 'data-audio-id': ask.id }, ask.ask),
     el('div', { class: 'dig-answers' }, ...choices.map((a) => el('button', { class: 'btn dig-answer', onclick: () => done(a) }, a))),
     el('p', { class: 'dig-small' }, 'You only get one try. Look for a fact note first if you are not sure.'),

@@ -19,9 +19,9 @@ export const VIKINGS = {
     { look: HOUSE, wall: [['vik_shields', 9], ['vik_torch', 12]], things: [['vik_post', 12, 4], ['vik_logs', 1, 10], ['vik_rope', 12, 9], ['vik_rope', 9, 10], ['vik_rope', 4, 10]] },
   ],
   chest: [
-    { look: HOUSE, wall: HALL, things: [['vik_chest', 9, 5], ['vik_post', 1, 4], ['vik_post', 12, 4], ['vik_bench', 1, 10], ['vik_logs', 11, 10]] },
-    { look: MARKET, wall: SHOPS, things: [['vik_chest', 9, 5], ['vik_stall', 1, 4], ['vik_rope', 2, 9], ['vik_rack', 3, 10], ['vik_rope', 12, 10]] },
-    { look: YARD, wall: SHORE, things: [['vik_chest', 9, 5], ['vik_oars', 2, 4], ['vik_rope', 1, 10], ['vik_rope', 2, 10], ['vik_logs', 10, 10]] },
+    { look: HOUSE, wall: HALL, things: [['rom_chest', 9, 5], ['vik_post', 1, 4], ['vik_post', 12, 4], ['vik_bench', 1, 10], ['vik_logs', 11, 10]] },
+    { look: MARKET, wall: SHOPS, things: [['rom_chest', 9, 5], ['vik_stall', 1, 4], ['vik_rope', 2, 9], ['vik_rack', 3, 10], ['vik_rope', 12, 10]] },
+    { look: YARD, wall: SHORE, things: [['rom_chest', 9, 5], ['vik_oars', 2, 4], ['vik_rope', 1, 10], ['vik_rope', 2, 10], ['vik_logs', 10, 10]] },
   ],
   // The Dragon Prow's bay: the water is kept clear for the fight.
   boss: [
