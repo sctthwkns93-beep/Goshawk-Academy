@@ -7,7 +7,7 @@ export const ERAS = [
   { id: 'victorians', name: 'Victorians', ago: 'About 150 years ago', open: true },
   { id: 'tudors', name: 'Tudors', ago: 'About 500 years ago', open: true },
   { id: 'vikings', name: 'Vikings', ago: 'About 1,100 years ago', open: true },
-  { id: 'saxons', name: 'Anglo-Saxons', ago: 'About 1,400 years ago' },
+  { id: 'saxons', name: 'Anglo-Saxons', ago: 'About 1,400 years ago', trial: true },
   { id: 'romans', name: 'Romans', ago: 'About 1,900 years ago', open: true },
   { id: 'greeks', name: 'Ancient Greece', ago: 'About 2,500 years ago' },
   { id: 'egypt', name: 'Ancient Egypt', ago: 'About 3,300 years ago' },
@@ -24,6 +24,7 @@ export const BOSS_WORDS = {
   victorians: { name: 'the Grumpy Steam Engine', picture: 'vic_steam_engine', start: ['The Grumpy Steam Engine!', 'Get out of the way when its lamps flash. When it is stuck in the wall, swing!'] },
   tudors: { name: 'the Clanking Knight', picture: 'tud_knight', start: ['The Clanking Knight!', 'Get off the red lane before he charges down it. When he hits the wall and sees stars, swing!'] },
   vikings: { name: 'the Dragon Prow', picture: 'vik_prow', start: ['The Dragon Prow!', 'It rows after you, so lead it on to the sandbank. When it is stuck, swing! Step back if a red ring shows.'] },
+  saxons: { name: 'Grendel', picture: 'sax_grendel', start: ['Grendel!', 'He hates noise! Wait by the bell until he is close and it glows, then swing at it. While he covers his ears, swing at him! Step out of any red ring.'] },
   romans: { name: 'the Tortoise', picture: 'rom_tortoise', start: ['The Tortoise!', 'Keep away while the shields are marching. When the soldiers stop and peep out, swing!'] },
 };
 
