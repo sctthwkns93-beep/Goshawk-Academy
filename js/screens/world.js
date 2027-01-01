@@ -330,7 +330,7 @@ export async function showWorld(child, opts = {}) {
         room.boss.started = true;
         if (visit.bun) { visit.bun = false; visit.hearts -= 1; } // a bun's life does not count against a boss
         visit.hearts = Math.max(visit.hearts, visit.most); // a spare life is kept
-        setTimeout(() => { if (canvas.isConnected && room.kind === 'boss') popup(...BOSS_WORDS[room.boss.era].start); }, 500);
+        setTimeout(() => { if (canvas.isConnected && room.kind === 'boss') newsBox(...BOSS_WORDS[room.boss.era].start); }, 500);
       }
       showHearts();
       showBoss(room.boss.hp);
@@ -343,7 +343,7 @@ export async function showWorld(child, opts = {}) {
     busyWith = visit.floor; // said once, on coming down to this floor
     if (visit.floor === 15) setTimeout(awardBadges, 600); // Deep digger
     const words = visit.checkpoint ? DIG_WORDS.checkpoint : visit.floor === 1 && deepestOf(child, visit.era) <= 1 ? DIG_WORDS.firstRun : null;
-    if (words) setTimeout(() => { if (canvas.isConnected && room.era) { playTwinkle(); popup(...words); } }, 600);
+    if (words) setTimeout(() => { if (canvas.isConnected && room.era) { playTwinkle(); newsBox(...words); } }, 600);
   }
   // A Time Machine badge just earned is said straight away.
   const awardBadges = () => checkBadges(child).then((fresh) => (fresh.length && canvas.isConnected ? showNewBadges(fresh) : null)).catch(() => {});
@@ -434,7 +434,7 @@ export async function showWorld(child, opts = {}) {
     enter('history', 'era');
     setTimeout(() => {
       if (!canvas.isConnected) return;
-      popup(DIG_WORDS.out[0], `${DIG_WORDS.out[1]} ${lost ? `You dropped ${lost} ${lost === 1 ? 'coin' : 'coins'} on the way and have ${left} left.` : 'You kept all your coins.'}${reached}`);
+      newsBox(DIG_WORDS.out[0], `${DIG_WORDS.out[1]} ${lost ? `You dropped ${lost} ${lost === 1 ? 'coin' : 'coins'} on the way and have ${left} left.` : 'You kept all your coins.'}${reached}`);
     }, 900);
   }
 
@@ -450,14 +450,14 @@ export async function showWorld(child, opts = {}) {
       featherFlees(child);
       playShuffle();
       restartHere();
-      popup(DIG_WORDS.fled[0], `${sum.a} × ${sum.b} = ${sum.a * sum.b}. ${DIG_WORDS.fled[1]}`);
+      newsBox(DIG_WORDS.fled[0], `${sum.a} × ${sum.b} = ${sum.a * sum.b}. ${DIG_WORDS.fled[1]}`);
       return;
     }
     findFeather(child);
     playTwinkle();
     restartHere();
     const pic = el('div', { class: 'dig-prize-pic' }, digPicture(images, 'gold_hourglass', 110));
-    popup(...DIG_WORDS.feather, pic, nextFind());
+    newsBox(...DIG_WORDS.feather, pic, nextFind());
   }
   function tryHatch() {
     const shown = room.props.some((p) => p.name === 'portal'); // still drawn open from before midnight
@@ -473,7 +473,7 @@ export async function showWorld(child, opts = {}) {
     playRumble();
     playTada();
     if (current) current.burst({ x: 9, y: 21, w: 3 });
-    popup(...DIG_WORDS.hatch);
+    newsBox(...DIG_WORDS.hatch);
   }
 
   // The golden compass and the Geography hatch: the same again, with a question about directions.
@@ -486,13 +486,13 @@ export async function showWorld(child, opts = {}) {
       compassFlees(child);
       playShuffle();
       restartHere();
-      popup(GEO_WORDS.fled[0], `The answer is ${q.answers[0]}. ${GEO_WORDS.fled[1]}`);
+      newsBox(GEO_WORDS.fled[0], `The answer is ${q.answers[0]}. ${GEO_WORDS.fled[1]}`);
       return;
     }
     findCompass(child);
     playTwinkle();
     restartHere();
-    popup(...GEO_WORDS.found, el('div', { class: 'dig-prize-pic' }, digPicture(images, 'gold_compass', 110)), nextFind());
+    newsBox(...GEO_WORDS.found, el('div', { class: 'dig-prize-pic' }, digPicture(images, 'gold_compass', 110)), nextFind());
   }
   function tryGeoHatch() {
     if (!compassFound(child)) {
@@ -508,7 +508,7 @@ export async function showWorld(child, opts = {}) {
     playRumble();
     playTada();
     if (current) current.burst({ x: 30, y: 21, w: 3 });
-    popup(...GEO_WORDS.hatch);
+    newsBox(...GEO_WORDS.hatch);
   }
   // The Old Geography Room's globe, journal and shop.
   function useGeography(what) {
@@ -608,7 +608,7 @@ export async function showWorld(child, opts = {}) {
       const key = `goshawk.trip.${child.id}.told`;
       let tips = true;
       try { tips = !localStorage.getItem(key); localStorage.setItem(key, '1'); } catch { /* said again next time */ }
-      popup(m.name, m.start, ...clueLines(trip), el('p', {}, placeNow().words.notesTip), tips ? el('p', { class: 'dig-small' }, placeNow().words.camera) : null);
+      newsBox(m.name, m.start, ...clueLines(trip), el('p', {}, placeNow().words.notesTip), tips ? el('p', { class: 'dig-small' }, placeNow().words.camera) : null);
       const box = lastDialog();
       const row = box.querySelector('.row');
       row.querySelector('.btn').textContent = placeNow().words.go;
@@ -636,7 +636,7 @@ export async function showWorld(child, opts = {}) {
   function giveClue() {
     playFanfare();
     showTrip();
-    popup(...placeNow().words.clue(room.trip.square, room.trip.grid.letters));
+    newsBox(...placeNow().words.clue(room.trip.square, room.trip.grid.letters));
   }
   // ---------- Puzzles on the trip (js/screens/trip-puzzles.js) ----------
   const paidCoins = (coins) => { earn(child, coins); showPurse(); };
@@ -728,7 +728,7 @@ export async function showWorld(child, opts = {}) {
       restartHere();
       if (found === 'next') { playTwinkle(); await trailWords(); return; }
       playTada();
-      popup(...placeNow().words.rope);
+      newsBox(...placeNow().words.rope);
     } finally { puzzling = false; }
   }
   const starRow = (n) => el('span', { class: 'photo-stars', role: 'img', 'aria-label': `${n} of 3 stars` }, ...[1, 2, 3].map((i) => el('i', { class: i <= n ? 'on' : '' }, icon('star'))));
@@ -821,7 +821,7 @@ export async function showWorld(child, opts = {}) {
     if (trip.done || document.querySelector('.overlay')) return;
     if (trip.quiz) { missionQuiz(); return; } // been here before
     playTada();
-    popup(...placeNow().missions[trip.mission].found, el('p', {}, el('b', {}, placeNow().words.quizReady(myNotes().length, trip.notes.length))));
+    newsBox(...placeNow().missions[trip.mission].found, el('p', {}, el('b', {}, placeNow().words.quizReady(myNotes().length, trip.notes.length))));
     const button = lastDialog().querySelector('.row .btn');
     button.textContent = placeNow().words.quizGo;
     button.addEventListener('click', () => missionQuiz());
@@ -860,7 +860,7 @@ export async function showWorld(child, opts = {}) {
         if (stage !== 'note') continue;
         showTrip();
         playPage();
-        popup(...placeNow().words.failed(quiz.right, of));
+        newsBox(...placeNow().words.failed(quiz.right, of));
         lastDialog().querySelector('.row .btn').textContent = placeNow().words.failedGo;
         return;
       }
@@ -908,10 +908,10 @@ export async function showWorld(child, opts = {}) {
       if (current) current.burst({ x: trip.land.goal.x - 1, y: trip.land.goal.y - 1, w: 4 });
       setTimeout(async () => {
         const stars = await Promise.race([paid, new Promise((r) => { setTimeout(r, 2500, sure); })]); // a slow connection never holds this up
-        if (canvas.isConnected && room.trip === trip && !document.querySelector('.overlay')) { popup(...placeNow().words.done, el('p', {}, el('b', {}, placeNow().words.prize(stars, TRIP_COINS.mission))), ...opens.map((p) => el('p', {}, GEO_WORDS.opened(p.name)))); withHome(placeNow().words.stay); }
+        if (canvas.isConnected && room.trip === trip && !document.querySelector('.overlay')) { newsBox(...placeNow().words.done, el('p', {}, el('b', {}, placeNow().words.prize(stars, TRIP_COINS.mission))), ...opens.map((p) => el('p', {}, GEO_WORDS.opened(p.name)))); withHome(placeNow().words.stay); }
       }, 1800);
     };
-    popup(...placeNow().words.passed(right, of));
+    newsBox(...placeNow().words.passed(right, of));
     const button = lastDialog().querySelector('.row .btn');
     button.textContent = placeNow().words.flag;
     button.addEventListener('click', flag);
@@ -953,7 +953,7 @@ export async function showWorld(child, opts = {}) {
     const photos = photoShelf(room.trip); // every photo comes home (Scott)
     const dropped = el('p', {}, placeNow().words.dropped(dropCoins(child)));
     goHomeFromTrip();
-    setTimeout(() => { if (canvas.isConnected) popup(...said, dropped, photos); }, 900);
+    setTimeout(() => { if (canvas.isConnected) newsBox(...said, dropped, photos); }, 900);
   }
 
   async function bossWon(won) {
@@ -970,7 +970,7 @@ export async function showWorld(child, opts = {}) {
     await showBossPrize(images, { stars, name: BOSS_WORDS[mine.era].name });
     if (canvas.isConnected) await bossBonus(mine.era);
     if (canvas.isConnected) await awardBadges();
-    if (canvas.isConnected) popup(...DIG_WORDS.below);
+    if (canvas.isConnected) newsBox(...DIG_WORDS.below);
   }
 
   // One more question, after every boss win: right gives coins and a life for going deeper.
@@ -1327,7 +1327,7 @@ export async function showWorld(child, opts = {}) {
       refreshStars();
     }).catch(() => { /* offline: tried again next time */ });
     const team = house.children.length > 1;
-    popup('The house points jar is full!', `${team ? 'You all filled it together' : 'You filled it with your learning'}. ${team ? 'Everyone gets' : 'You get'} ${HOUSE.fullStars} stars, and there is a party in the hall for ${HOUSE.partyDays} days!`,
+    newsBox('The house points jar is full!', `${team ? 'You all filled it together' : 'You filled it with your learning'}. ${team ? 'Everyone gets' : 'You get'} ${HOUSE.fullStars} stars, and there is a party in the hall for ${HOUSE.partyDays} days!`,
       last.reward ? el('p', { class: 'jar-reward' }, icon('star'), el('span', {}, el('small', {}, 'Your treat'), last.reward)) : null,
       filled > 1 ? el('p', {}, `Jars filled so far: ${filled}`) : null);
     playTada();
@@ -1667,7 +1667,7 @@ export async function showWorld(child, opts = {}) {
       setCarrying(child.id, true);
       playPop();
       restartHere();
-      return popup('You found something!', `Someone has lost their ${item.name}. Take it to the reception desk at the front of the hall.`, nextFind());
+      return newsBox('You found something!', `Someone has lost their ${item.name}. Take it to the reception desk at the front of the hall.`, nextFind());
     }
     if (spot.daily === 'desk') {
       if (!daily || daily.offline) return popup('Hand it in later', 'The desk cannot take it right now. Check the internet connection and try again.');
@@ -1676,7 +1676,7 @@ export async function showWorld(child, opts = {}) {
         busy = false;
         playTwinkle();
         restartHere();
-        popup('Thank you!', `The ${item.name} is back where it belongs. You earned ${stars} stars for being so helpful.`);
+        newsBox('Thank you!', `The ${item.name} is back where it belongs. You earned ${stars} stars for being so helpful.`);
       }).catch(() => {
         busy = false;
         popup('Hand it in later', 'The desk cannot take it right now. Check the internet connection and try again.');
@@ -1754,17 +1754,22 @@ export async function showWorld(child, opts = {}) {
       ...lines.map((t) => el('p', { class: 'notice-streak-line' }, t)));
   }
 
-  // A simple popup with an OK button. Returns a function that closes it.
-  function popup(heading, text, ...extra) {
+  // A simple popup with an OK button. Returns a function that closes it. A tap outside it closes it too, so it is
+  // for things a child has opened. Use newsBox() for anything that appears by itself or tells them what they have won.
+  function popup(...what) { return makePopup(false, ...what); }
+  // News and rewards: only the button closes these, not a tap outside or the device's back button, as children
+  // tap all over the screen and missed them (Scott, 1 Jan 2027).
+  function newsBox(...what) { return makePopup(true, ...what); }
+  function makePopup(mustPress, heading, text, ...extra) {
     let done = false;
     const close = () => { if (done) return; done = true; forget(); overlay.remove(); };
-    const forget = openPopup(close);
-    const overlay = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', onclick: (e) => { if (e.target === overlay) close(); } },
+    const forget = openPopup(mustPress ? () => {} : close);
+    const overlay = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', onclick: (e) => { if (e.target === overlay && !mustPress) close(); } },
       el('div', { class: 'dialog' },
         el('h2', {}, heading),
         text ? el('p', {}, text) : null,
         ...extra,
-        el('div', { class: 'row' }, el('button', { class: 'btn', onclick: close }, 'OK'))));
+        el('div', { class: 'row' }, el('button', { class: 'btn', onclick: close }, mustPress ? 'Continue' : 'OK'))));
     document.body.append(overlay);
     return close;
   }
@@ -1858,7 +1863,7 @@ export async function showWorld(child, opts = {}) {
       if (treasures.length) hinted.add(`${child.id}|${treasures[0].treasure.id}`); // said in the box below
       playFanfare();
       restartHere();
-      const close = popup(`You found a treasure: ${treasure.name}!`, treasure.fact,
+      const close = newsBox(`You found a treasure: ${treasure.name}!`, treasure.fact,
         treasures.length ? el('p', {}, 'Something else is sparkling somewhere in the school!') : null);
       const box = [...document.querySelectorAll('.overlay .dialog')].pop();
       if (box) {
@@ -1882,7 +1887,7 @@ export async function showWorld(child, opts = {}) {
       if (t) { t.done = true; t.claimed = true; }
       playTwinkle();
       restartHere();
-      popup('You found the secret cheese string!', `Yum! You earned ${stars} star. A new one is hidden somewhere in the school every day.`, nextFind());
+      newsBox('You found the secret cheese string!', `Yum! You earned ${stars} star. A new one is hidden somewhere in the school every day.`, nextFind());
     }).catch(() => {
       busy = false;
       popup('Leave it for now', 'The cheese string cannot be picked up right now. Check the internet connection and try again.');
@@ -1900,7 +1905,7 @@ export async function showWorld(child, opts = {}) {
       if (museum && museum.stars != null) { museum.stars += stars; museum.star = starStep(museum.stars); }
       playTwinkle();
       restartHere();
-      popup('You found a gold coin!', `Shiny! You earned ${stars} star. A new coin is hidden here every day.`, nextFind());
+      newsBox('You found a gold coin!', `Shiny! You earned ${stars} star. A new coin is hidden here every day.`, nextFind());
     }).catch(() => {
       busy = false;
       popup('Leave it for now', 'The coin cannot be picked up right now. Check the internet connection and try again.');
@@ -2123,7 +2128,7 @@ export async function showWorld(child, opts = {}) {
     nextLesson(child).then((n) => { if (canvas.isConnected) { next = n; showGuide(); } }).catch(() => { /* no pointer this time */ });
     // New decorations since last time: say so once.
     const seen = lastSeenBloom(child.id);
-    if (seen !== null && room.bloom && room.bloom.some((b) => b.at > seen && b.at <= bloom)) popup('The school is blooming!', 'You have mastered more units, so new plants, flowers and banners have appeared in the hall.');
+    if (seen !== null && room.bloom && room.bloom.some((b) => b.at > seen && b.at <= bloom)) newsBox('The school is blooming!', 'You have mastered more units, so new plants, flowers and banners have appeared in the hall.');
     setSeenBloom(child.id, bloom);
     frameNews(child, { here: () => canvas.isConnected, quiet: () => Boolean(current) && !busy && !room.dig });
     if ((digOpen || geoOpen) && digOf(child).owed) settleRelics(child).then(() => { if (canvas.isConnected) refreshStars(); }); // stars not paid last time
