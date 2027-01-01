@@ -3,6 +3,7 @@
 // canvas context with its top left at (0, 0). sprites.js packs them all into one sheet
 // so they work like pack props. Keep the pack style: a dark outline, flat colours.
 
+import { LANDING_ART } from './landing-art.js';
 const K = '#2b2230';
 const WOOD = '#c98f4f';
 const WOOD_L = '#e0aa64';
@@ -258,6 +259,7 @@ export const DRAWN = [
     },
   },
   ...PARTY,
+  ...LANDING_ART,
   arcadeMachine('arcade_maths', TEAL, '#0f6f66'),
   arcadeMachine('arcade_english', '#ff7a59', '#a8371c'),
   arcadeMachine('arcade_science', '#ffc94d', '#a87400'),

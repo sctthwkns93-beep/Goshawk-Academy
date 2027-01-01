@@ -5,6 +5,7 @@ import { TROPHY_ROOM } from './trophy.js';
 import { GEOGRAPHY } from './geography.js';
 import { HISTORY } from './history.js';
 import { BATHROOM } from './bathroom.js';
+import { LANDING } from './landing.js';
 
 const BACK = { label: 'Back to the hall', tag: 'Hall', colour: 'hall', go: 'atrium' };
 
@@ -304,4 +305,5 @@ export const ROOMS = {
   bathroom: BATHROOM,
   history: HISTORY,
   geography: GEOGRAPHY,
+  landing: LANDING, // only reached by children with the second floor (js/data/second-floor.js)
 };

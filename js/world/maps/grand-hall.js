@@ -25,7 +25,7 @@ const movedUp = (p) => (p.name === 'door_wood' && p.y === 4 ? { ...p, y: 2 } : p
 const soon = (id, x) => ({ id, x, y: 10, w: 1, h: 2, soon: true, label: 'Look at the door', tag: 'Coming soon', colour: 'hall', sign: [x + 0.5, 10.1] });
 const SPOTS = {
   to_verbshire: {
-    id: 'to_landing', x: 19, y: 2, w: 4, h: 2, go: 'landing', label: 'Go upstairs', tag: 'Upstairs', colour: 'hall',
+    id: 'to_landing', x: 19, y: 2, w: 4, h: 2, go: 'landing', label: 'Go upstairs', colour: 'hall', // no name tag (Scott)
     touch: [[18, 0, 6, 4], [15, -1, 12, 2]],
   },
   to_sumerset: soon('soon_gym', 3),
@@ -38,7 +38,8 @@ const spotFor = (s) => {
   return [s];
 };
 
-const { sumerset, verbshire, fossil_falls: fossilFalls, ...entries } = ATRIUM.entries; // these three are upstairs
+// The foot of the stairs, also for a child coming from a room upstairs by the map.
+const FOOT = { x: 20, y: 4, dir: 'down' };
 
 export const GRAND_HALL = {
   ...ATRIUM,
@@ -65,8 +66,11 @@ export const GRAND_HALL = {
   npcs: ATRIUM.npcs.map((n) => (n.id === 'tammy' ? { ...n, spot: { x: 20.5, y: 6 }, drop: { x: 20, y: 6 } } : n)),
   spots: ATRIUM.spots.flatMap(spotFor),
   entries: {
-    ...entries,
-    landing: { x: 20, y: 4, dir: 'down' },
+    ...ATRIUM.entries,
+    landing: FOOT,
+    sumerset: FOOT,
+    verbshire: FOOT,
+    fossil_falls: FOOT,
     trophy: { x: 16, y: 4, dir: 'down' },
     bathroom: { x: 25, y: 4, dir: 'down' },
   },

@@ -17,6 +17,7 @@ import { accentOf } from '../data/accent.js';
 import { ROOMS } from '../world/maps/rooms.js';
 import { closePortal, openGeography } from '../world/maps/atrium.js';
 import { GRAND_HALL } from '../world/maps/grand-hall.js';
+import { isUpstairs, leadUpstairs } from '../world/maps/landing.js';
 import { secondFloorOn } from '../data/second-floor.js';
 import { loadDigImages, museumFigures } from '../world/dig.js';
 import { QUIZ_LENGTH, quizQuestions, BONUS_COINS, BOSS_EVERY, CHECKPOINT, WRONG_COINS, bonusQuestion, checkpointOf, deepestOf, nextFloor, openBelow, pastBoss, startRun, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
@@ -150,7 +151,7 @@ export async function showWorld(child, opts = {}) {
   // The new layout, with the subject rooms upstairs (js/data/second-floor.js).
   const upstairs = secondFloorOn(child);
   const forChild = (r0) => {
-    const r1 = plazaFor(upstairs && r0.id === 'atrium' ? GRAND_HALL : r0);
+    const r1 = plazaFor(!upstairs ? r0 : r0.id === 'atrium' ? GRAND_HALL : isUpstairs(r0.id) ? leadUpstairs(r0) : r0);
     const r = shutPortal(r1);
     return withArt(r.id === 'atrium' && geoOpen && geoHatchOpen(child) ? openGeography(r) : r);
   };
@@ -169,7 +170,7 @@ export async function showWorld(child, opts = {}) {
   // The place the child is on a trip to (js/content/trip-places.js), and how its messages are worded.
   const placeNow = () => TRIPS[room.trip ? room.trip.place : 'amazon'];
   const loadTripImages = (place) => (place === 'sahara' ? loadSaharaImages() : loadAmazonImages());
-  const mayGo = (r) => !r.dig || (r.id === 'geography' || r.trip ? geoOpen : digOpen);
+  const mayGo = (r) => (r.id !== 'landing' || upstairs) && (!r.dig || (r.id === 'geography' || r.trip ? geoOpen : digOpen));
   // A room by its id: the school's own, or one in the era or on the trip being visited.
   const roomOf = (id) => ROOMS[id] || visitRoom(child.id, id) || tripRoom(child.id, id);
   const wanted = at && roomOf(at.room);
@@ -257,8 +258,10 @@ export async function showWorld(child, opts = {}) {
   // None beneath the school: the Old History Room and the Time Machine are a bonus area of their own (Scott, 28 Dec 2026).
   function guideSpot() {
     if (!next || room.dig || inQuietHours(child)) return null;
-    const wanted = room.id === next.room ? (s) => s.open === `${next.subject}_board`
-      : room.id === 'atrium' ? (s) => s.go === next.room : (s) => s.go === 'atrium';
+    // With the second floor, the landing is between the hall and the subject rooms.
+    const towards = !upstairs ? (room.id === 'atrium' ? next.room : 'atrium')
+      : room.id === 'landing' ? next.room : room.id === 'atrium' || isUpstairs(room.id) ? 'landing' : 'atrium';
+    const wanted = room.id === next.room ? (s) => s.open === `${next.subject}_board` : (s) => s.go === towards;
     return (room.spots || []).find(wanted) || null;
   }
   function showGuide() {
