@@ -20,6 +20,18 @@ const LAYOUTS = {
     corridors: [[20, -29, 2, 29], [4, -2, 2, 2], [4, 0, 14, 2], [16, 0, 2, 4], [36, -2, 2, 2], [25, 0, 13, 2], [25, 0, 2, 4], [3, 15, 2, 14], [38, 15, 2, 14]],
   },
 };
+// The same with the second floor (js/data/second-floor.js): the landing is above the hall, with Maths, English
+// and Science round it, and the two staircases join them.
+const UPSTAIRS_LAYOUTS = {
+  wide: {
+    rooms: { atrium: [0, 0], landing: [6, -17], sumerset: [10, -35], verbshire: [-21, -24], fossil_falls: [38, -25], trophy: [-30, -4], bathroom: [44, -2] },
+    corridors: [[12, -6, 4, 6], [26, -6, 4, 6], [20, -20, 2, 4], [3, -15, 6, 2], [33, -15, 6, 2], [-3, 6, 11, 2], [34, 6, 12, 2]],
+  },
+  tall: {
+    rooms: { atrium: [0, 0], landing: [6, -17], sumerset: [10, -55], verbshire: [-8, -35], fossil_falls: [24, -37], trophy: [-12, 30], bathroom: [19, 30] },
+    corridors: [[12, -6, 4, 6], [26, -6, 4, 6], [20, -40, 2, 24], [7, -21, 2, 7], [33, -21, 2, 7], [2, 17, 7, 2], [2, 17, 2, 15], [33, 17, 7, 2], [38, 17, 2, 15]],
+  },
+};
 const LABEL_AT = { atrium: 10.5 };
 
 // The markers on a room's name, in the order they show, with the words for the key. 'next' is the
@@ -49,11 +61,12 @@ export function roomPicture(images, room) {
   return canvas;
 }
 
-// rooms: [{ id, name, colour, picture, w, h }] (picture from roomPicture, w and h in tiles).
+// rooms: [{ id, name, colour, picture, w, h, head }] (picture from roomPicture, w and h in tiles, head: rows of
+// headroom above the room, see engine.js). upstairs: with the second floor's layout.
 // here: { room, x, y } where the child stands. look: an element showing the child's character.
 // onGo(id): go to a room (the map closes first). marks: { roomId: ['next', 'todo', ...] }.
 // Returns { close, setMarks(marks), setPicture(id, picture) }, for what arrives after the map is showing.
-export function openMap({ rooms, here, look, onGo, marks = {} }) {
+export function openMap({ rooms, here, look, onGo, marks = {}, upstairs = false }) {
   let shownMarks = marks;
   let done = false;
   const close = () => {
@@ -97,7 +110,7 @@ export function openMap({ rooms, here, look, onGo, marks = {} }) {
 
   function draw() {
     const box = body.getBoundingClientRect();
-    const layout = box.height > box.width * 1.05 ? LAYOUTS.tall : LAYOUTS.wide;
+    const layout = (upstairs ? UPSTAIRS_LAYOUTS : LAYOUTS)[box.height > box.width * 1.05 ? 'tall' : 'wide'];
     const shown = rooms.filter((r) => layout.rooms[r.id]);
     let x0 = Infinity;
     let y0 = Infinity;
@@ -105,7 +118,7 @@ export function openMap({ rooms, here, look, onGo, marks = {} }) {
     let y1 = -Infinity;
     for (const r of shown) {
       const [x, y] = layout.rooms[r.id];
-      x0 = Math.min(x0, x); y0 = Math.min(y0, y);
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y - (r.head || 0));
       x1 = Math.max(x1, x + r.w); y1 = Math.max(y1, y + r.h);
     }
     const t = Math.min(box.width / (x1 - x0), box.height / (y1 - y0)); // screen pixels per tile
@@ -134,8 +147,9 @@ export function openMap({ rooms, here, look, onGo, marks = {} }) {
       const [x, y] = layout.rooms[r.id];
       const left = ox + x * t;
       const top = oy + y * t;
-      g.drawImage(r.picture, left, top, r.w * t, r.h * t);
-      placed.push({ id: r.id, left, top, width: r.w * t, height: r.h * t });
+      const up = (r.head || 0) * t; // the picture starts this much higher
+      g.drawImage(r.picture, left, top - up, r.w * t, r.h * t + up);
+      placed.push({ id: r.id, left, top: top - up, width: r.w * t, height: r.h * t + up });
       const [fill, ink] = TAG_COLOURS[r.colour] || TAG_COLOURS.hall;
       const isHere = r.id === here.room;
       const ly = LABEL_AT[r.id] ?? r.h * 0.55;

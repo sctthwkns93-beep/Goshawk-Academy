@@ -56,6 +56,7 @@ export const TAG_COLOURS = {
   trophy: ['#f2c14e', '#3a2a00'],
   dig: ['#c9975b', '#2e1a05'],
   bathroom: ['#5ab4e0', '#06263a'],
+  garden: ['#8fd16a', '#16330a'],
   arcade: ['#c38bff', '#2a0b4a'],
 };
 

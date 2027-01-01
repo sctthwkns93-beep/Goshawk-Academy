@@ -6,3 +6,11 @@ import { isTester } from './rewards.js';
 // was. true: everybody has it. No saved data depends on it, so it can be turned back at any time.
 const FOR_EVERYONE = false;
 export const secondFloorOn = (child) => FOR_EVERYONE || isTester(child.id);
+
+// Hiding places (the cheese string and lost treasures, CHEESE_PLACES in js/data/daily.js) that the stairs
+// were built over, and the open floor used instead. The shared list itself must not change.
+const MOVED = [{ room: 'atrium', x: 20, y: 3, to: { x: 25, y: 6 } }];
+export function openPlace(child, room, place) {
+  const m = secondFloorOn(child) && MOVED.find((p) => p.room === room && p.x === place.x && p.y === place.y);
+  return m ? m.to : place;
+}

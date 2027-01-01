@@ -22,14 +22,15 @@ const gone = (p) => p.y <= 2 && p.x >= 18 && p.x <= 22;
 const movedUp = (p) => (p.name === 'door_wood' && p.y === 4 ? { ...p, y: 2 } : p);
 
 // The side corridors' doors are for the gymnasium (left) and the garden (right), not built yet.
-const soon = (id, x) => ({ id, x, y: 10, w: 1, h: 2, soon: true, label: 'Look at the door', tag: 'Coming soon', colour: 'hall', sign: [x + 0.5, 10.1] });
+// Each has a cone in the way.
+const soon = (id, x, tag = 'Coming soon', colour = 'hall') => ({ id, x, y: 10, w: 1, h: 2, soon: true, label: 'Look at the door', tag, colour, sign: [x + 0.5, 10.1] });
 const SPOTS = {
   to_verbshire: {
     id: 'to_landing', x: 19, y: 2, w: 4, h: 2, go: 'landing', label: 'Go upstairs', colour: 'hall', // no name tag (Scott)
     touch: [[18, 0, 6, 4], [15, -1, 12, 2]],
   },
   to_sumerset: soon('soon_gym', 3),
-  to_fossil_falls: soon('soon_garden', 38),
+  to_fossil_falls: soon('soon_garden', 38, 'Garden', 'garden'),
 };
 const spotFor = (s) => {
   if (SPOTS[s.id]) return [SPOTS[s.id]];

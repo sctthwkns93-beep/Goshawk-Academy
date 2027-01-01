@@ -66,10 +66,11 @@ export const LANDING = {
   },
 };
 
-// Maths, English and Science with their way out leading here instead of to the hall.
+// Maths, English and Science with their way out leading here. It still says Hall, as the landing is part of
+// the hall (Scott).
 const UPSTAIRS = ['sumerset', 'verbshire', 'fossil_falls'];
 export const isUpstairs = (id) => UPSTAIRS.includes(id);
 export const leadUpstairs = (room) => ({
   ...room,
-  spots: room.spots.map((s) => (s.go === 'atrium' ? { ...s, go: 'landing', label: 'Back to the landing', tag: 'Landing' } : s)),
+  spots: room.spots.map((s) => (s.go === 'atrium' ? { ...s, go: 'landing' } : s)),
 });
