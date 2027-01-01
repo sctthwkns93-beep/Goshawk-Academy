@@ -2,6 +2,7 @@
 // change PIN, sign out. Each child's progress and session history: js/screens/parent-child.js.
 import { supabase } from '../supabase.js';
 import { el, show, screen, message, confirmBox, busy, openPopup } from '../ui.js';
+import { tidyArtwork } from '../data/artwork.js';
 import { getChildren, addChild, updateChild, deleteChild, getSoundOn, setSoundOn, resetChild, changePassword } from '../data/family.js';
 import { dropPending } from '../data/outbox.js';
 import { setSoundEnabled } from '../engine/sounds.js';
@@ -44,7 +45,7 @@ export async function showParentArea({ onExit }) {
       el('button', { class: 'btn btn-ghost btn-wide', onclick: () => showChangePassword({ onDone: reopen }) }, 'Change password'),
       el('button', { class: 'btn btn-ghost btn-wide', onclick: async () => {
         const ok = await confirmBox({ title: 'Sign out?', text: 'You will need the parent email and password to sign back in on this device.', confirmLabel: 'Sign out' });
-        if (ok) await supabase.auth.signOut();
+        if (ok) { tidyArtwork([]); await supabase.auth.signOut(); }
       } }, 'Sign out of this device'),
     ),
     el('section', { class: 'card' },

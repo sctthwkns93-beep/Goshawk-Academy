@@ -2,6 +2,7 @@
 import { supabase } from '../supabase.js';
 import { forgetMissed } from './missed.js';
 import { forgetPhotos } from './trip-photos.js';
+import { forgetArtwork, tidyArtwork } from './artwork.js';
 import { noteTesters } from './rewards.js';
 
 function check({ data, error }) {
@@ -29,6 +30,7 @@ export async function getChildren() {
     .order('sort_order')
     .order('created_at'));
   noteTesters(children);
+  tidyArtwork(children.map((c) => c.id));
   return children;
 }
 
@@ -49,6 +51,7 @@ export async function updateChild(id, changes) {
 
 export async function deleteChild(id) {
   check(await supabase.from('child_profiles').delete().eq('id', id));
+  forgetArtwork(id);
 }
 
 // ----- PIN -----
@@ -84,6 +87,7 @@ export async function resetChild(childId) {
   check(await supabase.rpc('reset_child', { p_child_id: childId }));
   forgetMissed(childId);
   forgetPhotos(childId);
+  forgetArtwork(childId);
   try {
     // Results still waiting on this device to be sent would bring old progress back: drop them.
     const box = JSON.parse(localStorage.getItem('goshawk.outbox') || '[]');

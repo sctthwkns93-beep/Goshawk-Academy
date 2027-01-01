@@ -66,7 +66,7 @@ insert into public.subjects (key, name, sort_order, active) values
   ('plaza', 'School plaza games', 9, false);
 
 -- ---------------------------------------------------------------------
--- 3. Child profiles (no surnames, dates of birth or photos)
+-- 3. Child profiles (no surnames or dates of birth; pictures a child adds are in child_artwork)
 -- ---------------------------------------------------------------------
 create table public.child_profiles (
   id                   uuid primary key default gen_random_uuid(),
@@ -207,6 +207,33 @@ create table public.trip_photos (
   primary key (child_id, place, animal)
 );
 
+-- The pictures children choose for the frames in the hall and their Dorm (patch 015). No row: the original shows.
+create table public.child_artwork (
+  child_id    uuid not null references public.child_profiles (id) on delete cascade,
+  frame       text not null check (frame ~ '^[a-z0-9_]{1,40}$'),     -- the frame's fixed id, e.g. 'hall_1', 'dorm_2'
+  picture     text not null check (picture like 'data:image/jpeg;base64,%' and char_length(picture) < 300000),
+  updated_at  timestamptz not null default now(),
+  primary key (child_id, frame)
+);
+
+-- At most 30 changed frames for each child, so one account cannot fill the database.
+create or replace function public.check_artwork_limit()
+returns trigger
+language plpgsql security definer
+set search_path = public
+as $$
+begin
+  perform 1 from public.child_profiles where id = new.child_id for update; -- one at a time for each child
+  if (select count(*) from public.child_artwork where child_id = new.child_id and frame <> new.frame) >= 30 then
+    raise exception 'Too many pictures';
+  end if;
+  return new;
+end
+$$;
+revoke all on function public.check_artwork_limit() from public, anon, authenticated;
+create trigger artwork_limit before insert on public.child_artwork
+  for each row execute function public.check_artwork_limit();
+
 -- Welcome stars (patch 012): every new profile starts with 50 stars, and so does a fresh start.
 -- The reason 'welcome' keeps them out of "stars earned" (badges, trophies and parent totals).
 create or replace function public.give_welcome_stars(p_child_id uuid)
@@ -253,6 +280,7 @@ begin
   delete from public.badges_earned where child_id = p_child_id;
   delete from public.fishing_finds where child_id = p_child_id;
   delete from public.trip_photos where child_id = p_child_id;
+  delete from public.child_artwork where child_id = p_child_id;
   update public.child_profiles set avatar = '{}'::jsonb, dorm = '{}'::jsonb, dig = '{}'::jsonb, updated_at = now() where id = p_child_id;
   perform public.give_welcome_stars(p_child_id);
 end
@@ -376,6 +404,7 @@ create trigger touch_families       before update on public.families       for e
 create trigger touch_child_profiles before update on public.child_profiles for each row execute function public.touch_updated_at();
 create trigger touch_topic_progress before update on public.topic_progress for each row execute function public.touch_updated_at();
 create trigger touch_daily_usage    before update on public.daily_usage    for each row execute function public.touch_updated_at();
+create trigger touch_child_artwork  before update on public.child_artwork  for each row execute function public.touch_updated_at();
 
 -- ---------------------------------------------------------------------
 -- 8. Row-level security: a family can only ever see its own data
@@ -392,6 +421,7 @@ alter table public.owned_items       enable row level security;
 alter table public.badges_earned     enable row level security;
 alter table public.fishing_finds     enable row level security;
 alter table public.trip_photos       enable row level security;
+alter table public.child_artwork     enable row level security;
 alter table public.family_pins       enable row level security;  -- no policies: app cannot read it
 
 create policy "own family: read"   on public.families for select to authenticated using (owner_id = auth.uid());
@@ -418,6 +448,9 @@ create policy "own children: badges" on public.badges_earned for all to authenti
 create policy "own children: fishing finds" on public.fishing_finds for all to authenticated
   using (public.is_my_child(child_id)) with check (public.is_my_child(child_id));
 create policy "own children: trip photos" on public.trip_photos for all to authenticated
+  using (public.is_my_child(child_id)) with check (public.is_my_child(child_id));
+
+create policy "own children: artwork" on public.child_artwork for all to authenticated
   using (public.is_my_child(child_id)) with check (public.is_my_child(child_id));
 
 -- Star ledger: add and read only, never edit or delete.

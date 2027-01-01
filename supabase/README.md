@@ -22,6 +22,7 @@ Never put the `service_role` key or the database password in the app or this rep
 | activity_days | Days an activity was completed, for streaks. |
 | star_transactions | Stars earned and spent. The balance is the total. |
 | owned_items | Goshawk clothing and accessories each child has bought. |
+| child_artwork | Pictures a child has chosen for the picture frames (shrunk, hidden photo details removed). |
 | badges_earned | Milestone badges. |
 | family_pins | The parent PIN, stored hashed. The app cannot read this table; it uses `set_pin`, `verify_pin` and `reset_pin`. |
 
