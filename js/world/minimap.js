@@ -5,6 +5,7 @@
 import { createWorld, TAG_COLOURS } from './engine.js';
 import { el, openPopup } from '../ui.js';
 import { TILE } from './sprites.js';
+import { drawMapStairs } from './landing-art.js';
 
 // Where each room sits, in tiles, with the hall's top left corner at 0, 0. Wide screens and upright
 // screens (phones, an upright iPad) have their own layout so the rooms stay big enough to tap.
@@ -21,15 +22,17 @@ const LAYOUTS = {
   },
 };
 // The same with the second floor (js/data/second-floor.js): the landing is above the hall, with Maths, English
-// and Science round it, and the two staircases join them.
+// and Science round it. stairs: the top left of each staircase joining the two floors (the second is mirrored).
 const UPSTAIRS_LAYOUTS = {
   wide: {
-    rooms: { atrium: [0, 0], landing: [6, -17], sumerset: [10, -35], verbshire: [-21, -24], fossil_falls: [38, -25], trophy: [-30, -4], bathroom: [44, -2] },
-    corridors: [[12, -6, 4, 6], [26, -6, 4, 6], [20, -20, 2, 4], [3, -15, 6, 2], [33, -15, 6, 2], [-3, 6, 11, 2], [34, 6, 12, 2]],
+    rooms: { atrium: [0, 0], landing: [6, -15], sumerset: [10, -33], verbshire: [-21, -22], fossil_falls: [38, -23], trophy: [-30, -4], bathroom: [44, -2] },
+    corridors: [[20, -18, 2, 4], [3, -13, 6, 2], [33, -13, 6, 2], [-3, 6, 11, 2], [34, 6, 12, 2]],
+    stairs: [[12, -5], [26, -5]],
   },
   tall: {
-    rooms: { atrium: [0, 0], landing: [6, -17], sumerset: [10, -55], verbshire: [-8, -35], fossil_falls: [24, -37], trophy: [-12, 30], bathroom: [19, 30] },
-    corridors: [[12, -6, 4, 6], [26, -6, 4, 6], [20, -40, 2, 24], [7, -21, 2, 7], [33, -21, 2, 7], [2, 17, 7, 2], [2, 17, 2, 15], [33, 17, 7, 2], [38, 17, 2, 15]],
+    rooms: { atrium: [0, 0], landing: [6, -15], sumerset: [10, -53], verbshire: [-8, -33], fossil_falls: [24, -35], trophy: [-12, 30], bathroom: [19, 30] },
+    corridors: [[20, -38, 2, 24], [7, -19, 2, 7], [33, -19, 2, 7], [2, 17, 7, 2], [2, 17, 2, 15], [33, 17, 7, 2], [38, 17, 2, 15]],
+    stairs: [[12, -5], [26, -5]],
   },
 };
 const LABEL_AT = { atrium: 10.5 };
@@ -172,6 +175,16 @@ export function openMap({ rooms, here, look, onGo, marks = {}, upstairs = false 
         }
       }
     }
+    // The staircases between the floors, over both pictures so that they join up.
+    (layout.stairs || []).forEach(([x, y], i) => {
+      const k = t / TILE;
+      g.save();
+      g.translate(ox + (x + (i ? 4 : 0)) * t, oy + y * t);
+      g.scale(i ? -k : k, k);
+      g.translate(-6, 0); // the handrail stands outside the steps
+      drawMapStairs(g);
+      g.restore();
+    });
   }
 
   document.body.append(overlay);

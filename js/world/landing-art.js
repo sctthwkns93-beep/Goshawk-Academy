@@ -42,6 +42,25 @@ function rail(name, w) {
 
 const shade = (hex, k) => `rgb(${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k))).join(',')})`;
 
+// On the school map, the staircase joining the two floors: down from the landing, then a turn on to the top of
+// the hall's stairs. Drawn with its top left at (0, 0), turning right at the bottom (the left hand one).
+export function drawMapStairs(g) {
+  const flat = 48; // where the steps end and the turn begins
+  px(g, K, 0, 0, 76, flat + 2);
+  px(g, K, 0, flat, 56, 38);
+  for (let y = 0; y < flat; y += 6) {
+    px(g, '#efe2c4', 6, y, 64, 4); px(g, '#fbf3df', 6, y, 64, 1); px(g, '#b49f7c', 6, y + 4, 64, 2);
+    px(g, '#3b6b9c', 21, y, 34, 4); px(g, '#274a6e', 21, y + 4, 34, 2);
+    px(g, '#e2b653', 23, y, 1, 6); px(g, '#e2b653', 52, y, 1, 6);
+  }
+  px(g, '#efe2c4', 6, flat, 50, 32);
+  px(g, '#3b6b9c', 21, flat, 35, 25);
+  px(g, '#e2b653', 23, flat, 1, 23); px(g, '#e2b653', 23, flat + 22, 33, 1);
+  px(g, WOOD, 1, 0, 4, flat + 37); px(g, WOOD_L, 1, 0, 1, flat + 37);
+  px(g, WOOD, 71, 0, 4, flat + 1); px(g, WOOD_L, 71, 0, 1, flat + 1);
+  px(g, K, 0, flat + 31, 56, 7); px(g, WOOD, 1, flat + 32, 55, 5); px(g, WOOD_L, 1, flat + 32, 55, 1);
+}
+
 export const LANDING_ART = [
   carpet('landing_carpet_l', false),
   carpet('landing_carpet_r', true),
