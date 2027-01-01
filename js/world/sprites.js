@@ -36,6 +36,9 @@ export const SHEETS = {
   // The house points jar at every fill level (tools/bake-jar.py).
   jar: 'img/world/house-jar.png',
   rug: 'img/world/hall-rug.png',
+  // The hall's grand staircase, from Scott's Gemini picture (tools/bake-stairs.py), and the crest above it.
+  grandStairs: 'img/world/grand-stairs.png',
+  crest: 'img/brand/crest.png',
   planters: 'img/world/planters.png',
   // Pot plants from Scott's Gemini pictures (tools/bake-plants.py).
   plants: 'img/world/plants.png',
@@ -205,6 +208,12 @@ const BEHAVIOUR = {
 
 // How each code drawn prop (drawn.js) behaves, same meaning as BEHAVIOUR.
 const DRAWN_BEHAVIOUR = {
+  // The landing upstairs (js/world/landing-art.js).
+  landing_carpet_l: { block: [0, 0], layer: 'floor' },
+  landing_carpet_r: { block: [0, 0], layer: 'floor' },
+  landing_steps: { block: [0, 0], layer: 'floor' },
+  landing_rail_side: { block: [5, 1] },
+  landing_rail_mid: { block: [10, 1] },
   door_wood: { block: [0, 0], layer: 'wall' },
   bench_side_r: { block: [1, 2] },
   bench_side_l: { block: [1, 2] },
@@ -384,6 +393,11 @@ export const PROPS = {
   // The golden feather a beaten boss drops (js/world/dig-play.js).
   gold_feather: { sheet: 'goldFeather', sx: 0, sy: 0, sw: 95, sh: 102, w: 15, h: 16, block: [0, 0], sort: -1 },
   rug_hall: { sheet: 'rug', sx: 0, sy: 0, sw: 240, sh: 144, w: 60, h: 36, block: [0, 0], layer: 'floor' },
+  // The grand staircase: only a picture on the wall (the way up is its spot). lights: its two lanterns.
+  grand_stairs: { sheet: 'grandStairs', sx: 0, sy: 0, sw: 1408, sh: 704, w: 192, h: 96, block: [0, 0], layer: 'wall', lights: [{ x: 69, y: 20, r: 30 }, { x: 123, y: 20, r: 30 }] },
+  // A post of the staircase, cut from the same picture, for the banister on the landing.
+  landing_post: { sheet: 'grandStairs', sx: 359, sy: 502, sw: 51, sh: 198, w: 7, h: 27, block: [0, 0], sort: 1 },
+  hall_crest: { sheet: 'crest', sx: 0, sy: 0, sw: 128, sh: 144, w: 24, h: 27, block: [0, 0], layer: 'wall' },
   // The hall pond, the same size as the pack's.
   pond: { sheet: 'pond', sx: 0, sy: 0, w: 224, h: 96, block: [14, 6], layer: 'floor' },
   // The fishing spot, at half its picture size.

@@ -5,11 +5,13 @@
 // To add a frame: a line here, then frame: 'its_id' on both its prop and its spot in the room's map. A new kind
 // of frame also needs window in js/world/sprites.js: where its picture goes (x, y, w, h).
 export const FRAMES = {
-  hall_1: { title: 'Artwork', src: null, alt: '' }, // corridor to English, left
-  hall_2: { title: 'Artwork', src: null, alt: '' }, // corridor to English, right
+  hall_1: { title: 'Artwork', src: null, alt: '' }, // corridor to English, left; upstairs, left of Maths, with the second floor
+  hall_2: { title: 'Artwork', src: null, alt: '' }, // corridor to English, right; upstairs, right of Maths, with the second floor
   hall_3: { title: 'Artwork', src: null, alt: '' }, // beside the Hall Arcade
   hall_4: { title: 'Artwork', src: null, alt: '' }, // by the Maths door
   hall_5: { title: 'Artwork', src: null, alt: '' }, // by the Science door
+  landing_1: { title: 'Artwork', src: null, alt: '' }, // upstairs, by English
+  landing_2: { title: 'Artwork', src: null, alt: '' }, // upstairs, by Science
   dorm_1: { title: 'Our photo', src: 'img/ui/dorm-photo.jpg', alt: 'A drawing of an elf sitting on a shelf between two presents' },
   dorm_2: { title: 'Our photo', src: 'img/ui/dorm-photo-2.jpg', alt: 'A painting of a young wizard holding a wand with a green glow' },
 };

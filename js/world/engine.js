@@ -56,8 +56,13 @@ export const TAG_COLOURS = {
   trophy: ['#f2c14e', '#3a2a00'],
   dig: ['#c9975b', '#2e1a05'],
   bathroom: ['#5ab4e0', '#06263a'],
+  garden: ['#8fd16a', '#16330a'],
   arcade: ['#c38bff', '#2a0b4a'],
 };
+
+// The colour of light each arcade machine gives off (its sign's colour), and the word on its screen.
+const ARCADE_LIGHT = { arcade_hall: '195, 139, 255', arcade_maths: '46, 196, 182', arcade_english: '255, 122, 89', arcade_science: '255, 201, 77' };
+const PLAY_WORD = ['###.#...#..#.#', '#.#.#..#.#.#.#', '###.#..###.###', '#...#..#.#..#.', '#...##.#.#..#.'];
 
 function tilesOf(px) { return Math.ceil(px / TILE); }
 const isFloor = (c) => c === '.' || c === 'D';
@@ -70,6 +75,12 @@ const isFloor = (c) => c === '.' || c === 'D';
 export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor, entry, onSplash, onWater, onPet, quiet, sitting, play = null, tour = false, zoom = 1, picture = false } = {}) {
   const W = room.grid[0].length;
   const H = room.grid.length;
+  // Headroom (room.head): extra rows of wall above row 0, top row first, in the same key as the grid. Only
+  // a picture: nothing stands there, and no place in the room changes its number. UP is how many rows.
+  const head = room.head || [];
+  const UP = head.length;
+  const TOP = UP * TILE;
+  const cell = (x, y) => (y < 0 ? head[y + UP] : room.grid[y])[x];
   const ctx = canvas.getContext('2d');
   const OUTSIDE = room.outside || INDOORS_OUTSIDE; // the colour round the edge of the room
 
@@ -128,15 +139,17 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
   nameTop();
 
   // The floor, walls and border never move, so draw them once (again when the sunbeams change).
+  let skylight = null; // see paintSkylight
   const background = document.createElement('canvas');
   background.width = W * TILE;
-  background.height = H * TILE;
+  background.height = H * TILE + TOP;
   drawBackground(background.getContext('2d'));
 
   function drawBackground(g) {
+    g.setTransform(1, 0, 0, 1, 0, TOP);
     g.imageSmoothingEnabled = false;
     g.fillStyle = OUTSIDE;
-    if (!picture) g.fillRect(0, 0, W * TILE, H * TILE);
+    if (!picture) g.fillRect(0, -TOP, W * TILE, H * TILE + TOP);
     // Outdoors, the whole ground is painted by the map itself (js/world/amazon.js).
     if (room.ground) { g.drawImage(room.ground, 0, 0); paintGround(g, room, placed.filter((p) => !p.gone), () => true); return; }
     const wall = WALLS[room.wall];
@@ -146,16 +159,16 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       const a = (room.floorAreas || []).find((f) => x >= f.x && x < f.x + f.w && y >= f.y && y < f.y + f.h);
       return FLOORS[(a && a.floor) || room.floor];
     };
-    for (let y = 0; y < H; y++) {
+    for (let y = -UP; y < H; y++) {
       for (let x = 0; x < W; x++) {
-        const c = room.grid[y][x];
+        const c = cell(x, y);
         if (isFloor(c)) {
           const floor = floorAt(x, y);
           const sx = (floor.col + (x % floor.w)) * TILE;
           const sy = (floor.row + (y % floor.h)) * TILE;
           g.drawImage(images[floor.sheet || 'room'], sx, sy, TILE, TILE, x * TILE, y * TILE, TILE, TILE);
         } else if (c === 'W') {
-          const top = y === 0 || room.grid[y - 1][x] !== 'W';
+          const top = y === -UP || cell(x, y - 1) !== 'W';
           // The middle column of the wall block repeats cleanly; the outer two hold end lines.
           // A room can use a different wall in part of it (room.wallAreas: x, w, wall, and y, h when
           // it is not the whole height), for example
@@ -164,15 +177,17 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
           const wl = wa ? WALLS[wa.wall] : wall;
           const sx = (wl.col + 1) * TILE;
           const sy = (wl.row + (top ? 0 : 1)) * TILE;
-          g.drawImage(images[wl.sheet || 'room'], sx, sy, TILE, TILE, x * TILE, y * TILE, TILE, TILE);
+          // A tall wall (rooms with headroom): plain between its ceiling trim and its skirting board.
+          const plain = UP && !top && y + 1 < H && cell(x, y + 1) === 'W';
+          g.drawImage(images[wl.sheet || 'room'], sx, plain ? wl.row * TILE + TILE - 1 : sy, TILE, plain ? 1 : TILE, x * TILE, y * TILE, TILE, TILE);
         }
       }
     }
     // A light border where the outside meets the room, like a ceiling edge.
-    const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H && room.grid[y][x] !== '#';
-    for (let y = 0; y < H; y++) {
+    const inside = (x, y) => x >= 0 && y >= -UP && x < W && y < H && cell(x, y) !== '#';
+    for (let y = -UP; y < H; y++) {
       for (let x = 0; x < W; x++) {
-        if (room.grid[y][x] !== '#') continue;
+        if (cell(x, y) !== '#') continue;
         const X = x * TILE;
         const Y = y * TILE;
         const edge = (dx, dy) => inside(x + dx, y + dy);
@@ -196,7 +211,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
         g.drawImage(images[p.def.sheet || 'props'], p.def.sx, p.def.sy, p.def.w, p.def.h, p.px, p.py, p.def.w, p.def.h);
       }
     }
-    drawBeams(g);
+    if (room.skylight) paintSkylight(); else drawBeams(g);
   }
 
   // Soft see-through beams of sunlight across the floor (room.beams), only on floor tiles.
@@ -255,6 +270,39 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       g.fill();
     }
     g.restore();
+  }
+
+  // Light from the glass roof (room.skylight): the same beams, but they start high up and fall over the
+  // walls and the stairs too, coming in softly. Kept as a layer of its own, drawn over the floor and wall
+  // pictures and under everybody.
+  function paintSkylight() {
+    skylight = skylight || document.createElement('canvas');
+    skylight.width = W * TILE;
+    skylight.height = H * TILE + TOP;
+    if (beams <= 0) return;
+    const g = skylight.getContext('2d');
+    g.translate(0, TOP);
+    g.globalAlpha = beams;
+    g.beginPath();
+    for (let y = -UP; y < H; y++) for (let x = 0; x < W; x++) if (cell(x, y) !== '#') g.rect(x * TILE, y * TILE, TILE, TILE);
+    g.clip();
+    for (const b of room.beams) {
+      const x0 = b.x * TILE;
+      const y0 = b.y * TILE;
+      const y1 = y0 + b.len * TILE;
+      const w = b.w * TILE;
+      const s = b.slant * TILE;
+      const fade = g.createLinearGradient(0, y0, 0, y1);
+      for (const [at, a] of [[0, 0], [0.3, 0.34], [0.6, 0.24], [1, 0]]) fade.addColorStop(at, `${BEAM}${a})`);
+      g.fillStyle = fade;
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.lineTo(x0 + w, y0);
+      g.lineTo(x0 + w + s, y1);
+      g.lineTo(x0 + s, y1);
+      g.closePath();
+      g.fill();
+    }
   }
 
   const standing = placed.filter((p) => !p.def.layer);
@@ -437,7 +485,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     if (room.viewTiles && scale > 3) scale = Math.max(3, Math.min(scale, Math.floor(rect.height / (room.viewTiles * TILE))));
     // Pull back, but no further than it takes to see the whole room. Steps are whole device pixels,
     // so the pixel art stays crisp.
-    const whole = Math.min(rect.width / (W * TILE), rect.height / (H * TILE));
+    const whole = Math.min(rect.width / (W * TILE), rect.height / (H * TILE + TOP));
     const back = tour ? Math.max(scale * ZOOM_OUT, Math.min(scale, whole)) * zoom : Math.max(scale * ZOOM_OUT, Math.min(scale, whole));
     pixel = Math.max(1, Math.ceil(MIN_SCALE * dpr - 0.01), Math.round(back * dpr));
     canvas.width = Math.round(rect.width * dpr);
@@ -456,10 +504,10 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
 
   function updateCamera() {
     const mapW = W * TILE;
-    const mapH = H * TILE;
+    const mapH = H * TILE + TOP;
     // Follow the walker; when the room is smaller than the screen, centre it.
     cam.x = mapW <= viewW ? (mapW - viewW) / 2 : clamp(walker.x - viewW / 2, 0, mapW - viewW);
-    cam.y = mapH <= viewH ? (mapH - viewH) / 2 : clamp(walker.y - viewH / 2, 0, mapH - viewH);
+    cam.y = mapH <= viewH ? (mapH - viewH) / 2 - TOP : clamp(walker.y - viewH / 2, -TOP, mapH - viewH - TOP);
     cam.x = Math.round(cam.x);
     cam.y = Math.round(cam.y);
   }
@@ -544,7 +592,9 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       const s = d.spot;
       if (x >= d.left - 8 && x < d.right + 8 && y >= s.y * TILE - (d.gap ? 8 : 4) && y < d.foot + (d.gap ? 8 : 2)) return true;
       return Boolean(s.sign) && Math.abs(x - s.sign[0] * TILE) < 24 && Math.abs(y - s.sign[1] * TILE) < 7;
-    }) || null;
+    })
+      // A way in with a picture bigger than its doorway (the grand stairs): touch: areas in tiles, [x, y, w, h].
+      || doors.find((d) => (d.spot.touch || []).some(([tx, ty, tw, th]) => x >= tx * TILE && x < (tx + tw) * TILE && y >= ty * TILE && y < (ty + th) * TILE)) || null;
   }
 
   // The tile to walk to for a door: the doorway itself, or the floor just below a wall door.
@@ -827,10 +877,11 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     if (picture) ctx.clearRect(0, 0, canvas.width, canvas.height); else ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(pixel, 0, 0, pixel, -cam.x * pixel, -cam.y * pixel);
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(background, 0, 0);
+    ctx.drawImage(background, 0, -TOP);
     // Floor and wall pictures finer than the room's art are drawn here, so their detail is not lost.
     for (const p of fineFloor) ctx.drawImage(fineSprite(images, p.def, pixel), p.px, p.py, p.def.w, p.def.h);
     drawFrames();
+    if (skylight) ctx.drawImage(skylight, 0, -TOP);
 
     if (marker) {
       const r = 3 + marker.t * 8;
@@ -857,6 +908,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       if (p.def.orbit) return drawGlobe(p, now);
       if (p.name.startsWith('house_jar_')) return drawJar(p, now);
       if (p.name === 'goshawk_statue') return drawStatue(p, now);
+      if (p.arcade && !picture) drawArcadeHalo(p, now);
       // A prop with frames (a list of piece names, all the same size) moves through them every
       // ms milliseconds, faster while an experiment on it is playing.
       const d = p.frames ? PROPS[p.frames[Math.floor(now / (busyFx(p) ? 70 : p.ms || 150)) % p.frames.length]] : p.def;
@@ -879,7 +931,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       } else {
         ctx.drawImage(images[d.sheet || 'props'], d.sx, d.sy, d.w, d.h, p.px, p.py, d.w, d.h);
       }
-      if (p.arcade) drawArcadeGlow(p, now);
+      if (p.arcade && !picture) drawArcadeGlow(p, now);
       // Photos pinned in the journal's boxes: { img, x, y, w, h } from its top left corner.
       if (p.name === 'geo_journal') for (const pin of room.pins || []) if (pin.img.complete && pin.img.naturalWidth) { ctx.imageSmoothingEnabled = true; ctx.drawImage(pin.img, p.px + pin.x, p.py + pin.y, pin.w, pin.h); ctx.imageSmoothingEnabled = false; }
       if (p.name === 'owl_teacher') drawOwlBlink(p, now);
@@ -977,6 +1029,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
           x = (b.x + across * b.w + along * (b.slant || 0) * 0.75) * TILE;
           y = (b.y + along * b.len * 0.75) * TILE;
         }
+        if (room.skylight && !isFloor((room.grid[Math.floor(y / TILE)] || [])[Math.floor(x / TILE)])) continue; // over the floor only
         motes.push({ x, y, phase: rnd() * Math.PI * 2, speed: 0.4 + rnd() * 0.6 });
       }
     }
@@ -1295,14 +1348,47 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     }
   }
 
-  // The arcade machine's screen shimmers gently (the inside of the screen in js/world/drawn.js).
+  // Lit up so children can see they can be played (Scott, 1 Jan 2027): a pulse of coloured light round the
+  // machine and on the floor in front, lamps chasing round its sign, and a bright screen that says PLAY.
+  // With reduced motion set on the device it is lit but still.
+  function drawArcadeHalo(p, now) {
+    const k = calm ? 0.7 : 0.5 + 0.5 * Math.sin(now / 520 + p.x);
+    const rgb = ARCADE_LIGHT[p.name] || ARCADE_LIGHT.arcade_hall;
+    const light = (x, y, r, squash, a) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(1, squash);
+      const g = ctx.createRadialGradient(0, 0, 2, 0, 0, r);
+      g.addColorStop(0, `rgba(${rgb}, ${a.toFixed(3)})`);
+      g.addColorStop(0.55, `rgba(${rgb}, ${(a * 0.45).toFixed(3)})`);
+      g.addColorStop(1, `rgba(${rgb}, 0)`);
+      ctx.fillStyle = g;
+      ctx.fillRect(-r, -r, r * 2, r * 2);
+      ctx.restore();
+    };
+    light(p.px + 14, p.py + 17, 32, 1, 0.5 + 0.35 * k);
+    light(p.px + 14, p.py + 43, 24, 0.35, 0.55 + 0.35 * k);
+  }
   function drawArcadeGlow(p, now) {
-    const k = 0.5 + 0.5 * Math.sin(now / 180 + p.x * 1.7);
-    ctx.fillStyle = `rgba(160, 220, 255, ${(0.08 + 0.18 * k).toFixed(2)})`;
-    ctx.fillRect(p.px + 5, p.py + 12, 18, 12);
-    if (Math.floor(now / 90 + p.x * 13) % 37 === 0) {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-      ctx.fillRect(p.px + 5, p.py + 12, 18, 12);
+    const k = calm ? 0.7 : 0.5 + 0.5 * Math.sin(now / 520 + p.x);
+    const X = p.px;
+    const Y = p.py;
+    // The screen: its picture, brightly lit, taking turns with the word PLAY.
+    if (calm || (now + p.x * 700) % 2600 < 1400) {
+      ctx.fillStyle = '#101a44';
+      ctx.fillRect(X + 5, Y + 12, 18, 12);
+      ctx.fillStyle = k > 0.5 ? '#fff6a8' : '#ffe14d';
+      PLAY_WORD.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') ctx.fillRect(X + 6 + x, Y + 15 + y, 1, 1); }));
+    } else {
+      ctx.fillStyle = `rgba(190, 235, 255, ${(0.12 + 0.22 * k).toFixed(2)})`;
+      ctx.fillRect(X + 5, Y + 12, 18, 12);
+    }
+    // Lamps chasing round the sign.
+    const step = calm ? 0 : Math.floor(now / 160);
+    for (let i = 0; i < 14; i++) {
+      ctx.fillStyle = calm || (i + step) % 3 === 0 ? '#ffffff' : 'rgba(60, 30, 20, 0.45)';
+      if (i < 7) ctx.fillRect(X + 2 + i * 4 - (i > 3 ? 1 : 0), Y + 1, 1, 1);
+      else ctx.fillRect(X + 2 + (13 - i) * 4 - (13 - i > 3 ? 1 : 0), Y + 8, 1, 1);
     }
   }
 
@@ -1459,8 +1545,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     ctx.globalCompositeOperation = 'lighter';
     const flicker = 1 + Math.sin(now / 900) * 0.03;
     for (const p of placed) {
-      const l = p.def.light;
-      if (!l) continue;
+      for (const l of p.def.lights || (p.def.light ? [p.def.light] : [])) {
       const cx = p.px + l.x;
       const cy = p.py + l.y;
       const r = l.r * flicker;
@@ -1470,6 +1555,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       g.addColorStop(1, 'rgba(255, 170, 90, 0)');
       ctx.fillStyle = g;
       ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      }
     }
     ctx.globalCompositeOperation = 'source-over';
   }
@@ -2029,9 +2115,10 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
   if (picture) {
     pixel = 2;
     canvas.width = W * TILE * pixel;
-    canvas.height = H * TILE * pixel;
+    canvas.height = (H * TILE + TOP) * pixel;
     viewW = W * TILE;
-    viewH = H * TILE;
+    viewH = H * TILE + TOP;
+    cam.y = -TOP;
     draw();
     running = false;
   } else {

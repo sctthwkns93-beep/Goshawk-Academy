@@ -16,6 +16,9 @@ import { tintImages } from '../world/accent-tint.js';
 import { accentOf } from '../data/accent.js';
 import { ROOMS } from '../world/maps/rooms.js';
 import { closePortal, openGeography } from '../world/maps/atrium.js';
+import { GRAND_HALL } from '../world/maps/grand-hall.js';
+import { isUpstairs, leadUpstairs } from '../world/maps/landing.js';
+import { secondFloorOn, openPlace } from '../data/second-floor.js';
 import { loadDigImages, museumFigures } from '../world/dig.js';
 import { QUIZ_LENGTH, quizQuestions, BONUS_COINS, BOSS_EVERY, CHECKPOINT, WRONG_COINS, bonusQuestion, checkpointOf, deepestOf, nextFloor, openBelow, pastBoss, startRun, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
 import { GEO_WORDS, PLACES } from '../content/geography.js';
@@ -112,6 +115,7 @@ const CAKE = ['Mmm! Strawberry icing. You helped to earn every crumb.', 'Teamwor
 // The rooms the map offers, in the colours of their door signs.
 const MAP_ROOMS = [
   { id: 'atrium', name: 'Hall', colour: 'hall' },
+  { id: 'landing', name: 'Upstairs', colour: 'hall', upstairs: true }, // only with the second floor
   { id: 'sumerset', name: 'Maths', colour: 'maths' },
   { id: 'verbshire', name: 'English', colour: 'english' },
   { id: 'fossil_falls', name: 'Science', colour: 'science' },
@@ -145,8 +149,10 @@ export async function showWorld(child, opts = {}) {
   const plazaFor = (r) => (child.plaza_games_on === false ? { ...r, spots: (r.spots || []).filter((s) => !s.plaza), props: (r.props || []).filter((q) => !q.plaza) } : r);
   // The cave has its own switch (child.cave_on, patch 010): off shows the closed portal.
   const caveOff = child.cave_on === false;
+  // The new layout, with the subject rooms upstairs (js/data/second-floor.js).
+  const upstairs = secondFloorOn(child);
   const forChild = (r0) => {
-    const r1 = plazaFor(r0);
+    const r1 = plazaFor(!upstairs ? r0 : r0.id === 'atrium' ? GRAND_HALL : isUpstairs(r0.id) ? leadUpstairs(r0) : r0);
     const r = shutPortal(r1);
     return withArt(r.id === 'atrium' && geoOpen && geoHatchOpen(child) ? openGeography(r) : r);
   };
@@ -165,7 +171,7 @@ export async function showWorld(child, opts = {}) {
   // The place the child is on a trip to (js/content/trip-places.js), and how its messages are worded.
   const placeNow = () => TRIPS[room.trip ? room.trip.place : 'amazon'];
   const loadTripImages = (place) => (place === 'sahara' ? loadSaharaImages() : loadAmazonImages());
-  const mayGo = (r) => !r.dig || (r.id === 'geography' || r.trip ? geoOpen : digOpen);
+  const mayGo = (r) => (r.id !== 'landing' || upstairs) && (!r.dig || (r.id === 'geography' || r.trip ? geoOpen : digOpen));
   // A room by its id: the school's own, or one in the era or on the trip being visited.
   const roomOf = (id) => ROOMS[id] || visitRoom(child.id, id) || tripRoom(child.id, id);
   const wanted = at && roomOf(at.room);
@@ -253,8 +259,10 @@ export async function showWorld(child, opts = {}) {
   // None beneath the school: the Old History Room and the Time Machine are a bonus area of their own (Scott, 28 Dec 2026).
   function guideSpot() {
     if (!next || room.dig || inQuietHours(child)) return null;
-    const wanted = room.id === next.room ? (s) => s.open === `${next.subject}_board`
-      : room.id === 'atrium' ? (s) => s.go === next.room : (s) => s.go === 'atrium';
+    // With the second floor, the landing is between the hall and the subject rooms.
+    const towards = !upstairs ? (room.id === 'atrium' ? next.room : 'atrium')
+      : room.id === 'landing' ? next.room : room.id === 'atrium' || isUpstairs(room.id) ? 'landing' : 'atrium';
+    const wanted = room.id === next.room ? (s) => s.open === `${next.subject}_board` : (s) => s.go === towards;
     return (room.spots || []).find(wanted) || null;
   }
   function showGuide() {
@@ -1052,11 +1060,11 @@ export async function showWorld(child, opts = {}) {
   function showMap() {
     if (!current || busy) return;
     const at = current.position();
-    const rooms = MAP_ROOMS.filter((r) => ROOMS[r.id]).map((r) => {
+    const rooms = MAP_ROOMS.filter((r) => ROOMS[r.id] && (upstairs || !r.upstairs)).map((r) => {
       const dressed = dress(forChild(ROOMS[r.id]), { forMap: true });
-      return { ...r, picture: roomPicture(images, dressed), w: dressed.grid[0].length, h: dressed.grid.length };
+      return { ...r, picture: roomPicture(images, dressed), w: dressed.grid[0].length, h: dressed.grid.length, head: (dressed.head || []).length };
     });
-    const map = openMap({ rooms, here: { room: room.id, x: at.x, y: at.y }, look: renderCharacter(child.avatar), onGo: goToRoom, marks: mapMarks([]) });
+    const map = openMap({ rooms, here: { room: room.id, x: at.x, y: at.y }, look: renderCharacter(child.avatar), onGo: goToRoom, marks: mapMarks([]), upstairs });
     // The trophies are only loaded on a visit to their room: fetch them, so the cases are not drawn empty.
     if (!earned) {
       Promise.all([getEarnedBadges(child.id), museumState(child).catch(() => null)]).then(([won, state]) => {
@@ -1217,6 +1225,7 @@ export async function showWorld(child, opts = {}) {
     // The dorm: the paint pots and the paw crate open the shop, each on its own tab.
     if (spot.dormShop) { playPop(); return openDormShop(spot.dormShop); }
     if (spot.frame) return openFrame(child, spot.frame);
+    if (spot.soon) { playClack(); popup('Coming soon!', 'This room is not ready yet. Come back another day!'); return; }
     if (spot.jar) return openJar();
     if (spot.portal && caveOff) { popup('The portal is closed', 'A heavy wooden lid covers the way down. There is an hourglass shaped keyhole in it.'); return; }
     if (spot.portal && digOpen && !hatchOpen(child)) return tryHatch();
@@ -1576,7 +1585,7 @@ export async function showWorld(child, opts = {}) {
     if (r.decor) r = furnish(r, dormOf(child));
     // Today's secret cheese string, if it is hidden in this room and not found yet.
     if (!forMap && outNow() === 'cheese') {
-      const c = cheeseFor(localDay());
+      const c = cheeseToday();
       if (c.room === r.id) {
         // The picture is 22 pixels tall (two tiles), so it is placed one tile up to sit on its tile.
         r = { ...r, props: [...r.props, { name: 'cheese_string', x: c.place.x, y: c.place.y - 1, ox: -8, oy: 0 }],
@@ -1837,10 +1846,15 @@ export async function showWorld(child, opts = {}) {
   }
 
   // The tile of the treasure sparkling in this room, or null.
+  // Today's cheese string: the same place for every child, unless the stairs are there now.
+  function cheeseToday() {
+    const c = cheeseFor(localDay());
+    return { ...c, place: openPlace(child, c.room, c.place) };
+  }
   function treasureHere(roomId) {
     if (outNow() !== 'treasure') return null;
     const at = treasurePlace(child.id, treasures[0].treasure);
-    return at.room === roomId ? at.place : null;
+    return at.room === roomId ? openPlace(child, roomId, at.place) : null;
   }
 
   // A short message on arriving in the school, once for each treasure. It never says where to look.
@@ -1933,7 +1947,7 @@ export async function showWorld(child, opts = {}) {
     const out = outNow();
     // The secret cheese string glints now and then, in whichever room it is hiding.
     if (out === 'cheese' && Math.random() < 0.3) {
-      const c = cheeseFor(localDay());
+      const c = cheeseToday();
       if (c.room === room.id) current.glint(c.place.x * 16 + 8, c.place.y * 16 + 2);
     }
     // The golden hourglass catches the light only once in a while: it is meant to be hard to find.
