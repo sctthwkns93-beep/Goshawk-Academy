@@ -2,9 +2,9 @@
 // staircase in the hall. Plan: the project doc app/second-floor-build-plan.md.
 import { isTester } from './rewards.js';
 
-// THE ONE SWITCH. false: only the Tester has the new layout, and every other child keeps the school as it
-// was. true: everybody has it. No saved data depends on it, so it can be turned back at any time.
-const FOR_EVERYONE = false;
+// THE ONE SWITCH. true: everybody has the new layout (Scott, 1 Jan 2027). false: only the Tester has it, and
+// every other child has the school as it was. No saved data depends on it, so it can be turned back at any time.
+const FOR_EVERYONE = true;
 export const secondFloorOn = (child) => FOR_EVERYONE || isTester(child.id);
 
 // Hiding places (the cheese string and lost treasures, CHEESE_PLACES in js/data/daily.js) that the stairs
