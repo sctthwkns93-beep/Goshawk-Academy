@@ -804,6 +804,22 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     }
   }
 
+  // The child's own pictures in the frames on the walls (room.frameArt, js/screens/frame.js), cut to the
+  // middle of the picture so it fills its frame.
+  const frames = room.frameArt ? placed.filter((p) => p.frame && p.def.window) : [];
+  function drawFrames() {
+    for (const p of frames) {
+      const img = room.frameArt(p.frame);
+      if (!img) continue;
+      const [x, y, w, h] = p.def.window;
+      const s = Math.min(img.naturalWidth / w, img.naturalHeight / h);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, (img.naturalWidth - w * s) / 2, (img.naturalHeight - h * s) / 2, w * s, h * s, p.px + x, p.py + y, w, h);
+      ctx.imageSmoothingEnabled = false;
+    }
+  }
+
   function draw(now = performance.now()) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
@@ -814,6 +830,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     ctx.drawImage(background, 0, 0);
     // Floor and wall pictures finer than the room's art are drawn here, so their detail is not lost.
     for (const p of fineFloor) ctx.drawImage(fineSprite(images, p.def, pixel), p.px, p.py, p.def.w, p.def.h);
+    drawFrames();
 
     if (marker) {
       const r = 3 + marker.t * 8;

@@ -59,8 +59,8 @@ export const BATHROOM = {
     { name: 'tree_pot', x: 9, y: 7 },
     { name: 'tree_pot', x: 16, y: 7, ox: -2 },
     // Family pictures either side of the big mirror, the same in every child's dorm.
-    { name: 'photo_frame', x: 10, y: 7, ox: 1, hang: 7 },
-    { name: 'photo_frame_2', x: 15, y: 7, ox: -1, hang: 7 },
+    { name: 'photo_frame', x: 10, y: 7, ox: 1, hang: 7, frame: 'dorm_1' },
+    { name: 'photo_frame_2', x: 15, y: 7, ox: -1, hang: 7, frame: 'dorm_2' },
     // The entrance rug with a plant either side.
     { name: 'rug_white', x: 12, y: 18, oy: -1 },
     { name: 'plant', x: 11, y: 17, ox: -7 },
@@ -94,8 +94,8 @@ export const BATHROOM = {
     { id: 'mirror', x: 12, y: 9, w: 3, h: 1, label: 'Look in the mirror', colour: 'bathroom', wardrobe: true },
     { id: 'decorate', x: 22, y: 6, w: 2, h: 2, label: 'Decorate my dorm', tag: 'Decorate', colour: 'bathroom', dormShop: 'furniture' },
     { id: 'pet_shop', x: 20, y: 14, w: 2, h: 2, label: 'Look in the pet crate', tag: 'Pet shop', colour: 'bathroom', dormShop: 'pets' },
-    { id: 'photo', x: 10, y: 7, w: 1, h: 3, label: 'Look at the photo', photo: { src: 'img/ui/dorm-photo.jpg', alt: 'A drawing of an elf sitting on a shelf between two presents' } },
-    { id: 'photo2', x: 15, y: 7, w: 1, h: 3, label: 'Look at the photo', photo: { src: 'img/ui/dorm-photo-2.jpg', alt: 'A painting of a young wizard holding a wand with a green glow' } },
+    { id: 'photo', x: 10, y: 7, w: 1, h: 3, label: 'Look at the photo', frame: 'dorm_1' },
+    { id: 'photo2', x: 15, y: 7, w: 1, h: 3, label: 'Look at the photo', frame: 'dorm_2' },
   ],
   start: { x: 12, y: 18, dir: 'up' },
   // Where the character stands after leaving the Wardrobe: the mat in front of the mirror.

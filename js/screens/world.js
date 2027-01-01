@@ -4,7 +4,8 @@ import { el, show, backTo, message, openPopup, confirmBox } from '../ui.js';
 import { applyTheme } from '../themes.js';
 import { loadImages } from '../world/sprites.js';
 import { JAR_LEVELS } from '../world/drawn.js';
-import { HALL_ART } from '../content/world/hall-art.js';
+import { frameArt, frameNews, openFrame } from './frame.js';
+import { loadArtwork } from '../data/artwork.js';
 import { characterOf, characterSheets, characterSitting, needsCharacter } from '../world/character.js';
 import { showWardrobe } from './wardrobe.js';
 import { showDormShop } from './dorm-shop.js';
@@ -147,8 +148,11 @@ export async function showWorld(child, opts = {}) {
   const forChild = (r0) => {
     const r1 = plazaFor(r0);
     const r = shutPortal(r1);
-    return r.id === 'atrium' && geoOpen && geoHatchOpen(child) ? openGeography(r) : r;
+    return withArt(r.id === 'atrium' && geoOpen && geoHatchOpen(child) ? openGeography(r) : r);
   };
+  // Rooms with picture frames show the child's own pictures in them.
+  const artFor = frameArt(child.id);
+  const withArt = (r) => ((r.props || []).some((p) => p.frame) ? { ...r, frameArt: artFor } : r);
   const shutPortal = (r) => {
     // Shut as well until today's golden hourglass has opened it.
     return caveOff || (digOpen && r.id === 'atrium' && !hatchOpen(child)) ? closePortal(r) : r;
@@ -1212,8 +1216,7 @@ export async function showWorld(child, opts = {}) {
     if (spot.wardrobe) return openWardrobe();
     // The dorm: the paint pots and the paw crate open the shop, each on its own tab.
     if (spot.dormShop) { playPop(); return openDormShop(spot.dormShop); }
-    if (spot.photo) return openPhoto(spot.photo);
-    if (spot.art !== undefined) return openArt(HALL_ART[spot.art]);
+    if (spot.frame) return openFrame(child, spot.frame);
     if (spot.jar) return openJar();
     if (spot.portal && caveOff) { popup('The portal is closed', 'A heavy wooden lid covers the way down. There is an hourglass shaped keyhole in it.'); return; }
     if (spot.portal && digOpen && !hatchOpen(child)) return tryHatch();
@@ -1766,20 +1769,6 @@ export async function showWorld(child, opts = {}) {
     return close;
   }
 
-  // The family photo frame in the dorm: the picture, big.
-  function openPhoto({ src, alt }) {
-    const pic = el('img', { class: 'dorm-photo', src, alt });
-    popup('Our photo', null, pic);
-    pic.closest('.dialog').querySelector('.btn').textContent = 'Close';
-  }
-
-  // A frame in the hall: its picture big, or an empty frame until a picture is added.
-  function openArt({ src, alt }) {
-    const pic = src ? el('img', { class: 'dorm-photo', src, alt }) : el('div', { class: 'art-empty' }, 'A new picture is coming soon');
-    popup('Artwork', null, pic);
-    pic.closest('.dialog').querySelector('.btn').textContent = 'Close';
-  }
-
   // ---------- Trophy room ----------
   // Badges the child has already looked at in the cases (this device). Earned ones not looked at
   // yet sparkle until their case is opened.
@@ -2126,6 +2115,7 @@ export async function showWorld(child, opts = {}) {
     if (room.trip) images = { ...images, ...await loadTripImages(room.trip.place) };
     if (!canvas.isConnected) return;
     start((at && (allowed || !wanted) && at.entry) || room.start);
+    loadArtwork(child.id); // the child's pictures appear in the frames as they arrive
     hintTreasure();
     partyStarts();
     jarNews();
@@ -2135,6 +2125,7 @@ export async function showWorld(child, opts = {}) {
     const seen = lastSeenBloom(child.id);
     if (seen !== null && room.bloom && room.bloom.some((b) => b.at > seen && b.at <= bloom)) popup('The school is blooming!', 'You have mastered more units, so new plants, flowers and banners have appeared in the hall.');
     setSeenBloom(child.id, bloom);
+    frameNews(child, { here: () => canvas.isConnected, quiet: () => Boolean(current) && !busy && !room.dig });
     if ((digOpen || geoOpen) && digOf(child).owed) settleRelics(child).then(() => { if (canvas.isConnected) refreshStars(); }); // stars not paid last time
     if (window.__worldTest) window.__room = () => ({ id: room.id, ids: (room.spots || []).map((s) => s.id), doors: (room.spots || []).filter((s) => s.go).map((s) => s.id), chest: room.chest && { state: room.chest.state, right: room.chest.ask.answers[0], fresh: room.chest.fresh }, feather: featherFor(child) });
     if (window.__worldTest) window.__enter = (id) => enter(id, room.id);

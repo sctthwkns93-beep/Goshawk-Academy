@@ -47,8 +47,8 @@ export const ATRIUM = {
     // Corridor up to the English room.
     { name: 'arch_cream', x: 20, y: 0 },
     { name: 'door_wood', x: 20, y: 0, oy: 9 },
-    { name: 'art_frame', x: 18, y: 0, oy: -7 },
-    { name: 'art_frame', x: 22, y: 0, oy: -7 },
+    { name: 'art_frame', x: 18, y: 0, oy: -7, frame: 'hall_1' },
+    { name: 'art_frame', x: 22, y: 0, oy: -7, frame: 'hall_2' },
     { name: 'plant', x: 18, y: 2 },
     { name: 'plant', x: 22, y: 2 },
     // Back wall of the hall: tall windows, the trophy room door (left) and a coming soon door (right).
@@ -59,7 +59,7 @@ export const ATRIUM = {
     { name: 'door_wood', x: 16, y: 4, ox: -8, oy: 9 },
     { name: 'door_wood', x: 25, y: 4, ox: -8, oy: 9 },
     // Top left alcove: the hall's one arcade machine, for the fun games (js/content/arcades.js).
-    { name: 'art_frame', x: 10, y: 2, oy: -7 },
+    { name: 'art_frame', x: 10, y: 2, oy: -7, frame: 'hall_3' },
     { name: 'arcade_hall', x: 12, y: 2, ox: -4, arcade: true, plaza: true },
     { name: 'tree_pot', x: 14, y: 2 },
     // Top right alcove: the house points jar, centred between two trees.
@@ -69,10 +69,10 @@ export const ATRIUM = {
     // Maths (left) and Science (right): a short corridor off each side of the hall. The door is in the
     // corridor's long wall (sign above it), with a window beside it and a tall potted tree at the far end.
     { name: 'door_wood', x: 3, y: 10, ox: -8, oy: 9 },
-    { name: 'art_frame', x: 5, y: 10, oy: -7 },
+    { name: 'art_frame', x: 5, y: 10, oy: -7, frame: 'hall_4' },
     { name: 'tree_pot', x: 1, y: 11 },
     { name: 'door_wood', x: 38, y: 10, ox: -8, oy: 9 },
-    { name: 'art_frame', x: 35, y: 10, oy: -7 },
+    { name: 'art_frame', x: 35, y: 10, oy: -7, frame: 'hall_5' },
     { name: 'tree_pot', x: 40, y: 11 },
     { name: 'plant_small', x: 34, y: 11 },
     // The garden: pond (its lily pads are part of its picture), planters and benches.
@@ -191,8 +191,8 @@ export const ATRIUM = {
     { id: 'geography', x: 30, y: 22, w: 3, h: 2, geography: true, step: { x: 504, y: 357, rx: 24, ry: 18 }, label: 'Look at the hatch' },
     { id: 'bench_left', x: 12, y: 12, w: 1, h: 2, label: 'Sit on the bench', seat: 'right', cat: { x: 12, y: 14 } },
     { id: 'bench_right', x: 29, y: 12, w: 1, h: 2, label: 'Sit on the bench', seat: 'left', cat: { x: 29, y: 14 } },
-    // The artwork frames: tap one to see its picture big (js/content/world/hall-art.js).
-    ...[[18, 0], [22, 0], [10, 2], [5, 10], [35, 10]].map(([x, y], i) => ({ id: `art${i + 1}`, x, y, w: 2, h: 3, label: 'Look at the picture', art: i })),
+    // The artwork frames: tap one to see its picture big, or change it (js/content/world/frames.js).
+    ...[[18, 0], [22, 0], [10, 2], [5, 10], [35, 10]].map(([x, y], i) => ({ id: `art${i + 1}`, x, y, w: 2, h: 3, label: 'Look at the picture', frame: `hall_${i + 1}` })),
     // The fishing game: the strip above the pond. No name tag, so it is something to find.
     { id: 'fishing', x: 19, y: 9, w: 4, h: 1, game: 'fishing', plaza: true, label: 'Go fishing' },
   ],

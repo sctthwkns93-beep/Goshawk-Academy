@@ -282,9 +282,10 @@ const DRAWN_BEHAVIOUR = {
   album_cabinet: { block: [4, 1], light: { x: 32, y: 28, r: 34 } },
   album_lamp: { block: [0, 0] },
   streak_flame_pic: { block: [0, 0], layer: 'wall' },
-  art_frame: { block: [0, 0], layer: 'wall' },
-  photo_frame: { block: [0, 0], layer: 'wall' },
-  photo_frame_2: { block: [0, 0], layer: 'wall' },
+  // window: where the picture goes inside a frame (x, y, w, h), for a child's own (js/content/world/frames.js).
+  art_frame: { block: [0, 0], layer: 'wall', window: [4, 4, 14, 10] },
+  photo_frame: { block: [0, 0], layer: 'wall', window: [3, 3, 8, 10] },
+  photo_frame_2: { block: [0, 0], layer: 'wall', window: [3, 3, 8, 10] },
   streak_lamp: { block: [1, 1], light: { x: 6, y: 6, r: 44 } },
   streak_rug: { block: [0, 0], layer: 'floor' },
   streak_trophy: { block: [1, 1], light: { x: 8, y: 4, r: 30 } },

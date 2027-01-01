@@ -1376,8 +1376,16 @@ button.star-chip { cursor: pointer; }
 /* An empty artwork frame from the hall, up close. */
 .art-empty { display: flex; align-items: center; justify-content: center; width: min(100%, 320px); aspect-ratio: 4 / 5; margin: 0 auto 12px; padding: 24px;
   border: 12px solid #f2b632; border-radius: 6px; background: #f7f3ea; box-shadow: inset 0 0 0 3px #a87400; color: #6b5a3a; text-align: center; font-weight: 600; }
-/* The photo from the dorm frame, up close. */
+/* A picture frame up close (js/screens/frame.js). */
+.dialog.frame-dialog { max-width: 560px; }
+.frame-dialog .row { align-items: center; }
+.frame-dialog .row .btn { margin-top: 0; }
+.frame-picker { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+/* The photo from a frame, up close. */
 .dorm-photo { display: block; max-width: 100%; max-height: min(62dvh, calc(100dvh - 210px)); margin: 0 auto 12px; border: 8px solid #f2b632; border-radius: 6px; }
+.frame-dialog .dorm-photo { max-height: min(62dvh, calc(100dvh - 240px)); }
+.frame-dialog .art-empty { box-sizing: border-box; width: min(100%, 320px, calc((100dvh - 240px) * 0.8)); padding: 12px; }
+@media (max-width: 560px) { .frame-dialog .dorm-photo { max-height: calc(100dvh - 370px); } .frame-dialog .row { justify-content: center; } }
 
 /* Lost Property (js/screens/lost-property.js, 25 Dec 2026). Shares its layout with Flappy Bear (.bear). */
 .screen.lost { background: #f6efdf; }
