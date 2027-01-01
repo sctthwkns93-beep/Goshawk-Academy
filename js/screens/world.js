@@ -16,6 +16,8 @@ import { tintImages } from '../world/accent-tint.js';
 import { accentOf } from '../data/accent.js';
 import { ROOMS } from '../world/maps/rooms.js';
 import { closePortal, openGeography } from '../world/maps/atrium.js';
+import { GRAND_HALL } from '../world/maps/grand-hall.js';
+import { secondFloorOn } from '../data/second-floor.js';
 import { loadDigImages, museumFigures } from '../world/dig.js';
 import { QUIZ_LENGTH, quizQuestions, BONUS_COINS, BOSS_EVERY, CHECKPOINT, WRONG_COINS, bonusQuestion, checkpointOf, deepestOf, nextFloor, openBelow, pastBoss, startRun, visitRoom, visitOf, endVisit, relicsOf } from '../data/dig-visit.js';
 import { GEO_WORDS, PLACES } from '../content/geography.js';
@@ -145,8 +147,10 @@ export async function showWorld(child, opts = {}) {
   const plazaFor = (r) => (child.plaza_games_on === false ? { ...r, spots: (r.spots || []).filter((s) => !s.plaza), props: (r.props || []).filter((q) => !q.plaza) } : r);
   // The cave has its own switch (child.cave_on, patch 010): off shows the closed portal.
   const caveOff = child.cave_on === false;
+  // The new layout, with the subject rooms upstairs (js/data/second-floor.js).
+  const upstairs = secondFloorOn(child);
   const forChild = (r0) => {
-    const r1 = plazaFor(r0);
+    const r1 = plazaFor(upstairs && r0.id === 'atrium' ? GRAND_HALL : r0);
     const r = shutPortal(r1);
     return withArt(r.id === 'atrium' && geoOpen && geoHatchOpen(child) ? openGeography(r) : r);
   };
@@ -1217,6 +1221,7 @@ export async function showWorld(child, opts = {}) {
     // The dorm: the paint pots and the paw crate open the shop, each on its own tab.
     if (spot.dormShop) { playPop(); return openDormShop(spot.dormShop); }
     if (spot.frame) return openFrame(child, spot.frame);
+    if (spot.soon) { playClack(); popup('Coming soon!', 'This room is not ready yet. Come back another day!'); return; }
     if (spot.jar) return openJar();
     if (spot.portal && caveOff) { popup('The portal is closed', 'A heavy wooden lid covers the way down. There is an hourglass shaped keyhole in it.'); return; }
     if (spot.portal && digOpen && !hatchOpen(child)) return tryHatch();
