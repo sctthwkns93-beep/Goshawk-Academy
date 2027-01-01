@@ -59,6 +59,10 @@ export const TAG_COLOURS = {
   arcade: ['#c38bff', '#2a0b4a'],
 };
 
+// The colour of light each arcade machine gives off (its sign's colour), and the word on its screen.
+const ARCADE_LIGHT = { arcade_hall: '195, 139, 255', arcade_maths: '46, 196, 182', arcade_english: '255, 122, 89', arcade_science: '255, 201, 77' };
+const PLAY_WORD = ['###.#...#..#.#', '#.#.#..#.#.#.#', '###.#..###.###', '#...#..#.#..#.', '#...##.#.#..#.'];
+
 function tilesOf(px) { return Math.ceil(px / TILE); }
 const isFloor = (c) => c === '.' || c === 'D';
 
@@ -857,6 +861,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       if (p.def.orbit) return drawGlobe(p, now);
       if (p.name.startsWith('house_jar_')) return drawJar(p, now);
       if (p.name === 'goshawk_statue') return drawStatue(p, now);
+      if (p.arcade && !picture) drawArcadeHalo(p, now);
       // A prop with frames (a list of piece names, all the same size) moves through them every
       // ms milliseconds, faster while an experiment on it is playing.
       const d = p.frames ? PROPS[p.frames[Math.floor(now / (busyFx(p) ? 70 : p.ms || 150)) % p.frames.length]] : p.def;
@@ -879,7 +884,7 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
       } else {
         ctx.drawImage(images[d.sheet || 'props'], d.sx, d.sy, d.w, d.h, p.px, p.py, d.w, d.h);
       }
-      if (p.arcade) drawArcadeGlow(p, now);
+      if (p.arcade && !picture) drawArcadeGlow(p, now);
       // Photos pinned in the journal's boxes: { img, x, y, w, h } from its top left corner.
       if (p.name === 'geo_journal') for (const pin of room.pins || []) if (pin.img.complete && pin.img.naturalWidth) { ctx.imageSmoothingEnabled = true; ctx.drawImage(pin.img, p.px + pin.x, p.py + pin.y, pin.w, pin.h); ctx.imageSmoothingEnabled = false; }
       if (p.name === 'owl_teacher') drawOwlBlink(p, now);
@@ -1295,14 +1300,47 @@ export function createWorld(canvas, images, room, { onTap, onUse, onNear, onDoor
     }
   }
 
-  // The arcade machine's screen shimmers gently (the inside of the screen in js/world/drawn.js).
+  // Lit up so children can see they can be played (Scott, 1 Jan 2027): a pulse of coloured light round the
+  // machine and on the floor in front, lamps chasing round its sign, and a bright screen that says PLAY.
+  // With reduced motion set on the device it is lit but still.
+  function drawArcadeHalo(p, now) {
+    const k = calm ? 0.7 : 0.5 + 0.5 * Math.sin(now / 520 + p.x);
+    const rgb = ARCADE_LIGHT[p.name] || ARCADE_LIGHT.arcade_hall;
+    const light = (x, y, r, squash, a) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(1, squash);
+      const g = ctx.createRadialGradient(0, 0, 2, 0, 0, r);
+      g.addColorStop(0, `rgba(${rgb}, ${a.toFixed(3)})`);
+      g.addColorStop(0.55, `rgba(${rgb}, ${(a * 0.45).toFixed(3)})`);
+      g.addColorStop(1, `rgba(${rgb}, 0)`);
+      ctx.fillStyle = g;
+      ctx.fillRect(-r, -r, r * 2, r * 2);
+      ctx.restore();
+    };
+    light(p.px + 14, p.py + 17, 32, 1, 0.5 + 0.35 * k);
+    light(p.px + 14, p.py + 43, 24, 0.35, 0.55 + 0.35 * k);
+  }
   function drawArcadeGlow(p, now) {
-    const k = 0.5 + 0.5 * Math.sin(now / 180 + p.x * 1.7);
-    ctx.fillStyle = `rgba(160, 220, 255, ${(0.08 + 0.18 * k).toFixed(2)})`;
-    ctx.fillRect(p.px + 5, p.py + 12, 18, 12);
-    if (Math.floor(now / 90 + p.x * 13) % 37 === 0) {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-      ctx.fillRect(p.px + 5, p.py + 12, 18, 12);
+    const k = calm ? 0.7 : 0.5 + 0.5 * Math.sin(now / 520 + p.x);
+    const X = p.px;
+    const Y = p.py;
+    // The screen: its picture, brightly lit, taking turns with the word PLAY.
+    if (calm || (now + p.x * 700) % 2600 < 1400) {
+      ctx.fillStyle = '#101a44';
+      ctx.fillRect(X + 5, Y + 12, 18, 12);
+      ctx.fillStyle = k > 0.5 ? '#fff6a8' : '#ffe14d';
+      PLAY_WORD.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') ctx.fillRect(X + 6 + x, Y + 15 + y, 1, 1); }));
+    } else {
+      ctx.fillStyle = `rgba(190, 235, 255, ${(0.12 + 0.22 * k).toFixed(2)})`;
+      ctx.fillRect(X + 5, Y + 12, 18, 12);
+    }
+    // Lamps chasing round the sign.
+    const step = calm ? 0 : Math.floor(now / 160);
+    for (let i = 0; i < 14; i++) {
+      ctx.fillStyle = calm || (i + step) % 3 === 0 ? '#ffffff' : 'rgba(60, 30, 20, 0.45)';
+      if (i < 7) ctx.fillRect(X + 2 + i * 4 - (i > 3 ? 1 : 0), Y + 1, 1, 1);
+      else ctx.fillRect(X + 2 + (13 - i) * 4 - (13 - i > 3 ? 1 : 0), Y + 8, 1, 1);
     }
   }
 
