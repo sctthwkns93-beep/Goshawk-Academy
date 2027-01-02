@@ -9,7 +9,7 @@ export const ERAS = [
   { id: 'vikings', name: 'Vikings', ago: 'About 1,100 years ago', open: true },
   { id: 'saxons', name: 'Anglo-Saxons', ago: 'About 1,400 years ago', open: true },
   { id: 'romans', name: 'Romans', ago: 'About 1,900 years ago', open: true },
-  { id: 'greeks', name: 'Ancient Greece', ago: 'About 2,500 years ago' },
+  { id: 'greeks', name: 'Ancient Greece', ago: 'About 2,500 years ago', trial: true },
   { id: 'egypt', name: 'Ancient Egypt', ago: 'About 3,300 years ago' },
   { id: 'stone_age', name: 'Stone Age', ago: 'About 5,000 years ago' },
   { id: 'ice_age', name: 'Ice Age', ago: 'About 20,000 years ago' },
@@ -26,6 +26,7 @@ export const BOSS_WORDS = {
   vikings: { name: 'the Dragon Prow', picture: 'vik_prow', start: ['The Dragon Prow!', 'It rows after you, so lead it on to the sandbank. When it is stuck, swing! Step back if a red ring shows.'] },
   saxons: { name: 'Grendel', picture: 'sax_grendel', start: ['Grendel!', 'He hates noise! Wait by the bell until he is close and it glows, then swing at it. While he covers his ears, swing at him! Step out of any red ring.'] },
   romans: { name: 'the Tortoise', picture: 'rom_tortoise', start: ['The Tortoise!', 'Keep away while the shields are marching. When the soldiers stop and peep out, swing!'] },
+  greeks: { name: 'the Wooden Horse', picture: 'grk_horse', start: ['The Wooden Horse!', 'It only rolls in straight lines, and its track shows first, so step off it. When a wheel comes loose, swing!'] },
 };
 
 export const DIG_WORDS = {

@@ -40,6 +40,9 @@ export const BREAKABLES = {
   rom_pot: { hits: 1, broken: 'rom_pot_broken', coins: [0, 1] },
   rom_crate: { hits: 2, broken: 'rom_crate_broken', coins: [1, 2] },
   rom_rubble: { hits: 3, broken: 'rom_rubble_broken', coins: [1, 3] },
+  grk_grapes: { hits: 1, broken: 'grk_grapes_broken', coins: [0, 1] },
+  grk_pots: { hits: 2, broken: 'grk_pots_broken', coins: [1, 2] },
+  grk_rubble: { hits: 3, broken: 'grk_rubble_broken', coins: [1, 3] },
 };
 
 // How each enemy behaves. sees: how near the child must be before it comes over, in pixels.
@@ -61,6 +64,9 @@ export const FOES = {
   shield: { picture: 'rom_shield', hits: 2, speed: 70, sees: 125, hop: 2, coins: [2, 4], dashes: true },
   sandal: { picture: 'rom_sandal', hits: 3, speed: 34, sees: 110, hop: 9, coins: [3, 4], turns: true, stomps: true },
   statue: { picture: 'rom_statue', hits: 4, speed: 18, sees: 95, hop: 1, coins: [3, 5] },
+  owl: { picture: 'grk_owl', hits: 2, speed: 73, sees: 128, hop: 6, coins: [3, 4], dashes: true },
+  olive: { picture: 'grk_olive', hits: 3, speed: 36, sees: 114, hop: 11, coins: [3, 5], stomps: true },
+  octopus: { picture: 'grk_octopus', hits: 4, speed: 20, sees: 100, hop: 2, coins: [4, 5] },
 };
 
 const between = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
