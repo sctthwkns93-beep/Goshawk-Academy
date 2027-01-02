@@ -9,6 +9,7 @@ import { HORSE, createHorse } from './dig-horse.js';
 import { SPHINX, createSphinx } from './dig-sphinx.js';
 import { WALKER, createWalker } from './dig-walking-stone.js';
 import { BEAR, createBear } from './dig-cave-bear.js';
+import { REX, createRex } from './dig-rex.js';
 
 export const BOSSES = {
   victorians: { hits: BOSS.hits, make: createBoss },
@@ -20,4 +21,5 @@ export const BOSSES = {
   egypt: { hits: SPHINX.hits, make: createSphinx },
   stone_age: { hits: WALKER.hits, make: createWalker },
   ice_age: { hits: BEAR.hits, make: createBear },
+  dinosaurs: { hits: REX.hits, make: createRex },
 };

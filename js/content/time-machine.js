@@ -13,7 +13,7 @@ export const ERAS = [
   { id: 'egypt', name: 'Ancient Egypt', ago: 'About 3,300 years ago', trial: true },
   { id: 'stone_age', name: 'Stone Age', ago: 'About 5,000 years ago', trial: true },
   { id: 'ice_age', name: 'Ice Age', ago: 'About 20,000 years ago', trial: true },
-  { id: 'dinosaurs', name: 'Dinosaurs', ago: 'About 67 million years ago' },
+  { id: 'dinosaurs', name: 'Dinosaurs', ago: 'About 67 million years ago', trial: true },
 ];
 
 // The chest, open chest or scroll: one set of pictures for every era, the Roman one (Scott, 30 Dec 2026).
@@ -30,6 +30,7 @@ export const BOSS_WORDS = {
   egypt: { name: 'the Sleepy Sphinx', picture: 'egy_sphinx', start: ['The Sleepy Sphinx!', 'It sends waves of sand, so stand in the gap with the green edges. Step back if the sand glows red. When it yawns, swing!'] },
   stone_age: { name: 'the Walking Stone', picture: 'stn_walker', start: ['The Walking Stone!', 'Step off the red circle before it lands, then keep off the cracks that open in the ground. When it wobbles, swing!'] },
   ice_age: { name: 'the Woolly Cave Bear', picture: 'ice_bear', start: ['The Woolly Cave Bear!', 'Stand behind a blue ring so the bear walks on to it. When it rears up, get out of the red circle! An icicle drops on its head, and then you can swing.'] },
+  dinosaurs: { name: 'the T. rex', picture: 'din_rex', start: ['The T. rex!', 'Keep a mud pool between you and the T. rex. When it roars, step off the red lane! If it runs into the mud it gets stuck, and then you can swing.'] },
 };
 
 export const DIG_WORDS = {

@@ -49,6 +49,13 @@ const BORROWED = {
   ice_relic_thrower: ['tud_relic_longbow'], ice_relic_lionman: ['vik_relic_king'], ice_relic_horse: ['tud_relic_chess'],
   ice_relic_ochre: ['rom_relic_bowl'], ice_relic_shells: ['vik_relic_beads'], ice_relic_rhino: ['vik_relic_skate'],
   ice_relic_antler: ['rom_relic_comb'], ice_relic_tooth: ['rom_relic_bulla'], ice_relic_flints: ['sax_relic_whorl'],
+  // Dinosaurs (the ferns, fossils, nest, bones, enemies and T. rex are drawn in dig-dinosaurs.js)
+  din_logs: ['vik_logs'], din_logs_broken: ['vik_logs_broken'],
+  dino_relic_ammonite: ['sax_relic_whorl'], dino_relic_rextooth: ['rom_relic_bulla'], dino_relic_egg: ['rom_relic_lamp'],
+  dino_relic_amber: ['tud_relic_pomander'], dino_relic_poo: ['vik_relic_stone'], dino_relic_thumb: ['vik_relic_pin'],
+  dino_relic_horn: ['vik_relic_horn'], dino_relic_plate: ['tud_relic_plate'], dino_relic_claw: ['rom_relic_strigil'],
+  dino_relic_club: ['vik_relic_hammer'], dino_relic_ichthyo: ['rom_relic_mosaic'], dino_relic_paddle: ['vik_oar', 24],
+  dino_relic_wing: ['rom_relic_comb'], dino_relic_footprint: ['rom_relic_tablet'], dino_relic_thigh: ['vik_relic_skate'],
 };
 
 export function standIns(props) {

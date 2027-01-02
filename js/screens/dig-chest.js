@@ -230,14 +230,14 @@ export function showQuizEnd(images, { era, right, of, stars, coins }) {
   ].filter(Boolean), true);
 }
 
-// The boss is beaten. stars: only the first time.
-export function showBossPrize(images, { stars, name }) {
+// The boss is beaten. stars: only the first time. last: there is no era further back.
+export function showBossPrize(images, { stars, name, last }) {
   return box('dig-prize', (done) => [
     el('h2', {}, `You beat ${name}!`),
     el('div', { class: 'dig-prize-pic' }, digPicture(images, 'gold_feather', 102)),
     el('p', { class: 'dig-prize-name' }, stars ? 'A golden feather' : 'What a win!'),
     stars ? el('div', { class: 'dig-prizes' }, el('span', {}, icon('star'), `+${stars}`)) : null,
-    el('p', {}, stars ? 'Its magic lets the time machine travel further back in time. Look for a new figure in the museum too!' : 'Your coins are in your pocket, and the way home is open.'),
+    el('p', {}, stars ? `${last ? 'You have travelled as far back as the time machine can go!' : 'Its magic lets the time machine travel further back in time.'} Look for a new figure in the museum too!` : 'Your coins are in your pocket, and the way home is open.'),
     el('div', { class: 'row' }, button('Hooray!', () => done(true))),
   ], true);
 }

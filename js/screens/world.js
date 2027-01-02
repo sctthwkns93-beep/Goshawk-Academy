@@ -975,7 +975,7 @@ export async function showWorld(child, opts = {}) {
     restartHere();
     playTada();
     if (current) { const at = current.position(); current.burst({ x: at.x - 1, y: at.y - 2, w: 3 }); }
-    await showBossPrize(images, { stars, name: BOSS_WORDS[mine.era].name });
+    await showBossPrize(images, { stars, name: BOSS_WORDS[mine.era].name, last: mine.era === ERAS[ERAS.length - 1].id });
     if (canvas.isConnected) await bossBonus(mine.era);
     if (canvas.isConnected) await awardBadges();
     if (canvas.isConnected) newsBox(...DIG_WORDS.below);
