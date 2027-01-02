@@ -4,7 +4,7 @@ import { el, show, backTo, message, openPopup, confirmBox } from '../ui.js';
 import { applyTheme } from '../themes.js';
 import { loadImages } from '../world/sprites.js';
 import { JAR_LEVELS } from '../world/drawn.js';
-import { frameArt, frameNews, openFrame } from './frame.js';
+import { frameArt, childNews, openFrame } from './frame.js';
 import { loadArtwork } from '../data/artwork.js';
 import { characterOf, characterSheets, characterSitting, needsCharacter } from '../world/character.js';
 import { showWardrobe } from './wardrobe.js';
@@ -2144,7 +2144,7 @@ export async function showWorld(child, opts = {}) {
     const seen = lastSeenBloom(child.id);
     if (seen !== null && room.bloom && room.bloom.some((b) => b.at > seen && b.at <= bloom)) newsBox('The school is blooming!', 'You have mastered more units, so new plants, flowers and banners have appeared in the hall.');
     setSeenBloom(child.id, bloom);
-    frameNews(child, { here: () => canvas.isConnected, quiet: () => Boolean(current) && !busy && !room.dig });
+    childNews(child, { here: () => canvas.isConnected, quiet: () => Boolean(current) && !busy && !room.dig });
     if ((digOpen || geoOpen) && digOf(child).owed) settleRelics(child).then(() => { if (canvas.isConnected) refreshStars(); }); // stars not paid last time
     if (window.__worldTest) window.__room = () => ({ id: room.id, ids: (room.spots || []).map((s) => s.id), doors: (room.spots || []).filter((s) => s.go).map((s) => s.id), chest: room.chest && { state: room.chest.state, right: room.chest.ask.answers[0], fresh: room.chest.fresh }, feather: featherFor(child) });
     if (window.__worldTest) window.__enter = (id) => enter(id, room.id);

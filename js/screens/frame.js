@@ -5,6 +5,8 @@ import { icon } from '../icons.js';
 import { canSpeak, speak } from '../engine/voice.js';
 import { playPop, playTada, playTwinkle } from '../engine/sounds.js';
 import { FRAMES, FRAME_NEWS } from '../content/world/frames.js';
+import { SCHOOL_NEWS } from '../content/world/school-news.js';
+import { secondFloorOn } from '../data/second-floor.js';
 import { artworkOf, removeArtwork, saveArtwork, shrinkPicture } from '../data/artwork.js';
 
 // A pop-up whose contents can be changed while it is open. mustPress: only its own button closes it, not a tap
@@ -94,23 +96,31 @@ export function frameArt(childId) {
   };
 }
 
-// The message about changing pictures: once for each child on a device. It waits for a quiet moment, and stays
-// until Continue is pressed, as children tap all over the screen (Scott, 1 Jan 2027). Only then does it count as seen.
+// One-time messages: each is said once for each child on a device, one after the other. Each waits for a quiet
+// moment, and stays until Continue is pressed, as children tap all over the screen (Scott, 1 Jan 2027). Only then
+// does it count as seen. The keys hold the child's id, so a fresh start (resetChild) lets them be said again.
 // frameNews2: said once more to children who tapped the first version away by accident.
-// The key holds the child's id, so a fresh start (resetChild) lets it be said again.
-export function frameNews(child, { here, quiet }) {
-  const key = `goshawk.frameNews2.${child.id}`;
-  try { if (localStorage.getItem(key)) return; } catch { return; }
+export function childNews(child, { here, quiet }) {
+  const news = [
+    secondFloorOn(child) && { ...SCHOOL_NEWS, key: `goshawk.schoolNews.${child.id}` },
+    { ...FRAME_NEWS, key: `goshawk.frameNews2.${child.id}` },
+  ].filter(Boolean).filter((n) => {
+    try { return !localStorage.getItem(n.key); } catch { return false; }
+  });
+  if (!news.length) return;
+  let showing = false;
   const wait = setInterval(() => {
     if (!here()) { clearInterval(wait); return; }
-    if (!quiet() || document.querySelector('.overlay, .wm-overlay, .school-map')) return;
-    clearInterval(wait);
+    if (showing || !quiet() || document.querySelector('.overlay, .wm-overlay, .school-map')) return;
+    const next = news.shift();
+    if (!news.length) clearInterval(wait);
+    showing = true;
     playTwinkle();
     const box = frameBox({ mustPress: true });
-    const done = () => { try { localStorage.setItem(key, '1'); } catch { /* may be said again */ } box.close(); };
-    box.fill(el('h2', {}, FRAME_NEWS.title), el('p', { 'data-audio-id': FRAME_NEWS.id }, FRAME_NEWS.text),
+    const done = () => { try { localStorage.setItem(next.key, '1'); } catch { /* may be said again */ } box.close(); showing = false; };
+    box.fill(el('h2', {}, next.title), el('p', { 'data-audio-id': next.id }, next.text),
       el('div', { class: 'row' },
-        canSpeak() ? el('button', { class: 'speak-btn', 'aria-label': 'Read aloud', onclick: () => speak(FRAME_NEWS.text) }, icon('speaker')) : null,
+        canSpeak() ? el('button', { class: 'speak-btn', 'aria-label': 'Read aloud', onclick: () => speak(next.say || next.text) }, icon('speaker')) : null,
         button('Continue', done)));
   }, 1200);
 }
