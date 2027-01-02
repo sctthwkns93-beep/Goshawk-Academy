@@ -35,6 +35,8 @@ export function jarCard(family) {
       const words = next.value.trim();
       if (!words) { notes.replaceChildren(message('Write the next prize first.')); return; }
       busy(button, async () => {
+        const sure = await confirmBox({ title: 'Reset the jar?', text: `${jar.last.reward ? `Have you organised the prize "${jar.last.reward}"? ` : ''}The jar goes back to 0 points and the new prize is "${words}". This cannot be undone.`, confirmLabel: 'Reset the jar', danger: true });
+        if (!sure) return;
         try { await resetJar(children, jar.last, words); await draw(message('The jar is back to 0 with the new prize.', 'ok')); } catch { notes.replaceChildren(message('Could not save. Check the internet connection.')); }
       });
     } },
