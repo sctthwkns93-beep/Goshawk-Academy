@@ -1,0 +1,32 @@
+from h import *
+start()
+ERA=sys.argv[1]
+SETUP='''async (ERA)=>{ window.D=await import('/js/world/dig.js'); window.V=await import('/js/data/dig-visit.js'); window.R=await import('/js/world/maps/dig-rooms.js'); window.E=await import('/js/world/engine.js'); window.WP=await import('/js/content/dig-weapons.js'); window.FO=(await import('/js/world/dig-play.js')).FOES;
+ const file={greeks:['greeks','GREEKS'],egypt:['egypt','EGYPT'],stone_age:['stone-age','STONE_AGE'],ice_age:['ice-age','ICE_AGE'],dinosaurs:['dinosaurs','DINOSAURS']}[ERA];
+ window.L=(await import('/js/world/maps/'+file[0]+'.js'))[file[1]]; const S=await import('/js/world/sprites.js'); window.S=S; window.I={...(await S.loadImages()),...(await D.loadDigImages())}; }'''
+SHEET='''(from)=>{ document.body.innerHTML=''; document.body.style.cssText='margin:0;background:#222;display:grid;grid-template-columns:repeat(4,1fr);gap:6px';
+ const all=[...L.designs.map(d=>['dig',d]),...L.start.map(d=>['start',d]),...L.chest.map(d=>['chest',d])];
+ for(const [k,d] of all.slice(from,from+16)){ const r=R.buildRoom({id:'a',name:'x',design:d,doors:{n:'N',e:'E'},kind:k}); const c=document.createElement('canvas'); document.body.append(c); E.createWorld(c,I,r,{picture:true,entry:r.start}); c.style.width='100%'; } }'''
+LIVE='''(kind)=>{ document.body.innerHTML='<canvas id=c style="width:100vw;height:100vh;display:block"></canvas>'; document.body.style.cssText='margin:0;background:#222'; const c=document.getElementById('c');
+ const child={id:'t1',dig:{}}; let id; if(kind==='boss') id=V.startRun(child,window.ERA,10); else id=V.startRun(child,window.ERA,9); const v=V.visitOf('t1'); let room=v.rooms[id]; if(kind!=='boss') room=Object.values(v.rooms).find(r=>r.foes&&r.foes.length>1)||room; if(kind!=='boss') room.foes=L.foes.map((k,i)=>({kind:k,x:[40,180,110][i],y:[100,105,150][i],hp:FO[k].hits,quick:1}));
+ v.hearts=99; const g=new Image(); window.EV=[]; 
+ window.WW=E.createWorld(c,I,room,{entry:room.start,play:{visit:v,weapon:WP.weaponOf({}),paused:()=>false,on:(w)=>EV.push(w)}}); return Object.keys(WW); }'''
+BOSS={'greeks':[('aim','1',700,0),('roll','2',250,0),('stuck','3',500,0),('aim','4',500,1),('stuck','5',600,1)]}.get(ERA) or json.loads(sys.argv[2])
+with sync_playwright() as pw:
+    b,p=page(pw,1400,1230); p.evaluate(SETUP,ERA); p.evaluate('e=>{window.ERA=e}',ERA)
+    for n in (0,16):
+        p.evaluate(SHEET,n); p.wait_for_timeout(300); p.screenshot(path=f'/tmp/t/{ERA}-{n}.png')
+    p.set_viewport_size({'width':1180,'height':820})
+    print(p.evaluate(LIVE,'foes')); p.wait_for_timeout(1500); p.screenshot(path=f'/tmp/t/{ERA}-foes.png')
+    p.evaluate(LIVE,'boss')
+    def until(mode,name,extra=0,limit=300):
+        for i in range(limit):
+            m=p.evaluate("()=>WW.dig().boss.mode")
+            if m==mode: p.wait_for_timeout(extra); p.screenshot(path=f'/tmp/t/{ERA}-b-{name}.png'); return True
+            p.wait_for_timeout(40)
+        print('never',mode,m)
+    for m,n,e,half in BOSS:
+        if half: p.evaluate("()=>{const r=Object.values(V.visitOf('t1').rooms)[0]; r.boss.hp=Math.floor(r.boss.hits/2)}")
+        until(m,n,e)
+    print(p.evaluate('()=>[...new Set(EV)]'))
+    b.close()
