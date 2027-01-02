@@ -12,7 +12,7 @@ export const ERAS = [
   { id: 'greeks', name: 'Ancient Greece', ago: 'About 2,500 years ago', trial: true },
   { id: 'egypt', name: 'Ancient Egypt', ago: 'About 3,300 years ago', trial: true },
   { id: 'stone_age', name: 'Stone Age', ago: 'About 5,000 years ago', trial: true },
-  { id: 'ice_age', name: 'Ice Age', ago: 'About 20,000 years ago' },
+  { id: 'ice_age', name: 'Ice Age', ago: 'About 20,000 years ago', trial: true },
   { id: 'dinosaurs', name: 'Dinosaurs', ago: 'About 67 million years ago' },
 ];
 
@@ -29,6 +29,7 @@ export const BOSS_WORDS = {
   greeks: { name: 'the Wooden Horse', picture: 'grk_horse', start: ['The Wooden Horse!', 'It only rolls in straight lines, and its track shows first, so step off it. When a wheel comes loose, swing!'] },
   egypt: { name: 'the Sleepy Sphinx', picture: 'egy_sphinx', start: ['The Sleepy Sphinx!', 'It sends waves of sand, so stand in the gap with the green edges. Step back if the sand glows red. When it yawns, swing!'] },
   stone_age: { name: 'the Walking Stone', picture: 'stn_walker', start: ['The Walking Stone!', 'Step off the red circle before it lands, then keep off the cracks that open in the ground. When it wobbles, swing!'] },
+  ice_age: { name: 'the Woolly Cave Bear', picture: 'ice_bear', start: ['The Woolly Cave Bear!', 'Stand behind a blue ring so the bear walks on to it. When it rears up, get out of the red circle! An icicle drops on its head, and then you can swing.'] },
 };
 
 export const DIG_WORDS = {

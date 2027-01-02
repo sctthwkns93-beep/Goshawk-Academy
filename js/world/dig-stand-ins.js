@@ -42,6 +42,13 @@ const BORROWED = {
   stn_relic_quern: ['sax_relic_whorl'], stn_relic_sickle: ['rom_relic_strigil'], stn_relic_pin: ['vik_relic_pin'],
   stn_relic_drum: ['sax_relic_casket'], stn_relic_bow: ['tud_relic_longbow'], stn_relic_boat: ['vik_boat', 24],
   stn_relic_dresser: ['sax_desk', 24], stn_relic_plank: ['vik_oar', 24], stn_relic_scraper: ['vik_relic_stone'],
+  // Ice Age (everything made of snow or ice, the flint, mammoth, tent, tusks and bear are drawn in dig-ice-age.js)
+  ice_fire: ['rom_brazier'], ice_rack: ['vik_loom'], ice_slab: ['vik_worktop'],
+  ice_relic_tusk: ['vik_relic_horn'], ice_relic_handaxe: ['vik_relic_stone'], ice_relic_painting: ['rom_relic_mosaic'],
+  ice_relic_needle: ['vik_relic_pin'], ice_relic_flute: ['sax_relic_candle'], ice_relic_harpoon: ['vik_relic_key'],
+  ice_relic_thrower: ['tud_relic_longbow'], ice_relic_lionman: ['vik_relic_king'], ice_relic_horse: ['tud_relic_chess'],
+  ice_relic_ochre: ['rom_relic_bowl'], ice_relic_shells: ['vik_relic_beads'], ice_relic_rhino: ['vik_relic_skate'],
+  ice_relic_antler: ['rom_relic_comb'], ice_relic_tooth: ['rom_relic_bulla'], ice_relic_flints: ['sax_relic_whorl'],
 };
 
 export function standIns(props) {

@@ -8,6 +8,7 @@ import { ROMANS } from '../world/maps/romans.js';
 import { GREEKS } from '../world/maps/greeks.js';
 import { EGYPT } from '../world/maps/egypt.js';
 import { STONE_AGE } from '../world/maps/stone-age.js';
+import { ICE_AGE } from '../world/maps/ice-age.js';
 import { buildRoom } from '../world/maps/dig-rooms.js';
 import { BOSSES } from '../world/dig-bosses.js';
 import { FOES, BREAKABLES } from '../world/dig-play.js';
@@ -19,6 +20,7 @@ import { ROMAN_RELICS } from '../content/dig-romans.js';
 import { GREEK_RELICS } from '../content/dig-greeks.js';
 import { EGYPT_RELICS } from '../content/dig-egypt.js';
 import { STONE_AGE_RELICS } from '../content/dig-stone-age.js';
+import { ICE_AGE_RELICS } from '../content/dig-ice-age.js';
 import { BUN_LIVES, hasBun, hasLid } from '../content/dig-weapons.js';
 import { bossBeaten, changeDig, coinsOf, digOf, dropCoins, hasRelic, sendDig } from './dig-save.js';
 
@@ -31,6 +33,7 @@ const LEVELS = {
   greeks: { ...GREEKS, relics: GREEK_RELICS },
   egypt: { ...EGYPT, relics: EGYPT_RELICS },
   stone_age: { ...STONE_AGE, relics: STONE_AGE_RELICS },
+  ice_age: { ...ICE_AGE, relics: ICE_AGE_RELICS },
 };
 export const relicsOf = (era) => LEVELS[era].relics;
 const STEPS = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] };

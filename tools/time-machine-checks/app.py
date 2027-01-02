@@ -1,6 +1,6 @@
 from h import *
 start()
-ERA=sys.argv[1]; SPECIAL=''
+ERA=sys.argv[1]
 GO='''async (name)=>{ for(const f of ['app','runner','world']) {} const html=await (await fetch('/index.html')).text(); const d=new DOMParser().parseFromString(html,'text/html'); for(const l of d.querySelectorAll('link[rel=stylesheet]')) { const n=document.createElement('link'); n.rel='stylesheet'; n.href=new URL(l.getAttribute('href'),location.origin+'/').href; document.head.append(n);} 
  document.body.style.cssText=''; document.body.innerHTML='<div id="app"></div>'; window.__worldTest=true;
  const rw=await import('/js/data/rewards.js'); const S=await import('/js/data/dig-save.js'); const CH=(await import('/js/world/character.js')).characterOf({}); const mk=(n)=>({id:'c-'+n,nickname:n,name:n,year_group:5,avatar:{character:CH},dig:{coins:50,bosses:n==='tester'?{}:{victorians:1,tudors:1,vikings:1,saxons:1,romans:1}},cave_on:true,plaza_games_on:true});
@@ -23,14 +23,15 @@ with sync_playwright() as pw:
     p.screenshot(path='/tmp/t/app-boss-words.png'); clear(p)
     # an honest enough fight: dodge nothing, but hearts topped up; swing when it is soft
     p.evaluate("""async()=>{ const V=await import('/js/data/dig-visit.js'); window.KEEP=setInterval(()=>{const v=V.visitOf(C.id); if(v) v.hearts=Math.max(v.hearts,4); const d=window.__world&&__world.dig&&__world.dig(); if(!d||!d.boss) return; const go=d.boss.soft?{x:Math.floor((d.boss.x+(d.boss.x>112?-44:44))/16),y:Math.floor((d.boss.y-6)/16)}:(d.boss.bell||d.boss.lure); if(go){ if(d.boss.soft) __world.swing(); } },120); }""")
-    import time; t0=time.time(); won=False
+    import time; t0=time.time(); won=False; soft=False
     while time.time()-t0<150:
         d=p.evaluate("()=>{const d=__world.dig&&__world.dig(); return d&&d.boss&&{...d.boss,coal:0,track:0}}")
         if not d: break
         if d['hp']<=0: won=True; break
         if d['soft']:
+            if not soft: soft=True; p.wait_for_timeout(350); p.screenshot(path='/tmp/t/app-soft.png')
             tx=d['x']+(-38 if d['x']>112 else 38); p.evaluate("([x,y])=>{try{__world.walkTo({x:Math.floor(x/16),y:Math.floor(y/16)})}catch(e){window.ERR=String(e)}}",[tx,d['y']-8])
-        elif SPECIAL: p.evaluate(SPECIAL)
+        elif d.get('lure'): p.evaluate("([x,y])=>{try{__world.walkTo({x:Math.floor(x/16),y:Math.floor(y/16)})}catch(e){window.ERR=String(e)}}",[d['lure']['x'],d['lure']['y']]) # led somewhere first
         p.wait_for_timeout(200)
     print('won',won,d, p.evaluate("()=>window.ERR")); p.screenshot(path='/tmp/t/app-win.png')
     p.wait_for_timeout(4200); p.screenshot(path='/tmp/t/app-prize.png'); print('prize:',p.evaluate("()=>[...document.querySelectorAll('.overlay')].map(o=>o.innerText.slice(0,160))"))

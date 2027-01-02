@@ -49,6 +49,9 @@ export const BREAKABLES = {
   stn_basket: { hits: 1, broken: 'stn_basket_broken', coins: [0, 1] },
   stn_pots: { hits: 2, broken: 'stn_pots_broken', coins: [1, 2] },
   stn_logs: { hits: 3, broken: 'stn_logs_broken', coins: [1, 3] },
+  ice_pile: { hits: 1, broken: 'ice_pile_broken', coins: [0, 1] },
+  ice_block: { hits: 2, broken: 'ice_block_broken', coins: [1, 2] },
+  ice_rocks: { hits: 3, broken: 'ice_rocks_broken', coins: [1, 3] },
 };
 
 // How each enemy behaves. sees: how near the child must be before it comes over, in pixels.
@@ -79,6 +82,9 @@ export const FOES = {
   goat: { picture: 'stn_goat', hits: 3, speed: 76, sees: 132, hop: 3, coins: [3, 5], dashes: true },
   runaway: { picture: 'stn_runner', hits: 3, speed: 41, sees: 118, hop: 8, coins: [3, 5], stomps: true },
   boulder: { picture: 'stn_boulder', hits: 4, speed: 26, sees: 108, hop: 1, coins: [4, 5] },
+  roller: { picture: 'ice_roller', hits: 3, speed: 78, sees: 134, hop: 1, coins: [3, 5], dashes: true },
+  imp: { picture: 'ice_imp', hits: 3, speed: 43, sees: 120, hop: 10, coins: [3, 5], stomps: true },
+  mammoth: { picture: 'ice_mammoth', hits: 5, speed: 27, sees: 110, hop: 2, coins: [4, 6], stomps: true },
 };
 
 const between = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
