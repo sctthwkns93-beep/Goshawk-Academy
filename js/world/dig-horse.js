@@ -79,7 +79,7 @@ export function createHorse({ ctx, W, H, walker, fits, picture, calm, play, puff
     if (state.hp > 0) {
       if (boss.mode === 'wake' && boss.t > 1.6) plan();
       else if (boss.mode === 'turn' && boss.t > 0.45) { if (open()) throwAt(walker.x, walker.y + 6); plan(); }
-      else if (boss.mode === 'aim' && boss.t > warn()) { go('roll'); play.on('bossCharge'); }
+      else if (boss.mode === 'aim' && boss.t > warn()) { go('roll'); play.on('bossCharge'); if (open()) throwAt(walker.x, walker.y + 6); }
       else if (boss.mode === 'roll') roll(dt);
       else if (soft() && boss.t > STUCK) go('mend');
       else if (boss.mode === 'mend' && boss.t > 1) plan();
