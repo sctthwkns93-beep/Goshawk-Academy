@@ -6,6 +6,7 @@ import { PROW, createProw } from './dig-prow.js';
 import { GRENDEL, createGrendel } from './dig-grendel.js';
 import { TORTOISE, createTortoise } from './dig-tortoise.js';
 import { HORSE, createHorse } from './dig-horse.js';
+import { SPHINX, createSphinx } from './dig-sphinx.js';
 
 export const BOSSES = {
   victorians: { hits: BOSS.hits, make: createBoss },
@@ -14,4 +15,5 @@ export const BOSSES = {
   saxons: { hits: GRENDEL.hits, make: createGrendel },
   romans: { hits: TORTOISE.hits, make: createTortoise },
   greeks: { hits: HORSE.hits, make: createHorse },
+  egypt: { hits: SPHINX.hits, make: createSphinx },
 };

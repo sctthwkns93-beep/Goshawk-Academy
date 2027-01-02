@@ -9,6 +9,7 @@ import { TUDOR_FLOORS, TUDOR_WALLS, TUDOR_PROPS, drawTudorSheet } from './dig-tu
 import { VIKING_FLOORS, VIKING_WALLS, VIKING_PROPS, drawVikingSheet } from './dig-vikings.js';
 import { SAXON_FLOORS, SAXON_WALLS, SAXON_PROPS, drawSaxonSheet } from './dig-saxons.js';
 import { GREEK_FLOORS, GREEK_WALLS, GREEK_PROPS, drawGreekSheet } from './dig-greeks.js';
+import { EGYPT_FLOORS, EGYPT_WALLS, EGYPT_PROPS, drawEgyptSheet } from './dig-egypt.js';
 import { standIns } from './dig-stand-ins.js';
 import { MACHINE_AT, HISTORY_AT, VICTORIAN_AT } from './dig-atlas.js';
 import { GEOGRAPHY_AT } from './dig-geography-atlas.js';
@@ -77,7 +78,7 @@ export const DIG_PROPS = {
   ...SAXON_PROPS,
 };
 // Eras still waiting for their own pictures borrow some. Real ones, spread after, take over by name.
-Object.assign(DIG_PROPS, standIns(DIG_PROPS), GREEK_PROPS);
+Object.assign(DIG_PROPS, standIns(DIG_PROPS), GREEK_PROPS, EGYPT_PROPS);
 
 // A figure of each boss, to stand in its box in the museum (26 x 27 inside).
 const BOX_TOP = 11; // where the inside of the boxes starts
@@ -107,8 +108,8 @@ export function museumFigures(beaten, gold, at) {
 // Floors and walls, in tiles on the drawn sheet, the same as FLOORS and WALLS in sprites.js.
 const floor = (col) => ({ sheet: 'digDrawn', col, row: 0, w: 4, h: 4 });
 const wall = (col) => ({ sheet: 'digDrawn', col, row: 4 });
-export const DIG_FLOORS = { geo_slate: { sheet: 'digDrawn', col: 0, row: 19, w: 4, h: 4 }, dig_boards: floor(0), dig_flags: floor(4), dig_cobbles: floor(8), dig_pine: floor(12), ...ROMAN_FLOORS, ...TUDOR_FLOORS, ...VIKING_FLOORS, ...SAXON_FLOORS, ...GREEK_FLOORS };
-export const DIG_WALLS = { geo_paper: { sheet: 'digDrawn', col: 16, row: 19 }, dig_panels: wall(0), dig_brick: wall(3), dig_plaster: wall(6), dig_stone: wall(9), ...ROMAN_WALLS, ...TUDOR_WALLS, ...VIKING_WALLS, ...SAXON_WALLS, ...GREEK_WALLS };
+export const DIG_FLOORS = { geo_slate: { sheet: 'digDrawn', col: 0, row: 19, w: 4, h: 4 }, dig_boards: floor(0), dig_flags: floor(4), dig_cobbles: floor(8), dig_pine: floor(12), ...ROMAN_FLOORS, ...TUDOR_FLOORS, ...VIKING_FLOORS, ...SAXON_FLOORS, ...GREEK_FLOORS, ...EGYPT_FLOORS };
+export const DIG_WALLS = { geo_paper: { sheet: 'digDrawn', col: 16, row: 19 }, dig_panels: wall(0), dig_brick: wall(3), dig_plaster: wall(6), dig_stone: wall(9), ...ROMAN_WALLS, ...TUDOR_WALLS, ...VIKING_WALLS, ...SAXON_WALLS, ...GREEK_WALLS, ...EGYPT_WALLS };
 
 let loading = null;
 export function loadDigImages() {
@@ -118,7 +119,7 @@ export function loadDigImages() {
       img.onload = () => resolve([key, img]);
       img.onerror = () => reject(new Error(`Could not load ${src}`));
       img.src = src;
-    }))).then((pairs) => ({ ...Object.fromEntries(pairs), digDrawn: drawSheet(), digRoman: drawRomanSheet(), digTudor: drawTudorSheet(), digViking: drawVikingSheet(), digSaxon: drawSaxonSheet(), digGreek: drawGreekSheet() }));
+    }))).then((pairs) => ({ ...Object.fromEntries(pairs), digDrawn: drawSheet(), digRoman: drawRomanSheet(), digTudor: drawTudorSheet(), digViking: drawVikingSheet(), digSaxon: drawSaxonSheet(), digGreek: drawGreekSheet(), digEgypt: drawEgyptSheet() }));
     loading.catch(() => { loading = null; }); // try again next time
   }
   return loading;

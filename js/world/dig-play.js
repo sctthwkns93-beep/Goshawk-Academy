@@ -43,6 +43,9 @@ export const BREAKABLES = {
   grk_grapes: { hits: 1, broken: 'grk_grapes_broken', coins: [0, 1] },
   grk_pots: { hits: 2, broken: 'grk_pots_broken', coins: [1, 2] },
   grk_rubble: { hits: 3, broken: 'grk_rubble_broken', coins: [1, 3] },
+  egy_basket: { hits: 1, broken: 'egy_basket_broken', coins: [0, 1] },
+  egy_jars: { hits: 2, broken: 'egy_jars_broken', coins: [1, 2] },
+  egy_block: { hits: 3, broken: 'egy_block_broken', coins: [1, 3] },
 };
 
 // How each enemy behaves. sees: how near the child must be before it comes over, in pixels.
@@ -67,6 +70,9 @@ export const FOES = {
   owl: { picture: 'grk_owl', hits: 2, speed: 73, sees: 128, hop: 6, coins: [3, 4], dashes: true },
   olive: { picture: 'grk_olive', hits: 3, speed: 36, sees: 114, hop: 11, coins: [3, 5], stomps: true },
   octopus: { picture: 'grk_octopus', hits: 4, speed: 20, sees: 100, hop: 2, coins: [4, 5] },
+  scarab: { picture: 'egy_scarab', hits: 2, speed: 75, sees: 130, hop: 1, coins: [3, 4], dashes: true },
+  snake: { picture: 'egy_snake', hits: 3, speed: 38, sees: 116, hop: 9, coins: [3, 5], turns: true, stomps: true },
+  mummy: { picture: 'egy_mummy', hits: 4, speed: 22, sees: 104, hop: 3, coins: [4, 5] },
 };
 
 const between = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));

@@ -17,6 +17,19 @@ const BORROWED = {
   grk_relic_shard: ['rom_relic_mosaic'], grk_relic_clock: ['tud_relic_sandglass'], grk_relic_flask: ['rom_relic_lamp'],
   grk_relic_pipes: ['vik_relic_horn'], grk_relic_knucklebones: ['rom_relic_dice'], grk_relic_ship: ['vik_boat', 24],
   grk_relic_column: ['rom_column', 9], grk_relic_mirror: ['tud_relic_astrolabe'], grk_relic_doll: ['rom_relic_doll'],
+  // Ancient Egypt
+  egy_sphinx: ['rom_statue', 64], egy_sphinx_yawn: ['rom_statue', 64],
+  egy_scarab: ['vic_soot'], egy_snake: ['vik_herring'], egy_mummy: ['tud_gauntlet'],
+  egy_basket: ['tud_sack'], egy_basket_broken: ['tud_sack_broken'],
+  egy_jars: ['rom_pot'], egy_jars_broken: ['rom_pot_broken'],
+  egy_block: ['rom_rubble'], egy_block_broken: ['rom_rubble_broken'],
+  egy_coffin: ['vik_post'], egy_obelisk: ['rom_column'], egy_palm: ['rom_tree'], egy_jackal: ['rom_brazier'],
+  egy_throne: ['tud_throne'], egy_table: ['sax_table'], egy_boat: ['vik_boat'],
+  egy_relic_scarab: ['rom_relic_brooch'], egy_relic_papyrus: ['tud_scroll', 24], egy_relic_canopic: ['rom_relic_amphora'],
+  egy_relic_tablet: ['rom_relic_tablet'], egy_relic_cat: ['vik_relic_king'], egy_relic_ankh: ['vik_relic_hammer'],
+  egy_relic_collar: ['vik_relic_beads'], egy_relic_senet: ['rom_relic_dice'], egy_relic_palette: ['tud_relic_quill'],
+  egy_relic_shabti: ['rom_relic_doll'], egy_relic_sistrum: ['tud_relic_bell'], egy_relic_kohl: ['sax_relic_bucket'],
+  egy_relic_headrest: ['sax_relic_whorl'], egy_relic_boat: ['vik_boat', 24], egy_relic_goldmask: ['rom_relic_helmet'],
 };
 
 export function standIns(props) {

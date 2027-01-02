@@ -11,7 +11,7 @@ LIVE='''(kind)=>{ document.body.innerHTML='<canvas id=c style="width:100vw;heigh
  const child={id:'t1',dig:{}}; let id; if(kind==='boss') id=V.startRun(child,window.ERA,10); else id=V.startRun(child,window.ERA,9); const v=V.visitOf('t1'); let room=v.rooms[id]; if(kind!=='boss') room=Object.values(v.rooms).find(r=>r.foes&&r.foes.length>1)||room; if(kind!=='boss') room.foes=L.foes.map((k,i)=>({kind:k,x:[40,180,110][i],y:[100,105,150][i],hp:FO[k].hits,quick:1}));
  v.hearts=99; const g=new Image(); window.EV=[]; 
  window.WW=E.createWorld(c,I,room,{entry:room.start,play:{visit:v,weapon:WP.weaponOf({}),paused:()=>false,on:(w)=>EV.push(w)}}); return Object.keys(WW); }'''
-BOSS={'greeks':[('aim','1',700,0),('roll','2',250,0),('stuck','3',500,0),('aim','4',500,1),('stuck','5',600,1)]}.get(ERA) or json.loads(sys.argv[2])
+BOSS={'greeks':[('aim','1',700,0),('roll','2',250,0),('stuck','3',500,0),('aim','4',500,1),('stuck','5',600,1)],'egypt':[('gather','2',700,0),('waves','3',700,0),('yawn','4',600,0),('gather','5',600,1),('waves','6',1500,1),('swipe','7',120,0)]}.get(ERA) or json.loads(sys.argv[2])
 with sync_playwright() as pw:
     b,p=page(pw,1400,1230); p.evaluate(SETUP,ERA); p.evaluate('e=>{window.ERA=e}',ERA)
     for n in (0,16):
