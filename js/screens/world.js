@@ -43,7 +43,7 @@ import { ERAS, BOSS_WORDS, DIG_WORDS, pieceOf } from '../content/time-machine.js
 import { CASES, trophyProps, museumProps, trophyGlintAt } from '../world/maps/trophy.js';
 import { museumState, starStep, STAR_STEPS, CUP_SUBJECTS } from '../data/trophies.js';
 import { openAlbumFor } from './album.js';
-import { showJar } from './house-jar.js';
+import { showJar, FULL_NOTE } from './house-jar.js';
 import { settleJar, payFullJar } from '../data/house-jar.js';
 import { getChildren } from '../data/family.js';
 import { LOCKED_WORDS, compassOut, hourglassOut, huntNow, keysLeft } from '../data/hunts.js';
@@ -1327,8 +1327,8 @@ export async function showWorld(child, opts = {}) {
   }
   // A full jar: tell this child once, make sure everyone has their stars, and throw some confetti.
   function jarNews() {
-    if (!house || !house.jar.party) return false;
-    const { last, filled } = house.jar;
+    if (!house || !(house.jar.party || house.jar.held)) return false;
+    const { last, filled, party, held } = house.jar;
     const key = `goshawk.jar.${child.id}.party`;
     try { if (localStorage.getItem(key) === last.started) return false; } catch { return false; }
     payFullJar(house.children, last).then(() => {
@@ -1336,8 +1336,9 @@ export async function showWorld(child, opts = {}) {
       refreshStars();
     }).catch(() => { /* offline: tried again next time */ });
     const team = house.children.length > 1;
-    newsBox('The house points jar is full!', `${team ? 'You all filled it together' : 'You filled it with your learning'}. ${team ? 'Everyone gets' : 'You get'} ${HOUSE.fullStars} stars, and there is a party in the hall for ${HOUSE.partyDays} days!`,
-      last.reward ? el('p', { class: 'jar-reward' }, icon('star'), el('span', {}, el('small', {}, 'Your treat'), last.reward)) : null,
+    const stars = `${team ? 'Everyone gets' : 'You get'} ${HOUSE.fullStars} stars${party ? `, and there is a party in the hall for ${HOUSE.partyDays} days` : ''}!`;
+    newsBox('The house points jar is full!', `${held ? FULL_NOTE : `${team ? 'You all filled it together' : 'You filled it with your learning'}.`} ${stars}`,
+      last.reward ? el('p', { class: 'jar-reward' }, icon('star'), el('span', {}, el('small', {}, 'Your prize'), last.reward)) : null,
       filled > 1 ? el('p', {}, `Jars filled so far: ${filled}`) : null);
     playTada();
     if (current) { const at = current.position(); current.burst({ x: at.x, y: at.y - 2, w: 1 }); }

@@ -6,6 +6,8 @@ import { characterOf, characterPreview } from '../world/character.js';
 import { HOUSE } from '../balance.js';
 import { jarChildren } from '../data/house-jar.js';
 
+export const FULL_NOTE = 'The jar has been filled, well done! Speak to your parent, who can organise your prize and set the next target.';
+
 // jar: from jarState. children: the family. onClose: after it closes (optional).
 export function showJar({ child, children: family, jar }) {
   const children = jarChildren(family);
@@ -37,14 +39,15 @@ export function showJar({ child, children: family, jar }) {
         el('div', { class: 'jar-glass', role: 'img', 'aria-label': `${jar.total} of ${jar.size} points` }, fill),
         el('div', { class: 'jar-words' },
           el('p', { class: 'jar-total' }, el('strong', {}, String(Math.min(jar.total, jar.size))), ` of ${jar.size} points`),
-          el('p', {}, jar.full ? 'The jar is full. Brilliant teamwork!' : `${left <= jar.size * 0.3 ? 'Only ' : ''}${left} more to go!`),
-          jar.reward ? el('p', { class: 'jar-reward' }, icon('star'), el('span', {}, el('small', {}, 'When it is full'), jar.reward)) : null)),
-      el('h3', {}, 'Added today'),
-      el('ul', { class: 'jar-today' }, ...rows),
+          el('p', {}, jar.full ? FULL_NOTE : `${left <= jar.size * 0.3 ? 'Only ' : ''}${left} more to go!`),
+          jar.reward ? el('p', { class: 'jar-reward' }, icon('star'), el('span', {}, el('small', {}, jar.full ? 'Your prize' : 'When it is full'), jar.reward)) : null)),
+      // While the jar is full nothing more counts, so today's points and how to add more are left out.
+      jar.full ? null : el('h3', {}, 'Added today'),
+      jar.full ? null : el('ul', { class: 'jar-today' }, ...rows),
       jar.filled ? el('p', { class: 'jar-how' }, `Jars filled so far: ${jar.filled}`) : null,
-      children.length > 1 ? el('p', { class: `jar-team${jar.teamToday ? ' is-on' : ''}` }, icon(jar.teamToday ? 'check' : 'users'),
+      !jar.full && children.length > 1 ? el('p', { class: `jar-team${jar.teamToday ? ' is-on' : ''}` }, icon(jar.teamToday ? 'check' : 'users'),
         jar.teamToday ? `Team bonus! ${HOUSE.team} extra points today.` : `Team bonus: ${HOUSE.team} extra points when everyone adds some today.`) : null,
-      el('p', { class: 'jar-how' }, `Lessons add ${HOUSE.lesson}, practice adds ${HOUSE.practice} and daily learning tasks add ${HOUSE.task}.`),
+      jar.full ? null : el('p', { class: 'jar-how' }, `Lessons add ${HOUSE.lesson}, practice adds ${HOUSE.practice} and daily learning tasks add ${HOUSE.task}.`),
       el('div', { class: 'row' }, el('button', { class: 'btn', onclick: close }, 'OK'))));
   document.body.append(overlay);
   requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.height = `${jar.share * 100}%`; }));

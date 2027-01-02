@@ -3,6 +3,8 @@
 // and daily learning tasks saved since the jar was started, so nothing can be counted twice.
 // Only the jar itself is kept, in families.jar (patch 009): { started, size, reward, filled, last }.
 // last is the jar filled most recently: { at, started, reward }. The hall party runs from its time.
+// A full jar STAYS full (Scott, 1 Jan 2027) until a parent writes the next prize and resets it in the
+// parent area. It is being held like that while last.started is the same as started.
 import { supabase } from '../supabase.js';
 import { allRows } from './rows.js';
 import { localDay } from './progress.js';
@@ -70,7 +72,7 @@ function waiting() {
 }
 
 // The jar as it stands: { size, reward, filled, last, party, started, total, share (0 to 1), full, byChild,
-// today, earnedToday, teamToday, teamDays }. party: the hall party is on. Null when patch 009 has not been run. Throws when offline.
+// today, earnedToday, teamToday, teamDays, held }. held: full and waiting for a parent. party: the hall party is on. Null when patch 009 has not been run. Throws when offline.
 export async function jarState(children) {
   const family = await readFamily();
   if (!family || !family.jar) return null;
@@ -99,18 +101,21 @@ export async function jarState(children) {
   const size = Number(jar.size) || usualSize(children);
   const last = jar.last && jar.last.at ? jar.last : null;
   const party = Boolean(last) && Date.now() - new Date(last.at).getTime() < HOUSE.partyDays * 86400000;
-  return { ...sums, size, reward: jar.reward || '', filled: Number(jar.filled) || 0, last, party, started: jar.started, share: Math.min(1, sums.total / size), full: sums.total >= size };
+  // A held jar stays full whatever happens next: nothing more counts, and a new size waits for the reset.
+  const held = Boolean(last) && last.started === jar.started;
+  const total = held ? size : sums.total;
+  return { ...sums, total, size, reward: jar.reward || '', filled: Number(jar.filled) || 0, last, party, held, started: jar.started, share: Math.min(1, total / size), full: held || total >= size };
 }
 
-// The same, but a full jar is swapped for the next empty one, which starts the party. Two devices can
-// notice at once: the change only goes through while the jar in the database is still the full one.
+// The same, but a jar that has just become full is marked as filled, which starts the party. Two
+// devices can notice at once: the change only goes through for the jar that is still being filled.
 export async function settleJar(children) {
   const now = await jarState(children);
-  if (!now || !now.full) return now;
+  if (!now || !now.full || now.held) return now;
   const family = await readFamily();
-  if (family && family.jar.started === now.started) {
+  if (family && family.jar.started === now.started && !(family.jar.last && family.jar.last.started === now.started)) {
     const at = new Date().toISOString();
-    const next = { ...family.jar, started: at, reward: '', filled: now.filled + 1, last: { at, started: now.started, reward: now.reward } };
+    const next = { ...family.jar, filled: now.filled + 1, last: { at, started: now.started, reward: now.reward } };
     const { error } = await supabase.from('families').update({ jar: next, updated_at: at }).eq('id', family.id).eq('jar->>started', now.started);
     if (error) throw error;
   }
@@ -147,3 +152,9 @@ export async function changeJar(changes) {
   await writeJar(family.id, { ...family.jar, ...changes });
 }
 export const emptyJar = () => changeJar({ started: new Date().toISOString() });
+// After a full jar: back to 0 with the next prize. The stars are made sure of first, in case the
+// jar is reset before every child has been into the school.
+export async function resetJar(children, last, reward) {
+  await payFullJar(children, last);
+  await changeJar({ started: new Date().toISOString(), reward });
+}
