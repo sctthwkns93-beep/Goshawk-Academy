@@ -17,6 +17,8 @@ import { accentOf } from '../data/accent.js';
 import { ROOMS } from '../world/maps/rooms.js';
 import { closePortal, openGeography } from '../world/maps/atrium.js';
 import { GRAND_HALL } from '../world/maps/grand-hall.js';
+import { openGarden } from '../world/maps/garden.js';
+import { gardenOn } from '../data/garden.js';
 import { isUpstairs, leadUpstairs } from '../world/maps/landing.js';
 import { secondFloorOn, openPlace } from '../data/second-floor.js';
 import { loadDigImages, museumFigures } from '../world/dig.js';
@@ -151,8 +153,11 @@ export async function showWorld(child, opts = {}) {
   const caveOff = child.cave_on === false;
   // The new layout, with the subject rooms upstairs (js/data/second-floor.js).
   const upstairs = secondFloorOn(child);
+  // The nature garden, through the hall's Garden door (js/data/garden.js): the Tester's only, for now.
+  const garden = upstairs && gardenOn(child);
+  const hallNow = garden ? openGarden(GRAND_HALL) : GRAND_HALL;
   const forChild = (r0) => {
-    const r1 = plazaFor(!upstairs ? r0 : r0.id === 'atrium' ? GRAND_HALL : isUpstairs(r0.id) ? leadUpstairs(r0) : r0);
+    const r1 = plazaFor(!upstairs ? r0 : r0.id === 'atrium' ? hallNow : isUpstairs(r0.id) ? leadUpstairs(r0) : r0);
     const r = shutPortal(r1);
     return withArt(r.id === 'atrium' && geoOpen && geoHatchOpen(child) ? openGeography(r) : r);
   };
@@ -171,7 +176,7 @@ export async function showWorld(child, opts = {}) {
   // The place the child is on a trip to (js/content/trip-places.js), and how its messages are worded.
   const placeNow = () => TRIPS[room.trip ? room.trip.place : 'amazon'];
   const loadTripImages = (place) => (place === 'sahara' ? loadSaharaImages() : loadAmazonImages());
-  const mayGo = (r) => (r.id !== 'landing' || upstairs) && (!r.dig || (r.id === 'geography' || r.trip ? geoOpen : digOpen));
+  const mayGo = (r) => (r.id !== 'landing' || upstairs) && (r.id !== 'garden' || garden) && (!r.dig || (r.id === 'geography' || r.trip ? geoOpen : digOpen));
   // A room by its id: the school's own, or one in the era or on the trip being visited.
   const roomOf = (id) => ROOMS[id] || visitRoom(child.id, id) || tripRoom(child.id, id);
   const wanted = at && roomOf(at.room);

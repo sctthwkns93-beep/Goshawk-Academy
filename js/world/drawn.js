@@ -4,6 +4,7 @@
 // so they work like pack props. Keep the pack style: a dark outline, flat colours.
 
 import { LANDING_ART } from './landing-art.js';
+import { GARDEN_ART } from './garden-art.js';
 const K = '#2b2230';
 const WOOD = '#c98f4f';
 const WOOD_L = '#e0aa64';
@@ -1708,4 +1709,5 @@ export const DRAWN = [
       px(g, K, 12, 14, 4, 1); px(g, K, 11, 15, 6, 3);
     },
   },
+  ...GARDEN_ART, // the nature garden, last so that no other picture moves
 ];

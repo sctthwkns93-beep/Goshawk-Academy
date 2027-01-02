@@ -9,6 +9,7 @@ import { FLOOR_AT, WALL_AT, PROP_AT } from './atlas.js';
 // Read as a namespace so an older cached atlas.js without SHEET_FILES still loads.
 import * as ATLAS from './atlas.js';
 import { DRAWN } from './drawn.js';
+import { GARDEN_BEHAVIOUR } from './garden-art.js';
 import { NPC_SHEET } from './npc-art.js';
 import { DIG_PROPS, DIG_FLOORS, DIG_WALLS } from './dig.js';
 import { AMAZON_PROPS } from './amazon.js';
@@ -208,6 +209,7 @@ const BEHAVIOUR = {
 
 // How each code drawn prop (drawn.js) behaves, same meaning as BEHAVIOUR.
 const DRAWN_BEHAVIOUR = {
+  ...GARDEN_BEHAVIOUR, // js/world/garden-art.js
   // The landing upstairs (js/world/landing-art.js).
   landing_carpet_l: { block: [0, 0], layer: 'floor' },
   landing_carpet_r: { block: [0, 0], layer: 'floor' },
@@ -400,6 +402,7 @@ export const PROPS = {
   hall_crest: { sheet: 'crest', sx: 0, sy: 0, sw: 128, sh: 144, w: 24, h: 27, block: [0, 0], layer: 'wall' },
   // The hall pond, the same size as the pack's.
   pond: { sheet: 'pond', sx: 0, sy: 0, w: 224, h: 96, block: [14, 6], layer: 'floor' },
+  garden_pond: { sheet: 'pond', sx: 0, sy: 0, sw: 224, sh: 96, w: 224, h: 96, block: [14, 6], layer: 'floor' }, // outdoors, floor pictures need sw and sh
   // The fishing spot, at half its picture size.
   fishing_rod: { sheet: 'spot', sx: 0, sy: 0, sw: 38, sh: 64, w: 19, h: 32, block: [0, 0] },
   fishing_chair: { sheet: 'spot', sx: 38, sy: 6, sw: 44, sh: 58, w: 22, h: 29, block: [0, 0], shadow: 20 },

@@ -6,6 +6,7 @@ import { GEOGRAPHY } from './geography.js';
 import { HISTORY } from './history.js';
 import { BATHROOM } from './bathroom.js';
 import { LANDING } from './landing.js';
+import { GARDEN } from './garden.js';
 
 const BACK = { label: 'Back to the hall', tag: 'Hall', colour: 'hall', go: 'atrium' };
 
@@ -306,4 +307,5 @@ export const ROOMS = {
   history: HISTORY,
   geography: GEOGRAPHY,
   landing: LANDING, // only reached by children with the second floor (js/data/second-floor.js)
+  garden: GARDEN, // only reached by children who have it (js/data/garden.js)
 };
