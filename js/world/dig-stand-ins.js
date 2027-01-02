@@ -30,6 +30,18 @@ const BORROWED = {
   egy_relic_collar: ['vik_relic_beads'], egy_relic_senet: ['rom_relic_dice'], egy_relic_palette: ['tud_relic_quill'],
   egy_relic_shabti: ['rom_relic_doll'], egy_relic_sistrum: ['tud_relic_bell'], egy_relic_kohl: ['sax_relic_bucket'],
   egy_relic_headrest: ['sax_relic_whorl'], egy_relic_boat: ['vik_boat', 24], egy_relic_goldmask: ['rom_relic_helmet'],
+  // Stone Age (its standing stones, boulder, runaway pot and boss are drawn in dig-stone-age.js)
+  stn_goat: ['vik_ram'],
+  stn_basket: ['tud_sack'], stn_basket_broken: ['tud_sack_broken'],
+  stn_pots: ['rom_pot'], stn_pots_broken: ['rom_pot_broken'],
+  stn_logs: ['vik_logs'], stn_logs_broken: ['vik_logs_broken'],
+  stn_hearth: ['rom_brazier'], stn_rack: ['vik_loom'], stn_dresser: ['sax_desk'], stn_boat: ['vik_boat'],
+  stn_bench: ['sax_table'], stn_tree: ['rom_tree'],
+  stn_relic_axe: ['vik_relic_axe'], stn_relic_groovedpot: ['rom_relic_amphora'], stn_relic_ball: ['tud_relic_pomander'],
+  stn_relic_pick: ['vik_relic_hammer'], stn_relic_beads: ['vik_relic_beads'], stn_relic_arrowhead: ['rom_relic_bulla'],
+  stn_relic_quern: ['sax_relic_whorl'], stn_relic_sickle: ['rom_relic_strigil'], stn_relic_pin: ['vik_relic_pin'],
+  stn_relic_drum: ['sax_relic_casket'], stn_relic_bow: ['tud_relic_longbow'], stn_relic_boat: ['vik_boat', 24],
+  stn_relic_dresser: ['sax_desk', 24], stn_relic_plank: ['vik_oar', 24], stn_relic_scraper: ['vik_relic_stone'],
 };
 
 export function standIns(props) {

@@ -7,6 +7,7 @@ import { GRENDEL, createGrendel } from './dig-grendel.js';
 import { TORTOISE, createTortoise } from './dig-tortoise.js';
 import { HORSE, createHorse } from './dig-horse.js';
 import { SPHINX, createSphinx } from './dig-sphinx.js';
+import { WALKER, createWalker } from './dig-walking-stone.js';
 
 export const BOSSES = {
   victorians: { hits: BOSS.hits, make: createBoss },
@@ -16,4 +17,5 @@ export const BOSSES = {
   romans: { hits: TORTOISE.hits, make: createTortoise },
   greeks: { hits: HORSE.hits, make: createHorse },
   egypt: { hits: SPHINX.hits, make: createSphinx },
+  stone_age: { hits: WALKER.hits, make: createWalker },
 };
